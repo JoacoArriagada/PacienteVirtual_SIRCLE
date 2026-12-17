@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: restaura por brazo y conserva la hora de oferta aun cuando otra respuesta sigue pendiente
+ok 1 - restaura por brazo y conserva la hora de oferta aun cuando otra respuesta sigue pendiente
+  ---
+  duration_ms: 31.779874
+  type: 'test'
+  ...
+# Subtest: solo reenvía un 429 expreso tras revisar la causa y acreditar ausencia de envío
+ok 2 - solo reenvía un 429 expreso tras revisar la causa y acreditar ausencia de envío
+  ---
+  duration_ms: 1.832106
+  type: 'test'
+  ...
+# Subtest: restaura SQLite en un destino nuevo sin alterar ni reemplazar el original
+ok 3 - restaura SQLite en un destino nuevo sin alterar ni reemplazar el original
+  ---
+  duration_ms: 36.521565
+  type: 'test'
+  ...
+# Subtest: sin clave restringe la recuperación al ID opaco y no envía una mutación
+ok 4 - sin clave restringe la recuperación al ID opaco y no envía una mutación
+  ---
+  duration_ms: 1.823798
+  type: 'test'
+  ...
+# Subtest: una pareja incompleta deja banda indeterminada y no mezcla percentiles
+ok 5 - una pareja incompleta deja banda indeterminada y no mezcla percentiles
+  ---
+  duration_ms: 0.870913
+  type: 'test'
+  ...
+# Subtest: los guiones L y M contabilizan lecturas, turnos útiles y entregas por separado
+ok 6 - los guiones L y M contabilizan lecturas, turnos útiles y entregas por separado
+  ---
+  duration_ms: 2.515105
+  type: 'test'
+  ...
+# Subtest: un 200 sin acuse válido permanece sin confirmar
+ok 7 - un 200 sin acuse válido permanece sin confirmar
+  ---
+  duration_ms: 1.203982
+  type: 'test'
+  ...
+# Subtest: el calendario transmite las pruebas de conciliación antes de un reintento expreso
+ok 8 - el calendario transmite las pruebas de conciliación antes de un reintento expreso
+  ---
+  duration_ms: 1.485936
+  type: 'test'
+  ...
+# Subtest: una ejecución incierta requiere fin acreditado y consume la toma de recuperación una sola vez
+ok 9 - una ejecución incierta requiere fin acreditado y consume la toma de recuperación una sola vez
+  ---
+  duration_ms: 1.69153
+  type: 'test'
+  ...
+# Subtest: los perfiles concilian la ráfaga y observan las sesiones separadas
+ok 10 - los perfiles concilian la ráfaga y observan las sesiones separadas
+  ---
+  duration_ms: 2057.884983
+  type: 'test'
+  ...
+# Subtest: la comparación cuenta cada oferta una vez y conserva cada intercambio
+ok 11 - la comparación cuenta cada oferta una vez y conserva cada intercambio
+  ---
+  duration_ms: 1.643502
+  type: 'test'
+  ...
+# Subtest: percentiles y variaciones distinguen empates, ausencia y cero real
+ok 12 - percentiles y variaciones distinguen empates, ausencia y cero real
+  ---
+  duration_ms: 0.748852
+  type: 'test'
+  ...
+# Subtest: una respuesta ambigua o de espera nunca dispara un POST automático
+ok 13 - una respuesta ambigua o de espera nunca dispara un POST automático
+  ---
+  duration_ms: 1.332468
+  type: 'test'
+  ...
+# Subtest: la comparación atribuye llamadas y acuses una vez y mantiene etapas ausentes de M01
+ok 14 - la comparación atribuye llamadas y acuses una vez y mantiene etapas ausentes de M01
+  ---
+  duration_ms: 0.620866
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2363.665803

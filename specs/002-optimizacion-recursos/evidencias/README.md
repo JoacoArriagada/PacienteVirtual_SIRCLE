@@ -38,3 +38,5 @@ Los datos brutos quedan en el depósito privado identificado en el inventario. C
 T010 · [Visibilidad docente con dobles](I1/20261217T134500Z-I1-T010/informe.md).
 
 T011 · [Captura de recursos con entradas simuladas](I1/20261217T140000Z-I1-T011/informe.md).
+
+T012–T013 · [Ejecutor focal y conciliación con dobles](I1/20261217T134809Z-I1-T012-T013/informe.md).

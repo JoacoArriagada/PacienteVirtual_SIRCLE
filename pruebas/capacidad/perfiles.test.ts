@@ -264,3 +264,16 @@ test("una respuesta ambigua o de espera nunca dispara un POST automático", asyn
     assert.equal(resultado.envios.length, 2);
   }
 });
+
+test("la comparación atribuye llamadas y acuses una vez y mantiene etapas ausentes de M01", async () => {
+  const { resumirEventosComparativos } = await import("./perfiles.ts");
+  const cobertura = { admision: false, cola: false, llamada: true, acuse: true };
+  const llamada = { operacion: "a", etapa: "llamada", ejecucion: "ex1" } as const;
+  const acuse = { operacion: "a", etapa: "acuse" } as const;
+  assert.deepEqual(resumirEventosComparativos(["a", "b"], [llamada, llamada, acuse, acuse], cobertura),
+    { ofrecidas: 2, admitidas: null, rechazadas: null, picoPendientes: null, llamadas: 1, llamadasSinIdentidad: 0, acuses: 1 });
+  assert.throws(() => resumirEventosComparativos(["a", "b"],
+    [llamada, { ...llamada, operacion: "b" }], cobertura), /dos operaciones/);
+  assert.throws(() => resumirEventosComparativos(["a"], [{ ...llamada, operacion: "otra" }], cobertura), /propia/);
+  assert.equal(resumirEventosComparativos(["a"], [{ ...llamada, ejecucion: undefined }], cobertura).llamadas, null);
+});

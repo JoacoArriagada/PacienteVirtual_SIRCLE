@@ -563,6 +563,12 @@ export function resumirEntrevistas(
     minimo: (e.acuse ?? corte) - e.llegada, censurado: e.acuse === null,
   })));
   const fisicas = intercambios.filter(e => e.metodo === "POST");
+  for (const intercambio of intercambios) {
+    if (!ids.has(intercambio.operacion) || (intercambio.duracion !== null &&
+      (!Number.isFinite(intercambio.duracion) || intercambio.duracion < 0))) {
+      throw new Error("Intercambio sin operación propia o duración inválida");
+    }
+  }
   const respuestas = fisicas.filter(e => e.estado !== null);
   const tiempos = respuestas.flatMap(e => e.duracion === null ? [] : [e.duracion]);
   return { total, confirmadas: tiemposConfirmados,
@@ -596,6 +602,7 @@ type OfertaComparativa = {
   revision: number;
   texto: string;
   hasta: number;
+  autorizaReintento?: boolean;
 };
 type PeticionComparativa = {
   metodo: "GET" | "POST";
@@ -605,19 +612,38 @@ type PeticionComparativa = {
 };
 type ResultadoHttp = { estado: number | null; esperaMs?: number; cuerpo: unknown };
 type AcuseComparativo = { intento_id: string; operacion_id: string; turno_id: string; revision: number; pregunta: string };
+export type PruebaConciliacion =
+  | { intento: string; fin: true; efecto: false; clase: "sin_envio" }
+  | { intento: string; fin: true; efecto: false; clase: "incierta"; recuperarToma: string };
 
 function registroComparativo(valor: unknown): Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor) ? valor as Record<string, unknown> : {};
+}
+
+export async function consultarOperacionPropia(
+  intento: string, operacion: string, solicitar: (peticion: PeticionComparativa) => Promise<ResultadoHttp>,
+) {
+  if (!intento || !operacion) throw new Error("Falta el ID opaco de una operación propia");
+  const ruta = "/api/intentos/" + encodeURIComponent(intento) + "/operacion?" + new URLSearchParams({ operacion_id: operacion });
+  const respuesta = await solicitar({ metodo: "GET", ruta, cabeceras: {} });
+  const cuerpo = registroComparativo(respuesta.cuerpo);
+  const acuse = registroComparativo(cuerpo.acuse ?? cuerpo);
+  if ((acuse.intento_id !== undefined && acuse.intento_id !== intento) ||
+      (acuse.operacion_id !== undefined && acuse.operacion_id !== operacion)) return { estado: 409, cuerpo: null };
+  return respuesta;
 }
 
 export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, control: {
   ahora(): number;
   esperar(ms: number): Promise<void>;
   solicitar(peticion: PeticionComparativa): Promise<ResultadoHttp>;
+  recuperacionVerificada?(motivo: string): Promise<boolean>;
+  pruebaConciliacion?(respuesta: ResultadoHttp): PruebaConciliacion | null;
 }) {
   const desde = control.ahora();
   const envios: { metodo: "GET" | "POST"; estado: number | null; enviado: number; recibido: number }[] = [];
   let idServidor: string | null = null;
+  let reintentoConsumido = false;
   const pedir = async (peticion: PeticionComparativa): Promise<ResultadoHttp> => {
     const enviado = control.ahora();
     let respuesta: ResultadoHttp;
@@ -643,13 +669,19 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
   const salida = (acuse: AcuseComparativo | null, estado: number | null) => ({ desde, envios, acuse, estado });
   if (desde >= oferta.hasta) return salida(null, null);
   const consulta = "/api/intentos/" + encodeURIComponent(oferta.intento) + "/operacion";
-  let respuesta = await pedir({ metodo: "POST", ruta: oferta.ruta,
-    cabeceras: { "Idempotency-Key": oferta.clave, "X-Revision-Esperada": String(oferta.revision) },
-    cuerpo: { texto: oferta.texto } });
+  const post = (recuperarToma?: string): PeticionComparativa => {
+    const cabeceras: Record<string, string> = {
+      "Idempotency-Key": oferta.clave, "X-Revision-Esperada": String(oferta.revision),
+    };
+    if (recuperarToma) cabeceras["X-Recuperar-Toma"] = recuperarToma;
+    return { metodo: "POST", ruta: oferta.ruta, cabeceras, cuerpo: { texto: oferta.texto } };
+  };
+  let respuesta = await pedir(post());
   const final = verificar(respuesta);
   if (final !== null) return salida(final, respuesta.estado);
 
   while ([null, 202, 409, 429, 503].includes(respuesta.estado) && control.ahora() < oferta.hasta) {
+    const estadoAnterior = respuesta.estado;
     const cuerpo = registroComparativo(respuesta.cuerpo);
     if (respuesta.estado === 202 && typeof cuerpo.operacion_id === "string" && cuerpo.operacion_id.length > 0) {
       if ((cuerpo.intento_id !== undefined && cuerpo.intento_id !== oferta.intento) ||
@@ -666,6 +698,81 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
       : { metodo: "GET", ruta: consulta + "?" + new URLSearchParams({ operacion_id: idServidor }), cabeceras: {} });
     const acuse = verificar(respuesta);
     if (acuse !== null) return salida(acuse, respuesta.estado);
+    if (oferta.autorizaReintento && !reintentoConsumido && respuesta.estado === 200) {
+      const prueba = control.pruebaConciliacion?.(respuesta);
+      const motivo = typeof cuerpo.motivo === "string" ? cuerpo.motivo : "";
+      const rechazoOperativo = (estadoAnterior === 429 || estadoAnterior === 503) && cuerpo.reintentable === true;
+      const servicioVerificado = !rechazoOperativo
+        ? estadoAnterior !== 429 && estadoAnterior !== 503
+        : motivo.length > 0 && await control.recuperacionVerificada?.(motivo) === true;
+      const puedeRepetir = servicioVerificado && (prueba?.clase === "sin_envio" && rechazoOperativo ||
+        prueba?.clase === "incierta" && prueba.recuperarToma.length > 0);
+      if (prueba?.intento === oferta.intento && prueba.fin === true && prueba.efecto === false &&
+        puedeRepetir && control.ahora() < oferta.hasta) {
+        reintentoConsumido = true;
+        respuesta = await pedir(post(prueba.clase === "incierta" ? prueba.recuperarToma : undefined));
+        const recuperado = verificar(respuesta);
+        if (recuperado !== null) return salida(recuperado, respuesta.estado);
+      }
+    }
   }
   return salida(null, respuesta.estado);
+}
+
+export type EventoComparativo = {
+  operacion: string;
+  etapa: "admision" | "cola" | "llamada" | "acuse";
+  estado?: "admitida" | "rechazada";
+  pendientes?: number;
+  ejecucion?: string;
+};
+
+export function resumirEventosComparativos(
+  operaciones: readonly string[],
+  eventos: readonly EventoComparativo[],
+  cobertura: { admision: boolean; cola: boolean; llamada: boolean; acuse: boolean },
+) {
+  const propias = new Set(operaciones);
+  if (propias.size !== operaciones.length) throw new Error("Oferta lógica duplicada");
+  const admitidas = new Set<string>();
+  const rechazadas = new Set<string>();
+  const acuses = new Set<string>();
+  const ejecuciones = new Map<string, string>();
+  let picoPendientes = 0;
+  let llamadasSinIdentidad = 0;
+  for (const evento of eventos) {
+    if (!propias.has(evento.operacion)) throw new Error("Evento sin oferta propia");
+    switch (evento.etapa) {
+      case "admision":
+        if (evento.estado === "admitida") admitidas.add(evento.operacion);
+        if (evento.estado === "rechazada") rechazadas.add(evento.operacion);
+        break;
+      case "cola":
+        if (typeof evento.pendientes !== "number" || !Number.isSafeInteger(evento.pendientes) || evento.pendientes < 0) {
+          throw new Error("Ocupación de cola no válida");
+        }
+        picoPendientes = Math.max(picoPendientes, evento.pendientes);
+        break;
+      case "llamada":
+        if (!evento.ejecucion) llamadasSinIdentidad++;
+        else {
+          const anterior = ejecuciones.get(evento.ejecucion);
+          if (anterior !== undefined && anterior !== evento.operacion) throw new Error("Ejecución atribuida a dos operaciones");
+          ejecuciones.set(evento.ejecucion, evento.operacion);
+        }
+        break;
+      case "acuse":
+        acuses.add(evento.operacion);
+        break;
+    }
+  }
+  return {
+    ofrecidas: operaciones.length,
+    admitidas: cobertura.admision ? admitidas.size : null,
+    rechazadas: cobertura.admision ? rechazadas.size : null,
+    picoPendientes: cobertura.cola ? picoPendientes : null,
+    llamadas: cobertura.llamada && llamadasSinIdentidad === 0 ? ejecuciones.size : null,
+    llamadasSinIdentidad,
+    acuses: cobertura.acuse ? acuses.size : null,
+  };
 }
