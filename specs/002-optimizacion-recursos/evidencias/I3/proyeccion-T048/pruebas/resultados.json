@@ -1,0 +1,17 @@
+{
+  "id": "T048",
+  "modalidad": "constructor con concesión de prueba",
+  "positivos": {
+    "dialogos": 12,
+    "referencias_proyectadas": 36,
+    "referencias_persistidas": 36
+  },
+  "negativos": [
+    "sin concesión",
+    "revisión obsoleta",
+    "selector ajeno",
+    "fase posterior",
+    "duplicación de selector"
+  ],
+  "motor": false
+}

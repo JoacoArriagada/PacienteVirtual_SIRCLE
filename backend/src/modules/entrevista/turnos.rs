@@ -357,11 +357,12 @@ pub(crate) struct Salida<'a> {
     pub hablante: &'a str,
     pub texto: &'a str,
     pub tipo: &'a str,
+    pub hecho: Option<&'a hechos::Hecho>,
 }
 
 impl<'a> Salida<'a> {
     pub fn hecho(agente: Agente, hecho: &'a hechos::Hecho) -> Self {
-        Self { agente, hablante: &hecho.hablante, texto: &hecho.respuesta, tipo: "hecho" }
+        Self { agente, hablante: &hecho.hablante, texto: &hecho.respuesta, tipo: "hecho", hecho: Some(hecho) }
     }
 }
 
@@ -386,6 +387,18 @@ pub(crate) fn guardar(
             revision, actual.fase], desde_fila,
     )?;
     trazas::guardar_turno(db, &turno.turno_id, &turno.operacion_id, detalle)?;
+    if let Some(hecho) = salida.hecho {
+        let referencias = db.execute(
+            "INSERT INTO referencias_turno (intento_id,orden,posicion,version_clinica_id,fase_hecho,hablante_hecho,hecho_id)
+             SELECT i.id,?1,0,h.version_clinica_id,h.fase,h.hablante,h.id
+             FROM intentos i JOIN hechos h ON h.version_clinica_id=i.version_caso_id AND h.fase=i.fase
+             WHERE i.id=?2 AND h.hablante=?3 AND h.id=?4 AND h.revision_fuente_id=?5",
+            params![turno.orden, turno.intento_id, hecho.hablante, hecho.id, hecho.revision_fuente_id],
+        )?;
+        if referencias != 1 {
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La procedencia del hecho cambió antes de confirmar."));
+        }
+    }
     Ok(turno)
 }
 

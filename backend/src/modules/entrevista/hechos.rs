@@ -81,16 +81,19 @@ const ALCANCE_HECHOS: &str = "FROM intentos i JOIN versiones_clinicas v ON v.id=
          JOIN hechos h ON h.version_clinica_id=i.version_caso_id AND h.escenario_id=i.escenario_id AND h.fase=i.fase
          JOIN fuentes f ON f.id=h.fuente_id AND f.rol='sp_actor'
          WHERE i.id=?1 AND i.estudiante_id=?2 AND i.escenario_id=?3 AND v.version=?4
-           AND i.fase=?5 AND h.hablante=?6 AND i.estado='atencion' AND i.pre <> 'pendiente'
-         ORDER BY h.id";
+           AND i.fase=?5 AND h.hablante=?6 AND i.estado='atencion' AND i.pre <> 'pendiente'";
 
 fn consultar<T>(
     db: &Connection, intento: &Intento, hablante: &str, columnas: &'static str,
+    ids: Option<&[String]>,
     leer: impl FnMut(&rusqlite::Row<'_>) -> rusqlite::Result<T>,
 ) -> Result<Vec<T>, ErrorApi> {
-    let mut consulta = db.prepare(&format!("SELECT {columnas} {ALCANCE_HECHOS}"))?;
-    let filas = consulta.query_map(params![intento.intento_id, intento.estudiante_id, intento.caso,
-        intento.version_caso, intento.fase, hablante], leer)?;
+    let filtro_ids = ids.map(serde_json::to_string).transpose().map_err(ErrorApi::interno)?;
+    let filtro = if filtro_ids.is_some() { "AND h.id IN (SELECT value FROM json_each(?7))" } else { "" };
+    let mut consulta = db.prepare(&format!("SELECT {columnas} {ALCANCE_HECHOS} {filtro} ORDER BY h.id"))?;
+    let argumentos = [&intento.intento_id as &str, &intento.estudiante_id, &intento.caso,
+        &intento.version_caso, &intento.fase, hablante];
+    let filas = consulta.query_map(rusqlite::params_from_iter(argumentos.into_iter().chain(filtro_ids.as_deref())), leer)?;
     Ok(filas.collect::<rusqlite::Result<_>>()?)
 }
 
@@ -98,13 +101,19 @@ pub(crate) fn ids_lr(db: &Connection, intento: &Intento) -> Result<Vec<String>, 
     if intento.caso != perfil::ESCENARIO {
         return Ok(Vec::new());
     }
-    consultar(db, intento, perfil::HABLANTE, "h.id", |fila| fila.get(0))
+    consultar(db, intento, perfil::HABLANTE, "h.id", None, |fila| fila.get(0))
 }
 
 pub fn candidatos(db: &Connection, intento: &Intento, hablante: &str) -> Result<Vec<Hecho>, ErrorApi> {
+    candidatos_para(db, intento, hablante, None)
+}
+
+pub(crate) fn candidatos_para(
+    db: &Connection, intento: &Intento, hablante: &str, ids: Option<&[String]>,
+) -> Result<Vec<Hecho>, ErrorApi> {
     consultar(db, intento, hablante,
         "h.id, h.escenario_id, v.version, h.fase, h.hablante, h.condicion, h.respuesta,
-         f.ruta, h.revision_fuente_id, h.linea, h.pasaje", |fila| {
+         f.ruta, h.revision_fuente_id, h.linea, h.pasaje", ids, |fila| {
         Ok(Hecho {
             id: fila.get(0)?, escenario: fila.get(1)?, version: fila.get(2)?, fase: fila.get(3)?,
             hablante: fila.get(4)?, condicion: fila.get(5)?, respuesta: fila.get(6)?, fuente: fila.get(7)?,

@@ -32,6 +32,141 @@ pub struct ContextoEntrevista {
     pub candidatos: Vec<Hecho>,
 }
 
+pub struct ConcesionContexto {
+    intento_id: String,
+    estudiante_id: String,
+    revision: i64,
+}
+
+pub enum Referente<'a> {
+    Turno(&'a str),
+    Hecho(&'a str),
+    Intencion(&'a str),
+    ExtremosDe(&'a str),
+    Alusion,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct ReferenciaContextual {
+    pub orden: i64,
+    pub hecho: Option<String>,
+    pub polaridad: Option<String>,
+    pub instante_clinico: Option<String>,
+}
+
+#[derive(Debug)]
+pub struct ProyeccionEntrevista {
+    pub contexto: ContextoEntrevista,
+    pub referencias: Vec<ReferenciaContextual>,
+    revision_base: i64,
+}
+
+impl ProyeccionEntrevista {
+    pub fn guardar_antecedentes(
+        &self, tx: &rusqlite::Transaction<'_>, turno: &crate::modules::entrevista::turnos::Turno,
+    ) -> Result<(), ErrorApi> {
+        if turno.intento_id != self.contexto.intento_id || turno.hablante != self.contexto.hablante
+            || turno.agente != self.contexto.agente.id()
+            || turno.revision.checked_sub(1) != Some(self.revision_base)
+        {
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La proyección no corresponde al turno confirmado."));
+        }
+        let mut insertar = tx.prepare(
+            "INSERT INTO referencias_turno (intento_id,orden,posicion,orden_antecedente,polaridad,instante_clinico)
+             SELECT actual.intento_id,actual.orden,?1,previo.orden,?2,?3
+             FROM turnos actual JOIN turnos previo ON previo.intento_id=actual.intento_id
+               AND previo.orden=?4 AND previo.orden<actual.orden
+               AND previo.fase=actual.fase AND previo.hablante=actual.hablante AND previo.agente=actual.agente
+             WHERE actual.id=?5 AND actual.intento_id=?6 AND actual.revision=?7",
+        )?;
+        // La posición cero se reserva para el hecho nuevo del turno, si existe.
+        for (indice, referencia) in self.referencias.iter().enumerate() {
+            let filas = insertar.execute(params![indice+1, referencia.polaridad, referencia.instante_clinico,
+                referencia.orden, turno.turno_id, turno.intento_id, turno.revision])?;
+            if filas != 1 {
+                return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La referencia perdió vigencia al confirmar."));
+            }
+        }
+        Ok(())
+    }
+}
+
+pub fn proyectar(
+    db: &mut Connection, esperado: &Intento, agente: Agente, hablante: &str,
+    concesion: Option<&ConcesionContexto>, referentes: &[Referente<'_>], hechos_posibles: &[String],
+) -> Result<ProyeccionEntrevista, ErrorApi> {
+    if !concesion.is_some_and(|c| c.intento_id == esperado.intento_id
+        && c.estudiante_id == esperado.estudiante_id && c.revision == esperado.revision)
+    {
+        return Err(ErrorApi::nuevo(StatusCode::FORBIDDEN, "La proyección requiere una concesión vigente."));
+    }
+    let tx = db.transaction()?;
+    let actual = crate::modules::entrevista::turnos::contexto_vigente(&tx, esperado)?;
+    autorizacion::entrevista_nueva(&actual)?;
+    if !voz_autorizada(agente, &actual.caso, hablante) {
+        return Err(ErrorApi::nuevo(StatusCode::FORBIDDEN, "El agente o el hablante no está autorizado para el caso."));
+    }
+    if referentes.len() > 8 || hechos_posibles.len() > 32 {
+        return Err(ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY, "La pregunta requiere acotar sus referencias."));
+    }
+    let mut elegidos = Vec::new();
+    for referente in referentes {
+        if let Referente::ExtremosDe(id) = referente {
+            elegir(&tx, &actual, agente, hablante, "r.hecho_id=?5", Some(id), true, 1, &mut elegidos)?;
+        }
+        let (filtro, valor, maximo) = match referente {
+            Referente::Turno(id) => ("t.id=?5", Some(*id), 1),
+            Referente::Hecho(id) => ("r.hecho_id=?5", Some(*id), 2),
+            Referente::Intencion(id) => ("r.intencion_id=?5", Some(*id), 2),
+            Referente::ExtremosDe(id) => ("r.hecho_id=?5", Some(*id), 1),
+            Referente::Alusion => ("?5 IS NULL", None, 2),
+        };
+        elegir(&tx, &actual, agente, hablante, filtro, valor, false, maximo, &mut elegidos)?;
+    }
+    elegidos.sort_by_key(|(referencia, _)| referencia.orden);
+    let mut ids = hechos_posibles.to_vec();
+    for (referencia, _) in &elegidos {
+        if let Some(id) = &referencia.hecho {
+            ids.push(id.clone());
+        }
+    }
+    ids.sort_unstable();
+    ids.dedup();
+    let candidatos = hechos::candidatos_para(&tx, &actual, hablante, Some(&ids))?;
+    let (referencias, mut memoria): (_, Vec<_>) = elegidos.into_iter().unzip();
+    memoria.dedup_by(|posterior, anterior| posterior.turno_id == anterior.turno_id);
+    tx.commit()?;
+    Ok(ProyeccionEntrevista {
+        contexto: formar(&actual, agente, hablante, memoria, candidatos), referencias, revision_base:actual.revision,
+    })
+}
+
+fn elegir(
+    db: &Connection, intento: &Intento, agente: Agente, voz: &str, filtro: &'static str,
+    valor: Option<&str>, ascendente: bool, maximo: u8,
+    elegidos: &mut Vec<(ReferenciaContextual, Intercambio)>,
+) -> Result<(), ErrorApi> {
+    let orden = if ascendente { "ASC" } else { "DESC" };
+    let mut consulta = db.prepare(&format!(
+        "SELECT t.orden,r.hecho_id,r.polaridad,r.instante_clinico,t.id,t.pregunta,t.respuesta
+         FROM turnos t JOIN referencias_turno r ON r.intento_id=t.intento_id AND r.orden=t.orden
+         WHERE t.intento_id=?1 AND t.agente=?2 AND t.fase=?3 AND t.hablante=?4 AND {filtro}
+         ORDER BY t.orden {orden}, r.posicion LIMIT ?6",
+    ))?;
+    let filas = consulta.query_map(params![intento.intento_id, agente.id(), intento.fase, voz, valor, maximo], |r| {
+        Ok((ReferenciaContextual {
+            orden: r.get(0)?, hecho: r.get(1)?, polaridad: r.get(2)?, instante_clinico: r.get(3)?,
+        }, Intercambio { turno_id: r.get(4)?, hablante: voz.into(), pregunta: r.get(5)?, respuesta: r.get(6)? }))
+    })?;
+    for fila in filas {
+        let encontrado = fila?;
+        if !elegidos.iter().any(|(previa, _)| *previa == encontrado.0) {
+            elegidos.push(encontrado);
+        }
+    }
+    Ok(())
+}
+
 pub fn voz_autorizada(agente: Agente, caso: &str, hablante: &str) -> bool {
     matches!((agente, caso, hablante),
         (perfil::AGENTE, perfil::ESCENARIO, perfil::HABLANTE)
@@ -60,9 +195,134 @@ pub fn entrevista(db: &Connection, intento: &Intento, agente: Agente, hablante: 
     }))?;
     let mut memoria: Vec<_> = filas.collect::<rusqlite::Result<_>>()?;
     memoria.reverse();
-    Ok(ContextoEntrevista {
+    Ok(formar(intento, agente, hablante, memoria, candidatos))
+}
+
+fn formar(
+    intento: &Intento, agente: Agente, hablante: &str, memoria: Vec<Intercambio>, candidatos: Vec<Hecho>,
+) -> ContextoEntrevista {
+    ContextoEntrevista {
         estudiante_id: intento.estudiante_id.clone(), intento_id: intento.intento_id.clone(),
         agente, caso: intento.caso.clone(), version: intento.version_caso.clone(), fase: intento.fase.clone(),
         hablante: hablante.into(), memoria, candidatos,
-    })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+
+    use super::*;
+    use crate::{modules::escenarios::importacion, sqlite};
+
+    #[test]
+    fn proyecta_referencias_lejanas_tras_concesion_y_alcance_vigentes() {
+        let temporal = tempfile::tempdir().unwrap();
+        let ruta = temporal.path().join("contexto.sqlite");
+        importacion::preparar(&ruta, &Path::new(env!("CARGO_MANIFEST_DIR")).join("../datos")).unwrap();
+        let mut db = sqlite::abrir_existente(&ruta).unwrap();
+        for (actividad, agente, voces) in [
+            ("lr-ensayo", Agente::Lr, &[("LR", "lr-inicio")][..]),
+            (nannu::ACTIVIDAD, Agente::Nannu, &[(nannu::PACIENTE, "p02-dolor"),
+                (nannu::ACOMPANANTE, "p02-tos-productiva")][..]),
+            (dan::ACTIVIDAD, Agente::DanSparks, &[(dan::HABLANTE, "p03-inicio")][..]),
+        ] {
+            db.execute("UPDATE actividades SET habilitada=1 WHERE id=?1", [actividad]).unwrap();
+            for (voz, hecho) in voces {
+                for longitud in [30, 50, 100] {
+                    db.execute("DELETE FROM referencias_turno", []).unwrap();
+                    db.execute("DELETE FROM trazas_turno", []).unwrap();
+                    db.execute("DELETE FROM turnos", []).unwrap();
+                    db.execute("DELETE FROM intentos", []).unwrap();
+                    db.execute(
+                        "INSERT OR IGNORE INTO asignaciones VALUES (?1,'estudiante-lr','docente-demo')",
+                        [actividad],
+                    ).unwrap();
+                    db.execute(
+                        "INSERT OR IGNORE INTO asignaciones VALUES (?1,'estudiante-sin-asignacion','docente-demo')",
+                        [actividad],
+                    ).unwrap();
+                    db.execute(
+                        "INSERT INTO intentos (id,actividad_id,estudiante_id,escenario_id,version_caso_id,
+                         version_rubrica,version_instrumento,pre,estado,fase,revision)
+                         SELECT ?1,actividad_id,?2,escenario_id,version_caso_id,version_rubrica,
+                                version_instrumento,'omitido','atencion','inicial',1
+                         FROM configuraciones_ensayo WHERE actividad_id=?3",
+                        params!["propio", "estudiante-lr", actividad],
+                    ).unwrap();
+                    db.execute(
+                        "INSERT INTO intentos (id,actividad_id,estudiante_id,escenario_id,version_caso_id,
+                         version_rubrica,version_instrumento,pre,estado,fase,revision)
+                         SELECT 'ajeno',actividad_id,'estudiante-sin-asignacion',escenario_id,version_caso_id,
+                                version_rubrica,version_instrumento,'omitido','atencion','inicial',1
+                         FROM configuraciones_ensayo WHERE actividad_id=?1",
+                        [actividad],
+                    ).unwrap();
+                    let insertar = |intento: &str, id: &str, orden, fase, voz| {
+                        db.execute(
+                            "INSERT INTO turnos (id,intento_id,orden,agente,hablante,pregunta,respuesta,
+                             tipo_respuesta,operacion_id,revision,fase)
+                             VALUES (?1,?2,?3,?4,?5,'Pregunta de prueba','Relato de prueba','hecho',?1,1,?6)",
+                            params![id,intento,orden,agente.id(),voz,fase],
+                        ).unwrap();
+                    };
+                    for orden in 1..=longitud {
+                        insertar("propio", &format!("L{orden}"), orden, "inicial", voz);
+                    }
+                    insertar("ajeno", "otra-persona", 1, "inicial", voz);
+                    insertar("propio", "otra-fase", longitud+1, "posterior", voz);
+                    let referencias = [(2, "afirmada", "inicio"), (7, "negada", "intermedio"),
+                        (longitud/2, "afirmada", "actual")];
+                    for (orden, polaridad, instante) in referencias {
+                        db.execute(
+                            "INSERT INTO referencias_turno (intento_id,orden,posicion,polaridad,instante_clinico,
+                                version_clinica_id,fase_hecho,hablante_hecho,hecho_id)
+                             SELECT id,?1,0,?2,?3,version_caso_id,fase,?4,?5 FROM intentos WHERE id='propio'",
+                            params![orden,polaridad,instante,voz,hecho],
+                        ).unwrap();
+                    }
+                    let vigente = crate::modules::intentos::intento::recuperar(&db, "propio", "estudiante-lr").unwrap();
+                    let concesion = ConcesionContexto {
+                        intento_id:"propio".into(), estudiante_id:"estudiante-lr".into(), revision:1,
+                    };
+                    let selectores = [Referente::ExtremosDe(hecho), Referente::Turno("L7"),
+                        Referente::Turno("otra-persona"), Referente::Turno("otra-fase"), Referente::Turno("L2")];
+                    assert_eq!(proyectar(&mut db, &vigente, agente, voz, None, &selectores, &[])
+                        .unwrap_err().estado, StatusCode::FORBIDDEN);
+                    let resultado = proyectar(&mut db, &vigente, agente, voz, Some(&concesion), &selectores, &[]).unwrap();
+                    assert_eq!(resultado.contexto.candidatos.len(), 1);
+                    assert_eq!(resultado.contexto.candidatos[0].id, *hecho);
+                    assert_eq!(resultado.referencias.iter().map(|refe| refe.orden).collect::<Vec<_>>(),
+                        [2, 7, longitud/2]);
+                    assert_eq!(resultado.referencias[1].polaridad.as_deref(), Some("negada"));
+                    assert_eq!(resultado.referencias[2].instante_clinico.as_deref(), Some("actual"));
+                    assert!(resultado.contexto.memoria.iter().all(|turno| turno.hablante == *voz));
+                    let tx = db.transaction().unwrap();
+                    let turno = crate::modules::entrevista::turnos::guardar(
+                        &tx, &vigente, crate::modules::entrevista::turnos::Salida {
+                            agente, hablante:voz, texto:"Respuesta de prueba", tipo:"aclaracion", hecho:None,
+                        }, "Pregunta de prueba", "operacion-propia", &serde_json::json!({"origen":"ensayo"}),
+                    ).unwrap();
+                    resultado.guardar_antecedentes(&tx, &turno).unwrap();
+                    let citas = tx.prepare("SELECT orden_antecedente FROM referencias_turno
+                        WHERE intento_id='propio' AND orden=?1 ORDER BY posicion").unwrap()
+                        .query_map([turno.orden], |r| r.get::<_,i64>(0)).unwrap()
+                        .collect::<rusqlite::Result<Vec<_>>>().unwrap();
+                    assert_eq!(citas, [2, 7, longitud/2]);
+                    tx.commit().unwrap();
+                    assert_eq!(proyectar(&mut db, &vigente, agente, voz, Some(&concesion), &selectores, &[])
+                        .unwrap_err().estado, StatusCode::CONFLICT);
+                    let tx = db.transaction().unwrap();
+                    let error = crate::modules::entrevista::turnos::guardar(
+                        &tx, &vigente, crate::modules::entrevista::turnos::Salida {
+                            agente, hablante:voz, texto:"Respuesta de prueba", tipo:"aclaracion", hecho:None,
+                        }, "Pregunta de prueba", "operacion-obsoleta", &serde_json::json!({"origen":"ensayo"}),
+                    ).err().unwrap();
+                    assert_eq!(error.estado, StatusCode::CONFLICT);
+                    assert_eq!(tx.query_row("SELECT count(*) FROM turnos WHERE operacion_id='operacion-obsoleta'",
+                        [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+                }
+            }
+        }
+    }
 }

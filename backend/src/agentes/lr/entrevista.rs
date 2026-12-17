@@ -48,7 +48,7 @@ fn confirmar_respuesta(
         if alusion && !hay_turno_del_actor(db, &actual)? {
             detalle["motivo"] = json!("referente_ambiguo");
             return turnos::guardar(db, &actual, Salida {
-                agente: perfil::AGENTE, hablante: perfil::HABLANTE, texto: "¿A qué te refieres con eso?", tipo: "aclaracion",
+                agente: perfil::AGENTE, hablante: perfil::HABLANTE, texto: "¿A qué te refieres con eso?", tipo: "aclaracion", hecho: None,
             }, texto, operacion, &detalle);
         }
         if alusion || vigentes.iter().any(|hecho| pertinente(&hecho.id, texto)) {
@@ -62,7 +62,7 @@ fn confirmar_respuesta(
         };
         detalle["motivo"] = json!("dato_no_registrado");
         return turnos::guardar(db, &actual, Salida {
-            agente: perfil::AGENTE, hablante: "Sistema", texto: aviso, tipo: "dato_ausente",
+            agente: perfil::AGENTE, hablante: "Sistema", texto: aviso, tipo: "dato_ausente", hecho: None,
         }, texto, operacion, &detalle);
     }
     let elegido = candidatos.iter().find(|hecho| hecho.id == invocacion.seleccion.hecho_id)
