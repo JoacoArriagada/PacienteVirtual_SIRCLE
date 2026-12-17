@@ -104,3 +104,35 @@ async fn correlaciona_el_mensaje_y_descarta_cruces_sin_cambiar_el_historial() {
         "cabecera_en_traza_docente": traza.cuerpo["mensaje"], "descartes": Value::Array(descartes),
         "turnos_antes": antes.cuerpo["turnos"].as_array().unwrap().len(), "total_descartes": total }));
 }
+
+#[tokio::test]
+async fn el_encuadre_ipc_limita_el_sobre_completo_incluido_lf() {
+    use sircle::agentes::supervisor::{escribir, leer};
+    use tokio::io::BufReader;
+
+    const LIMITE: usize = 1_048_576;
+    for tipo in ["entrevistar", "evaluar", "entrevista", "evaluacion"] {
+        for longitud in [LIMITE - 1, LIMITE, LIMITE + 1] {
+            let vacio = json!({"tipo":tipo,"datos":{"carga":""}});
+            let base = serde_json::to_vec(&vacio).unwrap().len() + 1;
+            let sobre = json!({"tipo":tipo,"datos":{"carga":"a".repeat(longitud - base)}});
+            let mut bytes = serde_json::to_vec(&sobre).unwrap();
+            bytes.push(b'\n');
+            assert_eq!(bytes.len(), longitud);
+            let mut emitidos = Vec::new();
+            let escrito = escribir(&mut emitidos, &sobre).await;
+            let recibido: anyhow::Result<Value> = leer(&mut BufReader::new(bytes.as_slice())).await;
+            if longitud <= LIMITE {
+                escrito.unwrap();
+                assert_eq!(emitidos, bytes);
+                assert_eq!(recibido.unwrap(), sobre);
+                let truncado = &bytes[..bytes.len() - 1];
+                assert!(leer::<_, Value>(&mut BufReader::new(truncado)).await.is_err());
+            } else {
+                assert!(escrito.is_err());
+                assert!(emitidos.is_empty());
+                assert!(recibido.is_err());
+            }
+        }
+    }
+}

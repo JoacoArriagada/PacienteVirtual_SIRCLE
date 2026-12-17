@@ -60,3 +60,5 @@ T034–T036 · [Revisión de valoración, razonamiento y encuestas](I2/20261217T
 T037 · [Recorrido clínico de LR con doble](I2/20261217T154228Z-I2-T037/informe.md).
 
 T038–T039 · [Comparación funcional y puerta técnica de I2](I2/20261217T154430Z-I2-T038-T039/informe.md).
+
+T043 · [Frontera IPC en solicitudes y respuestas](I3/encuadre-T043/informe.md).

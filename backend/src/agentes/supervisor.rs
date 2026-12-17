@@ -175,12 +175,30 @@ pub async fn escribir<W: AsyncWrite + Unpin>(salida: &mut W, mensaje: &impl Seri
 }
 
 async fn escribir_con_longitud<W: AsyncWrite + Unpin>(salida: &mut W, mensaje: &impl Serialize) -> Result<usize> {
-    let mut bytes = serde_json::to_vec(mensaje)?;
-    ensure!(bytes.len() < LIMITE_MENSAJE as usize, "El mensaje excede el límite del canal");
+    let mut buffer = SobreIpc(Vec::new());
+    serde_json::to_writer(&mut buffer, mensaje)?;
+    let mut bytes = buffer.0;
     bytes.push(b'\n');
     salida.write_all(&bytes).await?;
     salida.flush().await?;
     Ok(bytes.len())
+}
+
+struct SobreIpc(Vec<u8>);
+
+impl std::io::Write for SobreIpc {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        // Reservar un byte para el delimitador del encuadre.
+        if bytes.len() >= LIMITE_MENSAJE as usize - self.0.len() {
+            return Err(std::io::Error::other("El mensaje excede el límite del canal"));
+        }
+        self.0.extend_from_slice(bytes);
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
 }
 
 pub async fn leer<R: AsyncBufRead + Unpin, T: DeserializeOwned>(entrada: &mut R) -> Result<T> {
