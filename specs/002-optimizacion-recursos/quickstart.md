@@ -20,6 +20,16 @@ docker compose config > "$EVIDENCIA/compose.yaml"
 
 `$EVIDENCIA` es un espacio temporal privado. Antes de medir, asignar un ID de campaña, seleccionar las [filas EV](evidence-plan.md#matriz-de-evidencias) y preparar destinos persistentes para la referencia y el candidato. Congelar el [manifiesto](evidence-plan.md#archivo-y-trazabilidad) según el [protocolo comparativo](contracts/validacion.md) y comprobar [cuotas y guardas](contracts/recursos.md) antes de levantar carga. No usar bases de trabajo, actividades formales ni credenciales personales. Verificar que el nombre de proyecto elegido no contenga datos de otro ensayo.
 
+### Comprobación previa del perfil de laboratorio de 8 GiB
+
+Ejecutar desde el repositorio con el Docker local del equipo de ensayo. Seleccionar un clon limpio en disco persistente y un nombre Compose distinto para cada brazo. Declarar el régimen pausado previsto (`red` o `bateria`), el consumo adicional aún ausente en MiB y el mínimo de disco en MiB para imágenes, pesos, SQLite y respaldo. Usar cero de RAM adicional solo si todos los otros consumos ya están presentes en las lecturas del anfitrión.
+
+```sh
+node pruebas/capacidad/preflight-8g.ts "$CLON" "$PROYECTO" "$ENERGIA" "$RAM_ADICIONAL_MIB" "$DISCO_MINIMO_MIB" > "$EVIDENCIA/preflight.json"
+```
+
+La comprobación resuelve el Compose externo, verifica cuotas declaradas y nombres de volúmenes, consulta las capacidades de Docker y lee dos muestras del anfitrión con un segundo de separación. Si rechaza el perfil, conservar el JSON con la causa y aplazar esa medición. La preparación estática y las pruebas con entradas controladas pertenecen a T004. El estado `previa_apta` permite continuar con la verificación efectiva requerida antes de medir en T005. Constatar cuotas de cgroup, `memory.swap.max=0`, intercambio observado, eventos OOM, digest, CPU, hilos, ventana y caché efectivos del motor. Las pruebas independientes de la sección 2 pueden continuar con un perfil experimental pendiente. Seguir el [contrato de recursos](contracts/recursos.md#protección-del-anfitrión). La comprobación es específica del laboratorio Linux con Docker local y sensores reconocibles. El script no arranca contenedores ni concede permisos al motor.
+
 ## 2. Pruebas independientes y de contrato
 
 ```sh
@@ -44,7 +54,7 @@ Verificar 4, 4 y 6 fuentes por escenario y una sola lectura confirmada por reenv
 
 ## 3. Levantar y comprobar Compose
 
-En un clon limpio de M02 comprobar primero `docker compose up --build` sin otras variables, en primer plano y con los valores predeterminados. Verificar [guardas ordinarias](contracts/recursos.md#control-ordinario-y-observación-experimental) sin iniciar ningún ejecutor de pruebas. Comprobar margen y cuotas antes de la carga, base y motor por separado. Sin sensores obligatorios fiables exigir arranque degradado sin IA y causa visible. Para series identificadas usar en su lugar el siguiente ejemplo con proyecto nuevo.
+En un clon limpio de M02 y con hardware apto, comprobar `docker compose up --build` en primer plano con el presupuesto seleccionado. Los valores predeterminados corresponden a 8 GiB. Verificar [guardas ordinarias](contracts/recursos.md#control-ordinario-y-observación-experimental) sin iniciar ningún ejecutor de pruebas. Comprobar margen y cuotas antes de la carga, base y motor por separado. Sin sensores obligatorios fiables exigir arranque degradado sin IA y causa visible. Para series identificadas usar en su lugar el siguiente ejemplo con proyecto nuevo.
 
 ```sh
 export COMPOSE_PROJECT_NAME=sircle-m02-ensayo
@@ -57,7 +67,7 @@ curl -fsS http://127.0.0.1:8080/api/estado | jq .
 
 En equipo apto esperar inicio completado. `sqlite-init` sale con cero, tres servicios quedan activos, solo frontend publica en loopback, base disponible y motor con el [digest fijado](contracts/ipc.md). Contrastar límites con cgroup, caché y secuencia efectiva en registros. Comprobar carga sin generación y [habilitación por etapas](contracts/clinica.md#habilitación-del-presupuesto) en B. No generar llamadas directas a Ollama para validar entrevistas. Usar la aplicación y comprobar permiso en la traza. Si falla la carga, verificar causa, reintentos acotados y recuperación de la misma práctica.
 
-**Selección propuesta.** Antes de levantar otro ensayo comprobar, por ejemplo, `docker compose --env-file perfiles/12g.env config`. Si pasa la comprobación del anfitrión, usar el mismo argumento en todos sus comandos, incluido `docker compose --env-file perfiles/12g.env up --build -d`. Repetir para 8, 10, 12, 16, 18 y 20 GiB, registrando descartes previos. Volver a 8 GiB para A/B. El Compose de M01 requiere aplicar la misma configuración de laboratorio sin alterar su lógica.
+**Selección propuesta.** Antes de levantar otro ensayo comprobar, por ejemplo, `docker compose --env-file perfiles/12g.env config`. Si pasa la comprobación del anfitrión, usar el mismo argumento en todos sus comandos, incluido `docker compose --env-file perfiles/12g.env up --build -d`. Elegir entre 8, 10, 12, 14, 16, 18, 20 GiB o una cuota superior compatible según [recursos](contracts/recursos.md#presupuestos). Verificar únicamente el presupuesto que se vaya a usar y registrar el motivo si resulta inviable. Reservar 8 GiB para la comparación de aceptación A/B en un equipo apto. El Compose de M01 requiere aplicar la misma configuración de laboratorio sin alterar su lógica.
 
 ## 4. Ensayo funcional directo
 

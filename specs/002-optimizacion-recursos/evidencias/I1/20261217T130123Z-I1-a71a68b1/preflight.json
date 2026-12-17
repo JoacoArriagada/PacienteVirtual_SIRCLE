@@ -1,0 +1,174 @@
+{
+  "campana": "20261217T130123Z-I1-a71a68b1",
+  "revision_previa": "a71a68b134a210d884820527bf141913ce93f99d",
+  "sha256_perfil": "346c6cae6d66e32e74a26df603e6782c83759a43dc998fe9d0d8f19563ff0e73",
+  "sha256_verificador": "9817fa256feb587658dbb689e90f32817b27625b476f0f6a986e83a7f5f9ee68",
+  "entorno": "comprobación previa, rootless local y almacenamiento persistente",
+  "unidad": "bytes",
+  "resultados": {
+    "a0": {
+      "proyecto": "sircle-m02-i1-a0",
+      "perfil": {
+        "totalBytes": 8589934592,
+        "volumenes": [
+          "sircle-m02-i1-a0_sircle-datos",
+          "sircle-m02-i1-a0_sircle-pesos"
+        ]
+      },
+      "opciones": {
+        "energia": "bateria",
+        "extraBytes": 0,
+        "discoMinBytes": 17179869184
+      },
+      "motor": {
+        "memoriaBytes": 16420823040,
+        "cgroup": "2",
+        "cuotas": true,
+        "swap": true,
+        "version": "29.10.2"
+      },
+      "discoBytes": 408034992128,
+      "muestras": [
+        {
+          "momento": "2026-12-17T13:01:23.182Z",
+          "memoriaBytes": 16420823040,
+          "disponibleBytes": 9522003968,
+          "cpuMiligrados": 44000,
+          "psiFull10": 0,
+          "red": false,
+          "bateriaPct": 61
+        },
+        {
+          "momento": "2026-12-17T13:01:24.198Z",
+          "memoriaBytes": 16420823040,
+          "disponibleBytes": 9533407232,
+          "cpuMiligrados": 42000,
+          "psiFull10": 0,
+          "red": false,
+          "bateriaPct": 61
+        }
+      ],
+      "causas": [
+        "margen_de_ram"
+      ],
+      "problemaDocker": null,
+      "problemaDisco": null,
+      "margenMinimoBytes": 2147483648,
+      "preparacion": "rechazada",
+      "instancia_verificada": false,
+      "despacho_autorizado": false
+    },
+    "a": {
+      "proyecto": "sircle-m02-i1-a",
+      "perfil": {
+        "totalBytes": 8589934592,
+        "volumenes": [
+          "sircle-m02-i1-a_sircle-datos",
+          "sircle-m02-i1-a_sircle-pesos"
+        ]
+      },
+      "opciones": {
+        "energia": "bateria",
+        "extraBytes": 0,
+        "discoMinBytes": 17179869184
+      },
+      "motor": {
+        "memoriaBytes": 16420823040,
+        "cgroup": "2",
+        "cuotas": true,
+        "swap": true,
+        "version": "29.10.2"
+      },
+      "discoBytes": 408034992128,
+      "muestras": [
+        {
+          "momento": "2026-12-17T13:01:24.757Z",
+          "memoriaBytes": 16420823040,
+          "disponibleBytes": 9403707392,
+          "cpuMiligrados": 42000,
+          "psiFull10": 0,
+          "red": false,
+          "bateriaPct": 61
+        },
+        {
+          "momento": "2026-12-17T13:01:25.763Z",
+          "memoriaBytes": 16420823040,
+          "disponibleBytes": 9551667200,
+          "cpuMiligrados": 43000,
+          "psiFull10": 0,
+          "red": false,
+          "bateriaPct": 61
+        }
+      ],
+      "causas": [
+        "margen_de_ram"
+      ],
+      "problemaDocker": null,
+      "problemaDisco": null,
+      "margenMinimoBytes": 2147483648,
+      "preparacion": "rechazada",
+      "instancia_verificada": false,
+      "despacho_autorizado": false
+    },
+    "b": {
+      "proyecto": "sircle-m02-i1-b",
+      "perfil": {
+        "totalBytes": 8589934592,
+        "volumenes": [
+          "sircle-m02-i1-b_sircle-datos",
+          "sircle-m02-i1-b_sircle-pesos"
+        ]
+      },
+      "opciones": {
+        "energia": "bateria",
+        "extraBytes": 0,
+        "discoMinBytes": 17179869184
+      },
+      "motor": {
+        "memoriaBytes": 16420823040,
+        "cgroup": "2",
+        "cuotas": true,
+        "swap": true,
+        "version": "29.10.2"
+      },
+      "discoBytes": 408034992128,
+      "muestras": [
+        {
+          "momento": "2026-12-17T13:01:26.342Z",
+          "memoriaBytes": 16420823040,
+          "disponibleBytes": 9610440704,
+          "cpuMiligrados": 43000,
+          "psiFull10": 0,
+          "red": false,
+          "bateriaPct": 61
+        },
+        {
+          "momento": "2026-12-17T13:01:27.347Z",
+          "memoriaBytes": 16420823040,
+          "disponibleBytes": 9730887680,
+          "cpuMiligrados": 43000,
+          "psiFull10": 0,
+          "red": false,
+          "bateriaPct": 61
+        }
+      ],
+      "causas": [
+        "margen_de_ram"
+      ],
+      "problemaDocker": null,
+      "problemaDisco": null,
+      "margenMinimoBytes": 2147483648,
+      "preparacion": "rechazada",
+      "instancia_verificada": false,
+      "despacho_autorizado": false
+    }
+  },
+  "pruebas": {
+    "comando": "node --experimental-test-isolation=none --test pruebas/capacidad/preflight-8g.test.ts",
+    "aprobadas": 4,
+    "fallidas": 0
+  },
+  "contenedores_iniciados": 0,
+  "inferencia_experimental": null,
+  "motivo_ausencia": "margen previo insuficiente"
+}

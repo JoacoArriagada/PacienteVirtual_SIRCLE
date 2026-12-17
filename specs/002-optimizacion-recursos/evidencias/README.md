@@ -1,6 +1,6 @@
 # Índice de evidencias · Módulo 02
 
-**Estado actual.** I1 tiene una referencia A0 verificada y controles previos registrados. El perfil de 8 GiB sigue pendiente de validación efectiva. Los resultados históricos de [Semana 17](../research.md#evidencia-que-condiciona-el-diseño) corresponden a M01.
+**Estado actual.** I1 tiene una referencia A0 verificada y controles previos registrados. El perfil de 8 GiB sigue pendiente de validación efectiva. Los asientos siguientes conservan las decisiones de sus fechas. El [ajuste de presupuestos](../informe-ajuste-presupuestos-ram.md) separa ese contraste del avance técnico. Los resultados históricos de [Semana 17](../research.md#evidencia-que-condiciona-el-diseño) corresponden a M01.
 
 [Plan de evidencias](../evidence-plan.md) · [Matriz EV01–EV16](../evidence-plan.md#matriz-de-evidencias) · [Protocolo de aceptación](../contracts/validacion.md) · [Guía de ejecución](../quickstart.md)
 
@@ -27,6 +27,8 @@ Por cada campaña, incluso interrumpida, añadir una fila con enlaces relativos 
 | Campaña y fecha UTC | Incremento y EV | Revisiones Git comparadas | Serie, perfil y entorno | Informe y manifiesto | Inventario y huellas | Dictamen y revisión documental |
 |---|---|---|---|---|---|---|
 | 20261217T124202Z-I1-1501dea0 · 2026-12-17 | I1 · EV01 parcial | A0 `ee733de7`, base documental `1501dea0` | Comprobación previa, 8 GiB declarados, sin carga | [Informe de I1](I1/20261217T124202Z-I1-1501dea0/informe.md) · [Manifiesto de referencia](linea-base/20261217T124202Z-I1-1501dea0/manifiesto.json) | [Inventario](I1/20261217T124202Z-I1-1501dea0/archivos.csv) · [Huellas](I1/20261217T124202Z-I1-1501dea0/SHA256SUMS) | T001–T003 verificados. T004 sigue abierto por margen insuficiente. La medición T005 queda pendiente. |
+| 20261217T130123Z-I1-a71a68b1 · 2026-12-17 | I1 · EV01 parcial | A0 y A `ee733de7`, B documental `a71a68b1` | Verificación previa de 8 GiB en disco persistente | [Informe](I1/20261217T130123Z-I1-a71a68b1/informe.md) · [Lecturas](I1/20261217T130123Z-I1-a71a68b1/preflight.json) | [Huellas](I1/20261217T130123Z-I1-a71a68b1/SHA256SUMS) | Margen insuficiente en los tres brazos. T004 abierta. |
+| 20261217T131908Z-I1-T004 · 2026-12-17 | I1 · EV01 parcial | A0 y A `ee733de7`, B documental `a71a68b1` | Compose estático y guardas con entradas controladas | [Informe](I1/20261217T131908Z-I1-T004/informe.md) · [Resultados](I1/20261217T131908Z-I1-T004/pruebas/resultados.json) | [Huellas](I1/20261217T131908Z-I1-T004/SHA256SUMS) | T004 cerrada técnicamente. T005 pendiente. |
 
 Los datos brutos quedan en el depósito privado identificado en el inventario. Comprobar la [custodia](../evidence-plan.md#custodia-y-cierre) antes de dar por cerrado un expediente. Enlazar aquí el [informe consolidado](../evidence-plan.md#informe-final-consolidado) cuando exista.
 

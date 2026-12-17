@@ -1,0 +1,104 @@
+{
+  "tarea": "T004",
+  "fecha": "2026-12-17T13:20:13.856Z",
+  "modo": "configuracion_estatica",
+  "unitarias": {
+    "pasaron": 5,
+    "fallaron": 0
+  },
+  "pruebas": [
+    {
+      "brazo": "a0",
+      "sha": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+      "proyecto": "sircle-t004-a0",
+      "red": "sircle-t004-a0_default",
+      "totalBytes": 8589934592,
+      "volumenes": [
+        "sircle-t004-a0_sircle-datos",
+        "sircle-t004-a0_sircle-pesos"
+      ],
+      "cuotas": {
+        "backend": {
+          "memoria": 536870912,
+          "memoria_y_swap": 536870912
+        },
+        "frontend": {
+          "memoria": 268435456,
+          "memoria_y_swap": 268435456
+        },
+        "inferencia": {
+          "memoria": 7516192768,
+          "memoria_y_swap": 7516192768
+        },
+        "sqlite-init": {
+          "memoria": 268435456,
+          "memoria_y_swap": 268435456
+        }
+      }
+    },
+    {
+      "brazo": "a",
+      "sha": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+      "proyecto": "sircle-t004-a",
+      "red": "sircle-t004-a_default",
+      "totalBytes": 8589934592,
+      "volumenes": [
+        "sircle-t004-a_sircle-datos",
+        "sircle-t004-a_sircle-pesos"
+      ],
+      "cuotas": {
+        "backend": {
+          "memoria": 536870912,
+          "memoria_y_swap": 536870912
+        },
+        "frontend": {
+          "memoria": 268435456,
+          "memoria_y_swap": 268435456
+        },
+        "inferencia": {
+          "memoria": 7516192768,
+          "memoria_y_swap": 7516192768
+        },
+        "sqlite-init": {
+          "memoria": 268435456,
+          "memoria_y_swap": 268435456
+        }
+      }
+    },
+    {
+      "brazo": "b",
+      "sha": "a71a68b134a210d884820527bf141913ce93f99d",
+      "proyecto": "sircle-t004-b",
+      "red": "sircle-t004-b_default",
+      "totalBytes": 8589934592,
+      "volumenes": [
+        "sircle-t004-b_sircle-datos",
+        "sircle-t004-b_sircle-pesos"
+      ],
+      "cuotas": {
+        "backend": {
+          "memoria": 536870912,
+          "memoria_y_swap": 536870912
+        },
+        "frontend": {
+          "memoria": 268435456,
+          "memoria_y_swap": 268435456
+        },
+        "inferencia": {
+          "memoria": 7516192768,
+          "memoria_y_swap": 7516192768
+        },
+        "sqlite-init": {
+          "memoria": 268435456,
+          "memoria_y_swap": 268435456
+        }
+      }
+    }
+  ],
+  "anfitrion": {
+    "disponible_bytes": 10599526400,
+    "minimo_bytes_sin_consumos_pendientes": 10737418240
+  },
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

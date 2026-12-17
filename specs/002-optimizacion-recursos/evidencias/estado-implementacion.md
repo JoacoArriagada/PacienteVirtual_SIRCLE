@@ -8,7 +8,7 @@ Se fijó A0 en `ee733de7a03083c3c1492aba041c21ed16ab37de`. La base preparada a p
 
 ## Bloqueo y capacidad
 
-El Docker aislado permitió comprobar la disponibilidad del motor de contenedores y renderizar la configuración externa de 8 GiB. Las tres lecturas de verificación previa dieron menos de los 10 GiB disponibles exigidos por el presupuesto y el margen de seguridad. Hasta contar con un anfitrión apto y verificar la configuración efectiva, quedan abiertos T004 y la línea base experimental de T005. No se ejecutaron comparaciones M01–M02 ni campañas A/A o A/B. Siguen indeterminadas las capacidades individual y global de M02, incluida la del piloto 2–2–1. [Contrato de recursos](../contracts/recursos.md#protección-del-anfitrión)
+El Docker aislado permitió comprobar la disponibilidad del motor de contenedores y renderizar la configuración externa de 8 GiB. Las tres lecturas de verificación previa dieron menos de los 10 GiB disponibles exigidos por el presupuesto y el margen de seguridad. En ese corte, T004 y T005 quedaron abiertas. El ajuste posterior separa la preparación de T004 de la validación efectiva que precede a T005. No se ejecutaron comparaciones M01–M02 ni campañas A/A o A/B. Siguen indeterminadas las capacidades individual y global de M02, incluida la del piloto 2–2–1. [Contrato de recursos](../contracts/recursos.md#protección-del-anfitrión)
 
 EV01 tiene evidencia de preparación. EV02–EV16 requieren los incrementos y campañas correspondientes. R01 se verifica antes de T087 con renovación condicional del Evaluador, ejecución superior a 30 s y pérdida de renovación. R02 rige desde I1 y reserva las inferencias de B para su planificador autorizado. [Plan de evidencias](../evidence-plan.md)
 
@@ -33,4 +33,4 @@ EV01 tiene evidencia de preparación. EV02–EV16 requieren los incrementos y ca
 | SC-15 | Sin demostrar | Menos RAM, latencia e inferencias por turno útil y más capacidad en los pares equivalentes, sin regresiones de calidad o integridad. |
 | SC-16 | Sin demostrar | Cambios versionados, controles inéditos y reversión sin impacto retrospectivo. |
 
-El perfil estático de laboratorio queda preparado para cerrar T004 en condiciones verificables. Las hojas de implementación solo pueden avanzar desde sus dependencias satisfechas. [Lista de tareas](../tasks.md)
+El perfil estático de laboratorio queda preparado para la revisión técnica de T004. La línea base experimental sigue pendiente de verificar el perfil efectivo en un anfitrión apto. [Ajuste de presupuestos](../informe-ajuste-presupuestos-ram.md) [Lista de tareas](../tasks.md)
