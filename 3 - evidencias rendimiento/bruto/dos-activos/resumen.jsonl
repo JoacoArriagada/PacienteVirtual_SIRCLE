@@ -1,0 +1,1 @@
+{"phase": "E07-dos-activos", "n": 29, "http": {"201": 29}, "p_s": [14.281, 15.403, 15.405], "p_success_s": [14.281, 15.403, 15.405], "window_s": 871.566, "http_peak": 1, "goodput_per_min": 1.996, "crossed": 0, "thermal_guard": false}

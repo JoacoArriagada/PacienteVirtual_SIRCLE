@@ -1,0 +1,3 @@
+Shortest path (5 hops):
+  api.ts --envia_peticion_api [EXTRACTED]--> Nginx · proxy del frontend --reenvia_api_http [EXTRACTED]--> Docker Compose · backend --ejecuta_servir [EXTRACTED]--> sircle.rs --imports_from [EXTRACTED]--> ollama.rs --fija_modelo [EXTRACTED]--> qwen3.5:4b
+Path confidence: EXTRACTED (weakest hop 1: envia_peticion_api) (weakest of 2 equal-length routes)

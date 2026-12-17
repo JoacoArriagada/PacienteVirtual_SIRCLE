@@ -16,8 +16,17 @@ export async function api<T>(ruta: string, opciones?: RequestInit): Promise<T> {
   return respuesta.status === 204 ? undefined as T : await respuesta.json() as T;
 }
 
-export function escribir(metodo: string, datos: object, clave?: string): RequestInit {
+export async function observarOperacion<T>(ruta: string, opciones?: RequestInit) {
+  const respuesta = await fetch("/api" + ruta, { cache: "no-store", ...opciones });
+  const cuerpo = await respuesta.json().catch(() => null) as T | null;
+  const espera = respuesta.headers.get("Retry-After");
+  return { estado: respuesta.status, cuerpo, esperaMs: espera && /^\d+$/.test(espera)
+    ? Number(espera) * 1000 : 1000 };
+}
+
+export function escribir(metodo: string, datos: object, clave?: string, revision?: number): RequestInit {
   const headers = new Headers({ "Content-Type": "application/json" });
   if (clave) headers.set("Idempotency-Key", clave);
+  if (revision !== undefined) headers.set("X-Revision-Esperada", String(revision));
   return { method: metodo, headers, body: JSON.stringify(datos) };
 }

@@ -1,0 +1,18 @@
+# Configuración local, dependencias y resultados generados.
+.git/
+.agents/
+.aws/
+.codex/
+.graphify-venv/
+graphify-out/
+.env*
+tools/generar-grafo.py
+
+# El catálogo general queda representado por sus guías y sus casos activos por datos/.
+dataset/medsp1000/*/
+dataset/medsp1000/scenario_index.json
+
+# Las evidencias de ejecución y las copias visuales de referencia no son código activo.
+specs/*/evidencias/
+docs/referencias/html-semana5/
+frontend/referencia/

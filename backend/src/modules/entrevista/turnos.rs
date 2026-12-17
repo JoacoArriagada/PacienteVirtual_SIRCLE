@@ -100,7 +100,8 @@ async fn procesar(
             return Ok(Inicio::Reenvio(turno));
         }
         let operacion_id = operacion.id();
-        let Some(toma_id) = operacion.reservar(&tx)? else {
+        let esperada = crate::shared::operaciones::revision_esperada(&cabeceras_iniciales)?;
+        let Some(toma_id) = operacion.reservar(&tx, contexto.revision, recibido_ms, esperada)? else {
             return Ok(Inicio::EnCurso(operacion_id));
         };
         let (agente, hablante) = destino(&contexto, pregunta_inicial.destinatario.as_deref())?;

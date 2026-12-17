@@ -1,0 +1,8 @@
+services:
+  inferencia:
+    environment:
+      OLLAMA_NUM_PARALLEL: "${LAB_SLOTS:-1}"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "4"
+      OLLAMA_KV_CACHE_TYPE: "${LAB_KV:-f16}"
+      LLAMA_ARG_CACHE_RAM: "${LAB_CACHE:-256}"

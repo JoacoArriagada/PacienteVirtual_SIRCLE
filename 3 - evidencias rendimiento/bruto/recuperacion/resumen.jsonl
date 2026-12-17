@@ -1,0 +1,1 @@
+{"phase": "E06-duplicada", "n": 2, "http": {"202": 1, "201": 1}, "p_s": [0.023, 9.833, 9.833], "p_success_s": [9.833, 9.833, 9.833], "window_s": 9.833, "http_peak": 2, "goodput_per_min": 6.102, "crossed": 0, "thermal_guard": false}

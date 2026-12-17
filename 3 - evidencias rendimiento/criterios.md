@@ -1,0 +1,9 @@
+# Criterios provisionales registrados antes del arranque
+
+- Unidad de admisión. Un turno nuevo por intento, HTTP 201 y fila confirmada como condición de éxito.
+- Entrevista de control. p95 de turno completo ≤40 s, ≥95% de turnos 201 y ≥95% selección/regla clínica correcta sobre casos con oráculo fijado, cero cruzados y cero confirmaciones perdidas. Para una tanda de menos de 20 turnos, un error impide superar el 95%. Una tanda breve es cribado, no certificación.
+- Evaluación. HTTP de entrega y publicación durable se distinguen. Plazo objetivo ≤240 s por trabajo, sin cruzar evidencias ni interrumpir servicio de entrevista fuera de su SLO. Un informe requiere control del esquema y revisión docente para afirmar calidad.
+- 8 GiB exactos como suma máxima de cuatro servicios. Cero swap del cgroup y cero OOM. Abortos al primer oom, servicio caído, host MemAvailable <2 GiB, temperatura CPU ≥92 °C, full PSI avg10 ≥5% sostenido dos muestras, memoria de inferencia ≥95% del límite dos muestras o dos fases con fallos persistentes. Registrar umbrales de admisión dentro de esa frontera. El host puede tener zram/swap activo preexistente.
+- Progresión. 1, 2, 3, 5, 10, 15, 20, 30, 50, 75, 100. Para una clase de carga se suspende el crecimiento al primer nivel que rebasa el umbral funcional repetidamente o ante fallo fuerte. Se admiten campañas con menor presión en otra clase y controles de mecanismo seguros.
+- Resistencia. ≥15 min para observación preliminar y ≥60 min para sostener recomendación amplia. Cero fallos de integridad y no aumento continuo de memoria al final. Usar controles con secuencias distintas. Registrar toda muestra válida y todos los intentos fallidos.
+- El puerto de pruebas es local. Los datos y usuarios son sintéticos. El modelo se localiza antes de cualquier descarga. Usar CPU, verificar DeviceRequests y logs/PS. Mantener constantes los parámetros del backend en contraste entre presupuestos.

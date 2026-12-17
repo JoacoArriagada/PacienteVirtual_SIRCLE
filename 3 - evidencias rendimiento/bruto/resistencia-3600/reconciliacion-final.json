@@ -1,0 +1,21 @@
+{
+  "http_confirmations": 97,
+  "sqlite_turns": 98,
+  "additional_durable": [
+    {
+      "id": "b0abe2e48e5564a3009b84781e8bb6da",
+      "attempt": "142c094a73ac448aecdaec9be797701e",
+      "sequence": 98,
+      "operation": "501dd59cad3e0f29b44c5b77b9d40552",
+      "actor": "lr",
+      "question": "¿Qué antecedentes de enfermedad conoces en tu familia? PVX0007Z"
+    }
+  ],
+  "missing": [],
+  "integrity": [
+    [
+      "ok"
+    ]
+  ],
+  "fk": []
+}

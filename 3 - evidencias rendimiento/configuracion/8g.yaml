@@ -1,0 +1,13 @@
+services:
+  frontend:
+    mem_limit: 256m
+    memswap_limit: 256m
+  sqlite-init:
+    mem_limit: 256m
+    memswap_limit: 256m
+  backend:
+    mem_limit: 512m
+    memswap_limit: 512m
+  inferencia:
+    mem_limit: 7168m
+    memswap_limit: 7168m

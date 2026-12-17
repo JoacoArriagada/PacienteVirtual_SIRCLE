@@ -1,0 +1,6 @@
+{"index": 0, "arrived": 17188.092417532, "outcome": "rechazo_local"}
+{"index": 4, "arrived": 17188.09252625, "outcome": "rechazo_local"}
+{"index": 1, "arrived": 17188.092590616, "outcome": "rechazo_local"}
+{"index": 5, "arrived": 17188.092056709, "dispatched": 17188.092065157, "end": 17192.309108909, "outcome": 200}
+{"index": 2, "arrived": 17188.092333339, "dispatched": 17192.309467572, "end": 17196.540749603, "outcome": 200}
+{"index": 3, "arrived": 17188.092364652, "dispatched": 17196.541354862, "end": 17200.530067535, "outcome": 200}

@@ -1,0 +1,15 @@
+{"actor": 1, "turns": 20, "same_attempt": "86e0a8935c92ac3ca6b1881bc4f2055f", "previous_successes": 14, "successes": 20}
+{"actor": 1, "turns": 30, "same_attempt": "86e0a8935c92ac3ca6b1881bc4f2055f", "previous_successes": 14, "successes": 30}
+{"actor": 1, "turns": 50, "same_attempt": "86e0a8935c92ac3ca6b1881bc4f2055f", "previous_successes": 14, "successes": 50}
+{"actor": 2, "turns": 1, "same_attempt": "fefd3a41971467fdac8040a5041f5f5c", "previous_successes": 0, "successes": 1}
+{"actor": 2, "turns": 5, "same_attempt": "fefd3a41971467fdac8040a5041f5f5c", "previous_successes": 0, "successes": 5}
+{"actor": 2, "turns": 10, "same_attempt": "fefd3a41971467fdac8040a5041f5f5c", "previous_successes": 0, "successes": 10}
+{"actor": 2, "turns": 20, "same_attempt": "fefd3a41971467fdac8040a5041f5f5c", "previous_successes": 0, "successes": 20}
+{"actor": 2, "turns": 30, "same_attempt": "fefd3a41971467fdac8040a5041f5f5c", "previous_successes": 0, "successes": 30}
+{"actor": 2, "turns": 50, "same_attempt": "fefd3a41971467fdac8040a5041f5f5c", "previous_successes": 0, "successes": 50}
+{"actor": 0, "turns": 1, "same_attempt": "226e8d7aad6682425ddb37e663a87bb8", "previous_successes": 0, "successes": 1}
+{"actor": 0, "turns": 5, "same_attempt": "226e8d7aad6682425ddb37e663a87bb8", "previous_successes": 0, "successes": 5}
+{"actor": 0, "turns": 10, "same_attempt": "226e8d7aad6682425ddb37e663a87bb8", "previous_successes": 0, "successes": 10}
+{"actor": 0, "turns": 20, "same_attempt": "226e8d7aad6682425ddb37e663a87bb8", "previous_successes": 0, "successes": 20}
+{"actor": 0, "turns": 30, "same_attempt": "226e8d7aad6682425ddb37e663a87bb8", "previous_successes": 0, "successes": 30}
+{"actor": 0, "turns": 50, "same_attempt": "226e8d7aad6682425ddb37e663a87bb8", "previous_successes": 0, "successes": 50}

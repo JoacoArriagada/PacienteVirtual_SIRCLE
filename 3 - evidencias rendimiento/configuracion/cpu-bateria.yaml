@@ -1,0 +1,4 @@
+services:
+  inferencia:
+    environment:
+      LLAMA_ARG_THREADS: "4"

@@ -53,9 +53,11 @@ const MIGRACIONES: &[&str] = &[
     include_str!("../migrations/0015_actividad_formal.sql"),
     include_str!("../migrations/0016_trazas_rechazos.sql"),
     include_str!("../migrations/0017_reservas_operaciones.sql"),
+    include_str!("../migrations/0018_ejecuciones.sql"),
 ];
 const VERSION_REVISIONES: usize = 21;
 const VERSION_ENCUESTAS: usize = 23;
+const VERSION_EJECUCIONES: usize = 27;
 
 pub fn abrir(ruta: impl AsRef<Path>) -> Result<Connection> {
     configurar(Connection::open(ruta)?)
@@ -71,6 +73,11 @@ fn configurar(conexion: Connection) -> Result<Connection> {
     Ok(conexion)
 }
 
+pub(crate) fn version_compatible(db: &Connection) -> Result<bool> {
+    let version: usize = db.pragma_query_value(None, "user_version", |fila| fila.get(0))?;
+    Ok(version == MIGRACIONES.len())
+}
+
 pub fn migrar(conexion: &mut Connection) -> Result<()> {
     let transaccion = conexion.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let actual: usize = transaccion.pragma_query_value(None, "user_version", |fila| fila.get(0))?;
@@ -80,6 +87,24 @@ pub fn migrar(conexion: &mut Connection) -> Result<()> {
 
     for migracion in pendientes {
         transaccion.execute_batch(migracion)?;
+    }
+    if actual < VERSION_EJECUCIONES {
+        // Se usa exactamente la misma derivación que el HTTP de M01.
+        let mut lectura = transaccion.prepare(
+            "SELECT rowid,identidad_id,ambito,clave,huella FROM reservas_operaciones WHERE operacion_id IS NULL",
+        )?;
+        let mut filas = lectura.query([])?;
+        let mut escritura = transaccion.prepare(
+            "UPDATE reservas_operaciones SET operacion_id=?1 WHERE rowid=?2",
+        )?;
+        while let Some(fila) = filas.next()? {
+            let identidad: String = fila.get(1)?;
+            let ambito: String = fila.get(2)?;
+            let clave: String = fila.get(3)?;
+            let huella: String = fila.get(4)?;
+            let id = crate::shared::operaciones::id_publico(&identidad, &ambito, &clave, &huella);
+            escritura.execute(rusqlite::params![id, fila.get::<_, i64>(0)?])?;
+        }
     }
     if actual < VERSION_REVISIONES {
         crate::modules::evaluacion::revisiones::inicializar_existentes(&transaccion)

@@ -1,0 +1,592 @@
+{
+  "new": {
+    "n": 137,
+    "codes": {
+      "201": 137
+    },
+    "expected_fact": 137,
+    "wrong_attempt": 0,
+    "foreign_markers": 0,
+    "p_s": [
+      14.605,
+      16.25,
+      16.903
+    ]
+  },
+  "actors": {
+    "0": {
+      "new": {
+        "n": 51,
+        "codes": {
+          "201": 51
+        },
+        "expected_fact": 51,
+        "wrong_attempt": 0,
+        "foreign_markers": 0,
+        "p_s": [
+          14.913,
+          16.326,
+          16.903
+        ]
+      },
+      "prior": {
+        "n": 0,
+        "codes": {},
+        "expected_fact": 0,
+        "wrong_attempt": 0,
+        "foreign_markers": 0,
+        "p_s": [
+          null,
+          null,
+          null
+        ]
+      },
+      "attempts": [
+        "226e8d7aad6682425ddb37e663a87bb8"
+      ]
+    },
+    "1": {
+      "new": {
+        "n": 36,
+        "codes": {
+          "201": 36
+        },
+        "expected_fact": 36,
+        "wrong_attempt": 0,
+        "foreign_markers": 0,
+        "p_s": [
+          13.931,
+          15.187,
+          21.521
+        ]
+      },
+      "prior": {
+        "n": 14,
+        "codes": {
+          "201": 14
+        },
+        "expected_fact": 14,
+        "wrong_attempt": 0,
+        "foreign_markers": 0,
+        "p_s": [
+          38.637,
+          80.101,
+          80.101
+        ]
+      },
+      "attempts": [
+        "86e0a8935c92ac3ca6b1881bc4f2055f"
+      ]
+    },
+    "2": {
+      "new": {
+        "n": 50,
+        "codes": {
+          "201": 50
+        },
+        "expected_fact": 50,
+        "wrong_attempt": 0,
+        "foreign_markers": 0,
+        "p_s": [
+          14.59,
+          15.907,
+          16.142
+        ]
+      },
+      "prior": {
+        "n": 0,
+        "codes": {},
+        "expected_fact": 0,
+        "wrong_attempt": 0,
+        "foreign_markers": 0,
+        "p_s": [
+          null,
+          null,
+          null
+        ]
+      },
+      "attempts": [
+        "fefd3a41971467fdac8040a5041f5f5c"
+      ]
+    }
+  },
+  "cuts_actor": {
+    "0": {
+      "1": {
+        "confirmed": 1,
+        "new_requests_at_cut": 1,
+        "whole_sequence": {
+          "n": 1,
+          "codes": {
+            "201": 1
+          },
+          "expected_fact": 1,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            7.009,
+            7.009,
+            7.009
+          ]
+        }
+      },
+      "5": {
+        "confirmed": 5,
+        "new_requests_at_cut": 5,
+        "whole_sequence": {
+          "n": 5,
+          "codes": {
+            "201": 5
+          },
+          "expected_fact": 5,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            12.319,
+            15.931,
+            15.931
+          ]
+        }
+      },
+      "10": {
+        "confirmed": 10,
+        "new_requests_at_cut": 10,
+        "whole_sequence": {
+          "n": 10,
+          "codes": {
+            "201": 10
+          },
+          "expected_fact": 10,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            15.123,
+            15.931,
+            15.931
+          ]
+        }
+      },
+      "20": {
+        "confirmed": 20,
+        "new_requests_at_cut": 20,
+        "whole_sequence": {
+          "n": 20,
+          "codes": {
+            "201": 20
+          },
+          "expected_fact": 20,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            14.868,
+            16.195,
+            16.264
+          ]
+        }
+      },
+      "30": {
+        "confirmed": 30,
+        "new_requests_at_cut": 30,
+        "whole_sequence": {
+          "n": 30,
+          "codes": {
+            "201": 30
+          },
+          "expected_fact": 30,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            15.09,
+            16.264,
+            16.299
+          ]
+        }
+      },
+      "50": {
+        "confirmed": 50,
+        "new_requests_at_cut": 50,
+        "whole_sequence": {
+          "n": 50,
+          "codes": {
+            "201": 50
+          },
+          "expected_fact": 50,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            14.913,
+            16.326,
+            16.903
+          ]
+        }
+      }
+    },
+    "1": {
+      "1": {
+        "confirmed": 1,
+        "new_requests_at_cut": 0,
+        "whole_sequence": {
+          "n": 1,
+          "codes": {
+            "201": 1
+          },
+          "expected_fact": 1,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            23.657,
+            23.657,
+            23.657
+          ]
+        }
+      },
+      "5": {
+        "confirmed": 5,
+        "new_requests_at_cut": 0,
+        "whole_sequence": {
+          "n": 5,
+          "codes": {
+            "201": 5
+          },
+          "expected_fact": 5,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            32.121,
+            39.483,
+            39.483
+          ]
+        }
+      },
+      "10": {
+        "confirmed": 10,
+        "new_requests_at_cut": 0,
+        "whole_sequence": {
+          "n": 10,
+          "codes": {
+            "201": 10
+          },
+          "expected_fact": 10,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            38.548,
+            80.101,
+            80.101
+          ]
+        }
+      },
+      "20": {
+        "confirmed": 20,
+        "new_requests_at_cut": 6,
+        "whole_sequence": {
+          "n": 20,
+          "codes": {
+            "201": 20
+          },
+          "expected_fact": 20,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            38.029,
+            42.901,
+            80.101
+          ]
+        }
+      },
+      "30": {
+        "confirmed": 30,
+        "new_requests_at_cut": 16,
+        "whole_sequence": {
+          "n": 30,
+          "codes": {
+            "201": 30
+          },
+          "expected_fact": 30,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            15.036,
+            42.901,
+            80.101
+          ]
+        }
+      },
+      "50": {
+        "confirmed": 50,
+        "new_requests_at_cut": 36,
+        "whole_sequence": {
+          "n": 50,
+          "codes": {
+            "201": 50
+          },
+          "expected_fact": 50,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            14.587,
+            41.553,
+            80.101
+          ]
+        }
+      }
+    },
+    "2": {
+      "1": {
+        "confirmed": 1,
+        "new_requests_at_cut": 1,
+        "whole_sequence": {
+          "n": 1,
+          "codes": {
+            "201": 1
+          },
+          "expected_fact": 1,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            7.064,
+            7.064,
+            7.064
+          ]
+        }
+      },
+      "5": {
+        "confirmed": 5,
+        "new_requests_at_cut": 5,
+        "whole_sequence": {
+          "n": 5,
+          "codes": {
+            "201": 5
+          },
+          "expected_fact": 5,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            12.894,
+            15.1,
+            15.1
+          ]
+        }
+      },
+      "10": {
+        "confirmed": 10,
+        "new_requests_at_cut": 10,
+        "whole_sequence": {
+          "n": 10,
+          "codes": {
+            "201": 10
+          },
+          "expected_fact": 10,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            13.351,
+            16.142,
+            16.142
+          ]
+        }
+      },
+      "20": {
+        "confirmed": 20,
+        "new_requests_at_cut": 20,
+        "whole_sequence": {
+          "n": 20,
+          "codes": {
+            "201": 20
+          },
+          "expected_fact": 20,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            14.304,
+            15.986,
+            16.142
+          ]
+        }
+      },
+      "30": {
+        "confirmed": 30,
+        "new_requests_at_cut": 30,
+        "whole_sequence": {
+          "n": 30,
+          "codes": {
+            "201": 30
+          },
+          "expected_fact": 30,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            14.59,
+            15.986,
+            16.142
+          ]
+        }
+      },
+      "50": {
+        "confirmed": 50,
+        "new_requests_at_cut": 50,
+        "whole_sequence": {
+          "n": 50,
+          "codes": {
+            "201": 50
+          },
+          "expected_fact": 50,
+          "wrong_attempt": 0,
+          "foreign_markers": 0,
+          "p_s": [
+            14.59,
+            15.907,
+            16.142
+          ]
+        }
+      }
+    }
+  },
+  "cuts_quality": {
+    "900": {
+      "n": 35,
+      "codes": {
+        "201": 35
+      },
+      "expected_fact": 35,
+      "wrong_attempt": 0,
+      "foreign_markers": 0,
+      "p_s": [
+        14.212,
+        15.187,
+        21.521
+      ]
+    },
+    "1800": {
+      "n": 69,
+      "codes": {
+        "201": 69
+      },
+      "expected_fact": 69,
+      "wrong_attempt": 0,
+      "foreign_markers": 0,
+      "p_s": [
+        14.413,
+        15.907,
+        21.521
+      ]
+    },
+    "3600": {
+      "n": 137,
+      "codes": {
+        "201": 137
+      },
+      "expected_fact": 137,
+      "wrong_attempt": 0,
+      "foreign_markers": 0,
+      "p_s": [
+        14.605,
+        16.25,
+        16.903
+      ]
+    }
+  },
+  "thermal": {
+    "max_c": 61.0,
+    "max_dispatch_c": 52.0,
+    "longest_cooling_s": 0.0012984169989067595,
+    "battery_first_last": [
+      100,
+      53
+    ],
+    "alarms": []
+  },
+  "memory": {
+    "n": 1715,
+    "mean_mib": 6185.388468021137,
+    "peak_mib": 6364.08984375
+  },
+  "end": [
+    {
+      "interrupted": null,
+      "safety": false,
+      "observed_s": 3609.244580079998,
+      "remaining_checkpoints": []
+    }
+  ],
+  "cuts": [
+    {
+      "target_s": 900,
+      "elapsed_s": 925.8121312659969,
+      "n": 35,
+      "ok": 35
+    },
+    {
+      "target_s": 1800,
+      "elapsed_s": 1818.8088457470003,
+      "n": 69,
+      "ok": 69
+    },
+    {
+      "target_s": 3600,
+      "elapsed_s": 3609.2434093189986,
+      "n": 137,
+      "ok": 137
+    }
+  ],
+  "integrity": [
+    {
+      "expected": 137,
+      "new_201_without_turn_id": 0,
+      "missing_or_wrong": [],
+      "integrity": [
+        [
+          "ok"
+        ]
+      ],
+      "fk": [],
+      "evaluation_jobs": [],
+      "db_turns": 151
+    }
+  ],
+  "reposo": [
+    {
+      "phase": "E07-reposo-residente",
+      "code": 200,
+      "models": {
+        "models": [
+          {
+            "name": "qwen3.5:4b",
+            "model": "qwen3.5:4b",
+            "size": 3077528615,
+            "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "qwen35",
+              "families": [
+                "qwen35"
+              ],
+              "parameter_size": "4.2B",
+              "quantization_level": "Q4_K_M"
+            },
+            "expires_at": "2026-12-15T17:38:24.583791155Z",
+            "size_vram": 0,
+            "context_length": 2048,
+            "runner": "llamacpp"
+          }
+        ]
+      }
+    },
+    {
+      "phase": "E07-descarga-explicita",
+      "code": 200,
+      "response": {
+        "model": "qwen3.5:4b",
+        "created_at": "2026-12-15T17:28:54.639609048Z",
+        "response": "",
+        "done": true,
+        "done_reason": "unload"
+      },
+      "code_ps": 200,
+      "models": {
+        "models": []
+      }
+    }
+  ]
+}

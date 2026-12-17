@@ -16,3 +16,5 @@ Thumbs.db
 .vscode/
 /datos/adaptaciones/lr/actividad-formal.local.json
 /datos/adaptaciones/lr/rubricas/
+/.graphify-venv/
+/graphify-out/

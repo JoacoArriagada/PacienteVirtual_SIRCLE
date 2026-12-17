@@ -1,0 +1,2 @@
+{"phase": "E07-3600-corte-900", "n": 47, "http": {"201": 47}, "p_s": [15.609, 16.804, 16.893], "p_success_s": [15.609, 16.804, 16.893], "window_s": 907.869, "http_peak": 1, "goodput_per_min": 3.106, "crossed": 0, "thermal_guard": false}
+{"phase": "E07-3600-corte-1800", "n": 88, "http": {"201": 88}, "p_s": [15.654, 27.976, 29.477], "p_success_s": [15.654, 27.976, 29.477], "window_s": 1822.784, "http_peak": 1, "goodput_per_min": 2.897, "crossed": 0, "thermal_guard": false}

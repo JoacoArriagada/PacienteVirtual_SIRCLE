@@ -1,0 +1,15 @@
+{"total": 1, "actor": 1, "actor_turn": 1, "t": 19975.101656574, "elapsed_s": 23.659318588001042, "status": 201}
+{"total": 2, "actor": 1, "actor_turn": 2, "t": 20003.85130376, "elapsed_s": 52.40896578700267, "status": 201}
+{"total": 3, "actor": 1, "actor_turn": 3, "t": 20039.975139963, "elapsed_s": 88.53280195300249, "status": 201}
+{"total": 4, "actor": 1, "actor_turn": 4, "t": 20082.525833713, "elapsed_s": 131.083495709001, "status": 201}
+{"total": 5, "actor": 1, "actor_turn": 5, "t": 20126.011288833, "elapsed_s": 174.56895083900235, "status": 201}
+{"total": 6, "actor": 1, "actor_turn": 6, "t": 20210.116138267, "elapsed_s": 258.6738003540013, "status": 201}
+{"total": 7, "actor": 1, "actor_turn": 7, "t": 20257.019809361, "elapsed_s": 305.5774713690007, "status": 201}
+{"total": 8, "actor": 1, "actor_turn": 8, "t": 20300.95004805, "elapsed_s": 349.5077100870003, "status": 201}
+{"total": 9, "actor": 1, "actor_turn": 9, "t": 20342.981677188, "elapsed_s": 391.5393391650032, "status": 201}
+{"total": 10, "actor": 1, "actor_turn": 10, "t": 20385.594205009, "elapsed_s": 434.1518669950019, "status": 201}
+{"total": 11, "actor": 1, "actor_turn": 11, "t": 20428.413011507, "elapsed_s": 476.97067351700025, "status": 201}
+{"total": 12, "actor": 1, "actor_turn": 12, "t": 20471.63834257, "elapsed_s": 520.1960044350017, "status": 201}
+{"total": 13, "actor": 1, "actor_turn": 13, "t": 20517.194471763, "elapsed_s": 565.7521337630023, "status": 201}
+{"total": 14, "actor": 1, "actor_turn": 14, "t": 20559.834654887, "elapsed_s": 608.3923168690017, "status": 201}
+{"total": 15, "actor": 1, "actor_turn": 15, "t": 20594.125575416, "elapsed_s": 642.6832374400001, "status": 503}

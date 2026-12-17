@@ -1,0 +1,128 @@
+name: sircle-rend26-8g-e07-ac-ef
+services:
+  backend:
+    command:
+      - servir
+      - --db
+      - /var/lib/sircle/sircle.sqlite
+      - --direccion
+      - 0.0.0.0:8081
+    environment:
+      OLLAMA_URL: http://inferencia:11434
+    image: sircle-rend26-backend:ee733de
+    mem_limit: "536870912"
+    memswap_limit: "536870912"
+    networks:
+      default: null
+    pull_policy: never
+    volumes:
+      - type: volume
+        source: laboratorio-datos
+        target: /var/lib/sircle
+        volume: {}
+    depends_on:
+      sqlite-init:
+        condition: service_completed_successfully
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS --max-time 5 http://127.0.0.1:8081/api/estado | jq -e '.base.disponible
+          == true'
+      timeout: 6s
+      interval: 5s
+      retries: 12
+  frontend:
+    image: sircle-frontend:latest
+    mem_limit: "268435456"
+    memswap_limit: "268435456"
+    networks:
+      default: null
+    pull_policy: never
+    depends_on:
+      backend:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 8080
+        protocol: tcp
+  inferencia:
+    cpus: 3
+    cpuset: 8-11
+    environment:
+      CUDA_VISIBLE_DEVICES: "-1"
+      GGML_VK_VISIBLE_DEVICES: "-1"
+      HIP_VISIBLE_DEVICES: "-1"
+      LLAMA_ARG_CACHE_RAM: "256"
+      OLLAMA_KV_CACHE_TYPE: f16
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "4"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_VULKAN: "0"
+      ROCR_VISIBLE_DEVICES: "-1"
+    image: sircle-inferencia:latest
+    mem_limit: "7516192768"
+    memswap_limit: "7516192768"
+    networks:
+      default: null
+    pull_policy: never
+    volumes:
+      - type: volume
+        source: pesos-existentes
+        target: /root/.ollama/models/blobs
+        read_only: true
+        volume:
+          subpath: models/blobs
+      - type: bind
+        source: /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE/3
+          - evidencias rendimiento/configuracion/qwen-4b-manifest.json
+        target: /root/.ollama/models/manifests/registry.ollama.ai/library/qwen3.5/4b
+        read_only: true
+        bind:
+          selinux: Z
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - --max-time
+        - "3"
+        - http://inferencia:11434/api/version
+      timeout: 4s
+      interval: 10s
+      retries: 3
+    ports:
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 11434
+        protocol: tcp
+  sqlite-init:
+    command:
+      - preparar
+      - --db
+      - /var/lib/sircle/sircle.sqlite
+      - --fuentes
+      - /datos
+      - --rubrica-ensayo
+    image: sircle-rend26-backend:ee733de
+    mem_limit: "268435456"
+    memswap_limit: "268435456"
+    networks:
+      default: null
+    pull_policy: never
+    volumes:
+      - type: volume
+        source: laboratorio-datos
+        target: /var/lib/sircle
+        volume: {}
+networks:
+  default:
+    name: sircle-rend26-8g-e07-ac-ef_default
+volumes:
+  laboratorio-datos:
+    name: sircle-rend26-8g-e07-ac-ef_laboratorio-datos
+  pesos-existentes:
+    name: sircle_sircle-pesos
+    external: true

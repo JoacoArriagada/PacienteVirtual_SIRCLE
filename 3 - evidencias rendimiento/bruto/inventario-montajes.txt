@@ -1,0 +1,4 @@
+/sircle-inferencia-1 image=sha256:56e637b23a4cc45a00cbfc12d50a5af5c45541c1ce2db8a7e7ff0d4f927384bb sircle_sircle-pesos:/root/.ollama:rw=true 
+/sircle-backend-1 image=sha256:94a600326cd66bd54bab88d9996f0cdc33215e5ce679988a059d0aebbc6ea993 sircle_sircle-datos:/var/lib/sircle:rw=true 
+/sircle-frontend-1 image=sha256:10da3790777bd983105aefbc4846276f4b40ad6338e3cb4ad6273cae57e9f34e 
+/sircle-sqlite-init-1 image=sha256:94a600326cd66bd54bab88d9996f0cdc33215e5ce679988a059d0aebbc6ea993 sircle_sircle-datos:/var/lib/sircle:rw=true 

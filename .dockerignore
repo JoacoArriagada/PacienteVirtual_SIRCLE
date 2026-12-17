@@ -3,6 +3,7 @@
 .specify/
 .codex/
 .aws/
+.graphify-venv/
 .env*
 **/.env*
 **/node_modules/

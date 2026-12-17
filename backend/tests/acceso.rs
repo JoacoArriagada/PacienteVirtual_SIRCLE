@@ -5,6 +5,31 @@ use fixtures::Servidor;
 use serde_json::json;
 
 #[tokio::test]
+async fn una_cookie_vencida_no_recupera_actividad_ni_acuse() {
+    let servidor = Servidor::nuevo();
+    let (cookie, _) = servidor.entrar("estudiante-lr").await;
+    let intento = fixtures::intento_lr::alta(&servidor, &cookie).await;
+    let id = intento.cuerpo["intento_id"].as_str().unwrap();
+    fixtures::intento_lr::resolver_pre(&servidor, id);
+    let ruta = format!("/api/intentos/{id}/turnos");
+    let cuerpo = json!({"texto":"¿Desde cuándo comenzó?","sugerencia_id":"inicio"});
+    assert_eq!(servidor.peticion("POST", &ruta, Some(&cookie), Some("turno-previo"),
+        Some(cuerpo.clone())).await.estado, StatusCode::CREATED);
+    let db = sircle::sqlite::abrir_existente(&servidor.db).unwrap();
+    assert_eq!(db.execute("UPDATE sesiones SET vence=unixepoch()-1 WHERE identidad_id=?1",
+        ["estudiante-lr"]).unwrap(), 1);
+    let actividad = servidor.consultar("GET", "/api/actividades/lr-ensayo", Some(&cookie), None).await;
+    let repetida = servidor.peticion("POST", &ruta, Some(&cookie), Some("turno-previo"),
+        Some(cuerpo)).await;
+    assert_eq!(actividad.estado, StatusCode::UNAUTHORIZED);
+    assert_eq!(repetida.estado, StatusCode::UNAUTHORIZED);
+    assert!(repetida.cuerpo.get("turno_id").is_none());
+    let total = db.query_row("SELECT count(*) FROM turnos WHERE intento_id=?1", [id],
+        |fila| fila.get::<_, usize>(0)).unwrap();
+    assert_eq!(total, 1);
+}
+
+#[tokio::test]
 async fn el_pre_pendiente_muestra_solo_la_actividad_asignada() {
     let servidor = Servidor::nuevo();
     let lista = "/api/actividades";

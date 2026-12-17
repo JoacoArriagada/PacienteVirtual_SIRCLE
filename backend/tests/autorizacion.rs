@@ -69,6 +69,19 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
 
     let traza = format!("{turnos}/{}/traza", propio.cuerpo["turno_id"].as_str().unwrap());
     let mut matriz = Vec::new();
+    let marcadores = ["intento_id", "turno_id", "operacion_id", "pregunta", "respuesta"]
+        .map(|campo| propio.cuerpo[campo].as_str().expect("marcador confirmado"));
+    let mut denegaciones = 0;
+    let mut comprobar_denegacion = |respuesta: &fixtures::Respuesta| {
+        if respuesta.estado.is_client_error() {
+            let cuerpo = respuesta.cuerpo.to_string();
+            for marcador in marcadores {
+                assert!(!cuerpo.contains(marcador), "la respuesta denegada expuso un dato propio");
+            }
+            denegaciones += 1;
+        }
+    };
+    comprobar_denegacion(&pre);
     for (actor, sesion, lectura, reenvio, nueva, lectura_traza) in [
         ("titular", Some(titular.as_str()), 200, 200, None, 403),
         ("estudiante ajeno", Some(ajena.as_str()), 403, 403, Some(403), 403),
@@ -82,6 +95,9 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
         assert_eq!(obtenida.estado.as_u16(), lectura);
         assert_eq!(repetida.estado.as_u16(), reenvio);
         assert_eq!(detalle.estado.as_u16(), lectura_traza);
+        comprobar_denegacion(&obtenida);
+        comprobar_denegacion(&repetida);
+        comprobar_denegacion(&detalle);
         if lectura == 200 {
             assert_eq!(obtenida.cuerpo["turnos"], json!([propio.cuerpo]));
             assert_eq!(repetida.cuerpo, propio.cuerpo);
@@ -91,7 +107,9 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
             }
         }
         if let Some(estado) = nueva {
-            assert_eq!(enviar(sesion, "t041-clave-nueva").await.estado.as_u16(), estado);
+            let resultado = enviar(sesion, "t041-clave-nueva").await;
+            assert_eq!(resultado.estado.as_u16(), estado);
+            comprobar_denegacion(&resultado);
         }
         assert_eq!(recuentos(), antes);
         matriz.push(json!({ "actor": actor, "leer": lectura, "reenviar": reenvio,
@@ -101,14 +119,18 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
     db.execute("UPDATE actividades SET habilitada=0 WHERE id='lr-ensayo'", []).unwrap();
     let inhabilitada = enviar(Some(&titular), CLAVE).await;
     assert_eq!(inhabilitada.estado, StatusCode::FORBIDDEN);
+    comprobar_denegacion(&inhabilitada);
     db.execute("UPDATE actividades SET habilitada=1 WHERE id='lr-ensayo'", []).unwrap();
     db.execute("UPDATE identidades SET rol='docente' WHERE id='estudiante-lr'", []).unwrap();
     let rol_cambiado = enviar(Some(&titular), CLAVE).await;
     assert_eq!(rol_cambiado.estado, StatusCode::FORBIDDEN);
+    comprobar_denegacion(&rol_cambiado);
     db.execute("UPDATE identidades SET rol='estudiante' WHERE id='estudiante-lr'", []).unwrap();
     db.execute("UPDATE intentos SET estado='entregado' WHERE id=?1", [id]).unwrap();
     let tardia = enviar(Some(&titular), "t041-tardia").await;
     assert_eq!(tardia.estado, StatusCode::CONFLICT);
+    comprobar_denegacion(&tardia);
+    assert_eq!(denegaciones, 20);
     assert_eq!(enviar(Some(&titular), CLAVE).await.cuerpo, propio.cuerpo);
     assert_eq!(recuentos(), antes);
     trabajadores.apagar().await;
@@ -120,5 +142,6 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
         "despues_de_pruebas_de_acceso": recuentos(), "actividad_inhabilitada_http": inhabilitada.estado.as_u16(),
         "rol_cambiado_http": rol_cambiado.estado.as_u16(), "operacion_tardia_http": tardia.estado.as_u16(),
         "motor": "doble HTTP con contador de peticiones efectivas a /api/chat",
+        "denegaciones": denegaciones, "marcadores_protegidos": marcadores.len(),
     }));
 }

@@ -20,6 +20,8 @@ impl Estado {
     pub fn con_base(db: PathBuf) -> Result<Self> {
         let conexion = sqlite::abrir_existente(&db)
             .with_context(|| format!("No se pudo abrir {}. Ejecuta sircle preparar.", db.display()))?;
+        ensure!(sqlite::version_compatible(&conexion)?,
+            "Versión de SQLite incompatible. Ejecuta sircle preparar con el servicio detenido.");
         let preparada = catalogo_preparado(&conexion)
             .context("No se encontró el catálogo preparado. Ejecuta sircle preparar.")?;
         ensure!(preparada, "Catálogo incompleto. Ejecuta sircle preparar.");

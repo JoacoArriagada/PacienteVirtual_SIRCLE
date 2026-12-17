@@ -1,0 +1,3 @@
+{"phase": "E01-0", "n": 1, "http": {"201": 1}, "p_s": [13.191, 13.191, 13.191], "p_success_s": [13.191, 13.191, 13.191], "window_s": 13.191, "http_peak": 1, "goodput_per_min": 4.549, "crossed": 0, "thermal_guard": false}
+{"phase": "E01-1", "n": 1, "http": {"201": 1}, "p_s": [7.252, 7.252, 7.252], "p_success_s": [7.252, 7.252, 7.252], "window_s": 7.252, "http_peak": 1, "goodput_per_min": 8.274, "crossed": 0, "thermal_guard": false}
+{"phase": "E01-2", "n": 1, "http": {"201": 1}, "p_s": [7.304, 7.304, 7.304], "p_success_s": [7.304, 7.304, 7.304], "window_s": 7.304, "http_peak": 1, "goodput_per_min": 8.215, "crossed": 0, "thermal_guard": false}

@@ -1,0 +1,1 @@
+{"n": 29, "ok": 29, "quality": 29, "p_s": [15.403, 30.526, 30.651], "p_wait_s": [0.001, 16.384, 16.691], "goodput_min": 1.9333333333333333, "span_s": 900, "completed_window": true, "stop_safety": false, "custom_stop": false, "reflect_s": {"LR": 35, "Dan": 50}}

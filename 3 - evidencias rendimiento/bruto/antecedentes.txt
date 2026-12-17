@@ -1,0 +1,8 @@
+446eb242eabd5fa44cbea7b409a7dedd81fef0860a3c2499818db5a090dd423c  ../Semana 17/dibujo excalidraw.svg
+f89e5059de11795d73df2cf90cc1c3eaf6dd03d64a29f482f18303db27bed20f  compose.yaml
+0a4d60ef312b8537681fedfcbcfe70d2221a52bd9e1a373c4a6130bcfac40019  backend/Dockerfile
+080547ffcb3ac53e94d7391dc08f69e7fcf3fa455441cbbefe30faf76c675115  inferencia/Dockerfile
+df7b893295568a2d8eb1dcf6b06a224130876ec92d9e74db0ba29e6e66406b6e  frontend/Dockerfile
+    testing: resultados/tablas.txt    OK
+    testing: LEEME.txt                OK
+No errors detected in compressed data of 2 - evidencias capacidad agentes.zip.

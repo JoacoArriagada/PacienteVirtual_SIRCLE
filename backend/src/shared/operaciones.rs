@@ -46,15 +46,37 @@ impl<'a> Operacion<'a> {
         Ok(None)
     }
 
-    pub(crate) fn reservar(&self, db: &Transaction<'_>) -> rusqlite::Result<Option<String>> {
-        db.query_row(
-            "INSERT INTO reservas_operaciones VALUES (?1,?2,?3,?4,lower(hex(randomblob(16))),unixepoch()+?5)
-             ON CONFLICT(identidad_id,ambito,clave) DO UPDATE SET toma_id=excluded.toma_id,vence=excluded.vence
-             WHERE reservas_operaciones.vence<=unixepoch() AND reservas_operaciones.huella=excluded.huella
+    pub(crate) fn reservar(
+        &self, db: &Transaction<'_>, revision: i64, llegada_ms: u64, esperada: Option<i64>,
+    ) -> Result<Option<String>, ErrorApi> {
+        let activa = db.query_row(
+            "SELECT identidad_id,clave,vence>unixepoch() FROM reservas_operaciones WHERE ambito=?1 AND vence>0",
+            [self.ambito], |fila| Ok((fila.get::<_, String>(0)?, fila.get::<_, String>(1)?, fila.get::<_, bool>(2)?)),
+        ).optional()?;
+        if let Some((identidad, clave, vigente)) = activa {
+            if identidad == self.identidad && clave == self.clave && vigente {
+                return Ok(None);
+            }
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento tiene una operación pendiente de conciliación."));
+        }
+        let revision_anterior = db.query_row(
+            "SELECT revision FROM reservas_operaciones WHERE identidad_id=?1 AND ambito=?2 AND clave=?3",
+            params![self.identidad, self.ambito, self.clave], |fila| fila.get::<_, Option<i64>>(0),
+        ).optional()?.flatten();
+        if esperada.is_some_and(|r| r != revision) || revision_anterior.is_some_and(|r| r != revision) {
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La revisión del intento cambió. Concilia antes de continuar."));
+        }
+        Ok(db.query_row(
+            "INSERT INTO reservas_operaciones (identidad_id,ambito,clave,huella,toma_id,vence,revision,llegada_ms,operacion_id)
+             VALUES (?1,?2,?3,?4,lower(hex(randomblob(16))),unixepoch()+?5,?6,?7,?8)
+             ON CONFLICT(identidad_id,ambito,clave) DO UPDATE SET toma_id=excluded.toma_id,vence=excluded.vence,
+                 revision=coalesce(reservas_operaciones.revision,excluded.revision),
+                 llegada_ms=coalesce(reservas_operaciones.llegada_ms,excluded.llegada_ms)
+             WHERE reservas_operaciones.vence=0 AND reservas_operaciones.huella=excluded.huella
              RETURNING toma_id",
-            params![self.identidad, self.ambito, self.clave, self.huella, SEGUNDOS_RESERVA],
+            params![self.identidad, self.ambito, self.clave, self.huella, SEGUNDOS_RESERVA, revision, llegada_ms, self.id()],
             |fila| fila.get(0),
-        ).optional()
+        ).optional()?)
     }
 
     pub(crate) fn renovar_reserva(db: &Connection, toma: &str) -> rusqlite::Result<bool> {
@@ -81,12 +103,7 @@ impl<'a> Operacion<'a> {
     }
 
     pub fn id(&self) -> String {
-        let mut hash = Sha256::new();
-        for parte in [self.identidad, self.ambito, self.clave, &self.huella] {
-            hash.update((parte.len() as u64).to_be_bytes());
-            hash.update(parte.as_bytes());
-        }
-        format!("{:x}", hash.finalize())[..32].to_owned()
+        id_publico(self.identidad, self.ambito, self.clave, &self.huella)
     }
 
     pub fn confirmar(&self, db: &Transaction<'_>, respuesta: &impl Serialize) -> Result<(), ErrorApi> {
@@ -97,6 +114,24 @@ impl<'a> Operacion<'a> {
         )?;
         Ok(())
     }
+}
+
+pub(crate) fn id_publico(identidad: &str, ambito: &str, clave: &str, huella: &str) -> String {
+    let mut hash = Sha256::new();
+    for parte in [identidad, ambito, clave, huella] {
+        hash.update((parte.len() as u64).to_be_bytes());
+        hash.update(parte.as_bytes());
+    }
+    format!("{:x}", hash.finalize())[..32].to_owned()
+}
+
+pub fn revision_esperada(cabeceras: &HeaderMap) -> Result<Option<i64>, ErrorApi> {
+    let Some(valor) = cabeceras.get("x-revision-esperada") else { return Ok(None) };
+    valor.to_str().ok()
+        .filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+        .and_then(|s| s.parse().ok())
+        .map(Some)
+        .ok_or_else(|| ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY, "Indica una revisión válida."))
 }
 
 pub fn clave(cabeceras: &HeaderMap) -> Result<&str, ErrorApi> {

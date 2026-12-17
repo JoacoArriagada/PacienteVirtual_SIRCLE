@@ -1,6 +1,6 @@
 import { api } from "../../app/api.js";
 import { abrirDialogo } from "../../app/dialogo.js";
-import { montarChat, type Turno } from "../entrevista/chat.js";
+import { montarChat, type OperacionEntrevista, type Turno } from "../entrevista/chat.js";
 import type { Sugerencia } from "../entrevista/sugerencias.js";
 import { montarExtremidad, retratoLR } from "../valoracion/brazo.js";
 import { mostrarPreparacionBrazalete } from "../valoracion/brazalete.js";
@@ -41,6 +41,7 @@ export interface VistaIntento {
   ayuda?: { origen: string; texto: string };
   sugerencias?: Sugerencia[];
   turnos?: Turno[];
+  operaciones?: OperacionEntrevista[];
   ordenes?: Orden[];
   mediciones?: Medicion[];
   apuntes?: Apunte[];
@@ -150,7 +151,8 @@ function montarAtencion(
   const actualizarSiVisible = () => {
     if (!panelEvidencia.hidden && panelEvidencia.isConnected) void recargarEvidencias();
   };
-  const irAlTurno = montarChat(buscar("#cuaderno-chat"), id, intento.turnos ?? [], intento.sugerencias ?? [], introduccion, actualizarSiVisible);
+  const irAlTurno = montarChat(buscar("#cuaderno-chat"), id, intento.turnos ?? [], intento.sugerencias ?? [],
+    introduccion, actualizarSiVisible, { revision: intento.revision, operaciones: intento.operaciones ?? [], vigente });
   const hipotesis = montarHipotesis(buscar("#cuaderno-hipotesis"), id, intento);
   montarApuntes(buscar("#cuaderno-notas"), id, intento, () => elegirCuaderno("cuaderno-evidencia", true), actualizarSiVisible);
   const recargarEvidencias = montarEvidencias(panelEvidencia, id, introduccion.motivo, intento,

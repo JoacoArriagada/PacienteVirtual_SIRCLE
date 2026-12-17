@@ -71,6 +71,9 @@ async fn un_turno_en_curso_se_confirma_una_vez_y_la_clave_fallida_admite_reinten
     assert_eq!(pendiente.cabeceras[header::RETRY_AFTER], "1");
     assert_eq!(pendiente.cuerpo["estado"], "en_curso");
     assert!(pendiente.cuerpo["operacion_id"].as_str().is_some());
+    let competidora = timeout(Duration::from_secs(5), enviar("otra-clave", texto.clone())).await.unwrap();
+    assert_eq!(competidora.estado, StatusCode::CONFLICT);
+    assert_eq!(motor.consultas.load(Ordering::SeqCst), 1);
     assert_eq!(enviar("mismo-turno", diferente.clone()).await.estado, StatusCode::CONFLICT);
     let medicion = servidor.peticion("POST", &format!("/api/intentos/{intento}/mediciones"), Some(&cookie),
         Some("mismo-turno"), Some(json!({"instrumento":"presion","accion":"toma_completa"}))).await;
@@ -94,6 +97,15 @@ async fn un_turno_en_curso_se_confirma_una_vez_y_la_clave_fallida_admite_reinten
     assert_eq!(confirmado.estado, StatusCode::OK);
     assert_eq!(confirmado.cuerpo["operacion_id"], pendiente.cuerpo["operacion_id"]);
     assert_eq!(motor.consultas.load(Ordering::SeqCst), 1);
+    let id_publico = confirmado.cuerpo["operacion_id"].as_str().unwrap();
+    let estado = format!("/api/intentos/{intento}/operacion?operacion_id={id_publico}");
+    let lectura = servidor.consultar("GET", &estado, Some(&cookie), None).await;
+    assert_eq!(lectura.estado, StatusCode::OK);
+    assert_eq!(lectura.cuerpo, confirmado.cuerpo);
+    let ajena = servidor.entrar("estudiante-sin-asignacion").await.0;
+    assert_eq!(servidor.consultar("GET", &estado, Some(&ajena), None).await.estado, StatusCode::FORBIDDEN);
+    assert_eq!(servidor.consultar("POST", &estado, Some(&cookie), None).await.estado, StatusCode::METHOD_NOT_ALLOWED);
+    assert_eq!(motor.consultas.load(Ordering::SeqCst), 1);
 
     assert_eq!(enviar("recuperar-turno", texto.clone()).await.estado, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(enviar("recuperar-turno", diferente).await.estado, StatusCode::CONFLICT);
@@ -108,4 +120,51 @@ async fn un_turno_en_curso_se_confirma_una_vez_y_la_clave_fallida_admite_reinten
     assert_eq!(cuenta("SELECT count(*) FROM trazas_turno"), 2);
     supervisor.apagar().await;
     http.abort();
+}
+
+#[tokio::test]
+async fn una_clave_nueva_no_puede_reutilizar_una_revision_ya_confirmada() {
+    let mut servidor = Servidor::nuevo();
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let revision = db.query_row("SELECT revision FROM intentos WHERE id=?1", [intento],
+        |fila| fila.get::<_, i64>(0)).unwrap();
+    let ruta = format!("/api/intentos/{intento}/turnos");
+    let motor = Arc::new(Motor::default());
+    let doble = Router::new()
+        .route("/api/tags", get(|| async { Json(json!({
+            "models":[{"name":MODELO,"digest":DIGEST_MODELO}]
+        })) }))
+        .route("/api/chat", post(chat))
+        .with_state(motor.clone());
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let http = tokio::spawn(async move { axum::serve(listener, doble).await.unwrap() });
+    let supervisor = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &url).await.unwrap();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(supervisor.clone()));
+    let texto = json!({"texto":"¿Desde cuándo te cuesta respirar?"});
+    let enviar = |clave| servidor.peticion_con_revision(
+        "POST", &ruta, Some(&cookie), Some(clave), Some(revision), Some(texto.clone()),
+    );
+    motor.liberar.notify_one();
+    let primera = enviar("turno-primero").await;
+    let repetida = enviar("turno-primero").await;
+    let segunda = enviar("turno-segundo").await;
+    let llamadas = motor.consultas.load(Ordering::SeqCst);
+    let turnos = db.query_row("SELECT count(*) FROM turnos WHERE intento_id=?1", [intento],
+        |fila| fila.get::<_, usize>(0)).unwrap();
+    supervisor.apagar().await;
+    http.abort();
+    println!("EVIDENCIA_REVISION {}", json!({
+        "inicial": primera.estado.as_u16(), "reenvio": repetida.estado.as_u16(),
+        "segunda_clave": segunda.estado.as_u16(), "llamadas_doble": llamadas, "turnos": turnos,
+    }));
+    assert_eq!(primera.estado, StatusCode::CREATED);
+    assert_eq!(repetida.estado, StatusCode::OK);
+    assert_eq!(primera.cuerpo, repetida.cuerpo);
+    assert_eq!(segunda.estado, StatusCode::CONFLICT);
+    assert_eq!((llamadas, turnos), (1, 1));
 }

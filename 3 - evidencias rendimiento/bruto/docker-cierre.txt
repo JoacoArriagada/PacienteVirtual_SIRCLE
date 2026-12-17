@@ -1,0 +1,5 @@
+sonarqube Exited (130) 5 days ago
+sircle-frontend-1 Exited (0) 10 days ago
+sircle-backend-1 Exited (0) 10 days ago
+sircle-inferencia-1 Exited (0) 10 days ago
+sircle-sqlite-init-1 Exited (0) 10 days ago

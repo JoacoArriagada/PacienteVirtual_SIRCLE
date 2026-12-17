@@ -22,6 +22,8 @@ const turno = {
   respuesta: "Hace dos días.", tipo_respuesta: "hecho",
 };
 const peticionIntento = "/api/intentos/" + intento.intento_id;
+const rutaTurnos = peticionIntento + "/turnos";
+const rutaOperacion = peticionIntento + "/operacion";
 
 async function enPagina(casos, probar) {
   const navegador = await chromium.launch({ executablePath: ejecutable });
@@ -59,17 +61,88 @@ async function enPagina(casos, probar) {
   }
 }
 
-test("un 202 en la entrevista conserva la pregunta y su clave hasta el acuse", opciones, async () => {
-  const peticiones = [];
+for (const respuesta of [202, 409, "acuse perdido"]) {
+  test(`la entrevista concilia por GET después de ${respuesta}`, opciones, async () => {
+    const peticiones = [];
+    const consultas = [];
+    const acuse = { ...turno, agente: "lr", revision: 2 };
+    await enPagina({
+      ["POST " + rutaTurnos]: (route) => {
+        const solicitud = route.request();
+        peticiones.push({ clave: solicitud.headers()["idempotency-key"], datos: solicitud.postDataJSON() });
+        if (respuesta === "acuse perdido") return route.abort("connectionreset");
+        return route.fulfill({ status: respuesta, headers: { "Retry-After": "1" },
+          json: respuesta === 202 ? { estado: "en_curso", operacion_id: turno.operacion_id }
+            : { mensaje: "La revisión debe conciliarse." } });
+      },
+      ["GET " + rutaOperacion]: (route) => {
+        const solicitud = route.request();
+        consultas.push({ clave: solicitud.headers()["idempotency-key"],
+          id: new URL(solicitud.url()).searchParams.get("operacion_id") });
+        return route.fulfill({ status: 200, json: acuse });
+      },
+    }, async (pagina) => {
+      await pagina.getByRole("button", { name: "Iniciar caso" }).click();
+      const pregunta = pagina.getByRole("textbox", { name: "Pregunta al paciente" });
+      await pregunta.fill(turno.pregunta);
+      await pagina.getByRole("button", { name: "Enviar", exact: true }).click();
+      await pagina.getByText(turno.respuesta, { exact: true }).waitFor({ timeout: 3500 });
+      assert.equal(await pagina.locator("[data-turno]").count(), 1);
+      assert.equal(peticiones.length, 1);
+      assert.ok(peticiones[0].clave);
+      assert.equal(consultas.length, 1);
+      assert.ok(consultas[0].clave === peticiones[0].clave ||
+        consultas[0].id === turno.operacion_id);
+      assert.ok(!consultas[0].clave || !consultas[0].id);
+    });
+  });
+}
+
+test("al reabrir sin clave se consulta la operación propia por ID", opciones, async () => {
+  const consultas = [];
+  let escrituras = 0;
+  const acuse = { ...turno, agente: "lr", revision: 2 };
   await enPagina({
-    ["POST " + peticionIntento + "/turnos"]: async (route) => {
+    "GET /api/actividades": (route) => route.fulfill({
+      json: [{ actividad_id: intento.actividad_id, nombre: "LR", intento_id: intento.intento_id, estado: "atencion" }],
+    }),
+    ["GET " + peticionIntento]: (route) => route.fulfill({
+      json: { ...intento, turnos: [], operaciones: [{
+        operacion_id: turno.operacion_id, estado: "en_curso", accion: "entrevista",
+      }] },
+    }),
+    ["GET " + rutaOperacion]: (route) => {
       const solicitud = route.request();
-      peticiones.push({ clave: solicitud.headers()["idempotency-key"], datos: solicitud.postDataJSON() });
-      if (peticiones.length === 1) {
-        return route.fulfill({ status: 202, headers: { "Retry-After": "1" },
-          json: { estado: "en_curso", operacion_id: turno.operacion_id } });
-      }
-      return route.fulfill({ status: 200, json: turno });
+      consultas.push({
+        clave: solicitud.headers()["idempotency-key"],
+        id: new URL(solicitud.url()).searchParams.get("operacion_id"),
+      });
+      return route.fulfill({ status: 200, json: acuse });
+    },
+    ["POST " + rutaTurnos]: (route) => {
+      escrituras++;
+      return route.fulfill({ status: 409, json: { mensaje: "Mutación inesperada." } });
+    },
+  }, async (pagina) => {
+    await pagina.getByRole("button", { name: "Continuar", exact: true }).click();
+    await pagina.getByText(turno.respuesta, { exact: true }).waitFor({ timeout: 3500 });
+    assert.deepEqual(consultas, [{ clave: undefined, id: turno.operacion_id }]);
+    assert.equal(escrituras, 0);
+    assert.equal(await pagina.locator("[data-turno]").count(), 1);
+  });
+});
+
+test("un 409 con acuse ajeno no muestra el turno ni permite una reejecución al editar", opciones, async () => {
+  let escrituras = 0;
+  let lecturas = 0;
+  await enPagina({
+    ["POST " + rutaTurnos]: (route) => {
+      escrituras++;
+      return route.fulfill({ status: 409, json: { mensaje: "Revisión en conflicto." } });
+    },
+    ["GET " + rutaOperacion]: (route) => {
+      lecturas++;
+      return route.fulfill({ status: 200, json: { ...turno, intento_id: "otro-intento" } });
     },
   }, async (pagina) => {
     await pagina.getByRole("button", { name: "Iniciar caso" }).click();
@@ -77,15 +150,15 @@ test("un 202 en la entrevista conserva la pregunta y su clave hasta el acuse", o
     const enviar = pagina.getByRole("button", { name: "Enviar", exact: true });
     await pregunta.fill(turno.pregunta);
     await enviar.click();
-    await pagina.getByText(/solicitud sigue en curso/i).waitFor({ timeout: 2500 });
+    await pagina.getByText("Revisión en conflicto.").waitFor({ timeout: 3000 });
     assert.equal(await pagina.locator("[data-turno]").count(), 0);
-    assert.equal(await pregunta.inputValue(), turno.pregunta);
+    await pregunta.fill("¿Cómo está hoy?");
     await enviar.click();
-    await pagina.getByText(turno.respuesta, { exact: true }).waitFor({ timeout: 2500 });
-    assert.equal(await pagina.locator("[data-turno]").count(), 1);
-    assert.equal(await pregunta.inputValue(), "");
-    assert.ok(peticiones[0].clave);
-    assert.deepEqual(peticiones, [peticiones[0], peticiones[0]]);
+    await pagina.getByText("Consulta el estado de la pregunta anterior antes de enviar otra.")
+      .waitFor({ timeout: 3000 });
+    assert.equal(escrituras, 1);
+    assert.equal(lecturas, 2);
+    assert.equal(await pregunta.inputValue(), "¿Cómo está hoy?");
   });
 });
 

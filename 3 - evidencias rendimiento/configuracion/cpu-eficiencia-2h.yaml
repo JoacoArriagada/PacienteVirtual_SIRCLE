@@ -1,0 +1,6 @@
+services:
+  inferencia:
+    cpuset: "8,12"
+    cpus: 2.0
+    environment:
+      LLAMA_ARG_THREADS: "2"

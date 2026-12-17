@@ -1,0 +1,3 @@
+{"phase": "E07-AC-actor-1-corte-1", "n": 1, "http": {"503": 1}, "p_s": [6.613, 6.613, 6.613], "p_success_s": [null, null, null], "window_s": 6.613, "http_peak": 1, "goodput_per_min": 0.0, "crossed": 0, "thermal_guard": true}
+{"phase": "E07-AC-actor-1", "n": 1, "http": {"503": 1}, "p_s": [6.613, 6.613, 6.613], "p_success_s": [null, null, null], "window_s": 6.613, "http_peak": 1, "goodput_per_min": 0.0, "crossed": 0, "thermal_guard": true}
+{"phase": "E07-AC-total", "n": 1, "http": {"503": 1}, "p_s": [6.613, 6.613, 6.613], "p_success_s": [null, null, null], "window_s": 6.613, "http_peak": 1, "goodput_per_min": 0.0, "crossed": 0, "thermal_guard": true}

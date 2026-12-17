@@ -1,0 +1,1 @@
+{"phase": "E05", "n": 5, "http": {"503": 2, "201": 2, "422": 1}, "p_s": [17.669, 44.789, 44.789], "p_success_s": [20.935, 44.789, 44.789], "window_s": 99.65, "http_peak": 1, "goodput_per_min": 1.204, "crossed": 0, "thermal_guard": false}

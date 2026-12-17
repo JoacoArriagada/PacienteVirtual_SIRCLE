@@ -1,5 +1,6 @@
 import { api, ErrorHttp, escribir } from "../../app/api.js";
 import { mostrarSupervision } from "../devolucion/revision.js";
+import { limpiarEntrevistasPendientes } from "../entrevista/chat.js";
 import { mostrarFicha, type VistaIntento } from "./ficha.js";
 
 interface Actividad {
@@ -105,6 +106,7 @@ async function cargarCatalogo(): Promise<void> {
 }
 
 function vistaAcceso(): void {
+  limpiarEntrevistasPendientes();
   iniciarVista();
   mostrarRol("estudiante");
   history.replaceState(null, "", "#pacientes");

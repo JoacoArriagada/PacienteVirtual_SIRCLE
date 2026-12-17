@@ -1,13 +1,13 @@
-use axum::{Json, extract::{Path, State}, http::HeaderMap};
-use rusqlite::{Connection, OptionalExtension};
-use serde::Serialize;
+use axum::{Json, extract::{Path, Query, State}, http::{HeaderMap, StatusCode, header}, response::{IntoResponse, Response}};
+use rusqlite::{Connection, OptionalExtension, params};
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::{
     app::{errores::ErrorApi, estado::Estado},
     modules::{entrevista::{hechos, turnos}, escenarios::formal::FichaLr, evaluacion::entregas, examenes::ordenes,
         razonamiento::{evidencias, hipotesis}, valoracion::{hallazgos, mediciones}},
-    shared::autorizacion,
+    shared::{autorizacion, operaciones},
     shared::ficha_aprobada::{self, Orientacion, Sugerencia},
 };
 
@@ -35,6 +35,86 @@ pub struct VistaIntento {
     borrador: Option<hipotesis::Borrador>,
     #[serde(skip_serializing_if = "Option::is_none")]
     entrega: Option<entregas::Acuse>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    operaciones: Vec<OperacionVista>,
+}
+
+#[derive(Serialize)]
+struct OperacionVista {
+    operacion_id: String,
+    estado: &'static str,
+    accion: &'static str,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConsultaOperacion {
+    operacion_id: Option<String>,
+}
+
+pub async fn consultar_operacion(
+    State(app): State<Estado>,
+    Path(id): Path<String>,
+    Query(consulta): Query<ConsultaOperacion>,
+    cabeceras: HeaderMap,
+) -> Result<Response, ErrorApi> {
+    app.consultar(move |db| {
+        let tx = db.transaction()?;
+        let (identidad, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
+        autorizacion::pre_resuelto(&intento)?;
+        let clave = cabeceras.contains_key("idempotency-key")
+            .then(|| operaciones::clave(&cabeceras)).transpose()?;
+        let identificador = consulta.operacion_id.as_deref();
+        if clave.is_some() == identificador.is_some() || identificador.is_some_and(|id| id.is_empty() || id.len() > 128) {
+            return Err(ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY, "Indica solo la clave o el identificador de la operación."));
+        }
+        let mut acuses = tx.prepare(
+            "SELECT respuesta FROM operaciones WHERE identidad_id=?1 AND ambito=?2 AND
+             ((?3 IS NOT NULL AND clave=?3) OR
+              (?4 IS NOT NULL AND json_extract(respuesta,'$.operacion_id')=?4)) LIMIT 2",
+        )?;
+        let mut filas = acuses.query(params![identidad.id, id, clave, identificador])?;
+        if let Some(fila) = filas.next()? {
+            let texto: String = fila.get(0)?;
+            if filas.next()?.is_some() {
+                return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La operación necesita conciliación manual."));
+            }
+            let acuse: Value = serde_json::from_str(&texto).map_err(ErrorApi::interno)?;
+            return Ok((StatusCode::OK, [(header::CACHE_CONTROL, "no-store")], Json(acuse)).into_response());
+        }
+        let mut propias = reservas_propias(&tx, &identidad.id, &id, clave, identificador)?.into_iter();
+        let reserva = propias.next()
+            .ok_or_else(|| ErrorApi::nuevo(StatusCode::NOT_FOUND, "Operación no encontrada."))?;
+        if propias.next().is_some() {
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La operación necesita conciliación manual."));
+        }
+        let cuerpo = Json(reserva);
+        if cuerpo.estado == "resuelta" {
+            Ok((StatusCode::OK, [(header::CACHE_CONTROL, "no-store")], cuerpo).into_response())
+        } else {
+            Ok((StatusCode::ACCEPTED, [(header::CACHE_CONTROL, "no-store"), (header::RETRY_AFTER, "1")], cuerpo).into_response())
+        }
+    }).await
+}
+
+fn reservas_propias(
+    db: &Connection, identidad: &str, id: &str, clave: Option<&str>, identificador: Option<&str>,
+) -> rusqlite::Result<Vec<OperacionVista>> {
+    let mut consulta = db.prepare(
+        "SELECT operacion_id,vence,vence>unixepoch() FROM reservas_operaciones
+         WHERE identidad_id=?1 AND ambito=?2 AND (?3 IS NULL OR clave=?3)
+           AND (?4 IS NULL OR operacion_id=?4)
+         ORDER BY (vence>0) DESC, llegada_ms DESC, clave LIMIT 25",
+    )?;
+    consulta.query_map(params![identidad, id, clave, identificador], |fila| {
+        let vence: i64 = fila.get(1)?;
+        let vigente: bool = fila.get(2)?;
+        Ok(OperacionVista {
+            operacion_id: fila.get(0)?,
+            estado: if vigente { "en_curso" } else if vence > 0 { "incierta" } else { "resuelta" },
+            accion: "entrevista",
+        })
+    })?.collect()
 }
 
 #[derive(Serialize)]
@@ -54,7 +134,7 @@ pub async fn leer(
 ) -> Result<Json<VistaIntento>, ErrorApi> {
     app.consultar(move |db| {
         let tx = db.transaction()?;
-        let (_, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
+        let (identidad, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
         let abierto = intento.pre != "pendiente";
         let mediciones = abierto.then(|| mediciones::historico(&tx, &id, None)).transpose()?;
         let contenido = (abierto && intento.caso == "P01" && intento.fase == "inicial")
@@ -68,7 +148,8 @@ pub async fn leer(
         )).transpose()?;
         let borrador = abierto.then(|| hipotesis::ultimo(&tx, &id)).transpose()?.flatten();
         let entrega = entregas::recuperar_acuse(&tx, &id)?;
-        Ok(Json(VistaIntento { intento, contenido, mediciones, turnos, exploraciones, ordenes, apuntes, evidencias, borrador, entrega }))
+        let operaciones = if abierto { reservas_propias(&tx, &identidad.id, &id, None, None)? } else { Vec::new() };
+        Ok(Json(VistaIntento { intento, contenido, mediciones, turnos, exploraciones, ordenes, apuntes, evidencias, borrador, entrega, operaciones }))
     }).await
 }
 

@@ -18,3 +18,21 @@ El módulo 01 implementa la práctica de LR con entrevista local, valoración, r
 Desde una copia local se puede abrir el HTML en el navegador conservando a su lado la carpeta `recursos/`. La referencia utiliza datos de demostración. El diseño del módulo identifica cuáles debe aprobar el docente antes de activar un caso. Las referencias históricas que pertenecen a iteraciones anteriores se identifican como tales.
 
 Para la demostración técnica, ejecutar `docker compose up --build` desde la raíz y abrir `http://127.0.0.1:8080`. La guía explica cómo comprobar la preparación, ensayar la recuperación y registrar la aprobación docente que habilita la actividad formal. [Guía de arranque y aceptación](specs/001-simulacion-clinica/quickstart.md#4-aceptar-la-demostración-en-el-equipo-del-profesor)
+
+## Grafo del proyecto
+
+Graphify conecta el código y las pruebas con Docker Compose, SQLite, Ollama y los agentes de SIRCLE. El grafo incorpora referencias a la documentación, las especificaciones, los casos activos y el índice general de MedSP1000. El análisis se ejecuta localmente. El visor HTML carga la biblioteca gráfica desde un CDN.
+
+Para instalar la CLI en un entorno virtual del repositorio y generar el grafo desde una copia nueva, ejecutar desde la raíz:
+
+```sh
+uv venv --python 3.12 .graphify-venv
+uv pip install --python .graphify-venv/bin/python 'graphifyy[sql]==0.9.129'
+.graphify-venv/bin/python tools/generar-grafo.py
+```
+
+El comando genera `graphify-out/graph.html`, `graphify-out/GRAPH_REPORT.md` y `graphify-out/graph.json`. Para actualizar los tres archivos, volver a ejecutar el script. Para seguir la conexión entre el frontend y el modelo desde la terminal, ejecutar:
+
+```sh
+.graphify-venv/bin/graphify path 'api.ts' 'qwen3.5:4b'
+```

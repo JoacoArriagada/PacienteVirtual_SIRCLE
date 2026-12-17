@@ -1,0 +1,5 @@
+services:
+  backend:
+    image: sircle-rend26-backend:ee733de
+  sqlite-init:
+    image: sircle-rend26-backend:ee733de

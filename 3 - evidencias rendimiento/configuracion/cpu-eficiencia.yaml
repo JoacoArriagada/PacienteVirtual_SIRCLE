@@ -1,0 +1,4 @@
+services:
+  inferencia:
+    cpuset: "8-11"
+    cpus: 3.0

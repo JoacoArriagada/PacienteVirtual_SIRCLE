@@ -1,0 +1,687 @@
+{
+  "base-vigente": {
+    "runner_slots_contexts": [],
+    "runner_task_overlap_peak": 0,
+    "rows": 0,
+    "http": {},
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": []
+  },
+  "base-vigente-real": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 3,
+    "http": {
+      "201": 3
+    },
+    "cross": 0,
+    "exact": 3,
+    "linked_to_runner": 3,
+    "integridad": [
+      {
+        "expected": 3,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [],
+        "db_turns": 3
+      }
+    ]
+  },
+  "concurrencia-real": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 91,
+    "http": {
+      "201": 88,
+      "503": 3
+    },
+    "cross": 0,
+    "exact": 88,
+    "linked_to_runner": 88,
+    "integridad": [
+      {
+        "expected": 88,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [
+          [
+            "terminado",
+            1
+          ]
+        ],
+        "db_turns": 98
+      }
+    ]
+  },
+  "conectados": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 0,
+    "http": {},
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": []
+  },
+  "contexto": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 5,
+    "http": {
+      "503": 2,
+      "201": 2,
+      "422": 1
+    },
+    "cross": 0,
+    "exact": 2,
+    "linked_to_runner": 2,
+    "integridad": [
+      {
+        "expected": 2,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [
+          [
+            "terminado",
+            1
+          ]
+        ],
+        "db_turns": 124
+      }
+    ]
+  },
+  "cupo-base": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 3,
+    "http": {
+      "201": 3
+    },
+    "cross": 0,
+    "exact": 3,
+    "linked_to_runner": 3,
+    "integridad": [
+      {
+        "expected": 3,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [],
+        "db_turns": 3
+      }
+    ]
+  },
+  "dos-activos": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 29,
+    "http": {
+      "201": 29
+    },
+    "cross": 0,
+    "exact": 29,
+    "linked_to_runner": 29,
+    "integridad": [
+      {
+        "expected": 29,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [],
+        "db_turns": 180
+      }
+    ]
+  },
+  "mezcla": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 6,
+    "http": {
+      "201": 6
+    },
+    "cross": 0,
+    "exact": 6,
+    "linked_to_runner": 6,
+    "integridad": [
+      {
+        "expected": 6,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [
+          [
+            "terminado",
+            1
+          ]
+        ],
+        "db_turns": 9
+      }
+    ]
+  },
+  "mixto-cache256": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 22,
+    "http": {
+      "201": 22
+    },
+    "cross": 0,
+    "exact": 22,
+    "linked_to_runner": 22,
+    "integridad": [
+      {
+        "expected": 22,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [
+          [
+            "terminado",
+            1
+          ]
+        ],
+        "db_turns": 120
+      }
+    ]
+  },
+  "perfil-1": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 0,
+    "http": {},
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": []
+  },
+  "perfil-2": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 0,
+    "http": {},
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": []
+  },
+  "perfil-4": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 0,
+    "http": {},
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": []
+  },
+  "principal": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 0,
+    "http": {},
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": []
+  },
+  "recuperacion": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 5,
+    "http": {
+      "202": 1,
+      "201": 1,
+      "200": 1,
+      "409": 1,
+      "503": 1
+    },
+    "cross": 0,
+    "exact": 1,
+    "linked_to_runner": 2,
+    "integridad": [
+      {
+        "expected": 1,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [
+          [
+            "terminado",
+            1
+          ]
+        ],
+        "db_turns": 10
+      }
+    ]
+  },
+  "recuperacion-completa": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 6,
+    "http": {
+      "202": 1,
+      "201": 2,
+      "200": 1,
+      "409": 1,
+      "503": 1
+    },
+    "cross": 0,
+    "exact": 2,
+    "linked_to_runner": 3,
+    "integridad": [
+      {
+        "expected": 2,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [
+          [
+            "terminado",
+            1
+          ]
+        ],
+        "db_turns": 122
+      }
+    ]
+  },
+  "resistencia-3600": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 97,
+    "http": {
+      "201": 97
+    },
+    "cross": 0,
+    "exact": 97,
+    "linked_to_runner": 97,
+    "integridad": [
+      {
+        "expected": 97,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [],
+        "db_turns": 98
+      }
+    ]
+  },
+  "resistencia-ac-3600": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 1,
+    "http": {
+      "503": 1
+    },
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": [
+      {
+        "expected": 0,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [],
+        "db_turns": 0
+      }
+    ]
+  },
+  "resistencia-ac-ef": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 0,
+    "http": {},
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": []
+  },
+  "resistencia-ac2": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 15,
+    "http": {
+      "201": 14,
+      "503": 1
+    },
+    "cross": 0,
+    "exact": 14,
+    "linked_to_runner": 14,
+    "integridad": [
+      {
+        "expected": 14,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [],
+        "db_turns": 14
+      }
+    ]
+  },
+  "resistencia-ac4": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 1,
+    "http": {
+      "503": 1
+    },
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": [
+      {
+        "expected": 0,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [],
+        "db_turns": 0
+      }
+    ]
+  },
+  "resistencia-pausada": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 137,
+    "http": {
+      "201": 137
+    },
+    "cross": 0,
+    "exact": 137,
+    "linked_to_runner": 137,
+    "integridad": [
+      {
+        "expected": 137,
+        "new_201_without_turn_id": 0,
+        "missing_or_wrong": [],
+        "integrity": [
+          [
+            "ok"
+          ]
+        ],
+        "fk": [],
+        "evaluation_jobs": [],
+        "db_turns": 151
+      }
+    ]
+  },
+  "resultado-evaluacion": {
+    "runner_slots_contexts": [],
+    "runner_task_overlap_peak": 0,
+    "rows": 0,
+    "http": {},
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": []
+  },
+  "timeout-cliente": {
+    "runner_slots_contexts": [
+      [
+        1,
+        2048
+      ],
+      [
+        1,
+        4096
+      ]
+    ],
+    "runner_task_overlap_peak": 1,
+    "rows": 0,
+    "http": {},
+    "cross": 0,
+    "exact": 0,
+    "linked_to_runner": 0,
+    "integridad": []
+  }
+}

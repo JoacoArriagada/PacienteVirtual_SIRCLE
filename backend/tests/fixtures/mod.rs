@@ -45,12 +45,22 @@ impl Servidor {
     pub async fn peticion(
         &self, metodo: &str, ruta: &str, cookie: Option<&str>, clave: Option<&str>, cuerpo: Option<Value>,
     ) -> Respuesta {
+        self.peticion_con_revision(metodo, ruta, cookie, clave, None, cuerpo).await
+    }
+
+    pub async fn peticion_con_revision(
+        &self, metodo: &str, ruta: &str, cookie: Option<&str>, clave: Option<&str>,
+        revision: Option<i64>, cuerpo: Option<Value>,
+    ) -> Respuesta {
         let mut peticion = Request::builder().method(metodo).uri(ruta);
         if let Some(cookie) = cookie {
             peticion = peticion.header(header::COOKIE, cookie);
         }
         if let Some(clave) = clave {
             peticion = peticion.header("idempotency-key", clave);
+        }
+        if let Some(revision) = revision {
+            peticion = peticion.header("x-revision-esperada", revision.to_string());
         }
         let cuerpo = match cuerpo {
             Some(cuerpo) => {
