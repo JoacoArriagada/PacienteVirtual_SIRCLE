@@ -1,0 +1,21 @@
+{
+  "incremento": "I2",
+  "controles": [
+    "T038",
+    "T039"
+  ],
+  "referencia_A0": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "a0_archivo_sha256": "1d4469fab1830b2db6268d15688f4a1d4dc68e71ae480eaa989b1d3ea68becca",
+  "candidato": "334831b08123b28e6d41c4059ac19df9c702f3d0",
+  "modo": "funcional emparejado por guion",
+  "docker": "29.9.3",
+  "rust": "1.100.1",
+  "chrome": "156.0.8078.80",
+  "limites_playwright": {
+    "memoria_mib": 1650,
+    "cpu": 2,
+    "red": "none"
+  },
+  "replicas_presion_por_brazo": 1,
+  "motor_real": false
+}

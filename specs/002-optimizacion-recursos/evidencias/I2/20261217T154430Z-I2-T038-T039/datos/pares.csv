@@ -1,0 +1,16 @@
+control,indicador,unidad,A0,I2,diferencia,observacion
+E07,envios tras cancelar,envios,0,0,0,misma secuencia en dos bases
+E07,tomas confirmadas,registros,1,1,0,una lectura por intento
+E07,confirmaciones ficha,respuestas,2,2,0,reenvío con el mismo acuse
+E07,lecturas en ficha,registros,1,1,0,una sola marca persistida
+E08,presion sistolica,mmHg,148,148,0,valor autorizado
+E08,presion diastolica,mmHg,85,85,0,valor autorizado
+E08,pulso,latidos/min,102,102,0,trazado del recorrido con doble
+E14,invitados,intentos,3,3,0,serie de omision
+E14,pre respondidos,intentos,2,2,0,serie de omision
+E14,post respondidos,intentos,2,2,0,serie de omision
+E14,pares completos,pares,1,1,0,serie de omision
+E15,pares de orden opuesto,pares,2,2,0,serie independiente
+E19,revision publicada,version,2,2,0,recorrido con doble
+EV06,cierres SQLite observados,operaciones,,16,,A0 ejecutado sin instrumentacion
+EV06,mediana SQL observada,ns,,2532700,,A0 ejecutado sin instrumentacion

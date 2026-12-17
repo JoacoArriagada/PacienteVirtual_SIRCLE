@@ -1,0 +1,67 @@
+{
+  "incremento": "I2",
+  "controles": [
+    {
+      "id": "T038",
+      "estado": "cumple",
+      "oraculo": "Mantener efectos y acuses por guion, cero tomas tras cancelar y una tras reenvío, y conservar pares educativos.",
+      "observado": {
+        "presion_A0": {
+          "envios_tras_cancelar": 0,
+          "tomas": 1,
+          "respuestas_acuse": 2,
+          "marcas_ficha": 1,
+          "valores": [
+            148,
+            85
+          ]
+        },
+        "presion_I2": {
+          "envios_tras_cancelar": 0,
+          "tomas": 1,
+          "respuestas_acuse": 2,
+          "marcas_ficha": 1,
+          "valores": [
+            148,
+            85
+          ]
+        },
+        "E14_A0_y_I2": {
+          "invitados": 3,
+          "pre": 2,
+          "post": 2,
+          "pares": 1
+        },
+        "E15_A0_y_I2": {
+          "secuencias": [
+            "A→B",
+            "B→A"
+          ],
+          "pares": 2
+        },
+        "E19": "recorrido con devolución publicada pasó en cada brazo por separado"
+      }
+    },
+    {
+      "id": "T039",
+      "estado": "puerta técnica satisfecha",
+      "oraculo": "Cero duplicados o cruces, migración segura, continuidad y paridad con acuses y vínculos conciliados.",
+      "observado": {
+        "denegaciones": 20,
+        "carreras_series": 20,
+        "pares_visual": 9,
+        "acuses_ficha_equivalentes": true,
+        "integridad_y_fk_en_copia": true,
+        "plan_exclusion_A0": "SCAN reservas_operaciones",
+        "plan_exclusion_I2": "SEARCH reservas_operaciones USING INDEX reservas_un_activo_por_intento (ambito=?)",
+        "sqlite_duracion_I2_ns": {
+          "muestras": 16,
+          "min": 417600,
+          "mediana": 2532700,
+          "max": 9559800
+        },
+        "sqlite_duracion_A0_ns": null
+      }
+    }
+  ]
+}

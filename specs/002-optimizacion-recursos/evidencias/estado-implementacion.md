@@ -1,16 +1,18 @@
 # Estado de implementación del Módulo 02
 
-**Corte UTC del 17 de diciembre de 2026.** La rama es `feature/prototipo`. Se cerraron 35 de 146 tareas, T001–T004 y T006–T036. La puerta técnica de I1 quedó satisfecha mediante equivalencia focal con doble. La referencia física T005 sigue pendiente. [Cierre de I1](I1/20261217T135500Z-I1-T014-T015/informe.md)
+**Corte UTC del 17 de diciembre de 2026.** La rama es `feature/prototipo`. Se cerraron 38 de 146 tareas, T001–T004 y T006–T039. La puerta técnica de I1 quedó satisfecha mediante equivalencia focal con doble. La referencia física T005 sigue pendiente. [Cierre de I1](I1/20261217T135500Z-I1-T014-T015/informe.md)
 
-I2 verificó la matriz de autorización, las carreras y el recorrido de migración en copia. La conciliación HTTP distingue el rechazo previo por revisión obsoleta de una respuesta incierta. Una toma sin renovación pierde el derecho a confirmar y conserva la exclusión hasta resolver su estado. Queda pendiente la puerta de I2. [Controles T017–T020](I2/20261217T145827Z-I2-T017-T020/informe.md) · [Controles T021–T024](I2/20261217T150456Z-I2-T021-T024/informe.md)
+I2 verificó la matriz de autorización, las carreras y el recorrido de migración en copia. La conciliación HTTP distingue el rechazo previo por revisión obsoleta de una respuesta incierta. Una toma sin renovación pierde el derecho a confirmar y conserva la exclusión hasta resolver su estado. [Controles T017–T020](I2/20261217T145827Z-I2-T017-T020/informe.md) · [Controles T021–T024](I2/20261217T150456Z-I2-T021-T024/informe.md)
 
 La confirmación de entrevista conserva el desenlace junto al turno, la traza y el acuse. Al entregar, el backend invalida la toma competidora dentro del mismo commit. La API de entrevistas permite consultar el historial por páginas y autorizar una sola recuperación tras un fin comprobado. [Controles T025–T027](I2/20261217T151456Z-I2-T025-T027/informe.md)
 
-US1 pasó el control T030. Se verificaron la revisión en el navegador, la recuperación explícita tras reabrir, 20 denegaciones entre los cinco titulares y el aislamiento hasta la entrada del doble. El recorrido clínico de US4 y el cierre T039 siguen pendientes. [Controles T028–T030](I2/20261217T152220Z-I2-T028-T030/informe.md)
+US1 pasó el control T030. Se verificaron la revisión en el navegador, la recuperación explícita tras reabrir, 20 denegaciones entre los cinco titulares y el aislamiento hasta la entrada del doble. [Controles T028–T030](I2/20261217T152220Z-I2-T028-T030/informe.md)
 
 Los oráculos iniciales de US4 verificaron la reanudación de encuestas y el teclado del brazalete. Quedaron reproducidos el fallo de revisión en la primera consulta de ECG y la diferencia histórica de altura del chat. [Controles T031–T033](I2/20261217T153058Z-I2-T031-T033/informe.md)
 
 La primera lectura de ECG usa revisión y un acuse único. Razonamiento conserva los vínculos al reabrir y las encuestas rechazan revisiones obsoletas antes de cerrar una decisión nueva. [Controles T034–T036](I2/20261217T153710Z-I2-T034-T036/informe.md)
+
+La puerta técnica de I2 quedó satisfecha con el recorrido completo de LR, la comparación visual corregida y los efectos de presión y encuestas cotejados con A0. La constatación se limita a los guiones probados con doble. El siguiente incremento es I3. [Recorrido T037](I2/20261217T154228Z-I2-T037/informe.md) · [Puerta técnica T039](I2/20261217T154430Z-I2-T038-T039/informe.md)
 
 ## Referencia y pruebas
 
