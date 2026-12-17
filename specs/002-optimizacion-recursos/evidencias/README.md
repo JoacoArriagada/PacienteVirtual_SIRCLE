@@ -34,3 +34,5 @@ Por cada campaña, incluso interrumpida, añadir una fila con enlaces relativos 
 Los datos brutos quedan en el depósito privado identificado en el inventario. Comprobar la [custodia](../evidence-plan.md#custodia-y-cierre) antes de dar por cerrado un expediente. Enlazar aquí el [informe consolidado](../evidence-plan.md#informe-final-consolidado) cuando exista.
 
 [Estado de la ejecución y criterios SC-01–SC-16](estado-implementacion.md) · [Matriz de controles ejercitados](matriz.csv)
+
+T010 · [Visibilidad docente con dobles](I1/20261217T134500Z-I1-T010/informe.md).

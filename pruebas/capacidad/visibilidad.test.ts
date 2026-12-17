@@ -57,3 +57,26 @@ test("omite rondas solapadas y separa una sesión inválida del incumplimiento",
   assert.deepEqual(resultado.omitidas, [2000]);
   assert.equal(consultas, 2);
 });
+
+test("la observación HTTP usa la sesión docente, exige JSON completo y evita caché", async () => {
+  const { consultaDocente } = await import("./comparar.ts");
+  const rutas: string[] = [];
+  const consultar = consultaDocente(18081, "sircle_sesion=session-de-prueba", async (url, init) => {
+    assert.equal(init?.cache, "no-store");
+    assert.equal(init?.redirect, "error");
+    assert.equal(new Headers(init?.headers).get("cookie"), "sircle_sesion=session-de-prueba");
+    rutas.push(String(url));
+    return new Response(JSON.stringify(String(url).endsWith("/entregas") ? fila : borradorCompleto),
+      { status: 200, headers: { "content-type": "application/json" } });
+  });
+  let ahora = caso.t0;
+  const { observarVisibilidad } = await import("./comparar.ts");
+  const resultado = await observarVisibilidad(caso, {
+    consultar, ahora: () => ahora, esperar: async ms => { ahora += ms; },
+  });
+  assert.equal(resultado.deteccionMs, 1000);
+  assert.equal(resultado.ultimoNegativoMs, null);
+  assert.deepEqual(rutas, ["http://127.0.0.1:18081/api/actividades/actividad-propia/entregas",
+    "http://127.0.0.1:18081/api/evaluaciones/evaluacion"]);
+  await assert.rejects(consultar("/api/estado"), /inválida/);
+});

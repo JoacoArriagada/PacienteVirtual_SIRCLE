@@ -1,0 +1,10 @@
+{
+  "tarea": "T010",
+  "referencia": "e20c4849baab36fd9a84e668872d854b7a6c315c",
+  "modalidad": "reloj y HTTP controlados",
+  "pruebas": 5,
+  "aprobadas": 5,
+  "fallidas": 0,
+  "controles": ["239, 240 y 241 segundos", "detalle incompleto", "rondas omitidas", "sesion invalida", "cabecera docente y cache"],
+  "motor_real": false
+}

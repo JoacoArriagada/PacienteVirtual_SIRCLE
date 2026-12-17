@@ -1,3 +1,7 @@
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { EventoComparativo } from "./perfiles.ts";
+
 type PoliticaVisibilidad = { actividad: string; entrega: string; t0: number; hasta: number };
 type RespuestaVisibilidad = { estado: number; cuerpo: unknown };
 type FuenteVisibilidad = {
@@ -97,4 +101,24 @@ export async function observarVisibilidad(politica: PoliticaVisibilidad, fuente:
   else if (cubrioLimite && !medicionInvalida) dictamen = "incumple";
   return { deteccionMs, ultimoNegativoMs, commitMs: fuente.commitMs?.(politica.entrega) ?? null,
     omitidas, rondas, dictamen };
+}
+
+// La misma frontera HTTP sirve para el docente de ensayo de A y B.
+export function consultaDocente(puerto: number, cookie: string,
+  solicitar: typeof fetch = fetch,
+): FuenteVisibilidad["consultar"] {
+  if (!Number.isSafeInteger(puerto) || puerto < 1024 || puerto > 65535 ||
+      !/^sircle_sesion=[A-Za-z0-9_-]+$/.test(cookie)) throw new Error("Sesión docente de ensayo inválida");
+  return async ruta => {
+    if (!/^\/api\/(actividades\/[^/?#]+\/entregas|evaluaciones\/[^/?#]+)$/.test(ruta)) {
+      throw new Error("Ruta de observación docente inválida");
+    }
+    const res = await solicitar(`http://127.0.0.1:${puerto}${ruta}`, {
+      headers: { cookie, "cache-control": "no-cache", accept: "application/json" },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+    return { estado: res.status, cuerpo: res.ok ? await res.json() : null };
+  };
 }

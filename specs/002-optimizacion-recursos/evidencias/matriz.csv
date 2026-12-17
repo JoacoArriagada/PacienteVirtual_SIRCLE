@@ -8,3 +8,4 @@ EV01,I1,"P02;P03;P05","FR-029;NFR-006","SC-07;SC-15",T006,20261217T133202Z-I1-ob
 EV01,I1,"P02;P03;P05","FR-028;NFR-001","SC-01",T007,20261217T133202Z-I1-observacion,,control funcional verificado,I1/20261217T133202Z-I1-observacion/informe.md,I1/20261217T133202Z-I1-observacion/pruebas/resultados.json,2026-12-17
 EV01,I1,"P02;P03;P05","FR-029;NFR-006","SC-10",T008,20261217T133202Z-I1-observacion,,control funcional verificado,I1/20261217T133202Z-I1-observacion/informe.md,I1/20261217T133202Z-I1-observacion/pruebas/resultados.json,2026-12-17
 EV01,I1,"P02;P03;P05","FR-028;FR-029","SC-01;SC-15",T009,20261217T133202Z-I1-observacion,,control funcional verificado,I1/20261217T133202Z-I1-observacion/informe.md,I1/20261217T133202Z-I1-observacion/pruebas/resultados.json,2026-12-17
+EV01,I1,P03,"FR-029;NFR-006",SC-10,T010,20261217T134500Z-I1-T010,,control funcional verificado,I1/20261217T134500Z-I1-T010/informe.md,I1/20261217T134500Z-I1-T010/pruebas/resultados.json,2026-12-17
