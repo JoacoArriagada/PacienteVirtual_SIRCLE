@@ -1,0 +1,4 @@
+fecha_utc,memoria_disponible_kib,ac,bateria_pct,cpu_paquete_millicelsius,psi_mem_full_avg10_pct
+2026-12-17T12:47:38Z,9832768,0,67,47000,0.00
+2026-12-17T12:47:39Z,9921048,0,67,46000,0.00
+2026-12-17T12:47:40Z,10019964,0,67,48000,0.00

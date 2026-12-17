@@ -1,0 +1,87 @@
+{
+  "campana": "20261217T124202Z-I1-1501dea0",
+  "revision_A0": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "revision_documental_anterior": "1501dea0b0cf008cb81906aa93eae2dc9f6ca1e8",
+  "controles": [
+    {
+      "id": "T001",
+      "oraculo": "SHA y árbol exactos, 14 fuentes, cinco hechos y rechazo de deriva",
+      "positivo": "3 escenarios, 14 fuentes, 5 hechos, integridad SQLite correcta y 0 FK inválidas",
+      "negativo": "huella alterada rechazada",
+      "resultado": "cumple",
+      "referencia": "../../../linea-base/20261217T124202Z-I1-1501dea0/manifiesto.json"
+    },
+    {
+      "id": "T002",
+      "oraculo": "inventario con atribución y familias disjuntas, reserva sellada",
+      "positivo": "5 hechos históricos, 4 objetivos comunes preliminares, 43 objetivos candidatos sin validar, 15 guiones L",
+      "negativo": "incluir en ambos conjuntos una pregunta normalizada hace fallar la comprobación de intersección",
+      "resultado": "cumple inventario parcial",
+      "referencia": "archivo-m02/20261217T124202Z-I1-1501dea0/oraculos.json"
+    },
+    {
+      "id": "T003",
+      "oraculo": "62 controles y 32 responsabilidades con origen y pruebas, sin confundir mapeo con resultado",
+      "observado": "23 A, 24 E, 15 R4, 32 responsabilidades. 30 pruebas dirigidas del mapa pasan para A0.",
+      "resultado": "cumple trazabilidad",
+      "referencia": "responsabilidades.csv"
+    },
+    {
+      "id": "T003-A0-RUST",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path <clon-a0>/backend/Cargo.toml",
+      "resultado": "cumple en entorno con loopback",
+      "aprobadas": 71,
+      "omitidas": 8,
+      "fallidas": 0,
+      "alcance": "Rust, fixtures y dobles donde aplica. No motor real ni tiempos de aceptación."
+    },
+    {
+      "id": "T004",
+      "oraculo": "8 GiB totales, cuotas y guardas efectivas acreditadas antes de medir",
+      "positivo": "Compose resolvió 8192 MiB idénticos, mem_limit=memswap_limit y seis volúmenes diferentes",
+      "negativo": "margen de anfitrión insuficiente, se deniega inicio",
+      "resultado": "parcial, perfil no admitido",
+      "cuotas_efectivas": null,
+      "digest": null
+    },
+    {
+      "id": "T005",
+      "resultado": "bloqueada por T004",
+      "mediciones": null
+    },
+    {
+      "id": "T003-A0-FRONTEND",
+      "comando": "npm test con SIRCLE_CHROMIUM y SIRCLE_BIN sobre el clon A0",
+      "aprobadas": 8,
+      "omitidas": 2,
+      "fallidas": 0,
+      "resultado": "cumple. Dos controles ejecutados por separado con base y servidor propio."
+    },
+    {
+      "id": "T003-A0-RESERVA",
+      "comando": "node scripts/verificar-evidencia.mjs reserva <destino-privado> <base-privada>",
+      "resultado": "cumple",
+      "archivos": 84,
+      "respuestas": 117,
+      "coincidencias_de_material_reservado": 0
+    },
+    {
+      "id": "T003-A0-PARIDAD",
+      "comando": "node scripts/verificar-evidencia.mjs paridad <destino-privado> <base-privada>",
+      "resultado": "fallo reproducido en A0",
+      "oraculo": "igualdad de estilos integrados y referencia Semana 5",
+      "comparacion": {
+        "alto_chat_extraccion_px": 180,
+        "alto_chat_referencia_px": 294.172
+      },
+      "impacto": "Mantener diferencia histórica identificada. Revisar en T033, T037 y T120 sin retocar A0."
+    },
+    {
+      "id": "T003-A0-PERFILES",
+      "comando": "node --test pruebas/capacidad/perfiles.test.ts",
+      "resultado": "cumple con doble",
+      "aprobadas": 1,
+      "fallidas": 0
+    }
+  ]
+}

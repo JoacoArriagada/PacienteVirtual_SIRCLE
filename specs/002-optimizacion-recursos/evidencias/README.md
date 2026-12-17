@@ -1,6 +1,6 @@
 # Índice de evidencias · Módulo 02
 
-**Estado inicial** Sin campañas de M02 registradas. Este índice se actualizará al conservar cada expediente. Los resultados históricos de [Semana 17](../research.md#evidencia-que-condiciona-el-diseño) corresponden a M01.
+**Estado actual.** I1 tiene una referencia A0 verificada y controles previos registrados. El perfil de 8 GiB sigue pendiente de validación efectiva. Los resultados históricos de [Semana 17](../research.md#evidencia-que-condiciona-el-diseño) corresponden a M01.
 
 [Plan de evidencias](../evidence-plan.md) · [Matriz EV01–EV16](../evidence-plan.md#matriz-de-evidencias) · [Protocolo de aceptación](../contracts/validacion.md) · [Guía de ejecución](../quickstart.md)
 
@@ -26,5 +26,8 @@ Por cada campaña, incluso interrumpida, añadir una fila con enlaces relativos 
 
 | Campaña y fecha UTC | Incremento y EV | Revisiones Git comparadas | Serie, perfil y entorno | Informe y manifiesto | Inventario y huellas | Dictamen y revisión documental |
 |---|---|---|---|---|---|---|
+| 20261217T124202Z-I1-1501dea0 · 2026-12-17 | I1 · EV01 parcial | A0 `ee733de7`, base documental `1501dea0` | Comprobación previa, 8 GiB declarados, sin carga | [Informe de I1](I1/20261217T124202Z-I1-1501dea0/informe.md) · [Manifiesto de referencia](linea-base/20261217T124202Z-I1-1501dea0/manifiesto.json) | [Inventario](I1/20261217T124202Z-I1-1501dea0/archivos.csv) · [Huellas](I1/20261217T124202Z-I1-1501dea0/SHA256SUMS) | T001–T003 verificados. T004 sigue abierto por margen insuficiente. La medición T005 queda pendiente. |
 
 Los datos brutos quedan en el depósito privado identificado en el inventario. Comprobar la [custodia](../evidence-plan.md#custodia-y-cierre) antes de dar por cerrado un expediente. Enlazar aquí el [informe consolidado](../evidence-plan.md#informe-final-consolidado) cuando exista.
+
+[Estado de la ejecución y criterios SC-01–SC-16](estado-implementacion.md) · [Matriz de controles ejercitados](matriz.csv)

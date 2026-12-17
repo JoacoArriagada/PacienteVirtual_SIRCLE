@@ -1,0 +1,98 @@
+{
+  "formato": 1,
+  "campana": "20261217T124202Z-I1-1501dea0",
+  "fecha_utc": "2026-12-17T12:42:02Z",
+  "incremento": "I1",
+  "estado": "preparación, medición no iniciada",
+  "referencia_anterior": "1501dea0b0cf008cb81906aa93eae2dc9f6ca1e8",
+  "modelos": {
+    "nombre": "qwen3.5:4b",
+    "ollama_objetivo": "0.40.5",
+    "digest_objetivo": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "digest_observado": null,
+    "motivo_ausencia": "perfil no admitido"
+  },
+  "brazos": [
+    {
+      "brazo": "A0",
+      "cometido": "original",
+      "sha": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+      "arbol": "f32678e424dd6db4214c362efc59dbc6eff1bb55",
+      "limpio": true,
+      "copia_relativa_del_espacio_de_ensayo": "a0",
+      "origen": "repositorio local",
+      "proyecto_compose": "sircle-m02-i1-a0",
+      "volumenes_nombres_previstos": {
+        "sircle-datos": "sircle-m02-i1-a0_sircle-datos",
+        "sircle-pesos": "sircle-m02-i1-a0_sircle-pesos"
+      },
+      "revision_instrumentada": null
+    },
+    {
+      "brazo": "A",
+      "cometido": "reserva para instrumentar en T009",
+      "sha": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+      "arbol": "f32678e424dd6db4214c362efc59dbc6eff1bb55",
+      "limpio": true,
+      "copia_relativa_del_espacio_de_ensayo": "a",
+      "origen": "repositorio local",
+      "proyecto_compose": "sircle-m02-i1-a",
+      "volumenes_nombres_previstos": {
+        "sircle-datos": "sircle-m02-i1-a_sircle-datos",
+        "sircle-pesos": "sircle-m02-i1-a_sircle-pesos"
+      },
+      "revision_instrumentada": null
+    },
+    {
+      "brazo": "B",
+      "cometido": "punto de partida documental",
+      "sha": "1501dea0b0cf008cb81906aa93eae2dc9f6ca1e8",
+      "arbol": "d0cd7a0764360bbaa1cdb9339d86b45151ac6b88",
+      "limpio": true,
+      "copia_relativa_del_espacio_de_ensayo": "b",
+      "origen": "repositorio local",
+      "proyecto_compose": "sircle-m02-i1-b",
+      "volumenes_nombres_previstos": {
+        "sircle-datos": "sircle-m02-i1-b_sircle-datos",
+        "sircle-pesos": "sircle-m02-i1-b_sircle-pesos"
+      },
+      "revision_instrumentada": null
+    }
+  ],
+  "fuentes": {
+    "datos/medsp1000/mededportal_10181/scenario1/environment_controller/Case A-Asthma.md": "2aaaecd5124ed5b212c5565265585b7eb8b0621766f123c66374304b15dc01d5",
+    "datos/medsp1000/mededportal_10181/scenario1/evaluator/Case A-Asthma.md": "2a02cc2ad45313d58de24407f0977323932ebec2e948e27fa2b599b155bb4f97",
+    "datos/medsp1000/mededportal_10181/scenario1/examinee/Case A-Asthma.md": "b13f04c4f3b00028982a71cf0ac20d8aed84f8dbf1fb013d44429ce9203720ca",
+    "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+    "datos/medsp1000/mededportal_3171/scenario1/environment_controller/Pulmonary Embolism Case Description.md": "8f2f55ce57d1681c25e44d4c0299e6f2d37ae1c4c038c71e471b4c1141a4800a",
+    "datos/medsp1000/mededportal_3171/scenario1/environment_controller/Pulmonary Embolism EKG.md": "0ea78a56dca59855367a2ade91dc5c78e9a593d2749e5ed589af5caf9f40cfa5",
+    "datos/medsp1000/mededportal_3171/scenario1/evaluator/Pulmonary Embolism Case Description.md": "9d43944a506fca3319295eb716ae37ece59ee3b180cdc56da69d4b6a35fae25e",
+    "datos/medsp1000/mededportal_3171/scenario1/evaluator/Pulmonary Embolism EKG.md": "0ea78a56dca59855367a2ade91dc5c78e9a593d2749e5ed589af5caf9f40cfa5",
+    "datos/medsp1000/mededportal_3171/scenario1/examinee/Pulmonary Embolism Case Description.md": "356d37b1191f9f302b047a15e641555c5ad6f490e6e4ed3be7ec6749df9f818a",
+    "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257",
+    "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/environment_controller/C. Pneumonia with Septic Shock.md": "d8538801062551a4cd8db3f59fce3c08fd11a6b7ce71385adfa2c8af0d431b97",
+    "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/evaluator/C. Pneumonia with Septic Shock.md": "a65ff9ec2a1436def233b33aa253770384c610ad87984308eba5202c34960808",
+    "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/examinee/C. Pneumonia with Septic Shock.md": "12e238681d4b4f5fe50a68f3055299618d7d5cbb388746b50deb3de4e08d1eb0",
+    "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md": "2d66213b06e33e3263043d252fcebbde478904e10b7be743e0574431ac3821cb"
+  },
+  "material_original": {
+    "escenarios": 3,
+    "fuentes": 14,
+    "hechos": 5,
+    "comparacion_semana_17": "Fuera de esta ejecución. Antecedente histórico."
+  },
+  "configuracion": {
+    "perfil": "pruebas/capacidad/compose-8g.yaml",
+    "sha256_perfil": "346c6cae6d66e32e74a26df603e6782c83759a43dc998fe9d0d8f19563ff0e73",
+    "total_mib": 8192,
+    "cuotas_efectivas": null,
+    "series_tiempos_y_carga": null,
+    "motivo_ausencia": "sin contenedores de la campaña ni operaciones medidas"
+  },
+  "custodia": {
+    "inventario": "archivo-m02/20261217T124202Z-I1-1501dea0/oraculos.json",
+    "sha256_inventario": "2717c3f340351f1f609cf6c5b9f2bf9f7c4e68183cc1d51ab0accfc70d6c6b17",
+    "reserva": "archivo-m02/20261217T124202Z-I1-1501dea0/reserva-c.json",
+    "sha256_reserva": "b86d941ed293c40e162ca4db1bab01997389c9eec9ba544870f73e8b1dafeb56"
+  }
+}

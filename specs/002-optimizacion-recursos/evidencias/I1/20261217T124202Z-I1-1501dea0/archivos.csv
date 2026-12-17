@@ -1,0 +1,10 @@
+id,ruta,clasificacion,bytes,sha256
+EV01-I1-01,informe.md,saneado,7121,28f477a603019de8364cd9d6da277749ed27624ec74b0ed690450a8975912af4
+EV01-I1-02,manifiesto.json,saneado,359,97c3b2d0774e609029615e291b0fe9506629b228870d3db37ab914f3adacdd21
+EV01-I1-03,pruebas/correspondencias.csv,saneado,6999,c3ca1bb0a19c49234e1efa16e98657300bc050612d11784ef43763fb1d4b0407
+EV01-I1-04,pruebas/preflight-anfitrion.csv,saneado,232,5752acd4556c6503c789c20c15235ded97b037ef7357820ef319440704ea8eff
+EV01-I1-05,pruebas/responsabilidades.csv,saneado,8029,8ea143ccec7c19d7e9a0747f6d21f6f45f61b048870c45e0549165ab045f1d32
+EV01-I1-06,pruebas/resultados.json,saneado,3527,7794d9dae6249c77f6a693c4b453d724d7eb0c08d87d298faa7bf75b89953c0f
+EV01-I1-07,../../linea-base/20261217T124202Z-I1-1501dea0/manifiesto.json,saneado,5309,023206ba7b1ca5094658e1974b4e426ed0173bd96a33727d754f6ebc85177f1c
+EV01-I1-08,archivo-m02/20261217T124202Z-I1-1501dea0/oraculos.json,privado,54247,2717c3f340351f1f609cf6c5b9f2bf9f7c4e68183cc1d51ab0accfc70d6c6b17
+EV01-I1-09,archivo-m02/20261217T124202Z-I1-1501dea0/reserva-c.json,privado,7406,b86d941ed293c40e162ca4db1bab01997389c9eec9ba544870f73e8b1dafeb56

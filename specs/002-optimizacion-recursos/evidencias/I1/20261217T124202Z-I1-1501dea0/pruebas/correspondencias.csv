@@ -1,0 +1,63 @@
+origen,control,referencia,tareas_previstas,resultado_por_build
+M02,A01,specs/002-optimizacion-recursos/spec.md#L33,T017 T025 T030,pendiente de ejecutar íntegramente por build
+M02,A02,specs/002-optimizacion-recursos/spec.md#L34,T018 T019 T023 T027 T029 T030,pendiente de ejecutar íntegramente por build
+M02,A03,specs/002-optimizacion-recursos/spec.md#L35,T018 T024 T030,pendiente de ejecutar íntegramente por build
+M02,A04,specs/002-optimizacion-recursos/spec.md#L43,T057 T062 T064 T068,pendiente de ejecutar íntegramente por build
+M02,A05,specs/002-optimizacion-recursos/spec.md#L44,T041 T048 T087 T088,pendiente de ejecutar íntegramente por build
+M02,A06,specs/002-optimizacion-recursos/spec.md#L45,T041 T048 T052 T122,pendiente de ejecutar íntegramente por build
+M02,A07,specs/002-optimizacion-recursos/spec.md#L46,T041 T057 T066 T126,pendiente de ejecutar íntegramente por build
+M02,A08,specs/002-optimizacion-recursos/spec.md#L54,T071 T076 T085 T131,pendiente de ejecutar íntegramente por build
+M02,A09,specs/002-optimizacion-recursos/spec.md#L55,T072 T077 T085,pendiente de ejecutar íntegramente por build
+M02,A10,specs/002-optimizacion-recursos/spec.md#L56,T073 T074 T080 T086,pendiente de ejecutar íntegramente por build
+M02,A11,specs/002-optimizacion-recursos/spec.md#L64,T032 T036 T037 T038,pendiente de ejecutar íntegramente por build
+M02,A12,specs/002-optimizacion-recursos/spec.md#L65,T031 T033 T034 T037 T038,pendiente de ejecutar íntegramente por build
+M02,A13,specs/002-optimizacion-recursos/spec.md#L66,T031 T034 T035 T037,pendiente de ejecutar íntegramente por build
+M02,A14,specs/002-optimizacion-recursos/spec.md#L74,T018 T026 T090 T103 T104 T129,pendiente de ejecutar íntegramente por build
+M02,A15,specs/002-optimizacion-recursos/spec.md#L75,T092 T095 T096 T105,pendiente de ejecutar íntegramente por build
+M02,A16,specs/002-optimizacion-recursos/spec.md#L76,T092 T093 T100 T102 T103,pendiente de ejecutar íntegramente por build
+M02,A17,specs/002-optimizacion-recursos/spec.md#L84,T020 T114 T116,pendiente de ejecutar íntegramente por build
+M02,A18,specs/002-optimizacion-recursos/spec.md#L85,T097 T101 T114 T142,pendiente de ejecutar íntegramente por build
+M02,A19,specs/002-optimizacion-recursos/spec.md#L86,T106 T110 T112 T115 T133,pendiente de ejecutar íntegramente por build
+M02,A20,specs/002-optimizacion-recursos/spec.md#L94,T119 T130 T136,pendiente de ejecutar íntegramente por build
+M02,A21,specs/002-optimizacion-recursos/spec.md#L95,T121 T123 T124 T125 T135 T136,pendiente de ejecutar íntegramente por build
+M02,A22,specs/002-optimizacion-recursos/spec.md#L103,T139 T140 T141,pendiente de ejecutar íntegramente por build
+M02,A23,specs/002-optimizacion-recursos/spec.md#L104,T137 T140 T141,pendiente de ejecutar íntegramente por build
+M01,E01,specs/001-simulacion-clinica/spec.md#L31,T037 T120 T142,pendiente de ejecutar íntegramente por build
+M01,E02,specs/001-simulacion-clinica/spec.md#L32,T029 T030 T037,pendiente de ejecutar íntegramente por build
+M01,E03,specs/001-simulacion-clinica/spec.md#L38,T041 T057 T066,pendiente de ejecutar íntegramente por build
+M01,E04,specs/001-simulacion-clinica/spec.md#L39,T041 T068 T089,pendiente de ejecutar íntegramente por build
+M01,E05,specs/001-simulacion-clinica/spec.md#L40,T057 T066 T089,pendiente de ejecutar íntegramente por build
+M01,E06,specs/001-simulacion-clinica/spec.md#L41,T056 T057 T068 T088 T120,pendiente de ejecutar íntegramente por build
+M01,E07,specs/001-simulacion-clinica/spec.md#L47,T031 T033 T037 T038,pendiente de ejecutar íntegramente por build
+M01,E08,specs/001-simulacion-clinica/spec.md#L48,T033 T037 T038 T142,pendiente de ejecutar íntegramente por build
+M01,E09,specs/001-simulacion-clinica/spec.md#L49,T031 T034 T035 T037,pendiente de ejecutar íntegramente por build
+M01,E10,specs/001-simulacion-clinica/spec.md#L50,T017 T030 T037 T143,pendiente de ejecutar íntegramente por build
+M01,E11,specs/001-simulacion-clinica/spec.md#L56,T018 T026 T100 T103,pendiente de ejecutar íntegramente por build
+M01,E12,specs/001-simulacion-clinica/spec.md#L57,T092 T093 T103 T142,pendiente de ejecutar íntegramente por build
+M01,E13,specs/001-simulacion-clinica/spec.md#L65,T032 T093 T102 T142,pendiente de ejecutar íntegramente por build
+M01,E14,specs/001-simulacion-clinica/spec.md#L71,T032 T036 T038 T142,pendiente de ejecutar íntegramente por build
+M01,E15,specs/001-simulacion-clinica/spec.md#L72,T032 T036 T038 T142,pendiente de ejecutar íntegramente por build
+M01,E16,specs/001-simulacion-clinica/spec.md#L80,T041 T057 T087 T088 T103,pendiente de ejecutar íntegramente por build
+M01,E17,specs/001-simulacion-clinica/spec.md#L81,T017 T030 T074 T086,pendiente de ejecutar íntegramente por build
+M01,E18,specs/001-simulacion-clinica/spec.md#L82,T057 T066 T086 T139,pendiente de ejecutar íntegramente por build
+M01,E19,specs/001-simulacion-clinica/spec.md#L88,T037 T038 T142,pendiente de ejecutar íntegramente por build
+M01,E20,specs/001-simulacion-clinica/spec.md#L89,T020 T114 T116,pendiente de ejecutar íntegramente por build
+M01,E21,specs/001-simulacion-clinica/spec.md#L90,T114 T116,pendiente de ejecutar íntegramente por build
+M01,E22,specs/001-simulacion-clinica/spec.md#L91,T091 T103 T114 T142,pendiente de ejecutar íntegramente por build
+M01,E23,specs/001-simulacion-clinica/spec.md#L97,T119 T132,pendiente de ejecutar íntegramente por build
+M01,E24,specs/001-simulacion-clinica/spec.md#L98,T119 T132,pendiente de ejecutar íntegramente por build
+R4,T01,"R4 §9.2, línea 1316, T01",T041 T048 T052 T122,pendiente de ejecutar íntegramente por build
+R4,T02,"R4 §9.2, línea 1317, T02",T042 T049 T051 T087 T122,pendiente de ejecutar íntegramente por build
+R4,T03,"R4 §9.2, línea 1318, T03",T041 T048 T089 T122,pendiente de ejecutar íntegramente por build
+R4,T04,"R4 §9.2, línea 1319, T04",T017 T030 T143,pendiente de ejecutar íntegramente por build
+R4,T05,"R4 §9.2, línea 1320, T05",T018 T024 T030 T086,pendiente de ejecutar íntegramente por build
+R4,T06,"R4 §9.2, línea 1321, T06",T018 T023 T029 T030,pendiente de ejecutar íntegramente por build
+R4,T07,"R4 §9.2, línea 1322, T07",T018 T023 T030,pendiente de ejecutar íntegramente por build
+R4,T08,"R4 §9.2, línea 1323, T08",T071 T076 T085 T131,pendiente de ejecutar íntegramente por build
+R4,T09,"R4 §9.2, línea 1324, T09",T073 T091 T114,pendiente de ejecutar íntegramente por build
+R4,T10,"R4 §9.2, línea 1325, T10",T090 T103 T104 T129,pendiente de ejecutar íntegramente por build
+R4,T11,"R4 §9.2, línea 1326, T11",T124 T127 T128 T130 T132,pendiente de ejecutar íntegramente por build
+R4,T12,"R4 §9.2, línea 1327, T12",T115 T127 T133,pendiente de ejecutar íntegramente por build
+R4,T13,"R4 §9.2, línea 1328, T13",T128,pendiente de ejecutar íntegramente por build
+R4,T14,"R4 §9.2, línea 1329, T14",T137 T138 T139 T140 T141,pendiente de ejecutar íntegramente por build
+R4,T15,"R4 §9.2, línea 1330, T15",T020 T114 T116,pendiente de ejecutar íntegramente por build

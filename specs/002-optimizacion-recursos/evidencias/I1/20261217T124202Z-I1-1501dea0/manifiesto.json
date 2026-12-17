@@ -1,0 +1,10 @@
+{
+  "formato": 1,
+  "campana": "20261217T124202Z-I1-1501dea0",
+  "incremento": "I1",
+  "evidencia": "EV01",
+  "estado": "inspección previa sin carga",
+  "referencia": "../../linea-base/20261217T124202Z-I1-1501dea0/manifiesto.json",
+  "experimento": null,
+  "motivo_ausencia": "guardas de margen no satisfechas. No se congeló una réplica de rendimiento."
+}

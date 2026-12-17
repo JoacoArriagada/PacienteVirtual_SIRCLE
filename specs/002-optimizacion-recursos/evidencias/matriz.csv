@@ -1,0 +1,5 @@
+ev,incremento,problemas,requisitos,criterios,control,campana,replica,estado,informe,archivo,fecha_utc
+EV01,I1,"P03;P04",FR-028,"SC-01;SC-11",T001,20261217T124202Z-I1-1501dea0,,referencia fijada,I1/20261217T124202Z-I1-1501dea0/informe.md,linea-base/20261217T124202Z-I1-1501dea0/manifiesto.json,2026-12-17
+EV01,I1,"P01;P04;P05;P06",FR-028,"SC-03;SC-05;SC-15",T002,20261217T124202Z-I1-1501dea0,,inventario parcial sellado,I1/20261217T124202Z-I1-1501dea0/informe.md,archivo-m02/20261217T124202Z-I1-1501dea0/oraculos.json,2026-12-17
+EV01,I1,"P01;P02;P03;P04;P05;P06","FR-028;NFR-007",SC-15,T003,20261217T124202Z-I1-1501dea0,,trazabilidad comprobada,I1/20261217T124202Z-I1-1501dea0/informe.md,I1/20261217T124202Z-I1-1501dea0/pruebas/responsabilidades.csv,2026-12-17
+EV01,I1,P02,"FR-029;NFR-006",SC-12,T004,20261217T124202Z-I1-1501dea0,,perfil no admitido,I1/20261217T124202Z-I1-1501dea0/informe.md,I1/20261217T124202Z-I1-1501dea0/pruebas/preflight-anfitrion.csv,2026-12-17

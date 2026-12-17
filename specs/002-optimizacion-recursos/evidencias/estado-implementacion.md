@@ -1,0 +1,36 @@
+# Estado de implementación del Módulo 02
+
+**Corte UTC del 17 de diciembre de 2026.** La rama es `feature/prototipo`. Se cerraron T001–T003 de 146. I1 está abierto y las primeras mediciones siguen pendientes. Los incrementos I2–I8 dependen de la puerta T015.
+
+## Referencia y pruebas
+
+Se fijó A0 en `ee733de7a03083c3c1492aba041c21ed16ab37de`. La base preparada a partir de ese árbol contiene tres escenarios, 14 fuentes y cinco hechos. Las regresiones de A0 pasaron 71 pruebas Rust, ocho pruebas de frontend con Chromium y un control del ejecutor histórico con doble. Ocho pruebas Rust quedaron omitidas por su configuración. De los dos controles visuales ejecutados aparte, reserva pública pasó y paridad de Semana 5 falló por diferencia de altura del chat en A0. La comparación histórica se preserva como referencia para T033, T037 y T120. El informe registra los resultados y las huellas disponibles. [Expediente EV01](I1/20261217T124202Z-I1-1501dea0/informe.md)
+
+## Bloqueo y capacidad
+
+El Docker aislado permitió comprobar la disponibilidad del motor de contenedores y renderizar la configuración externa de 8 GiB. Las tres lecturas de verificación previa dieron menos de los 10 GiB disponibles exigidos por el presupuesto y el margen de seguridad. Hasta contar con un anfitrión apto y verificar la configuración efectiva, quedan abiertos T004 y la línea base experimental de T005. No se ejecutaron comparaciones M01–M02 ni campañas A/A o A/B. Siguen indeterminadas las capacidades individual y global de M02, incluida la del piloto 2–2–1. [Contrato de recursos](../contracts/recursos.md#protección-del-anfitrión)
+
+EV01 tiene evidencia de preparación. EV02–EV16 requieren los incrementos y campañas correspondientes. R01 se verifica antes de T087 con renovación condicional del Evaluador, ejecución superior a 30 s y pérdida de renovación. R02 rige desde I1 y reserva las inferencias de B para su planificador autorizado. [Plan de evidencias](../evidence-plan.md)
+
+## Criterios individuales
+
+| Criterio | Estado para M02 | Verificación pendiente |
+| --- | --- | --- |
+| SC-01 | Sin demostrar | Cinco marcadores, 20 denegaciones y cero cruces en todos los canales. |
+| SC-02 | Sin demostrar | Recuperación, carreras, idempotencia y conciliación de todos los acuses. |
+| SC-03 | Sin demostrar | Corpus L, referencias indispensables, presupuesto y ausencia de recortes silenciosos. |
+| SC-04 | Sin demostrar | Selecciones respaldadas, voz, evidencia, tiempo, polaridad y validación del recorrido real. |
+| SC-05 | Sin demostrar | 50–100 intenciones comunes verificadas, controles ciegos y resolución sin falsos positivos. La reserva actual es parcial. |
+| SC-06 | Sin demostrar | Límites globales, orden y autorización IPC. Probar progreso, fin acreditado y no duplicación. |
+| SC-07 | Sin demostrar | Ambos p95 lógicos y confirmación agregada por réplica de aceptación. |
+| SC-08 | Sin demostrar | Recorrido clínico integral y paridad visual y por teclado en M02, con la diferencia histórica identificada. |
+| SC-09 | Sin demostrar | Pre/post, formas opuestas, omisiones, reanudación y autonomía de la evaluación clínica. |
+| SC-10 | Sin demostrar | Visibilidad docente inicial por entrega, E12 y créditos respaldados. |
+| SC-11 | Sin demostrar | Arranques y restauración independientes, práctica durante caída y una sola evaluación al recuperar. |
+| SC-12 | Sin demostrar | Cuotas y guardas efectivas, presión controlada sin pérdida y reducción de RAM. |
+| SC-13 | Sin demostrar | Resistencia, retorno al techo de reposo, integridad y drenaje. |
+| SC-14 | Sin demostrar | Dos ráfagas de cien lecturas propias con latencia en objetivo y cero inferencias. |
+| SC-15 | Sin demostrar | Menos RAM, latencia e inferencias por turno útil y más capacidad en los pares equivalentes, sin regresiones de calidad o integridad. |
+| SC-16 | Sin demostrar | Cambios versionados, controles inéditos y reversión sin impacto retrospectivo. |
+
+El perfil estático de laboratorio queda preparado para cerrar T004 en condiciones verificables. Las hojas de implementación solo pueden avanzar desde sus dependencias satisfechas. [Lista de tareas](../tasks.md)
