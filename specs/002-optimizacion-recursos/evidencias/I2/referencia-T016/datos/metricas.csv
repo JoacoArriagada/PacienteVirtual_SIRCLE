@@ -1,0 +1,19 @@
+control,metrica,valor,unidad,observacion
+observabilidad,commit_turno,1,eventos,ventana del caso con doble
+observabilidad,descarte,1,eventos,ventana del caso con doble
+observabilidad,inferencia,2,eventos,ventana del caso con doble
+observabilidad,ipc,3,eventos,ventana del caso con doble
+observabilidad,recepcion,5,eventos,ventana del caso con doble
+observabilidad,respuesta,5,eventos,ventana del caso con doble
+observabilidad,sqlite,9,eventos,ventana del caso con doble
+observabilidad,sqlite_commit,5,eventos,ventana del caso con doble
+observabilidad,sqlite_escritura,7,eventos,ventana del caso con doble
+observabilidad,llamadas_doble,3,conteo,ventana del caso con doble
+observabilidad,turnos,1,conteo,ventana del caso con doble
+observabilidad,trazas,1,conteo,ventana del caso con doble
+comparacion fisica,espera homologada,null,ns,se conserva pendiente de condiciones comparables
+revision ya consumida,inicial,201,HTTP,resultado de referencia
+revision ya consumida,llamadas_doble,2,conteo,resultado de referencia
+revision ya consumida,reenvio,200,HTTP,resultado de referencia
+revision ya consumida,segunda_clave,503,HTTP,resultado de referencia
+revision ya consumida,turnos,1,conteo,resultado de referencia

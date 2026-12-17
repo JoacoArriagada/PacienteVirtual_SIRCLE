@@ -1,0 +1,45 @@
+{
+  "tarea": "T016",
+  "modo": "funcional con doble",
+  "sha": "2abf8fbee0a6190e7ed8a1716a1b15524086a782",
+  "pruebas": [
+    {
+      "prueba": "agente_lr",
+      "aprobadas": 11,
+      "omitidas": 1
+    },
+    {
+      "prueba": "autorizacion",
+      "aprobadas": 1,
+      "omitidas": 0
+    },
+    {
+      "prueba": "entregas",
+      "aprobadas": 1,
+      "omitidas": 0
+    },
+    {
+      "prueba": "observabilidad",
+      "aprobadas": 1,
+      "omitidas": 0
+    },
+    {
+      "prueba": "turnos_reenvio",
+      "aprobadas": 1,
+      "omitidas": 0
+    },
+    {
+      "prueba": "valoracion",
+      "aprobadas": 2,
+      "omitidas": 0
+    }
+  ],
+  "motor_real": false,
+  "duraciones_comparables": null,
+  "ambiente": "SQLite temporal por caso, motor HTTP de doble en loopback",
+  "intercalados": [
+    "bloquear llamada, reenviar, perder cliente, liberar y conciliar",
+    "bloquear llamada, inyectar fallo de commit, repetir entrega y liberar respuesta tardía",
+    "reenviar medición y comprobar un solo acuse por clave"
+  ]
+}

@@ -42,3 +42,5 @@ T011 · [Captura de recursos con entradas simuladas](I1/20261217T140000Z-I1-T011
 T012–T013 · [Ejecutor focal y conciliación con dobles](I1/20261217T134809Z-I1-T012-T013/informe.md).
 
 T014–T015 · [Equivalencia focal y cierre técnico de I1](I1/20261217T135500Z-I1-T014-T015/informe.md).
+
+T016 · [Referencia funcional de sesiones y concurrencia](I2/referencia-T016/informe.md).
