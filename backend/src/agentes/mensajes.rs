@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use anyhow::Result;
 use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
@@ -63,7 +65,7 @@ pub enum TipoResultado {
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Pregunta {
-    pub texto: String,
+    pub texto: Arc<str>,
     pub candidatos: Vec<Candidato>,
     pub memoria: Vec<Intercambio>,
 }
@@ -72,12 +74,12 @@ pub struct Pregunta {
 #[serde(deny_unknown_fields)]
 pub struct Candidato {
     pub id: String,
-    pub condicion: String,
+    pub condicion: Arc<str>,
 }
 
 impl From<&Hecho> for Candidato {
     fn from(hecho: &Hecho) -> Self {
-        Self { id: hecho.id.clone(), condicion: hecho.condicion.clone() }
+        Self { id: hecho.id.clone(), condicion: Arc::clone(&hecho.condicion) }
     }
 }
 

@@ -14,7 +14,7 @@ use crate::{
     },
     app::{errores::ErrorApi, estado::Estado},
     modules::acceso::sesiones::Identidad,
-    modules::entrevista::ollama::{DIGEST_MODELO, MODELO, TIEMPO_EVALUADOR},
+    modules::entrevista::ollama::{DIGEST_MODELO, FinFisicoIncierto, MODELO, TIEMPO_EVALUADOR},
     shared::{autorizacion, trazas},
 };
 
@@ -71,6 +71,17 @@ async fn procesar_toma(app: &Estado, supervisor: &Supervisor, toma: Toma) -> Res
             let observacion = trazas::observacion();
             app.consultar_reservada(move |db| guardar(db, toma, borrador, detalle, observacion.as_ref())).await
         }
+        Err(error) if error.is::<FinFisicoIncierto>() => {
+            app.consultar_reservada(move |db| {
+                db.execute(
+                    "UPDATE trabajos_evaluacion SET ultimo_error='ejecucion_incierta'
+                     WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso'",
+                    params![toma.entrega_id,toma.operacion_id],
+                )?;
+                Ok(())
+            }).await?;
+            Ok(false)
+        }
         Err(_) => {
             trazas::registro(&format!("SIRCLE_EVALUACION_FALLO {} · inferencia o validación", toma.operacion_id));
             reprogramar(app, toma, "inferencia_o_validacion").await?;
@@ -85,7 +96,8 @@ fn tomar(db: &mut Connection) -> Result<Option<Toma>, ErrorApi> {
         "UPDATE trabajos_evaluacion SET estado='en_curso',toma_id=lower(hex(randomblob(16))),vence=unixepoch()+?1
          WHERE entrega_id=(
            SELECT entrega_id FROM trabajos_evaluacion
-           WHERE (estado='pendiente' AND reintentar_desde<=unixepoch()) OR (estado='en_curso' AND vence<=unixepoch())
+           WHERE ((estado='pendiente' AND reintentar_desde<=unixepoch()) OR (estado='en_curso' AND vence<=unixepoch()))
+             AND NOT EXISTS(SELECT 1 FROM trabajos_evaluacion WHERE ultimo_error='ejecucion_incierta')
            ORDER BY creado_en,entrega_id LIMIT 1
          ) RETURNING entrega_id,toma_id",
         [TIEMPO_EVALUADOR.as_secs() + 30], |fila| Ok(Toma { entrega_id: fila.get(0)?, operacion_id: fila.get(1)? }),
@@ -128,6 +140,7 @@ async fn inferir(supervisor: &Supervisor, toma: &Toma, contexto: Contexto, aplic
         let respuesta = match enviado {
             Acuse::Evaluacion(respuesta) => respuesta,
             Acuse::Error { mensaje } => return Err(anyhow!(mensaje)),
+            Acuse::FinIncierto => return Err(FinFisicoIncierto.into()),
             _ => return Err(anyhow!("Acuse de evaluación inesperado")),
         };
         let r = &respuesta.resultado;

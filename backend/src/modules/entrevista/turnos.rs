@@ -68,6 +68,8 @@ struct EntrevistaPreparada {
     contexto: ContextoEntrevista,
     operacion_id: String,
     toma_id: String,
+    cabeceras: HeaderMap,
+    pregunta: Pregunta,
 }
 
 pub async fn crear(
@@ -85,33 +87,31 @@ pub async fn crear(
 async fn procesar(
     app: Estado, id: String, cabeceras: HeaderMap, pregunta: Pregunta, recibido_ms: u64,
 ) -> Result<Response, ErrorApi> {
-    let pregunta_inicial = pregunta.clone();
-    let cabeceras_iniciales = cabeceras.clone();
     let observacion = trazas::observacion();
     let inicio = app.consultar(move |db| {
         let tx = crate::sqlite::escritura(db, observacion.as_ref())?;
-        let (identidad, contexto) = autorizacion::intento_propio(&tx, &cabeceras_iniciales, &id)?;
+        let (identidad, contexto) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
         autorizacion::pre_resuelto(&contexto)?;
-        let texto_inicial = pregunta_inicial.texto.trim();
+        let texto_inicial = pregunta.texto.trim();
         if texto_inicial.is_empty() || texto_inicial.chars().count() > 1000 {
             return Err(ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY, "Escribe una pregunta de hasta 1000 caracteres."));
         }
-        let operacion = pregunta_inicial.operacion(&identidad.id, &id, &cabeceras_iniciales)?;
+        let operacion = pregunta.operacion(&identidad.id, &id, &cabeceras)?;
         if let Some(turno) = operacion.recuperar(&tx)? {
             return Ok(Inicio::Reenvio(turno));
         }
         let operacion_id = operacion.id();
-        let Some(toma_id) = operacion.reservar(&tx, contexto.revision, recibido_ms, &cabeceras_iniciales)? else {
+        let Some(toma_id) = operacion.reservar(&tx, contexto.revision, recibido_ms, &cabeceras)? else {
             return Ok(Inicio::EnCurso(operacion_id));
         };
-        let (agente, hablante) = destino(&contexto, pregunta_inicial.destinatario.as_deref())?;
+        let (agente, hablante) = destino(&contexto, pregunta.destinatario.as_deref())?;
         let entorno = contexto::entrevista(&tx, &contexto, agente, hablante)?;
         if entorno.candidatos.is_empty() {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La ficha de la fase actual todavía no permite entrevistar."));
         }
         Operacion::registrar_ejecucion(&tx, &toma_id, agente.id())?;
         crate::sqlite::commit(tx, observacion.as_ref())?;
-        Ok(Inicio::Nueva(EntrevistaPreparada { intento: contexto, contexto: entorno, operacion_id, toma_id }))
+        Ok(Inicio::Nueva(EntrevistaPreparada { intento: contexto, contexto: entorno, operacion_id, toma_id, cabeceras, pregunta }))
     }).await?;
     let preparada = match inicio {
         Inicio::Reenvio(turno) => return Ok((StatusCode::OK, Json(turno)).into_response()),
@@ -122,7 +122,7 @@ async fn procesar(
         Inicio::Nueva(preparada) => preparada,
     };
     let toma = preparada.toma_id.clone();
-    let resultado = confirmar_turno(&app, preparada, cabeceras, pregunta, recibido_ms).await;
+    let resultado = confirmar_turno(&app, preparada, recibido_ms).await;
     if let Err(error) = &resultado {
         let fin_verificado = error.codigo != Some(EJECUCION_INCIERTA);
         if let Err(error) = app.consultar_reservada(move |db| Ok(Operacion::resolver_reserva(db, &toma, fin_verificado)?)).await {
@@ -133,10 +133,10 @@ async fn procesar(
 }
 
 async fn confirmar_turno(
-    app: &Estado, preparada: EntrevistaPreparada, cabeceras: HeaderMap, pregunta: Pregunta, recibido_ms: u64,
+    app: &Estado, preparada: EntrevistaPreparada, recibido_ms: u64,
 ) -> Result<(StatusCode, Json<Turno>), ErrorApi> {
-    let EntrevistaPreparada { intento, contexto, operacion_id, toma_id } = preparada;
-    let texto = pregunta.texto.trim().to_owned();
+    let EntrevistaPreparada { intento, contexto, operacion_id, toma_id, cabeceras, pregunta } = preparada;
+    let texto: std::sync::Arc<str> = pregunta.texto.trim().into();
     let candidatos = contexto.candidatos;
     let literal = ficha_aprobada::literal(pregunta.sugerencia_id.as_deref(), &pregunta.texto, &candidatos);
     let cabecera = Cabecera {
@@ -160,6 +160,9 @@ async fn confirmar_turno(
                 trazas::registro(&format!("Ollama · {operacion_id} · inferencia no disponible"));
                 return Err(inferencia_indisponible());
             }
+            Acuse::FinIncierto => return Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
+                "La entrevista sigue sin confirmar. Consulta el estado antes de volver a enviar.")
+                .con_codigo(EJECUCION_INCIERTA)),
             _ => return Err(inferencia_indisponible()),
         };
         let invocacion = &respuesta.resultado;

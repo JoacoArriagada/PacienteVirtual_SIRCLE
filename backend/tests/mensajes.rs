@@ -48,6 +48,7 @@ async fn correlaciona_el_mensaje_y_descarta_cruces_sin_cambiar_el_historial() {
     assert_eq!(serde_json::from_value::<Solicitud<Pregunta>>(mensaje.clone()).unwrap().cabecera, cabecera);
     assert!(mensaje["contenido"]["candidatos"][0].get("pasaje").is_none());
     assert!(mensaje["contenido"]["candidatos"][0].get("respuesta").is_none());
+    assert!(std::sync::Arc::ptr_eq(&hechos[0].condicion, &solicitud.contenido.candidatos[0].condicion));
 
     let valida = serde_json::to_value(resultado(cabecera.clone())).unwrap();
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
@@ -103,6 +104,26 @@ async fn correlaciona_el_mensaje_y_descarta_cruces_sin_cambiar_el_historial() {
     println!("EVIDENCIA {}", json!({ "solicitud": mensaje, "respuesta": valida, "turno": confirmada,
         "cabecera_en_traza_docente": traza.cuerpo["mensaje"], "descartes": Value::Array(descartes),
         "turnos_antes": antes.cuerpo["turnos"].as_array().unwrap().len(), "total_descartes": total }));
+}
+
+#[tokio::test]
+async fn aprobar_tokens_no_implica_que_el_sobre_quepa_y_viceversa() {
+    use sircle::{
+        agentes::supervisor::escribir,
+        shared::presupuesto::{Clase, ErrorPresupuesto, comprobar},
+    };
+
+    for clase in [Clase::Entrevista, Clase::Evaluacion] {
+        let mut canal = Vec::new();
+        let exceso_transporte = json!({"datos":"á".repeat(524_288)});
+        assert!(comprobar(clase, Some(2048), 64, Some(128)).is_ok());
+        assert!(escribir(&mut canal, &exceso_transporte).await.is_err());
+        assert!(canal.is_empty());
+
+        let sobre_chico = json!({"texto":"texto con contador de ensayo"});
+        assert!(escribir(&mut canal, &sobre_chico).await.is_ok());
+        assert_eq!(comprobar(clase, Some(2048), 64, Some(2048)), Err(ErrorPresupuesto::EntradaExcesiva));
+    }
 }
 
 #[tokio::test]

@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use anyhow::{Context, Result};
 use rusqlite::{Connection, Transaction, params};
 use serde::{Deserialize, Serialize};
@@ -24,7 +26,7 @@ pub struct Hecho {
     pub version: String,
     pub fase: String,
     pub hablante: String,
-    pub condicion: String,
+    pub condicion: Arc<str>,
     pub respuesta: String,
     pub fuente: String,
     pub revision_fuente_id: i64,
@@ -116,7 +118,8 @@ pub(crate) fn candidatos_para(
          f.ruta, h.revision_fuente_id, h.linea, h.pasaje", ids, |fila| {
         Ok(Hecho {
             id: fila.get(0)?, escenario: fila.get(1)?, version: fila.get(2)?, fase: fila.get(3)?,
-            hablante: fila.get(4)?, condicion: fila.get(5)?, respuesta: fila.get(6)?, fuente: fila.get(7)?,
+            hablante: fila.get(4)?, condicion: Arc::from(fila.get_ref(5)?.as_str()?),
+            respuesta: fila.get(6)?, fuente: fila.get(7)?,
             revision_fuente_id: fila.get(8)?, linea: fila.get(9)?, pasaje: fila.get(10)?,
         })
     })

@@ -70,3 +70,5 @@ T042 · [Presupuesto y fronteras con contador aislado](I3/fronteras-T042/informe
 T044–T047 · [Migración contextual, conexiones y procedencia](I3/sqlite-T044-T047/informe.md).
 
 T048 · [Proyección selectiva y persistencia de referencias](I3/proyeccion-T048/informe.md).
+
+T050 · [Límites HTTP e IPC y control independiente de tokens](I3/transporte-T050/informe.md).

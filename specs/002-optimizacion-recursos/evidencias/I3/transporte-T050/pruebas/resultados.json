@@ -1,0 +1,17 @@
+{
+  "tarea": "T050",
+  "motor": false,
+  "maximo_ipc_inclusivo_bytes": 1048576,
+  "maximo_http_bytes": 1048576,
+  "positivos": [
+    "cuatro tipos de sobres bajo el límite y límite exacto",
+    "HTTP con longitud y fragmentado hasta el límite",
+    "misma asignación de candidato en el backend"
+  ],
+  "negativos": [
+    "exceso antes de emisión o lectura de JSON",
+    "falta de delimitador",
+    "tokens admitidos e IPC excedido",
+    "IPC admitido y tokens excedidos"
+  ]
+}

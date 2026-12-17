@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, ensure};
-use reqwest::{Client, Url};
+use reqwest::{Client, Response, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -12,6 +12,18 @@ pub const MODELO: &str = "qwen3.5:4b";
 pub const DIGEST_MODELO: &str = "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04";
 pub const CONTEXTO: u32 = 2048;
 pub(crate) const TIEMPO_EVALUADOR: Duration = Duration::from_secs(520);
+const LIMITE_JSON_OLLAMA: usize = 1024 * 1024;
+
+#[derive(Debug)]
+pub(crate) struct FinFisicoIncierto;
+
+impl std::fmt::Display for FinFisicoIncierto {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("No se acreditó el fin físico de la llamada")
+    }
+}
+
+impl std::error::Error for FinFisicoIncierto {}
 
 #[derive(Clone)]
 pub struct Ollama {
@@ -100,6 +112,7 @@ impl Ollama {
         ensure!(direccion.scheme() == "http", "La red local de Ollama debe usar HTTP");
         let cliente = Client::builder()
             .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(5))
             .timeout(Duration::from_secs(180))
             .build()?;
@@ -126,9 +139,11 @@ impl Ollama {
             .header("X-Sircle-Operacion", &cabecera.operacion_id)
             .json(&solicitud);
         let pedido = if cabecera.agente == Agente::Evaluador { pedido.timeout(TIEMPO_EVALUADOR) } else { pedido };
-        let chat: Chat = pedido.send().await?.error_for_status()?.json().await?;
+        let respuesta = pedido.send().await.context(FinFisicoIncierto)?;
+        let respuesta = respuesta.error_for_status()?;
+        let chat: Chat = json_acotado(respuesta).await.context(FinFisicoIncierto)?;
         let fin_unix_ms = ahora_ms();
-        ensure!(chat.done && chat.model == MODELO, "La inferencia no confirmó el modelo solicitado");
+        ensure!(chat.done && chat.model == MODELO, FinFisicoIncierto);
         let inventario_inicio = Instant::now();
         ensure!(self.modelo().await?.digest == digest, "El modelo cambió durante la inferencia");
         let inventario_ns = crate::shared::trazas::nanos(inventario_previo + inventario_inicio.elapsed());
@@ -154,14 +169,75 @@ impl Ollama {
     }
 
     async fn modelo(&self) -> Result<Modelo> {
-        let modelos: Modelos = self.cliente
+        let respuesta = self.cliente
             .get(self.direccion.join("/api/tags")?)
             .timeout(Duration::from_secs(5))
-            .send().await?.error_for_status()?.json().await?;
+            .send().await?;
+        let modelos: Modelos = json_acotado(respuesta).await?;
         let modelo = modelos.models.into_iter().find(|modelo| modelo.name == MODELO)
             .context("El inventario local no contiene qwen3.5:4b")?;
         ensure!(modelo.digest == DIGEST_MODELO, "La huella del modelo local no coincide con la versión de ensayo");
         Ok(modelo)
+    }
+}
+
+async fn json_acotado<T: serde::de::DeserializeOwned>(respuesta: Response) -> Result<T> {
+    let mut respuesta = respuesta.error_for_status()?;
+    ensure!(respuesta.status().is_success(), "Ollama no respondió correctamente");
+    let longitud = respuesta.content_length();
+    ensure!(!longitud.is_some_and(|bytes| bytes > LIMITE_JSON_OLLAMA as u64), "Respuesta de Ollama excesiva");
+    let mut datos = Vec::with_capacity(longitud.unwrap_or(4096).min(4096) as usize);
+    while let Some(fragmento) = respuesta.chunk().await? {
+        ensure!(fragmento.len() <= LIMITE_JSON_OLLAMA - datos.len(), "Respuesta de Ollama excesiva");
+        let total = datos.len() + fragmento.len();
+        if total > datos.capacity() {
+            let objetivo = total.max(datos.capacity() * 2).min(LIMITE_JSON_OLLAMA);
+            datos.try_reserve_exact(objetivo - datos.len())?;
+        }
+        datos.extend_from_slice(&fragmento);
+    }
+    serde_json::from_slice(&datos).context("Ollama devolvió un cuerpo JSON inválido")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::{io::{AsyncReadExt, AsyncWriteExt}, net::TcpListener};
+
+    async fn respuesta_local(tamano: usize, chunked: bool) -> reqwest::Response {
+        let receptor = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let direccion = receptor.local_addr().unwrap();
+        tokio::spawn(async move {
+            let (mut tcp, _) = receptor.accept().await.unwrap();
+            let mut peticion = [0_u8;1024];
+            tcp.read(&mut peticion).await.unwrap();
+            let mut cuerpo = Vec::with_capacity(tamano);
+            cuerpo.push(b'"');
+            cuerpo.resize(tamano-1,b'a');
+            cuerpo.push(b'"');
+            if chunked {
+                let cabeceras = format!("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n{tamano:x}\r\n");
+                tcp.write_all(cabeceras.as_bytes()).await.unwrap();
+                if tcp.write_all(&cuerpo).await.is_ok() {
+                    let _ = tcp.write_all(b"\r\n0\r\n\r\n").await;
+                }
+            } else {
+                let cabeceras = format!("HTTP/1.1 200 OK\r\nContent-Length: {tamano}\r\nConnection: close\r\n\r\n");
+                tcp.write_all(cabeceras.as_bytes()).await.unwrap();
+                let _ = tcp.write_all(&cuerpo).await;
+            }
+        });
+        Client::builder().no_proxy().build().unwrap().get(format!("http://{direccion}")).send().await.unwrap()
+    }
+
+    #[tokio::test]
+    async fn limita_cuerpos_http_con_y_sin_longitud_antes_de_deserializar() {
+        for chunked in [false,true] {
+            let limite = respuesta_local(LIMITE_JSON_OLLAMA, chunked).await;
+            assert_eq!(json_acotado::<String>(limite).await.unwrap().len(), LIMITE_JSON_OLLAMA-2);
+            let exceso = respuesta_local(LIMITE_JSON_OLLAMA+1, chunked).await;
+            assert!(json_acotado::<String>(exceso).await.unwrap_err().to_string().contains("excesiva"));
+        }
     }
 }
 

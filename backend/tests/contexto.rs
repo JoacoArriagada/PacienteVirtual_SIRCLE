@@ -262,9 +262,9 @@ fn tamano_contexto(contexto: &ContextoEntrevista) -> usize {
         + contexto.memoria.iter().map(|t| capacidad(&[&t.turno_id, &t.hablante, &t.pregunta, &t.respuesta])).sum::<usize>()
         + contexto.candidatos.capacity() * size_of::<Hecho>()
         + contexto.candidatos.iter().map(|h| capacidad(&[
-            &h.id, &h.escenario, &h.version, &h.fase, &h.hablante, &h.condicion,
+            &h.id, &h.escenario, &h.version, &h.fase, &h.hablante,
             &h.respuesta, &h.fuente, &h.pasaje,
-        ])).sum::<usize>()
+        ]) + h.condicion.len()).sum::<usize>()
 }
 
 #[test]

@@ -7,7 +7,7 @@ use crate::{
         mensajes::{self, Agente},
         supervisor::{self, Acuse, Peticion, Supervisor},
     },
-    modules::entrevista::ollama::Ollama,
+    modules::entrevista::ollama::{FinFisicoIncierto, Ollama},
     shared::{contexto, trazas},
 };
 
@@ -30,6 +30,7 @@ pub async fn ejecutar(agente: Agente, url: &str) -> Result<()> {
         };
         let acuse = match procesar(agente, pid, &motor, peticion).await {
             Ok(acuse) => acuse,
+            Err(error) if error.is::<FinFisicoIncierto>() => Acuse::FinIncierto,
             Err(error) => Acuse::Error { mensaje: format!("{error:#}") },
         };
         supervisor::escribir(&mut salida, &acuse).await?;

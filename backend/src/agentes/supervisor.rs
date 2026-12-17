@@ -34,6 +34,7 @@ pub enum Acuse {
     Entrevista(Respuesta<Invocacion>),
     Evaluacion(Respuesta<Invocacion<Propuesta>>),
     Error { mensaje: String },
+    FinIncierto,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
