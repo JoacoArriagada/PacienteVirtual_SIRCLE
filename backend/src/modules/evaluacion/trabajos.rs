@@ -36,7 +36,7 @@ pub async fn cola(app: Estado) {
 
 pub async fn procesar_siguiente(app: &Estado) -> Result<bool, ErrorApi> {
     let Some(supervisor) = &app.trabajadores else { return Ok(false) };
-    if app.db.is_none() {
+    if !app.tiene_base() {
         return Ok(false);
     }
     let Some(toma) = app.consultar(tomar).await? else { return Ok(false) };
@@ -69,7 +69,7 @@ async fn procesar_toma(app: &Estado, supervisor: &Supervisor, toma: Toma) -> Res
     match inferir(supervisor, &toma, contexto, aplicables).await {
         Ok((borrador, detalle)) => {
             let observacion = trazas::observacion();
-            app.consultar(move |db| guardar(db, toma, borrador, detalle, observacion.as_ref())).await
+            app.consultar_reservada(move |db| guardar(db, toma, borrador, detalle, observacion.as_ref())).await
         }
         Err(_) => {
             trazas::registro(&format!("SIRCLE_EVALUACION_FALLO {} · inferencia o validación", toma.operacion_id));
@@ -95,7 +95,7 @@ fn tomar(db: &mut Connection) -> Result<Option<Toma>, ErrorApi> {
 }
 
 async fn reprogramar(app: &Estado, toma: Toma, motivo: &'static str) -> Result<(), ErrorApi> {
-    app.consultar(move |db| {
+    app.consultar_reservada(move |db| {
         db.execute(
             "UPDATE trabajos_evaluacion SET estado='pendiente',toma_id=NULL,vence=NULL,reintentar_desde=unixepoch()+15,ultimo_error=?1
              WHERE entrega_id=?2 AND toma_id=?3 AND estado='en_curso'",

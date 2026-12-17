@@ -66,3 +66,5 @@ T043 · [Frontera IPC en solicitudes y respuestas](I3/encuadre-T043/informe.md).
 T040–T041 · [Referencia aislada y oráculo de contexto con 30, 50 y 100 turnos](I3/referencia-T040/informe.md).
 
 T042 · [Presupuesto y fronteras con contador aislado](I3/fronteras-T042/informe.md).
+
+T044–T047 · [Migración contextual, conexiones y procedencia](I3/sqlite-T044-T047/informe.md).

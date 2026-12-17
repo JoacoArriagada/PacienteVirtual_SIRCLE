@@ -5,6 +5,24 @@ use fixtures::Servidor;
 use serde_json::json;
 
 #[tokio::test]
+async fn el_alta_depura_solo_un_lote_de_sesiones_caducadas_y_conserva_acuses() {
+    let servidor = Servidor::nuevo();
+    let (previa, _) = servidor.entrar("estudiante-lr").await;
+    assert_eq!(fixtures::intento_lr::alta(&servidor, &previa).await.estado, StatusCode::CREATED);
+    let db = sircle::sqlite::abrir_existente(&servidor.db).unwrap();
+    db.execute_batch("WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<130)
+        INSERT INTO sesiones (huella,identidad_id,vence)
+        SELECT printf('%064d', i), 'estudiante-lr', unixepoch()-i FROM n").unwrap();
+    let (nueva, _) = servidor.entrar("estudiante-lr").await;
+    let caducadas: i64 = db.query_row("SELECT count(*) FROM sesiones WHERE vence<=unixepoch()", [], |r| r.get(0)).unwrap();
+    assert_eq!(caducadas, 2);
+    assert_eq!(servidor.consultar("GET", "/api/sesiones", Some(&previa), None).await.estado, StatusCode::OK);
+    assert_eq!(fixtures::intento_lr::alta(&servidor, &nueva).await.estado, StatusCode::OK);
+    assert_eq!(servidor.consultar("DELETE", "/api/sesiones", Some(&nueva), None).await.estado, StatusCode::NO_CONTENT);
+    assert_eq!(servidor.consultar("GET", "/api/sesiones", Some(&nueva), None).await.estado, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
 async fn los_datos_privados_no_se_cachean_y_la_sesion_rechaza_campos_inyectados() {
     let servidor = Servidor::nuevo();
     let (cookie, _) = servidor.entrar(fixtures::intento_lr::ESTUDIANTE_LR).await;

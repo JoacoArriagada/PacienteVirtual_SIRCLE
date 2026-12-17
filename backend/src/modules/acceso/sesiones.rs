@@ -11,6 +11,7 @@ use crate::app::{errores::ErrorApi, estado::Estado};
 
 const COOKIE: &str = "sircle_sesion";
 const DURACION_SEGUNDOS: i64 = 8 * 60 * 60;
+const LOTE_CADUCADAS: u32 = 128;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -39,7 +40,12 @@ pub async fn crear(
             [&alta.identidad],
             leer_identidad,
         ).optional()?.ok_or_else(sesion_requerida)?;
-        tx.execute("DELETE FROM sesiones WHERE vence <= unixepoch()", [])?;
+        tx.execute(
+            "DELETE FROM sesiones WHERE rowid IN (
+                SELECT rowid FROM sesiones WHERE vence<=unixepoch() ORDER BY vence,rowid LIMIT ?1
+            )",
+            [LOTE_CADUCADAS],
+        )?;
         tx.execute(
             "INSERT INTO sesiones (huella, identidad_id, vence) VALUES (?1, ?2, unixepoch() + ?3)",
             params![huella, identidad.id, DURACION_SEGUNDOS],
@@ -71,7 +77,7 @@ pub async fn cerrar(
 ) -> Result<(StatusCode, HeaderMap), ErrorApi> {
     if let Some(token) = token(&cabeceras) {
         let huella = huella(token);
-        app.consultar(move |db| {
+        app.consultar_reservada(move |db| {
             db.execute("DELETE FROM sesiones WHERE huella=?1", [huella])?;
             Ok(())
         }).await?;

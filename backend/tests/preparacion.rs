@@ -1,10 +1,91 @@
+mod fixtures;
+
 use std::{fs, path::Path, process::Command};
 
+use axum::http::StatusCode;
+use fixtures::{Servidor, intento_lr};
+use serde_json::json;
 use sircle::sqlite;
 
 const FUENTE: &str = "medsp1000/mededportal_3171/scenario1/evaluator/Pulmonary Embolism EKG.md";
 const LR_ACTOR: &str = "medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md";
 const LR_CONTROLADOR: &str = "medsp1000/mededportal_10181/scenario1/environment_controller/Case A-Asthma.md";
+
+#[tokio::test]
+async fn migra_contexto_desde_27_sin_inventar_procedencia_y_preserva_la_copia() {
+    let servidor = Servidor::nuevo();
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+    let mut ids = Vec::new();
+    for clave in ["inequivoco", "discrepante", "sin-procedencia"] {
+        let turno = servidor.peticion("POST", &format!("/api/intentos/{intento}/turnos"),
+            Some(&cookie), Some(clave), Some(json!({"texto":"¿Desde cuándo comenzó?","sugerencia_id":"inicio"}))).await;
+        assert_eq!(turno.estado, StatusCode::CREATED);
+        ids.push(turno.cuerpo["turno_id"].as_str().unwrap().to_owned());
+    }
+    let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
+    // Construir la entrada 27 en una copia de ensayo. Las tablas de 28 están
+    // ausentes en la caracterización que precede a la migración.
+    db.execute_batch("DROP TABLE IF EXISTS referencias_turno; DROP TABLE IF EXISTS intenciones_hechos;
+        DROP TABLE IF EXISTS catalogo_intento; DROP TABLE IF EXISTS intenciones;
+        DROP TABLE IF EXISTS catalogos; DROP TABLE IF EXISTS fichas_lr_verificadas; PRAGMA user_version=27;").unwrap();
+    db.execute("UPDATE trazas_turno SET detalle=json_set(detalle,'$.hecho.linea',999) WHERE turno_id=?1",
+        [&ids[1]]).unwrap();
+    db.execute("UPDATE trazas_turno SET detalle=json_remove(detalle,'$.hecho') WHERE turno_id=?1",
+        [&ids[2]]).unwrap();
+    let lectura = |db: &rusqlite::Connection| {
+        let mut consulta = db.prepare("SELECT t.id,t.respuesta,z.detalle,o.huella,o.respuesta FROM turnos t
+            JOIN trazas_turno z ON z.turno_id=t.id
+            JOIN operaciones o ON o.ambito=t.intento_id AND json_extract(o.respuesta,'$.turno_id')=t.id
+            WHERE t.intento_id=?1 ORDER BY t.orden").unwrap();
+        consulta.query_map([intento], |fila| Ok([
+            fila.get::<_, String>(0)?, fila.get(1)?, fila.get(2)?, fila.get(3)?, fila.get(4)?,
+        ])).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    let recibos = lectura(&db);
+    let temporal = tempfile::tempdir().unwrap();
+    let respaldo = temporal.path().join("v27.sqlite");
+    sqlite::respaldar(&servidor.db, &respaldo).unwrap();
+    for _ in 0..2 {
+        sqlite::migrar(&mut db).unwrap();
+        assert_eq!(db.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0)).unwrap(), 28);
+        let (orden, hecho): (i64, String) = db.query_row(
+            "SELECT orden, hecho_id FROM referencias_turno WHERE intento_id=?1",
+            [intento], |r| Ok((r.get(0)?,r.get(1)?)),
+        ).unwrap();
+        assert_eq!((orden, hecho.as_str()), (1, "lr-inicio"));
+        assert_eq!(lectura(&db), recibos);
+        assert_eq!(db.query_row("SELECT count(*) FROM pragma_foreign_key_check", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+        assert_eq!(db.query_row("SELECT catalogo_version FROM catalogo_intento WHERE intento_id=?1", [intento],
+            |r| r.get::<_, String>(0)).unwrap(), "legado-m01");
+    }
+    for sql in [
+        "INSERT INTO referencias_turno (intento_id,orden,posicion,orden_antecedente) VALUES (?1,1,1,1)",
+        "INSERT INTO referencias_turno (intento_id,orden,posicion,orden_antecedente) VALUES ('ajeno',2,1,1)",
+        "UPDATE referencias_turno SET polaridad='negada' WHERE intento_id=?1",
+    ] {
+        let parametros = if sql.contains("?1") { &[intento][..] } else { &[][..] };
+        assert!(db.execute(sql, rusqlite::params_from_iter(parametros)).is_err());
+    }
+    assert_eq!(db.execute(
+        "INSERT INTO referencias_turno (intento_id,orden,posicion,orden_antecedente) VALUES (?1,2,1,1)",
+        [intento],
+    ).unwrap(), 1);
+    let plan: String = db.query_row(
+        "EXPLAIN QUERY PLAN SELECT orden FROM referencias_turno WHERE intento_id=?1 AND intencion_id=?2
+         ORDER BY orden DESC LIMIT 3",
+        [intento, "inicio"], |r| r.get(3),
+    ).unwrap();
+    assert!(plan.contains("referencias_intencion_orden"), "{plan}");
+    println!("EVIDENCIA_T045 {plan}");
+    assert_eq!(recibos.len(), 3);
+    let copia = sqlite::abrir_existente(&respaldo).unwrap();
+    assert_eq!(copia.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0)).unwrap(), 27);
+    assert_eq!(copia.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0)).unwrap(), "ok");
+    assert_eq!(lectura(&copia), recibos);
+}
 
 #[test]
 fn una_preparacion_invalida_conserva_el_catalogo_anterior() {
@@ -60,6 +141,7 @@ fn una_preparacion_invalida_conserva_el_catalogo_anterior() {
         (LR_ACTOR, "Vitals: BP 148/85 HR 102", "No se encontró el triaje inicial"),
         (LR_CONTROLADOR, "initial EKG (sinus tachycardia)", "No se encontró el pasaje del ECG inicial"),
         (LR_ACTOR, "Family Hx: unknown, patient was adopted.", "Falta el pasaje del hecho"),
+        (LR_ACTOR, "Chief Complaint: Shortness of breath.", "No se verificaron los pasajes"),
     ] {
         let ruta = datos.join(fuente);
         let original = fs::read_to_string(&ruta).unwrap();

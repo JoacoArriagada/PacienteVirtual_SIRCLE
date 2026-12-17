@@ -125,6 +125,10 @@ pub async fn crear(
         ))?;
         let intento = recuperar(&tx, &id, &identidad.id)?;
         if nuevo == 1 {
+            tx.execute(
+                "INSERT INTO catalogo_intento (intento_id,catalogo_version) VALUES (?1,'legado-m01')",
+                [&id],
+            )?;
             formas::asignar(&tx, &id, &intento.actividad_id, &intento.version_instrumento)?;
         }
         operacion.confirmar(&tx, &id)?;

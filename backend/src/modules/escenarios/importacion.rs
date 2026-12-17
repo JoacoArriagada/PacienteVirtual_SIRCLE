@@ -179,6 +179,12 @@ fn guardar_escenario(
     for fuente in fuentes {
         let (fuente_id, revision_id) = guardar_fuente(db, escenario.id, &fuente)
             .with_context(|| format!("No se pudo guardar {}", fuente.ruta))?;
+        if escenario.id == "P01" && fuente.rol == "sp_actor" {
+            ensure!(
+                crate::shared::ficha_aprobada::verificar_lr(db, revision_id, &fuente.sha256, &fuente.contenido)?,
+                "No se verificaron los pasajes de la ficha inicial de LR en medsp1000/{}", fuente.ruta,
+            );
+        }
         db.execute(
             "INSERT INTO versiones_fuentes VALUES (?1, ?2, ?3, ?4)
              ON CONFLICT(version_clinica_id, fuente_id) DO NOTHING",

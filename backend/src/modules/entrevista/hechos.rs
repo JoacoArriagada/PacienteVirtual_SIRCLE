@@ -56,8 +56,10 @@ fn preparar_actor(db: &Transaction<'_>, actividad: &str, ruta: &str, voz: &str, 
     ).with_context(|| format!("No se encontró el guion del actor de {actividad}"))?;
     let original = std::str::from_utf8(&original)?;
     for hecho in serde_json::from_str::<Vec<HechoEnsayo>>(ficha)? {
-        let linea = original.lines().position(|linea| linea.contains(&hecho.pasaje))
+        let mut pasajes = original.lines().enumerate().filter(|(_, linea)| linea.contains(&hecho.pasaje));
+        let (linea, _) = pasajes.next()
             .with_context(|| format!("Falta el pasaje del hecho {} en medsp1000/{ruta}", hecho.id))?;
+        anyhow::ensure!(pasajes.next().is_none(), "Procedencia ambigua para {} en medsp1000/{ruta}", hecho.id);
         db.execute(
             "INSERT INTO hechos VALUES (?1, ?2, ?3, 'inicial', ?4, ?5, ?6, ?7, ?8, ?9, ?10)
              ON CONFLICT(version_clinica_id, fase, hablante, id) DO NOTHING",
@@ -75,24 +77,38 @@ pub fn candidatos_lr(db: &Connection, intento: &Intento) -> Result<Vec<Hecho>, E
     candidatos(db, intento, perfil::HABLANTE)
 }
 
-pub fn candidatos(db: &Connection, intento: &Intento, hablante: &str) -> Result<Vec<Hecho>, ErrorApi> {
-    let mut consulta = db.prepare(
-        "SELECT h.id, h.escenario_id, v.version, h.fase, h.hablante, h.condicion, h.respuesta,
-                f.ruta, h.revision_fuente_id, h.linea, h.pasaje
-         FROM intentos i JOIN versiones_clinicas v ON v.id=i.version_caso_id
+const ALCANCE_HECHOS: &str = "FROM intentos i JOIN versiones_clinicas v ON v.id=i.version_caso_id
          JOIN hechos h ON h.version_clinica_id=i.version_caso_id AND h.escenario_id=i.escenario_id AND h.fase=i.fase
          JOIN fuentes f ON f.id=h.fuente_id AND f.rol='sp_actor'
          WHERE i.id=?1 AND i.estudiante_id=?2 AND i.escenario_id=?3 AND v.version=?4
            AND i.fase=?5 AND h.hablante=?6 AND i.estado='atencion' AND i.pre <> 'pendiente'
-         ORDER BY h.id",
-    )?;
+         ORDER BY h.id";
+
+fn consultar<T>(
+    db: &Connection, intento: &Intento, hablante: &str, columnas: &'static str,
+    leer: impl FnMut(&rusqlite::Row<'_>) -> rusqlite::Result<T>,
+) -> Result<Vec<T>, ErrorApi> {
+    let mut consulta = db.prepare(&format!("SELECT {columnas} {ALCANCE_HECHOS}"))?;
     let filas = consulta.query_map(params![intento.intento_id, intento.estudiante_id, intento.caso,
-        intento.version_caso, intento.fase, hablante], |fila| {
+        intento.version_caso, intento.fase, hablante], leer)?;
+    Ok(filas.collect::<rusqlite::Result<_>>()?)
+}
+
+pub(crate) fn ids_lr(db: &Connection, intento: &Intento) -> Result<Vec<String>, ErrorApi> {
+    if intento.caso != perfil::ESCENARIO {
+        return Ok(Vec::new());
+    }
+    consultar(db, intento, perfil::HABLANTE, "h.id", |fila| fila.get(0))
+}
+
+pub fn candidatos(db: &Connection, intento: &Intento, hablante: &str) -> Result<Vec<Hecho>, ErrorApi> {
+    consultar(db, intento, hablante,
+        "h.id, h.escenario_id, v.version, h.fase, h.hablante, h.condicion, h.respuesta,
+         f.ruta, h.revision_fuente_id, h.linea, h.pasaje", |fila| {
         Ok(Hecho {
             id: fila.get(0)?, escenario: fila.get(1)?, version: fila.get(2)?, fase: fila.get(3)?,
             hablante: fila.get(4)?, condicion: fila.get(5)?, respuesta: fila.get(6)?, fuente: fila.get(7)?,
             revision_fuente_id: fila.get(8)?, linea: fila.get(9)?, pasaje: fila.get(10)?,
         })
-    })?;
-    Ok(filas.collect::<rusqlite::Result<_>>()?)
+    })
 }

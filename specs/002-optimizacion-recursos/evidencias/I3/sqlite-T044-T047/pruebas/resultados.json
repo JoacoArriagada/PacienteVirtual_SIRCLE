@@ -1,0 +1,23 @@
+{
+  "T044": {
+    "positivo": "se recupera un hecho con traza original inequívoca y tres acuses",
+    "negativo": "una traza sin procedencia y otra discrepante quedan intactas y sin referencia",
+    "migracion": [
+      27,
+      28,
+      28
+    ]
+  },
+  "T045": {
+    "positivo": "catálogo legado fijado, FK íntegras e índice verificado",
+    "negativo": "impide ciclo, antecedente ajeno y edición de una referencia confirmada"
+  },
+  "T046": {
+    "positivo": "un carril reservado sigue disponible al agotar el ordinario, se eliminan 128 de 130 sesiones caducadas sin tocar los acuses",
+    "negativo": "la cancelación del consumidor no libera la conexión que sigue trabajando"
+  },
+  "T047": {
+    "positivo": "se conserva la misma fila clínica y se restaura la proyección con la huella correcta",
+    "negativo": "la huella discordante oculta la ficha y una importación sin pasajes válidos conserva el inventario anterior"
+  }
+}

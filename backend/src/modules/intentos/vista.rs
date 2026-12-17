@@ -236,9 +236,8 @@ fn vista_inicial_lr(
          JOIN versiones_clinicas v ON v.id=i.version_caso_id AND v.estado IN ('ensayo','aprobada')
          JOIN lecturas_versionadas l ON l.version_caso_id=v.id AND l.fase=i.fase
          JOIN revisiones_fuente r ON r.id=l.revision_fuente_id
-         WHERE i.id=?1 AND l.instrumento='presion'
-           AND instr(CAST(r.contenido AS TEXT), 'LR is a 34-year-old female') > 0
-           AND instr(CAST(r.contenido AS TEXT), 'Chief Complaint: Shortness of breath.') > 0",
+         JOIN fichas_lr_verificadas p ON p.revision_fuente_id=r.id AND p.sha256=r.sha256
+         WHERE i.id=?1 AND l.instrumento='presion'",
         [&intento.intento_id],
         |fila| Ok((fila.get(0)?, fila.get(1)?)),
     ).optional()?;
@@ -262,6 +261,7 @@ fn vista_inicial_lr(
         [&intento.intento_id],
         |fila| fila.get(0),
     ).optional()?;
+    let ids_sugeridos = hechos::ids_lr(db, intento)?;
     Ok(Some(SeccionesClinicas {
         introduccion: json!({
             "paciente": ficha.paciente, "edad": ficha.edad, "motivo": ficha.motivo, "contexto": ficha.contexto,
@@ -273,7 +273,7 @@ fn vista_inicial_lr(
         }),
         indicaciones: ficha.indicaciones,
         ayuda: ficha_aprobada::ORIENTACION_INICIAL_LR,
-        sugerencias: ficha_aprobada::sugerencias(&hechos::candidatos_lr(db, intento)?),
+        sugerencias: ficha_aprobada::sugerencias_autorizadas(|id| ids_sugeridos.iter().any(|disponible| disponible == id)),
         respiraciones_simuladas,
     }))
 }

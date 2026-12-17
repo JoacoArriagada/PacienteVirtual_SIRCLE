@@ -54,10 +54,12 @@ const MIGRACIONES: &[&str] = &[
     include_str!("../migrations/0016_trazas_rechazos.sql"),
     include_str!("../migrations/0017_reservas_operaciones.sql"),
     include_str!("../migrations/0018_ejecuciones.sql"),
+    include_str!("../migrations/0019_contexto.sql"),
 ];
 const VERSION_REVISIONES: usize = 21;
 const VERSION_ENCUESTAS: usize = 23;
 const VERSION_EJECUCIONES: usize = 27;
+const VERSION_CONTEXTO: usize = 28;
 
 pub fn abrir(ruta: impl AsRef<Path>) -> Result<Connection> {
     configurar(Connection::open(ruta)?)
@@ -127,6 +129,9 @@ pub fn migrar(conexion: &mut Connection) -> Result<()> {
         use crate::modules::encuestas::instrumento::{Instrumento, guardar};
         Instrumento::ensayo().and_then(|instrumento| guardar(&transaccion, &instrumento, None))
             .map_err(|error| Error::ToSqlConversionFailure(error.into()))?;
+    }
+    if actual < VERSION_CONTEXTO {
+        crate::shared::ficha_aprobada::verificar_lr_legado(&transaccion)?;
     }
     transaccion.pragma_update(None, "user_version", MIGRACIONES.len())?;
     transaccion.commit()

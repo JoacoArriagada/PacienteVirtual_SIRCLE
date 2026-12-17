@@ -1,0 +1,24 @@
+{
+  "anterior": {
+    "filas": 1,
+    "pasos_vm": 48,
+    "plan": [
+      "SEARCH i USING INDEX sqlite_autoindex_intentos_1 (id=?)",
+      "SEARCH v USING INTEGER PRIMARY KEY (rowid=?)",
+      "SEARCH l USING INDEX sqlite_autoindex_lecturas_versionadas_1 (version_caso_id=? AND fase=? AND instrumento=?)",
+      "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)"
+    ]
+  },
+  "escrituras_adicionales_material_por_cambio_revision": 1,
+  "vigente": {
+    "filas": 1,
+    "pasos_vm": 46,
+    "plan": [
+      "SEARCH i USING INDEX sqlite_autoindex_intentos_1 (id=?)",
+      "SEARCH v USING INTEGER PRIMARY KEY (rowid=?)",
+      "SEARCH l USING INDEX sqlite_autoindex_lecturas_versionadas_1 (version_caso_id=? AND fase=? AND instrumento=?)",
+      "SEARCH r USING INTEGER PRIMARY KEY (rowid=?)",
+      "SEARCH p USING INTEGER PRIMARY KEY (rowid=?)"
+    ]
+  }
+}

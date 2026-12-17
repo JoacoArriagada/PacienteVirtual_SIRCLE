@@ -1,6 +1,69 @@
 use rusqlite::{Error, ffi::SQLITE_CONSTRAINT_FOREIGNKEY};
 use sircle::sqlite::{abrir, migrar};
 
+mod fixtures;
+
+#[tokio::test]
+async fn la_ficha_solo_se_proyecta_con_la_revision_clinica_y_huella_verificadas() {
+    use axum::http::StatusCode;
+
+    let servidor = fixtures::Servidor::nuevo();
+    let (cookie, _) = servidor.entrar(fixtures::intento_lr::ESTUDIANTE_LR).await;
+    let alta = fixtures::intento_lr::alta(&servidor, &cookie).await;
+    let id = alta.cuerpo["intento_id"].as_str().unwrap();
+    fixtures::intento_lr::resolver_pre(&servidor, id);
+    let url = format!("/api/intentos/{id}");
+    let antes = servidor.consultar("GET", &url, Some(&cookie), None).await;
+    assert_eq!(antes.estado, StatusCode::OK);
+    assert!(antes.cuerpo.get("ficha").is_some());
+
+    let db = abrir(&servidor.db).unwrap();
+    let (revision, huella): (i64, String) = db.query_row(
+        "SELECT revision_fuente_id,sha256 FROM fichas_lr_verificadas",
+        [], |r| Ok((r.get(0)?,r.get(1)?)),
+    ).unwrap();
+    let lectura = "SELECT l.valor, l.unidad FROM intentos i
+        JOIN versiones_clinicas v ON v.id=i.version_caso_id AND v.estado IN ('ensayo','aprobada')
+        JOIN lecturas_versionadas l ON l.version_caso_id=v.id AND l.fase=i.fase
+        JOIN revisiones_fuente r ON r.id=l.revision_fuente_id";
+    let condiciones = "WHERE i.id=?1 AND l.instrumento='presion'";
+    let pasada = format!("{lectura} {condiciones}
+        AND instr(CAST(r.contenido AS TEXT),'LR is a 34-year-old female')>0
+        AND instr(CAST(r.contenido AS TEXT),'Chief Complaint: Shortness of breath.')>0");
+    let actual = format!("{lectura} JOIN fichas_lr_verificadas p
+        ON p.revision_fuente_id=r.id AND p.sha256=r.sha256 {condiciones}");
+    let inspeccionar = |sql: &str| {
+        let plan = db.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap()
+            .query_map([id], |r| r.get::<_, String>(3)).unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        let mut consulta = db.prepare(sql).unwrap();
+        let mut filas = consulta.query_map([id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))).unwrap();
+        let lectura = filas.next().unwrap().unwrap();
+        assert!(filas.next().is_none());
+        drop(filas);
+        (lectura, plan, consulta.get_status(rusqlite::StatementStatus::VmStep))
+    };
+    let (anterior, plan_anterior, pasos_anteriores) = inspeccionar(&pasada);
+    let (vigente, plan_vigente, pasos_vigentes) = inspeccionar(&actual);
+    assert_eq!(anterior, vigente);
+    assert!(plan_vigente.iter().any(|paso| paso.contains("SEARCH p USING INTEGER PRIMARY KEY")));
+    println!("EVIDENCIA_T047 {}", serde_json::json!({
+        "anterior":{"plan":plan_anterior,"pasos_vm":pasos_anteriores,"filas":1},
+        "vigente":{"plan":plan_vigente,"pasos_vm":pasos_vigentes,"filas":1},
+        "escrituras_adicionales_material_por_cambio_revision":1,
+    }));
+    // Alterar el justificante, sin tocar el original ni las lecturas versionadas.
+    db.execute("UPDATE fichas_lr_verificadas SET sha256=?1 WHERE revision_fuente_id=?2",
+        rusqlite::params!["0".repeat(64), revision]).unwrap();
+    let protegida = servidor.consultar("GET", &url, Some(&cookie), None).await;
+    assert_eq!(protegida.estado, StatusCode::OK);
+    assert!(protegida.cuerpo.get("ficha").is_none());
+    db.execute("UPDATE fichas_lr_verificadas SET sha256=?1 WHERE revision_fuente_id=?2",
+        rusqlite::params![huella, revision]).unwrap();
+    let despues = servidor.consultar("GET", &url, Some(&cookie), None).await;
+    assert_eq!(antes.cuerpo, despues.cuerpo);
+}
+
 #[test]
 fn aplica_la_migracion_una_vez_y_enlaza_una_version_con_su_fuente() {
     let mut db = abrir(":memory:").unwrap();

@@ -125,7 +125,7 @@ async fn procesar(
     let resultado = confirmar_turno(&app, preparada, cabeceras, pregunta, recibido_ms).await;
     if let Err(error) = &resultado {
         let fin_verificado = error.codigo != Some(EJECUCION_INCIERTA);
-        if let Err(error) = app.consultar(move |db| Ok(Operacion::resolver_reserva(db, &toma, fin_verificado)?)).await {
+        if let Err(error) = app.consultar_reservada(move |db| Ok(Operacion::resolver_reserva(db, &toma, fin_verificado)?)).await {
             trazas::registro(&format!("No se pudo registrar el estado de la reserva del turno · {}", error.mensaje));
         }
     }
@@ -240,7 +240,7 @@ async fn enviar_con_reserva(
             _ = renovacion.tick(), if !vigencia_perdida => {
                 let toma = toma.to_owned();
                 // Perder la renovación quita autoridad para confirmar. El canal aún debe acreditar el fin.
-                vigencia_perdida = !matches!(app.consultar(move |db| Ok(Operacion::renovar_reserva(db, &toma)?)).await, Ok(true));
+                vigencia_perdida = !matches!(app.consultar_reservada(move |db| Ok(Operacion::renovar_reserva(db, &toma)?)).await, Ok(true));
             }
         }
     }
