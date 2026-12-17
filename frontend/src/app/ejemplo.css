@@ -53,3 +53,8 @@ button:disabled {
   color: #556579;
   cursor: default;
 }
+
+button:focus-visible {
+  outline: 3px solid #275176;
+  outline-offset: 3px;
+}

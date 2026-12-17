@@ -36,6 +36,9 @@ async fn conserva_decisiones_formas_y_pares_sin_revelar_claves() {
     assert_eq!(ajena.estado, StatusCode::FORBIDDEN);
     let prematuro = servidor.consultar("GET", &format!("{ruta}/encuestas/post"), Some(cookie), None).await;
     assert_eq!(prematuro.estado, StatusCode::CONFLICT);
+    let post_retroactivo = servidor.peticion("PUT", &format!("{ruta}/encuestas/post"), Some(cookie), Some("post-antes"),
+        Some(json!({"estado":"omitido"}))).await;
+    assert_eq!(post_retroactivo.estado, StatusCode::CONFLICT);
 
     let mut percepcion = Vec::new();
     for (n, (cookie, ruta)) in casos.iter().enumerate() {
@@ -62,8 +65,16 @@ async fn conserva_decisiones_formas_y_pares_sin_revelar_claves() {
         assert_eq!(entrega.estado, StatusCode::CREATED, "{}", entrega.cuerpo);
     }
 
-    for (n, (cookie, ruta)) in casos.iter().enumerate() {
+    for (n, (cookie, ruta)) in casos.iter_mut().enumerate() {
+        let anterior = cookie.clone();
+        assert_eq!(servidor.consultar("DELETE", "/api/sesiones", Some(&anterior), None).await.estado,
+            StatusCode::NO_CONTENT);
+        let identidad = ["estudiante-lr", "estudiante-2", "estudiante-3"][n];
+        *cookie = servidor.entrar(identidad).await.0;
+        assert_eq!(servidor.consultar("GET", ruta, Some(&anterior), None).await.estado, StatusCode::UNAUTHORIZED);
         let post = format!("{ruta}/encuestas/post");
+        let devolucion = servidor.consultar("GET", &format!("{ruta}/devolucion"), Some(cookie), None).await;
+        assert_eq!(devolucion.cuerpo, json!({"estado":"post_pendiente"}));
         let formulario = servidor.consultar("GET", &post, Some(cookie), None).await;
         assert_eq!(formulario.estado, StatusCode::OK);
         assert_eq!(formulario.cuerpo["forma"], if n == 1 { "A" } else { "B" });
@@ -79,9 +90,12 @@ async fn conserva_decisiones_formas_y_pares_sin_revelar_claves() {
         assert_eq!(acuse.estado, StatusCode::OK);
         let repetido = servidor.peticion("PUT", &post, Some(cookie), Some("post"), Some(decision)).await;
         assert_eq!(repetido.cuerpo, acuse.cuerpo);
+        let otro = if n == 2 { json!({"estado":"respondido","respuestas":{"P1":3}}) } else { json!({"estado":"omitido"}) };
+        let cambio = servidor.peticion("PUT", &post, Some(cookie), Some("post-tarde"), Some(otro)).await;
+        assert_eq!(cambio.estado, StatusCode::CONFLICT);
     }
     let informe = "/api/actividades/lr-ensayo/resultados-educativos";
-    assert_eq!(servidor.consultar("GET", informe, Some(cookie), None).await.estado, StatusCode::FORBIDDEN);
+    assert_eq!(servidor.consultar("GET", informe, Some(&casos[0].0), None).await.estado, StatusCode::FORBIDDEN);
     let (docente, _) = servidor.entrar("docente-demo").await;
     let resultados = servidor.consultar("GET", informe, Some(&docente), None).await;
     assert_eq!(resultados.estado, StatusCode::OK);

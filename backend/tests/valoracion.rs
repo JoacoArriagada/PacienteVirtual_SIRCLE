@@ -6,6 +6,37 @@ use serde_json::json;
 use sircle::sqlite;
 
 #[tokio::test]
+async fn la_primera_consulta_de_ecg_requiere_revision_actual_y_las_relecturas_no_mutan() {
+    let servidor = Servidor::nuevo();
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let id = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, id);
+    let ruta = format!("/api/intentos/{id}/ordenes");
+    let orden = servidor.peticion("POST", &ruta, Some(&cookie), Some("orden"),
+        Some(json!({"examen":"ecg-inicial","accion":"confirmar"}))).await;
+    assert_eq!(orden.estado, StatusCode::CREATED);
+    let revision = orden.cuerpo["revision"].as_i64().unwrap();
+    let lectura = format!("{ruta}/{}", orden.cuerpo["orden_id"].as_str().unwrap());
+    let consultar = |esperada| servidor.peticion_con_revision("GET", &lectura, Some(&cookie), None, Some(esperada), None);
+    assert_eq!(consultar(revision-1).await.estado, StatusCode::CONFLICT);
+
+    let (a,b) = tokio::join!(consultar(revision), consultar(revision));
+    assert_eq!(a.estado, StatusCode::OK);
+    assert_eq!(b.estado, StatusCode::OK);
+    assert_eq!(a.cuerpo, b.cuerpo);
+    assert_eq!(a.cabeceras["x-revision-actual"], (revision+1).to_string());
+    assert_eq!(b.cabeceras["x-revision-actual"], (revision+1).to_string());
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let (confirmadas, revisada): (i64,i64) = db.query_row(
+        "SELECT count(f.consultado_en),i.revision FROM intentos i
+         JOIN ordenes o ON o.intento_id=i.id JOIN informes f ON f.orden_id=o.id WHERE i.id=?1", [id],
+        |fila| Ok((fila.get(0)?,fila.get(1)?)),
+    ).unwrap();
+    assert_eq!((confirmadas,revisada), (1,revision+1));
+}
+
+#[tokio::test]
 async fn guarda_solo_una_toma_completa_en_fase_autorizada() {
     let servidor = Servidor::nuevo();
     let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;

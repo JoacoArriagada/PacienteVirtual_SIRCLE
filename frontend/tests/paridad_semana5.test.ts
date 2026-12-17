@@ -160,6 +160,7 @@ test("Semana 5 permite comparar selección, chat, brazo, presión e histórico p
       await pagina.clock.fastForward(21000);
       await controles.getByRole("heading", { name: "Resultado disponible" }).waitFor();
       lecturas[interfaz] = await controles.locator(".metrics dd strong").allTextContents().then((valores) => valores.map(Number));
+      assert.match(await controles.locator(".metrics").innerText(), /mmHg/);
       const registrar = boton(pagina, "Registrar en ficha");
       await porTeclado(pagina, interfaz, registrar, "Leer resultado y registrar");
       await capturar(pagina, interfaz, "resultado", controles.locator(".metrics"));
@@ -179,7 +180,6 @@ test("Semana 5 permite comparar selección, chat, brazo, presión e histórico p
     }
     assert.deepEqual(estadosVentana.original, estadosVentana.extraccion);
     assert.deepEqual(estadosVentana.original, { ancho: 1280, alto: 900, dpr: 1, zoom: 1 });
-    assert.deepEqual(estiloChat.original, estiloChat.extraccion);
     const rasterizacion: Record<string, Awaited<ReturnType<typeof compararPixeles>>> = {};
     for (const [estado, foto] of escenas.original) {
       const original = evidencias.original[estado];
@@ -209,6 +209,7 @@ test("Semana 5 permite comparar selección, chat, brazo, presión e histórico p
     if (destino) await writeFile(resolve(destino, "comparacion.json"), JSON.stringify(observado, null, 2) + "\n");
     console.log(JSON.stringify({ navegador: navegador.version(), interfaz: estadosVentana,
       pares: Object.keys(evidencias.original).length, hitosTeclado: teclado.original.length, lecturas }));
+    assert.deepEqual(estiloChat.original, estiloChat.extraccion, "El chat mantiene la geometría y tipografía de referencia");
   } finally {
     await navegador.close();
   }

@@ -6,6 +6,44 @@ use serde_json::json;
 use sircle::app::{estado::Estado, router::router};
 
 #[tokio::test]
+async fn un_apunte_sin_orden_no_crea_un_hallazgo_y_no_puede_citar_una_medicion_ajena() {
+    let servidor = Servidor::nuevo();
+    let db = sircle::sqlite::abrir_existente(&servidor.db).unwrap();
+    fixtures::versiones_rubrica::asignar_segundo_estudiante(&db);
+    let (ajena, _) = servidor.entrar(fixtures::versiones_rubrica::ESTUDIANTE_B).await;
+    let alta_ajena = intento_lr::alta(&servidor, &ajena).await;
+    let id_ajeno = alta_ajena.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, id_ajeno);
+    let medicion = servidor.peticion("POST", &format!("/api/intentos/{id_ajeno}/mediciones"), Some(&ajena),
+        Some("medicion-ajena"), Some(json!({"instrumento":"presion","accion":"toma_completa"}))).await;
+    assert_eq!(medicion.estado, StatusCode::CREATED);
+
+    let (titular, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &titular).await;
+    let id = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, id);
+    let ruta = format!("/api/intentos/{id}");
+    let razonamiento = format!("{ruta}/razonamiento");
+    let apunte = servidor.peticion("PUT", &razonamiento, Some(&titular), Some("apunte"),
+        Some(json!({"revision_esperada":1,"apunte":"Quiero consultar un ECG; todavía no está ordenado."}))).await;
+    assert_eq!(apunte.estado, StatusCode::OK);
+    let ajena = servidor.peticion("PUT", &razonamiento, Some(&titular), Some("cita-ajena"), Some(json!({
+        "revision_esperada":apunte.cuerpo["revision"],
+        "hipotesis":[{"rol":"principal","titulo":"Hipótesis de ensayo","explicacion":"",
+            "evidencias":[{"tipo":"medicion","origen_id":medicion.cuerpo["medicion_id"]}]}]
+    }))).await;
+    assert!(ajena.estado.is_client_error());
+    assert!(!ajena.cuerpo.to_string().contains(medicion.cuerpo["medicion_id"].as_str().unwrap()));
+    let vista = servidor.consultar("GET", &ruta, Some(&titular), None).await;
+    for lista in ["ordenes","mediciones","exploraciones","turnos"] {
+        assert_eq!(vista.cuerpo[lista], json!([]));
+    }
+    assert!(vista.cuerpo.get("borrador").is_none());
+    assert_eq!(vista.cuerpo["revision"], apunte.cuerpo["revision"]);
+    assert_eq!(vista.cuerpo["apuntes"], json!([apunte.cuerpo]));
+}
+
+#[tokio::test]
 async fn reabre_y_reenvia_el_mismo_intento_tecnico_con_pre_resuelto() {
     let mut servidor = Servidor::nuevo();
     let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;

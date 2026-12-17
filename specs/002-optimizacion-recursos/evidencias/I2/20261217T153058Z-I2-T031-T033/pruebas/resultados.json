@@ -1,0 +1,49 @@
+{
+  "incremento": "I2",
+  "base": "869d458c27ca4ecafa588cc4524904729b51ab35",
+  "controles": [
+    {
+      "id": "T031",
+      "estado": "control positivo y fallo esperado de TDD",
+      "oraculo": "Una primera lectura de ECG con revisión vencida obtiene 409; reenvíos comparten marca; un apunte sin orden no genera hallazgos y las citas ajenas se rechazan.",
+      "resultado": "La caracterización de mediciones y el caso de apunte y cita ajena pasaron. La primera consulta obsoleta devolvió 200 y la nueva prueba lo detectó. T034 corrige ese rechazo.",
+      "pruebas": [
+        "backend/tests/valoracion.rs",
+        "backend/tests/intentos.rs"
+      ]
+    },
+    {
+      "id": "T032",
+      "estado": "verificado",
+      "oraculo": "Reanudar después de salir conserva la forma y la decisión, impide post anterior a la entrega o retroactivo y oculta devolución mientras falte post.",
+      "resultado": "3 de 3 pruebas. Cubren formas opuestas, pre/post, omisión, sesión caducada, acceso ajeno y reenvío del mismo acuse.",
+      "pruebas": [
+        "backend/tests/encuestas.rs",
+        "frontend/tests/reserva_publica.test.ts"
+      ]
+    },
+    {
+      "id": "T033",
+      "estado": "oráculo verificado con diferencia histórica vigente",
+      "oraculo": "1280 por 900 a escala uno, teclado y foco visibles, encuadre y unidades estables, mediciones clínicas respaldadas.",
+      "resultado": "Las cuatro etapas del ejemplo se completaron con foco de 3 px y cero solicitudes API. En la comparación integrada se recorrieron nueve estados y ocho controles de teclado por versión. La comparación visual estricta sigue discrepando en la altura del chat.",
+      "valores": {
+        "altura_original_px": 180,
+        "altura_aplicacion_px": 294.172,
+        "presion_original": [
+          128,
+          78
+        ],
+        "presion_lr": [
+          148,
+          85
+        ],
+        "pulso_lr": 102
+      },
+      "pruebas": [
+        "frontend/tests/paridad_semana5.test.ts",
+        "frontend/scripts/verificar-brazalete.mjs"
+      ]
+    }
+  ]
+}

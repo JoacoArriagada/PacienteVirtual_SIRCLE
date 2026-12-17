@@ -18,6 +18,20 @@ try {
   const colocar = pagina.getByRole("button", { name: "Colocar brazalete" });
   const tomar = pagina.getByRole("button", { name: "Tomar presión" });
   const registrar = pagina.getByRole("button", { name: "Registrar en ficha" });
+  const teclado = [];
+  const activar = async (control, nombre) => {
+    for (let paso = 0; paso < 30 && !(await control.evaluate((el) => el === document.activeElement)); paso++) {
+      await pagina.keyboard.press("Tab");
+    }
+    const foco = await control.evaluate((el) => ({
+      seleccionado: el === document.activeElement,
+      visible: el.matches(":focus-visible"),
+      grosor: Number.parseFloat(getComputedStyle(el).outlineWidth),
+    }));
+    assert.equal(foco.seleccionado && foco.visible && foco.grosor >= 2, true, nombre);
+    teclado.push({ accion: nombre, ...foco });
+    await pagina.keyboard.press("Enter");
+  };
   const solicitudesApi = [];
   pagina.on("request", (peticion) => {
     if (new URL(peticion.url()).pathname.startsWith("/api/")) solicitudesApi.push(peticion.url());
@@ -36,22 +50,24 @@ try {
   };
 
   assert.equal(await tomar.isDisabled(), true);
-  await preparar.click();
+  await activar(preparar, "Preparar brazalete");
   assert.match(await estado.innerText(), /Brazalete preparado/);
   await capturar("01-preparado");
-  await colocar.click();
+  await activar(colocar, "Colocar brazalete");
   assert.match(await estado.innerText(), /Brazalete colocado/);
   await capturar("02-colocado");
   const [respuesta] = await Promise.all([
     pagina.waitForResponse(origen + "/ejemplos/presion.json"),
-    tomar.click(),
+    activar(tomar, "Tomar presión"),
   ]);
   assert.equal(respuesta.status(), 200);
   const lectura = await respuesta.json();
+  assert.deepEqual(lectura.valor, { sistolica: 148, diastolica: 85 });
+  assert.equal(lectura.unidad, "mmHg");
   await pagina.getByText("148/85 mmHg · " + lectura.fuente).waitFor();
   assert.equal(await historial.count(), 0);
   await capturar("03-resultado");
-  await registrar.click();
+  await activar(registrar, "Registrar en ficha");
   const primerRegistro = await historial.count();
   await registrar.click();
   const segundoRegistro = await historial.count();
@@ -70,6 +86,7 @@ try {
     lectura,
     primerRegistro,
     segundoRegistro,
+    teclado,
     solicitudesApi,
   }));
 } finally {
