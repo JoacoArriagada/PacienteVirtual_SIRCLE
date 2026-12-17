@@ -1,0 +1,116 @@
+# Guía de validación de M02
+
+Guía para la ejecución posterior. Los comandos de M01 existen en el repositorio. Los perfiles y el ejecutor comparativo marcados como propuestos se crearán durante la implementación. Plan no ejecuta las pruebas ni habilita actividades formales.
+
+## 1. Preparar el entorno
+
+Aplicar el [control de versiones de Tasks](tasks.md#control-de-versiones-y-commits-locales-incrementales) y verificar la Constitución 2.1.1 en la copia de trabajo de Spec Kit. El selector `.specify/feature.json` es local. En una copia nueva usar `SPECIFY_FEATURE_DIRECTORY=specs/002-optimizacion-recursos` al comprobar los prerrequisitos de Spec Kit. Verificar la versión constitucional antes de trabajar, pues el SHA original de M01 contiene la 1.0.0. Usar un clon de ensayo limpio por versión y un proyecto Compose distinto por brazo. Un solo despliegue activo en el puerto 8080. Preparar Docker con Compose, CPU y RAM con margen, espacio para imágenes, pesos y dos copias de SQLite, acceso a registros públicos en primera carga o artefactos verificados. Para las pruebas independientes usar Rust compatible con edición 2024 e imagen 1.100, Node 24, npm, Chromium, curl, jq y sqlite3. Ejecutar desde la raíz. Conservar el directorio de evidencias privado.
+
+```sh
+umask 077
+EVIDENCIA=$(mktemp -d)
+git rev-parse HEAD
+git status --short
+docker version
+docker compose version
+docker info --format '{{.MemTotal}}'
+grep -E 'MemTotal|MemAvailable|SwapFree' /proc/meminfo
+docker compose config > "$EVIDENCIA/compose.yaml"
+```
+
+`$EVIDENCIA` es un espacio temporal privado. Antes de medir, asignar un ID de campaña, seleccionar las [filas EV](evidence-plan.md#matriz-de-evidencias) y preparar destinos persistentes para la referencia y el candidato. Congelar el [manifiesto](evidence-plan.md#archivo-y-trazabilidad) según el [protocolo comparativo](contracts/validacion.md) y comprobar [cuotas y guardas](contracts/recursos.md) antes de levantar carga. No usar bases de trabajo, actividades formales ni credenciales personales. Verificar que el nombre de proyecto elegido no contenga datos de otro ensayo.
+
+## 2. Pruebas independientes y de contrato
+
+```sh
+cargo build --manifest-path backend/Cargo.toml --locked
+cargo test --manifest-path backend/Cargo.toml --locked
+cargo test --manifest-path backend/Cargo.toml --locked --test valoracion toma_reenviada_conserva_un_registro
+cargo test --manifest-path backend/Cargo.toml --locked --test turnos_reenvio --test entregas --test recuperacion_e22
+npm --prefix frontend ci --no-audit --no-fund
+npm --prefix frontend test
+npm --prefix frontend run build
+node --test pruebas/capacidad/perfiles.test.ts
+```
+
+Ejecutar `npm --prefix frontend run dev:ejemplo` por separado para el brazalete con datos JSON y teclado. En otra serie independiente, con motor local verificado si se necesita IA, usar estos comandos para comprobar la preparación y el servicio Axum.
+
+```sh
+backend/target/debug/sircle preparar --db "$EVIDENCIA/ensayo.sqlite" --fuentes datos --rubrica-ensayo
+backend/target/debug/sircle servir --db "$EVIDENCIA/ensayo.sqlite"
+```
+
+Verificar 4, 4 y 6 fuentes por escenario y una sola lectura confirmada por reenvío HTTP. Detener la ejecución independiente antes de Compose. Separar dobles y pruebas ignoradas que necesitan infraestructura real. Revisar las [32 combinaciones](../001-simulacion-clinica/contracts/agentes.md), `backend/tests/agente_*.rs` y `backend/tests/fixtures/`. Las pruebas de permiso deben observar el número de POST y la secuencia de controles, incluso cuando falla el canal.
+
+## 3. Levantar y comprobar Compose
+
+En un clon limpio de M02 comprobar primero `docker compose up --build` sin otras variables, en primer plano y con los valores predeterminados. Verificar [guardas ordinarias](contracts/recursos.md#control-ordinario-y-observación-experimental) sin iniciar ningún ejecutor de pruebas. Comprobar margen y cuotas antes de la carga, base y motor por separado. Sin sensores obligatorios fiables exigir arranque degradado sin IA y causa visible. Para series identificadas usar en su lugar el siguiente ejemplo con proyecto nuevo.
+
+```sh
+export COMPOSE_PROJECT_NAME=sircle-m02-ensayo
+docker compose up --build -d
+docker compose ps -a
+docker compose logs sqlite-init inferencia
+docker compose ps -aq | xargs -r docker inspect --format '{{.Name}} {{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.State.OOMKilled}}'
+curl -fsS http://127.0.0.1:8080/api/estado | jq .
+```
+
+En equipo apto esperar inicio completado. `sqlite-init` sale con cero, tres servicios quedan activos, solo frontend publica en loopback, base disponible y motor con el [digest fijado](contracts/ipc.md). Contrastar límites con cgroup, caché y secuencia efectiva en registros. Comprobar carga sin generación y [habilitación por etapas](contracts/clinica.md#habilitación-del-presupuesto) en B. No generar llamadas directas a Ollama para validar entrevistas. Usar la aplicación y comprobar permiso en la traza. Si falla la carga, verificar causa, reintentos acotados y recuperación de la misma práctica.
+
+**Selección propuesta.** Antes de levantar otro ensayo comprobar, por ejemplo, `docker compose --env-file perfiles/12g.env config`. Si pasa la comprobación del anfitrión, usar el mismo argumento en todos sus comandos, incluido `docker compose --env-file perfiles/12g.env up --build -d`. Repetir para 8, 10, 12, 16, 18 y 20 GiB, registrando descartes previos. Volver a 8 GiB para A/B. El Compose de M01 requiere aplicar la misma configuración de laboratorio sin alterar su lógica.
+
+## 4. Ensayo funcional directo
+
+En base recién preparada con LR sin abrir, ejecutar en la misma terminal. Estos datos son ficticios. La cabecera de revisión es la definida en [API](contracts/api.md).
+
+```sh
+API=http://127.0.0.1:8080/api
+COOKIE="$EVIDENCIA/sesion"
+curl -fsS -c "$COOKIE" -H 'Content-Type: application/json' -d '{"identidad":"estudiante-lr"}' "$API/sesiones"
+ID=$(curl -fsS -b "$COOKIE" -H 'Content-Type: application/json' -H 'Idempotency-Key: alta-01' -d '{"actividad_id":"lr-ensayo"}' "$API/intentos" | jq -er .intento_id)
+curl -fsS -b "$COOKIE" -X PUT -H 'Content-Type: application/json' -H 'Idempotency-Key: pre-01' -H 'X-Revision-Esperada: 0' -d '{"estado":"omitido"}' "$API/intentos/$ID/encuestas/pre"
+for envio in 1 2; do
+  curl -si -b "$COOKIE" -H 'Content-Type: application/json' -H 'Idempotency-Key: turno-01' -H 'X-Revision-Esperada: 1' -d '{"texto":"¿Desde cuándo comenzó?","sugerencia_id":"inicio"}' "$API/intentos/$ID/turnos"
+done
+curl -fsS -b "$COOKIE" "$API/intentos/$ID" | jq .
+```
+
+Esperar 201 y 200 con igual ID, un turno, inicio hace dos días y cero inferencias. Cambiar el cuerpo con la misma clave debe dar 409. Repetir deliberadamente con otra clave y revisión vigente produce otro turno. Enviar un control contextual respondible del corpus L que requiera Qwen. Como docente asignado verificar en la traza el referente, permiso y ejecución única. Intercalar dos pestañas, una desconexión y reenvío pendiente. Confirmar 202, conciliación, 409 por competidor y ausencia de cruce. Incluir cierre completo del navegador, sesión nueva y consulta por identificador propio sin clave ni POST según [conciliación](contracts/api.md#conciliación-sin-clave). Separar reintento deliberado de consulta y comprobar rechazo de ID ajeno.
+
+Desde T088 de I5 ejecutar cada guion de B en una base independiente preparada para el recorrido, con `SIRCLE_CHROMIUM` apuntando al ejecutable. Usar la [guía M01](../001-simulacion-clinica/quickstart.md) para datos, instrumentos y calibración, con el control de acceso al motor de M02.
+
+```sh
+node frontend/scripts/verificar-recorrido-modulo01.mjs "$EVIDENCIA/recorrido"
+```
+
+Para la segunda base de B preparar su propio intento y ejecutar `node frontend/scripts/verificar-chat-integrado.mjs "$EVIDENCIA/chat"`. En A0 conservar el control histórico separado, que comprueba el digest en `traza.invocacion` para la pregunta libre por el inicio. En M02 ejecutar su versión adaptada para acreditar ausencia de invocación en la rápida y exigir ese digest en el control contextual. T114 requiere la adaptación verificada en T088. T120 repite la regresión sin modificar el candidato fijado en T119. Comprobar SC-08–SC-10, incluido el informe de pares, la separación de encuesta y nota, los dos controles E12 y la publicación. Revisar el paquete público y respuestas de red. Comparar con Semana 5 a idéntica resolución. Antes de publicar, registrar por separado la [primera visibilidad del borrador](contracts/validacion.md#L82-L84) con el docente asignado.
+
+## 5. Fallos, respaldo y restauración
+
+1. Sin observador, simular sensor ausente, caducado y repetido, también con cola llena. Exigir 503, sin liberación del activo por mero error. Conciliar, esperar dos muestras válidas sucesivas y comprobar 429 si aún no hay cupo o despacho autorizado si ya procede. En otro ensayo aislado ejecutar `docker compose stop inferencia`. Reanudar LR, consultar ficha, preguntar una variante rápida con nueva clave, medir, guardar y entregar. Una petición que necesita IA informa indisponibilidad. Cerrar post. Debe quedar un trabajo y ningún resultado para esa entrega. Contrastar 429 con servicio operativo y saturado frente a 503 con protección activa, incluso si no hay cupo. Mantener disponibles las operaciones independientes.
+2. Ejecutar `docker compose restart backend` y `docker compose start inferencia`. Comprobar salud, generación y reconciliación. Verificar un único borrador y acuse recuperable. Repetir en serie separada reiniciando backend durante inferencia sin reiniciar el motor. Exigir bloqueo de segunda llamada hasta confirmar fin o reiniciar controladamente el motor. Verificar recuperación manual, registro y rechazo de docente ajeno. Distinguir recuperación antes del límite, indisponibilidad prolongada con intervención exclusiva y resultado tardío todavía en curso. Aplicar [límites y conciliación](contracts/planificacion.md#plazo-y-recuperación-del-mismo-trabajo) sin repetir cálculos ni reiniciar el plazo.
+3. Con trabajo drenado respaldar usando destino nuevo. Repetir `docker compose up --build -d` y verificar versiones, fuentes y acuses. En la copia independiente comprobar integridad y comparar con la lista de confirmaciones al corte.
+
+```sh
+docker compose exec -T backend sircle respaldar --db /var/lib/sircle/sircle.sqlite --destino /var/lib/sircle/corte-01.sqlite
+docker compose cp backend:/var/lib/sircle/corte-01.sqlite "$EVIDENCIA/corte-01.sqlite"
+sqlite3 -readonly "$EVIDENCIA/corte-01.sqlite" 'PRAGMA integrity_check; PRAGMA foreign_key_check; SELECT count(*) FROM fuentes; SELECT count(*) FROM escenarios;'
+cp -n "$EVIDENCIA/corte-01.sqlite" "$EVIDENCIA/restaurada.sqlite"
+backend/target/debug/sircle preparar --db "$EVIDENCIA/restaurada.sqlite" --fuentes datos --rubrica-ensayo
+```
+
+Esperar `ok`, cero violaciones, 14 y 3. Servir la restaurada por separado con la pila anterior detenida y volver a abrir el intento desde una sesión autorizada. Contrastar acuses, citas, rúbricas, traza y entrega. Nunca reemplazar la base original al ensayar la [reversión](data-model.md).
+
+## 6. Campaña comparativa posterior
+
+Los perfiles actuales `pruebas/capacidad/{rr01_20,sesiones_abiertas,preguntas_simultaneas}.ts` modifican datos de ensayo y son exploratorios. No miden cien lecturas puras. Reservar su comportamiento original para M01 histórico. Usar el [ejecutor comparativo](contracts/validacion.md#ejecutor-y-recuperación) con la conciliación de T013 y los calendarios de T119. Distinguir A0, A y B según [equivalencia](contracts/validacion.md#equivalencia-de-la-observación). Las carreras con doble requieren 20 repeticiones por intercalado y se informan aparte del motor real. Interfaz propuesta, aún no disponible en M01:
+
+```sh
+node pruebas/capacidad/comparar.ts --manifiesto "$EVIDENCIA/manifiesto.json" --salida "$EVIDENCIA/resultados"
+```
+
+El manifiesto identifica SHA anterior, M01 original, A instrumentado, B exacto, ejecutor, proyectos independientes, datos iniciales y oráculos, semilla, calendario, muestras, costes, guardas, perfil efectivo y destinos privados. Ejecutar calibración, pares A/A y A/B y series de aceptación, piloto, estrés y exploración sin solapar brazos. Conservar tiempos individuales y estados conciliados, series de recursos, diferencias y dispersión, accesos cruzados y revisión clínica. Registrar por SC resultado esperado, observado, evidencia, desviación y decisión. Un informe sin las cuatro mejoras de SC-15 no acredita optimización. Aplicar [poblaciones y plazos](contracts/validacion.md#poblaciones-y-plazos) y el [guion F](contracts/validacion.md#guion-f). Registrar NFR-001 con SC-15 en EV16 para cada comparación.
+
+## 7. Conservar cada campaña
+
+Antes de descartar el área temporal, incluso si se interrumpió la prueba, seguir el [cierre del expediente](evidence-plan.md#custodia-y-cierre). Seleccionar únicamente los archivos autorizados. Excluir `$COOKIE`, secretos y copias de sesión. Guardar los originales necesarios en el depósito privado y los informes y tablas saneados bajo `evidencias/linea-base/` o `evidencias/I1/` a `evidencias/I8/` según corresponda. Comprobar las huellas SHA-256 en destino y respaldo, vincular los pares en `evidencias/matriz.csv` y actualizar el [índice](evidencias/README.md). Al cerrar I8 incorporar el [informe final](evidence-plan.md#informe-final-consolidado).

@@ -1,0 +1,30 @@
+# Índice de evidencias · Módulo 02
+
+**Estado inicial** Sin campañas de M02 registradas. Este índice se actualizará al conservar cada expediente. Los resultados históricos de [Semana 17](../research.md#evidencia-que-condiciona-el-diseño) corresponden a M01.
+
+[Plan de evidencias](../evidence-plan.md) · [Matriz EV01–EV16](../evidence-plan.md#matriz-de-evidencias) · [Protocolo de aceptación](../contracts/validacion.md) · [Guía de ejecución](../quickstart.md)
+
+## Destinos previstos
+
+Crear cada carpeta cuando se disponga del primer expediente. La línea base contiene los datos de referencia compartidos. Los informes de incremento apuntan a esas referencias.
+
+| Destino | Qué localizar | Evidencias |
+|---|---|---|
+| `linea-base/` | M01 fijado, fuentes históricas separadas, configuración reproducida y calibración | EV01 |
+| `I1/` | Instrumentación y control de variación | EV01 |
+| `I2/` | Integridad, aislamiento y continuidad | EV02, EV03, EV06, EV14 |
+| `I3/` | RAM, contexto, cachés y consultas | EV04–EV06 |
+| `I4/` | Intenciones, versiones y ahorro de inferencias | EV07–EV09 |
+| `I5/` | Admisión, FIFO, permisos y recuperación | EV09–EV11, EV13 |
+| `I6/` | Evaluación concurrente y revisión docente | EV06, EV11, EV12 |
+| `I7/` | Recursos, arranque, guardas y resistencia | EV13, EV15 |
+| `I8/` | Aceptación comparativa, regresiones e informe final | EV08, EV09, EV14–EV16 |
+
+## Registro de campañas
+
+Por cada campaña, incluso interrumpida, añadir una fila con enlaces relativos al informe, manifiesto e inventario verificado. Mantener `matriz.csv` con los controles efectivamente ejecutados según el [formato de archivo](../evidence-plan.md#archivo-y-trazabilidad). Registrar `sin demostrar` si falta evidencia necesaria.
+
+| Campaña y fecha UTC | Incremento y EV | Revisiones Git comparadas | Serie, perfil y entorno | Informe y manifiesto | Inventario y huellas | Dictamen y revisión documental |
+|---|---|---|---|---|---|---|
+
+Los datos brutos quedan en el depósito privado identificado en el inventario. Comprobar la [custodia](../evidence-plan.md#custodia-y-cierre) antes de dar por cerrado un expediente. Enlazar aquí el [informe consolidado](../evidence-plan.md#informe-final-consolidado) cuando exista.
