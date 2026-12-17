@@ -42,3 +42,6 @@ EV02,I2,P03,"FR-003;FR-004;NFR-002",SC-02,T016,referencia-T016,,referencia funci
 EV04,I3,P01;P02;P05,FR-010;NFR-004,SC-13,T053,residencia-T052-T054,aislada,PSS residual superior al techo aislado,I3/residencia-T052-T054/informe.md,I3/residencia-T052-T054/datos/residencia.csv,2026-12-17
 EV04,I3,P02;P05,FR-010;NFR-004,SC-13,T054,residencia-T052-T054,aislada,atribución aislada a páginas de archivo sin fuga anónima demostrada,I3/residencia-T052-T054/informe.md,I3/residencia-T052-T054/datos/propietarios.csv,2026-12-17
 EV05,I3,P01;P03;P04,FR-010;FR-011;NFR-004,SC-01;SC-03,T052,residencia-T052-T054,aislada,contraste funcional parcial sin motor,I3/residencia-T052-T054/informe.md,I3/residencia-T052-T054/datos/pares.csv,2026-12-17
+EV04,I3,P02;P05,FR-010;NFR-004,SC-13,T055,puerta-T055,aislada,"cierre técnico, sin acreditación con motor",I3/puerta-T055/informe.md,I3/puerta-T055/informe.md,2026-12-17
+EV05,I3,P01;P03;P04,FR-010;FR-011;NFR-004,SC-01;SC-03,T055,puerta-T055,aislada,"cierre técnico, sin acreditación con motor",I3/puerta-T055/informe.md,I3/puerta-T055/informe.md,2026-12-17
+EV06,I3,P01;P02;P03,FR-004;FR-005;FR-010,SC-02;SC-03,T055,puerta-T055,aislada,"cierre técnico, sin acreditación con motor",I3/puerta-T055/informe.md,I3/puerta-T055/informe.md,2026-12-17

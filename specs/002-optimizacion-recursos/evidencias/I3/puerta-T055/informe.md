@@ -1,0 +1,7 @@
+# Puerta técnica I3
+
+La migración a SQLite 28 pasó ida, repetición y recuperación en una copia compatible. Se preservaron los acuses, las voces y la procedencia verificable. L recuperó 36 antecedentes de 12 diálogos y rechazó el acceso sin concesión, referencias ajenas y revisiones obsoletas. Los controles de presupuesto e IPC exigieron ventana y cuenta acreditadas y rechazaron el recorte sin enviar inferencias reales. [SQLite](../sqlite-T044-T047/informe.md) · [Contexto](../proyeccion-T048/informe.md) · [Transporte](../transporte-T050/informe.md)
+
+El reposo posterior del constructor aislado superó el techo de la serie focal. El diagnóstico encontró estabilidad de PSS anónimo, caché de SQLite y sentencias. La diferencia se reprodujo en páginas respaldadas por archivo. El alcance de este control es el constructor aislado. [Residencia y atribución](../residencia-T052-T054/informe.md)
+
+La plantilla efectiva, el vocabulario del digest fijado y los vectores independientes siguen pendientes en T049. T052 conserva su comparación parcial de recuperación y tamaño de historial, con mayor coste local de lectura, y deja pendiente el efecto real en tokens, carga y recursos. Para ambas clases, T087 y T122 deben probar ventanas efectivas, recuentos y fin en despachos controlados. T133 retoma el régimen con motor. Se puede continuar con el subconjunto determinista y el desarrollo de control, dejando la activación contextual de ensayo cerrada hasta la autorización y calibración correspondientes. [Presupuesto](../contraste-T049-T051/informe.md)

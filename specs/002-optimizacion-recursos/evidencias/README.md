@@ -76,3 +76,5 @@ T050 · [Límites HTTP e IPC y control independiente de tokens](I3/transporte-T0
 T049 pendiente y T051 aislada · [Cotejo de presupuesto y motivo de calibración pendiente](I3/contraste-T049-T051/informe.md).
 
 T052 parcial, T053 y T054 · [Contexto prolongado, retención y atribución](I3/residencia-T052-T054/informe.md).
+
+T055 · [Puerta técnica de I3 y pendientes experimentales](I3/puerta-T055/informe.md).
