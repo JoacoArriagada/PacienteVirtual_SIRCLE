@@ -7,6 +7,28 @@ use fixtures::{Servidor, intento_lr};
 use serde_json::json;
 use sircle::{modules::escenarios::importacion, sqlite};
 
+fn proyectar_v26_en_copia(db: &mut rusqlite::Connection) -> rusqlite::Result<bool> {
+    let tx = db.transaction()?;
+    let datos_no_representables: bool = tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM ejecuciones) OR
+                EXISTS(SELECT 1 FROM epoca_inferencia WHERE generacion<>0) OR
+                EXISTS(SELECT 1 FROM reservas_operaciones WHERE vence>0 OR revision IS NOT NULL OR llegada_ms IS NOT NULL)",
+        [], |fila| fila.get(0),
+    )?;
+    if datos_no_representables {
+        return Ok(false);
+    }
+    tx.execute_batch("DROP TABLE ejecuciones; DROP TABLE epoca_inferencia;
+        DROP INDEX reservas_un_activo_por_intento;
+        DROP INDEX reservas_operacion_publica;
+        ALTER TABLE reservas_operaciones DROP COLUMN operacion_id;
+        ALTER TABLE reservas_operaciones DROP COLUMN llegada_ms;
+        ALTER TABLE reservas_operaciones DROP COLUMN revision;")?;
+    tx.pragma_update(None, "user_version", 26)?;
+    tx.commit()?;
+    Ok(true)
+}
+
 #[test]
 fn el_estado_rechaza_una_base_ausente_y_no_la_crea() {
     let directorio = tempfile::tempdir().unwrap();
@@ -39,15 +61,7 @@ async fn migrar_desde_v26_conserva_huellas_y_acuses_al_repetir() {
     let copia = directorio.path().join("legada.sqlite");
     sqlite::respaldar(&servidor.db, &copia).unwrap();
     let mut db = sqlite::abrir_existente(&copia).unwrap();
-    if db.pragma_query_value(None, "user_version", |fila| fila.get::<_, i64>(0)).unwrap() >= 27 {
-        db.execute_batch("DROP TABLE ejecuciones; DROP TABLE epoca_inferencia;
-            DROP INDEX reservas_un_activo_por_intento;
-            DROP INDEX reservas_operacion_publica;
-            ALTER TABLE reservas_operaciones DROP COLUMN operacion_id;
-            ALTER TABLE reservas_operaciones DROP COLUMN llegada_ms;
-            ALTER TABLE reservas_operaciones DROP COLUMN revision;").unwrap();
-    }
-    db.pragma_update(None, "user_version", 26).unwrap();
+    assert!(proyectar_v26_en_copia(&mut db).unwrap());
     let identidad = intento_lr::ESTUDIANTE_LR;
     let huella = "a".repeat(64);
     db.execute("INSERT INTO reservas_operaciones (identidad_id,ambito,clave,huella,toma_id,vence)
@@ -60,7 +74,7 @@ async fn migrar_desde_v26_conserva_huellas_y_acuses_al_repetir() {
     for _ in 0..2 {
         sqlite::migrar(&mut db).unwrap();
         let version: i64 = db.pragma_query_value(None, "user_version", |fila| fila.get(0)).unwrap();
-        assert!(version >= 27);
+        assert_eq!(version, 27);
         assert_eq!(leer_acuse(&db), acuse);
         let (legada, id_publico): (String, String) = db.query_row("SELECT huella,operacion_id
             FROM reservas_operaciones WHERE toma_id='toma-legada'", [],
@@ -83,11 +97,36 @@ async fn migrar_desde_v26_conserva_huellas_y_acuses_al_repetir() {
 
     let posterior = directorio.path().join("con-escrituras-posteriores.sqlite");
     sqlite::respaldar(&restaurada.db, &posterior).unwrap();
-    let respaldo = sqlite::abrir_existente(&posterior).unwrap();
+    let mut respaldo = sqlite::abrir_existente(&posterior).unwrap();
     assert_eq!(leer_acuse(&respaldo), acuse);
-    let turnos = respaldo.query_row("SELECT count(*) FROM turnos WHERE intento_id=?1",
-        [intento], |fila| fila.get::<_, usize>(0)).unwrap();
-    assert_eq!(turnos, 2);
+    let contenido = |db: &rusqlite::Connection| -> (String, String) {
+        let acuses = db.query_row(
+            "SELECT json_group_array(json_array(clave,huella,respuesta)) FROM
+             (SELECT clave,huella,respuesta FROM operaciones WHERE ambito=?1 ORDER BY clave)",
+            [intento], |fila| fila.get(0),
+        ).unwrap();
+        let vinculos = db.query_row(
+            "SELECT json_group_array(json_array(id,turno_id,operacion_id)) FROM
+             (SELECT t.id,tr.turno_id,tr.operacion_id FROM turnos t JOIN trazas_turno tr ON tr.turno_id=t.id
+              WHERE t.intento_id=?1 ORDER BY t.orden)",
+            [intento], |fila| fila.get(0),
+        ).unwrap();
+        (acuses, vinculos)
+    };
+    let tras_escrituras = contenido(&respaldo);
+    assert_eq!(serde_json::from_str::<serde_json::Value>(&tras_escrituras.1).unwrap().as_array().unwrap().len(), 2);
+    assert!(proyectar_v26_en_copia(&mut respaldo).unwrap());
+    assert_eq!(contenido(&respaldo), tras_escrituras);
+    sqlite::migrar(&mut respaldo).unwrap();
+    assert_eq!(contenido(&respaldo), tras_escrituras);
+    assert_eq!(respaldo.query_row("SELECT count(*) FROM pragma_foreign_key_check", [],
+        |fila| fila.get::<_, i64>(0)).unwrap(), 0);
+
+    respaldo.execute("UPDATE reservas_operaciones SET revision=1,llegada_ms=1 WHERE clave='legada'", []).unwrap();
+    assert!(!proyectar_v26_en_copia(&mut respaldo).unwrap());
+    assert_eq!(contenido(&respaldo), tras_escrituras);
+    assert_eq!(respaldo.query_row("SELECT revision FROM reservas_operaciones WHERE clave='legada'", [],
+        |fila| fila.get::<_, i64>(0)).unwrap(), 1);
 }
 
 #[tokio::test]

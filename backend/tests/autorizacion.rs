@@ -28,6 +28,61 @@ async fn completar(State(invocaciones): State<Invocaciones>, cabeceras: HeaderMa
 }
 
 #[tokio::test]
+async fn cinco_titulares_solo_pueden_conciliar_y_leer_sus_propios_turnos() {
+    let servidor = Servidor::nuevo();
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let mut titulares = Vec::new();
+    for numero in 0..5 {
+        let alumno = format!("estudiante-aislamiento-{numero}");
+        db.execute("INSERT INTO identidades VALUES (?1,'estudiante')", [&alumno]).unwrap();
+        db.execute("INSERT INTO asignaciones VALUES ('lr-ensayo',?1,'docente-demo')", [&alumno]).unwrap();
+        let (cookie, _) = servidor.entrar(&alumno).await;
+        let alta = intento_lr::alta(&servidor, &cookie).await;
+        assert_eq!(alta.estado, StatusCode::CREATED);
+        let id = alta.cuerpo["intento_id"].as_str().unwrap();
+        intento_lr::resolver_pre(&servidor, id);
+        let ruta = format!("/api/intentos/{id}");
+        let respuesta = servidor.peticion("POST", &format!("{ruta}/turnos"), Some(&cookie),
+            Some(CLAVE), Some(json!({"texto":"¿Desde cuándo comenzó?","sugerencia_id":"inicio"}))).await;
+        assert_eq!(respuesta.estado, StatusCode::CREATED);
+        let marcador = respuesta.cuerpo["operacion_id"].as_str().unwrap();
+        let consulta = format!("{ruta}/operacion?operacion_id={marcador}");
+        let turno = respuesta.cuerpo["turno_id"].as_str().unwrap();
+        let traza = format!("{ruta}/turnos/{turno}/traza");
+        titulares.push((cookie, consulta, traza, respuesta.cuerpo));
+    }
+    assert_eq!(titulares.iter().map(|(_, _, _, cuerpo)| cuerpo["operacion_id"].as_str().unwrap())
+        .collect::<std::collections::HashSet<_>>().len(), 5);
+
+    db.execute("INSERT INTO identidades VALUES ('docente-sin-asignacion','docente')", []).unwrap();
+    let (docente_ajeno, _) = servidor.entrar("docente-sin-asignacion").await;
+    let (docente_asignado, _) = servidor.entrar("docente-demo").await;
+    let mut cruces = 0;
+    for (origen, (cookie, _, _, _)) in titulares.iter().enumerate() {
+        for (destino, (_, consulta, traza, cuerpo)) in titulares.iter().enumerate() {
+            let lectura = servidor.consultar("GET", consulta, Some(cookie), None).await;
+            if origen == destino {
+                assert_eq!(lectura.estado, StatusCode::OK);
+                assert_eq!(&lectura.cuerpo, cuerpo);
+                assert_eq!(servidor.consultar("GET", traza, Some(&docente_asignado), None).await.estado,
+                    StatusCode::OK);
+                assert_eq!(servidor.consultar("GET", traza, Some(&docente_ajeno), None).await.estado,
+                    StatusCode::FORBIDDEN);
+            } else {
+                assert_eq!(lectura.estado, StatusCode::FORBIDDEN);
+                for (_, _, _, respuesta) in &titulares {
+                    assert!(!lectura.cuerpo.to_string().contains(respuesta["operacion_id"].as_str().unwrap()));
+                }
+                cruces += 1;
+            }
+        }
+    }
+    assert_eq!(cruces, 20);
+    let efectos: i64 = db.query_row("SELECT count(*) FROM turnos", [], |fila| fila.get(0)).unwrap();
+    assert_eq!(efectos, 5);
+}
+
+#[tokio::test]
 async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
     let mut servidor = Servidor::nuevo();
     let invocaciones = Invocaciones::default();
@@ -99,6 +154,7 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
         comprobar_denegacion(&repetida);
         comprobar_denegacion(&detalle);
         if lectura == 200 {
+            assert_eq!(obtenida.cuerpo["version_caso"], alta.cuerpo["version_caso"]);
             assert_eq!(obtenida.cuerpo["turnos"], json!([propio.cuerpo]));
             assert_eq!(repetida.cuerpo, propio.cuerpo);
         } else {
@@ -132,6 +188,14 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
     comprobar_denegacion(&tardia);
     assert_eq!(denegaciones, 20);
     assert_eq!(enviar(Some(&titular), CLAVE).await.cuerpo, propio.cuerpo);
+    db.execute("UPDATE intentos SET estado='atencion', fase='otra-fase' WHERE id=?1", [id]).unwrap();
+    assert_eq!(enviar(Some(&titular), "t041-fase").await.estado, StatusCode::CONFLICT);
+    let version_otro_caso = db.query_row(
+        "SELECT id FROM versiones_clinicas WHERE escenario_id<>'P01' LIMIT 1", [],
+        |fila| fila.get::<_, i64>(0),
+    ).unwrap();
+    assert!(db.execute("UPDATE intentos SET version_caso_id=?1 WHERE id=?2",
+        rusqlite::params![version_otro_caso,id]).is_err());
     assert_eq!(recuentos(), antes);
     trabajadores.apagar().await;
     tarea.abort();

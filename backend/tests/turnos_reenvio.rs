@@ -166,5 +166,67 @@ async fn una_clave_nueva_no_puede_reutilizar_una_revision_ya_confirmada() {
     assert_eq!(repetida.estado, StatusCode::OK);
     assert_eq!(primera.cuerpo, repetida.cuerpo);
     assert_eq!(segunda.estado, StatusCode::CONFLICT);
+    assert_eq!(segunda.cuerpo["codigo"], "revision_obsoleta");
+    let operacion = format!("/api/intentos/{intento}/operacion");
+    assert_eq!(servidor.peticion("GET", &operacion, Some(&cookie), Some("turno-segundo"), None)
+        .await.estado, StatusCode::NOT_FOUND);
     assert_eq!((llamadas, turnos), (1, 1));
+}
+
+#[tokio::test]
+async fn la_toma_vencida_sigue_incierta_hasta_el_fin_y_su_respuesta_no_se_confirma() {
+    let mut servidor = Servidor::nuevo();
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+    let ruta = format!("/api/intentos/{intento}/turnos");
+    let estado = format!("/api/intentos/{intento}/operacion");
+    let motor = Arc::new(Motor::default());
+    let doble = Router::new()
+        .route("/api/tags", get(|| async { Json(json!({
+            "models":[{"name":MODELO,"digest":DIGEST_MODELO}]
+        })) }))
+        .route("/api/chat", post(chat))
+        .with_state(motor.clone());
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let http = tokio::spawn(async move { axum::serve(listener, doble).await.unwrap() });
+    let supervisor = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &url).await.unwrap();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(supervisor.clone()));
+    let servidor = Arc::new(servidor);
+    let cuerpo = json!({"texto":"¿Desde cuándo te cuesta respirar?"});
+    let envio = {
+        let (servidor, ruta, cookie, cuerpo) = (servidor.clone(), ruta.clone(), cookie.clone(), cuerpo.clone());
+        tokio::spawn(async move {
+            servidor.peticion("POST", &ruta, Some(&cookie), Some("toma-vencida"), Some(cuerpo)).await
+        })
+    };
+    timeout(Duration::from_secs(10), motor.recibida.notified()).await.unwrap();
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    assert_eq!(db.execute("UPDATE reservas_operaciones SET vence=unixepoch()-1 WHERE ambito=?1", [intento]).unwrap(), 1);
+
+    let pendiente = servidor.peticion("GET", &estado, Some(&cookie), Some("toma-vencida"), None).await;
+    assert_eq!(pendiente.estado, StatusCode::ACCEPTED);
+    assert_eq!(pendiente.cuerpo["estado"], "incierta");
+    for clave in ["toma-vencida", "otra-clave"] {
+        let repetida = servidor.peticion("POST", &ruta, Some(&cookie), Some(clave), Some(cuerpo.clone())).await;
+        assert_eq!(repetida.estado, StatusCode::CONFLICT);
+    }
+    assert_eq!(motor.consultas.load(Ordering::SeqCst), 1);
+
+    motor.liberar.notify_one();
+    let respuesta = timeout(Duration::from_secs(10), envio).await.unwrap().unwrap();
+    assert_eq!(respuesta.estado, StatusCode::SERVICE_UNAVAILABLE);
+    let finalizada = servidor.peticion("GET", &estado, Some(&cookie), Some("toma-vencida"), None).await;
+    assert_eq!(finalizada.estado, StatusCode::OK);
+    assert_eq!(finalizada.cuerpo["estado"], "resuelta");
+    assert_eq!(finalizada.cuerpo["operacion_id"], pendiente.cuerpo["operacion_id"]);
+    for tabla in ["turnos", "trazas_turno"] {
+        let efectos: i64 = db.query_row(&format!("SELECT count(*) FROM {tabla}"), [], |fila| fila.get(0)).unwrap();
+        assert_eq!(efectos, 0);
+    }
+    assert_eq!(motor.consultas.load(Ordering::SeqCst), 1);
+    supervisor.apagar().await;
+    http.abort();
 }

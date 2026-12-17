@@ -1,6 +1,6 @@
 mod fixtures;
 
-use std::{path::Path, sync::Arc, time::Duration};
+use std::{path::Path, sync::{Arc, atomic::{AtomicUsize, Ordering}}, time::Duration};
 
 use axum::{Json, Router, extract::State, http::StatusCode, routing::{get, post}};
 use fixtures::{Servidor, intento_lr, versiones_rubrica::{self, ESTUDIANTE_B, V1, V2}};
@@ -17,6 +17,7 @@ use tokio::{net::TcpListener, sync::Notify, time::timeout};
 struct Barrera {
     recibida: Notify,
     terminar: Notify,
+    llamadas: AtomicUsize,
 }
 
 async fn inventario() -> Json<Value> {
@@ -24,6 +25,7 @@ async fn inventario() -> Json<Value> {
 }
 
 async fn completar(State(barrera): State<Arc<Barrera>>) -> Json<Value> {
+    barrera.llamadas.fetch_add(1, Ordering::Relaxed);
     barrera.recibida.notify_one();
     barrera.terminar.notified().await;
     Json(json!({"model":MODELO,"done":true,"message":{"content":r#"{"hecho_id":"lr-inicio"}"#}}))
@@ -141,6 +143,7 @@ async fn congela_a_con_v1_revierte_un_fallo_y_descarta_respuesta_tardia() {
     assert!(cerrado.cuerpo["entrega"].get("instantanea").is_none());
     let finalizado = recuentos(&db, &a);
     assert_eq!(finalizado, json!({"estado":"entregado","revision":revision+1,"entregas":1,"trabajos":1,"acuses":1,"turnos":0}));
+    assert_eq!(barrera.llamadas.load(Ordering::Relaxed), 1);
     let (en_cola, instantanea, version_activa): (String, String, String) = db.query_row(
         "SELECT t.estado,e.instantanea,r.version FROM trabajos_evaluacion t JOIN entregas e ON e.id=t.entrega_id
          JOIN intentos i ON i.id=e.intento_id JOIN rubricas_activas_ensayo ra ON ra.actividad_id=i.actividad_id

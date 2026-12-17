@@ -162,6 +162,66 @@ test("un 409 con acuse ajeno no muestra el turno ni permite una reejecución al 
   });
 });
 
+test("una revisión obsoleta acreditada permite volver a preguntar tras consultar la vista propia", opciones, async () => {
+  const revisiones = [];
+  const consultas = [];
+  await enPagina({
+    ["POST " + rutaTurnos]: (route) => {
+      revisiones.push(route.request().headers()["x-revision-esperada"]);
+      if (revisiones.length === 1) return route.fulfill({ status: 409, json: {
+        codigo: "revision_obsoleta", mensaje: "La revisión del intento cambió.",
+      } });
+      return route.fulfill({ status: 201, json: { ...turno, revision: 3 } });
+    },
+    ["GET " + rutaOperacion]: (route) => {
+      consultas.push("operacion");
+      return route.fulfill({ status: 404, json: { mensaje: "Operación no encontrada." } });
+    },
+    ["GET " + peticionIntento]: (route) => {
+      consultas.push("intento");
+      return route.fulfill({ json: { ...intento, revision: 2, turnos: [] } });
+    },
+  }, async (pagina) => {
+    await pagina.getByRole("button", { name: "Iniciar caso" }).click();
+    const pregunta = pagina.getByRole("textbox", { name: "Pregunta al paciente" });
+    const enviar = pagina.getByRole("button", { name: "Enviar", exact: true });
+    await pregunta.fill(turno.pregunta);
+    await enviar.click();
+    await pagina.getByText("La revisión del intento cambió.", { exact: true }).waitFor();
+    assert.deepEqual(revisiones, ["1"], "un conflicto nunca dispara otro POST por sí solo");
+    assert.deepEqual(consultas, ["operacion", "intento"]);
+    await enviar.click();
+    await pagina.getByText(turno.respuesta, { exact: true }).waitFor();
+    assert.deepEqual(revisiones, ["1", "2"]);
+  });
+});
+
+test("un acuse perdido y un 404 posterior conservan la incertidumbre", opciones, async () => {
+  let escrituras = 0;
+  let consultas = 0;
+  await enPagina({
+    ["POST " + rutaTurnos]: (route) => {
+      escrituras++;
+      return route.abort("connectionreset");
+    },
+    ["GET " + rutaOperacion]: (route) => {
+      consultas++;
+      return route.fulfill({ status: 404, json: { mensaje: "Operación no encontrada." } });
+    },
+  }, async (pagina) => {
+    await pagina.getByRole("button", { name: "Iniciar caso" }).click();
+    const pregunta = pagina.getByRole("textbox", { name: "Pregunta al paciente" });
+    const enviar = pagina.getByRole("button", { name: "Enviar", exact: true });
+    await pregunta.fill(turno.pregunta);
+    await enviar.click();
+    await pagina.getByText("Pregunta sin confirmar. Consulta su estado antes de repetirla.").waitFor();
+    await enviar.click();
+    await pagina.getByText("Consulta el estado de la pregunta anterior antes de enviar otra.").waitFor();
+    assert.equal(escrituras, 1);
+    assert.equal(consultas, 2);
+  });
+});
+
 test("salir impide que un acuse tardío vuelva a montar una ficha anterior", opciones, async () => {
   const iniciada = Promise.withResolvers();
   const confirmar = Promise.withResolvers();

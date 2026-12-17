@@ -9,11 +9,17 @@ use serde_json::json;
 pub struct ErrorApi {
     pub estado: StatusCode,
     pub mensaje: &'static str,
+    codigo: Option<&'static str>,
 }
 
 impl ErrorApi {
     pub fn nuevo(estado: StatusCode, mensaje: &'static str) -> Self {
-        Self { estado, mensaje }
+        Self { estado, mensaje, codigo: None }
+    }
+
+    pub fn con_codigo(mut self, codigo: &'static str) -> Self {
+        self.codigo = Some(codigo);
+        self
     }
 
     pub fn interno(error: impl std::fmt::Display) -> Self {
@@ -30,6 +36,10 @@ impl From<rusqlite::Error> for ErrorApi {
 
 impl IntoResponse for ErrorApi {
     fn into_response(self) -> Response {
-        (self.estado, Json(json!({ "mensaje": self.mensaje }))).into_response()
+        let mut cuerpo = json!({ "mensaje": self.mensaje });
+        if let Some(codigo) = self.codigo {
+            cuerpo["codigo"] = json!(codigo);
+        }
+        (self.estado, Json(cuerpo)).into_response()
     }
 }

@@ -1,0 +1,59 @@
+{
+  "incremento": "I2",
+  "referencia": "543e146f1cb30c6abb8d71a5d9f04a1d7c92196a",
+  "motor_real": false,
+  "pruebas_rust": {
+    "acceso": 2,
+    "autorizacion": 2,
+    "entregas": 1,
+    "restauracion": 4,
+    "turnos_reenvio": 3,
+    "fallos": 0
+  },
+  "pruebas_chrome": {
+    "total": 12,
+    "aprobadas": 12,
+    "fallos": 0
+  },
+  "repeticiones_carreras": {
+    "series": 20,
+    "aprobadas": 20,
+    "casos_por_serie": 4
+  },
+  "controles": [
+    {
+      "id": "T017",
+      "oraculo": "Solo el titular recupera el acuse. Solo el docente asignado recupera la traza.",
+      "resultado": "Cinco intentos con marcador distinto y 20/20 consultas cruzadas denegadas. Una sesión vencida no recupera actividad, ni acuse.",
+      "pruebas": [
+        "backend/tests/acceso.rs",
+        "backend/tests/autorizacion.rs"
+      ]
+    },
+    {
+      "id": "T018",
+      "oraculo": "Una llamada por revisión competida; una respuesta fuera de toma no deja efecto; el fallo previo al commit revierte todo.",
+      "resultado": "Confirmación 201, reenvío 200 y segunda clave obsoleta 409, con 1 llamada y 1 turno. La toma vencida se consultó como incierta y terminó sin turno ni traza. La entrega competidora congeló un trabajo y un acuse únicos.",
+      "pruebas": [
+        "backend/tests/turnos_reenvio.rs",
+        "backend/tests/entregas.rs"
+      ]
+    },
+    {
+      "id": "T019",
+      "oraculo": "Perder el acuse, recibir 202/409 y reabrir sin clave solo disparan consultas; conservar el resultado propio sin duplicarlo.",
+      "resultado": "12 pruebas Chrome. La regresión nueva falló en la base y pasó con el arreglo. Tras rechazo explícito por revisión obsoleta y 404 se actualiza la vista y se espera otra acción explícita. Un 404 sin rechazo acreditado conserva el pendiente.",
+      "pruebas": [
+        "frontend/tests/flujo_pendiente.test.mjs"
+      ]
+    },
+    {
+      "id": "T020",
+      "oraculo": "Migrar una copia v26, repetir y volver en una copia sin pérdida de los efectos posteriores; rechazar un descenso si se perderían datos.",
+      "resultado": "Dos acuses y vínculos de turno/traza conservados en el recorrido 26→27→26→27, sin errores de FK. La base ausente no se creó. La proyección experimental rechazó metadatos no representables.",
+      "pruebas": [
+        "backend/tests/restauracion.rs"
+      ]
+    }
+  ]
+}

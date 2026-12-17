@@ -1,4 +1,4 @@
-import { escribir, observarOperacion } from "../../app/api.js";
+import { api, escribir, observarOperacion } from "../../app/api.js";
 import { montarSugerencias, type Sugerencia } from "./sugerencias.js";
 
 export interface Turno {
@@ -19,7 +19,18 @@ export interface OperacionEntrevista {
   accion: "entrevista";
 }
 
-type RespuestaEntrevista = Partial<Turno & OperacionEntrevista> & { mensaje?: string; acuse?: Turno };
+type RespuestaEntrevista = Partial<Turno & OperacionEntrevista> & {
+  mensaje?: string;
+  codigo?: string;
+  acuse?: Turno;
+};
+
+interface VistaEntrevista {
+  intento_id: string;
+  revision: number;
+  turnos?: Turno[];
+  operaciones?: OperacionEntrevista[];
+}
 const PLAZO_MS = 40_000;
 const PREFIJO_PENDIENTE = "sircle:entrevista:";
 
@@ -47,7 +58,7 @@ export function montarChat(
   let revision = opciones.revision;
   let pendiente = sessionStorage.getItem(almacen);
   let conciliando = false;
-  const activas = opciones.operaciones.filter(operacion => operacion.estado !== "resuelta");
+  let activas = opciones.operaciones.filter(operacion => operacion.estado !== "resuelta");
   let pendienteSinClave = activas.length === 1 ? activas[0].operacion_id : undefined;
   const mostrados = new Map<string, HTMLElement>();
   const motivo = inicio.motivo === "Falta de aire" ? "Me falta el aire." : inicio.motivo;
@@ -90,7 +101,7 @@ export function montarChat(
     }
   };
 
-  async function conciliar(clave?: string, id?: string, demora = 0): Promise<boolean> {
+  async function conciliar(clave?: string, id?: string, demora = 0, rechazoPrevio = false): Promise<boolean> {
     const corte = performance.now() + PLAZO_MS;
     if (!id && !clave) return false;
     const url = ruta + "/operacion" + (id ? "?" + new URLSearchParams({ operacion_id: id }) : "");
@@ -108,6 +119,17 @@ export function montarChat(
           if (pendienteSinClave === id) pendienteSinClave = undefined;
         }
         return aceptada;
+      }
+      if (respuesta.estado === 404 && clave && rechazoPrevio && vigente()) {
+        limpiarPendiente(clave);
+        const vista = await api<VistaEntrevista>(ruta);
+        if (vigente() && vista.intento_id === intento) {
+          revision = Math.max(revision, vista.revision);
+          vista.turnos?.forEach(agregarTurno);
+          activas = (vista.operaciones ?? []).filter(operacion => operacion.estado !== "resuelta");
+          pendienteSinClave = activas.length === 1 ? activas[0].operacion_id : undefined;
+        }
+        return false;
       }
       if (respuesta.estado !== 202) return false;
       demora = Math.max(1000, respuesta.esperaMs);
@@ -143,7 +165,8 @@ export function montarChat(
     }
     if ([202, 409, 503].includes(respuesta.estado)) {
       const id = respuesta.estado === 202 ? respuesta.cuerpo?.operacion_id : undefined;
-      if (await conciliar(clave, id, respuesta.estado === 202 ? respuesta.esperaMs : 0)) return;
+      const rechazoPrevio = respuesta.estado === 409 && respuesta.cuerpo?.codigo === "revision_obsoleta";
+      if (await conciliar(clave, id, respuesta.estado === 202 ? respuesta.esperaMs : 0, rechazoPrevio)) return;
     } else if ([401, 403, 422, 429].includes(respuesta.estado)) {
       limpiarPendiente(clave);
     }

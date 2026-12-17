@@ -64,7 +64,8 @@ impl<'a> Operacion<'a> {
             params![self.identidad, self.ambito, self.clave], |fila| fila.get::<_, Option<i64>>(0),
         ).optional()?.flatten();
         if esperada.is_some_and(|r| r != revision) || revision_anterior.is_some_and(|r| r != revision) {
-            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La revisión del intento cambió. Concilia antes de continuar."));
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La revisión del intento cambió. Concilia antes de continuar.")
+                .con_codigo("revision_obsoleta"));
         }
         Ok(db.query_row(
             "INSERT INTO reservas_operaciones (identidad_id,ambito,clave,huella,toma_id,vence,revision,llegada_ms,operacion_id)

@@ -1,0 +1,19 @@
+{
+  "incremento": "I2",
+  "base": "543e146f1cb30c6abb8d71a5d9f04a1d7c92196a",
+  "referencia_M01": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "modo": "pruebas funcionales aisladas",
+  "rust": "1.100.1",
+  "imagen": "rust:1.100-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85",
+  "node": "24.18.0",
+  "chrome": "159.0.8154.59",
+  "docker": "29.9.3",
+  "limites_pruebas_docker": {
+    "cpu": 3,
+    "memoria_gib": 3,
+    "red": "none"
+  },
+  "repeticiones_carreras": 20,
+  "datos": "SQLite temporal con identidades ficticias y dobles HTTP en loopback",
+  "metrica_fisica": null
+}
