@@ -95,6 +95,8 @@ async fn migrar_desde_v26_conserva_huellas_y_acuses_al_repetir() {
     let copia = directorio.path().join("legada.sqlite");
     sqlite::respaldar(&servidor.db, &copia).unwrap();
     let mut db = sqlite::abrir_existente(&copia).unwrap();
+    // Representa la base anterior al registro de ejecuciones, solo en la fixture inicial.
+    db.execute("DELETE FROM ejecuciones", []).unwrap();
     assert!(proyectar_v26_en_copia(&mut db).unwrap());
     let identidad = intento_lr::ESTUDIANTE_LR;
     let huella = "a".repeat(64);
@@ -149,8 +151,10 @@ async fn migrar_desde_v26_conserva_huellas_y_acuses_al_repetir() {
     };
     let tras_escrituras = contenido(&respaldo);
     assert_eq!(serde_json::from_str::<serde_json::Value>(&tras_escrituras.1).unwrap().as_array().unwrap().len(), 2);
-    assert!(proyectar_v26_en_copia(&mut respaldo).unwrap());
+    assert!(!proyectar_v26_en_copia(&mut respaldo).unwrap(), "la escritura posterior creó una ejecución que v26 no representa");
     assert_eq!(contenido(&respaldo), tras_escrituras);
+    assert_eq!(respaldo.query_row("SELECT count(*) FROM ejecuciones WHERE estado='confirmada'", [],
+        |fila| fila.get::<_, i64>(0)).unwrap(), 1);
     sqlite::migrar(&mut respaldo).unwrap();
     assert_eq!(contenido(&respaldo), tras_escrituras);
     assert_eq!(respaldo.query_row("SELECT count(*) FROM pragma_foreign_key_check", [],

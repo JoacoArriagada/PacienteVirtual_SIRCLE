@@ -22,6 +22,7 @@ pub fn router(app: Estado) -> Router {
         .route("/api/intentos", post(intento::crear))
         .route("/api/intentos/{id}", get(vista::leer))
         .route("/api/intentos/{id}/operacion", get(vista::consultar_operacion))
+        .route("/api/intentos/{id}/operaciones", get(vista::listar_operaciones))
         .route("/api/intentos/{id}/encuestas/{momento}", get(respuestas::leer).put(respuestas::confirmar))
         .route("/api/intentos/{id}/mediciones", get(mediciones::listar).post(mediciones::crear))
         .route("/api/intentos/{id}/mediciones/{medicion}/ficha", put(ficha::registrar))

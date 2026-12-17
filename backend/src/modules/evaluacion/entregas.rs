@@ -86,7 +86,19 @@ pub async fn confirmar(
         )?;
         tx.execute("INSERT INTO trabajos_evaluacion (entrega_id,estado,creado_en) VALUES (?1,'pendiente',?2)",
             params![acuse.entrega_id, acuse.confirmada_en])?;
-        tx.execute("UPDATE intentos SET estado='entregado', revision=revision+1 WHERE id=?1", [&id])?;
+        tx.execute(
+            "UPDATE ejecuciones SET invalidada_ms=max(llegada_ms,?2)
+             WHERE intento_id=?1 AND clase='entrevista' AND invalidada_ms IS NULL
+               AND estado IN ('reservada','pendiente','autorizada','enviando','incierta','finalizada')",
+            params![id, crate::shared::trazas::ahora_ms()],
+        )?;
+        let filas = tx.execute(
+            "UPDATE intentos SET estado='entregado',revision=revision+1 WHERE id=?1 AND revision=?2 AND estado='atencion'",
+            params![id, peticion.revision_esperada],
+        )?;
+        if filas != 1 {
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento cambió antes de confirmar la entrega."));
+        }
         operacion.confirmar(&tx, &acuse)?;
         tx.commit()?;
         Ok((StatusCode::CREATED, Json(acuse)))

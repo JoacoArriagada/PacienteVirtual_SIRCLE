@@ -48,3 +48,5 @@ T016 · [Referencia funcional de sesiones y concurrencia](I2/referencia-T016/inf
 T017–T020 · [Controles de acceso, carreras, navegador y restauración](I2/20261217T145827Z-I2-T017-T020/informe.md).
 
 T021–T024 · [Migración, autorización y vigencia de la reserva](I2/20261217T150456Z-I2-T021-T024/informe.md).
+
+T025–T027 · [Confirmación, entrega y conciliación por API](I2/20261217T151456Z-I2-T025-T027/informe.md).

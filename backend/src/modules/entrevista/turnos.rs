@@ -101,8 +101,7 @@ async fn procesar(
             return Ok(Inicio::Reenvio(turno));
         }
         let operacion_id = operacion.id();
-        let esperada = crate::shared::operaciones::revision_esperada(&cabeceras_iniciales)?;
-        let Some(toma_id) = operacion.reservar(&tx, contexto.revision, recibido_ms, esperada)? else {
+        let Some(toma_id) = operacion.reservar(&tx, contexto.revision, recibido_ms, &cabeceras_iniciales)? else {
             return Ok(Inicio::EnCurso(operacion_id));
         };
         let (agente, hablante) = destino(&contexto, pregunta_inicial.destinatario.as_deref())?;
@@ -110,6 +109,7 @@ async fn procesar(
         if entorno.candidatos.is_empty() {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La ficha de la fase actual todavía no permite entrevistar."));
         }
+        Operacion::registrar_ejecucion(&tx, &toma_id, agente.id())?;
         crate::sqlite::commit(tx, observacion.as_ref())?;
         Ok(Inicio::Nueva(EntrevistaPreparada { intento: contexto, contexto: entorno, operacion_id, toma_id }))
     }).await?;
@@ -182,6 +182,9 @@ async fn confirmar_turno(
         if let Some(turno) = operacion.recuperar(&tx)? {
             return Ok((StatusCode::OK, Json(turno)));
         }
+        comprobar_contexto(&actual, &intento)?;
+        let ruta = if literal.is_some() { "determinista" } else { "inferencia" };
+        operacion.registrar_fin(&tx, &toma_id, actual.revision, ruta)?;
         let turno = match literal {
             Some(sugerencia) if cabecera.agente == Agente::Lr =>
                 Some(entrevista::confirmar_literal(&tx, &intento, &texto, &operacion_id, sugerencia)?),
@@ -336,12 +339,17 @@ fn confirmar_literal_actor(
 
 pub(crate) fn contexto_vigente(db: &Connection, anterior: &intento::Intento) -> Result<intento::Intento, ErrorApi> {
     let actual = intento::recuperar(db, &anterior.intento_id, &anterior.estudiante_id)?;
+    comprobar_contexto(&actual, anterior)?;
+    Ok(actual)
+}
+
+fn comprobar_contexto(actual: &intento::Intento, anterior: &intento::Intento) -> Result<(), ErrorApi> {
     if actual.revision != anterior.revision || actual.estado != "atencion" || actual.pre == "pendiente"
         || actual.fase != anterior.fase || actual.version_caso != anterior.version_caso
     {
         return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento cambió durante la entrevista. Recarga su estado."));
     }
-    Ok(actual)
+    Ok(())
 }
 
 pub(crate) struct Salida<'a> {
@@ -361,16 +369,23 @@ pub(crate) fn guardar(
     db: &Transaction<'_>, actual: &intento::Intento, salida: Salida<'_>, texto: &str,
     operacion: &str, detalle: &Value,
 ) -> Result<Turno, ErrorApi> {
+    let revision = actual.revision + 1;
+    let filas = db.execute(
+        "UPDATE intentos SET revision=?1 WHERE id=?2 AND revision=?3 AND fase=?4 AND estado='atencion'",
+        params![revision, actual.intento_id, actual.revision, actual.fase],
+    )?;
+    if filas != 1 {
+        return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento cambió antes de confirmar el turno."));
+    }
     let turno = db.query_row(
         "INSERT INTO turnos (id, intento_id, orden, agente, hablante, pregunta, respuesta, tipo_respuesta, operacion_id, revision, fase)
          VALUES (lower(hex(randomblob(16))), ?1, (SELECT coalesce(max(orden),0)+1 FROM turnos WHERE intento_id=?1),
                  ?2,?3,?4,?5,?6,?7,?8,?9)
          RETURNING id,intento_id,orden,agente,hablante,pregunta,respuesta,tipo_respuesta,operacion_id,revision",
         params![actual.intento_id, salida.agente.id(), salida.hablante, texto, salida.texto, salida.tipo, operacion,
-            actual.revision + 1, actual.fase], desde_fila,
+            revision, actual.fase], desde_fila,
     )?;
     trazas::guardar_turno(db, &turno.turno_id, &turno.operacion_id, detalle)?;
-    db.execute("UPDATE intentos SET revision=?1 WHERE id=?2", params![turno.revision, actual.intento_id])?;
     Ok(turno)
 }
 

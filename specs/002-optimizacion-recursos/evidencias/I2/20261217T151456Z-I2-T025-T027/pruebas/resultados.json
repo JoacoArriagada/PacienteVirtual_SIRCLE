@@ -1,0 +1,40 @@
+{
+  "incremento": "I2",
+  "referencia": "393c6c50f48d050739b560856875a0a818604c4a",
+  "motor_real": false,
+  "pruebas_rust": {
+    "aprobadas": 82,
+    "fallos": 0,
+    "omitidas": 8
+  },
+  "pruebas_chrome": {
+    "aprobadas": 13,
+    "fallos": 0
+  },
+  "controles": [
+    {
+      "id": "T025",
+      "oraculo": "El desenlace usa la revisión y toma autorizadas; turno, traza, acuse y estado durable coinciden.",
+      "resultado": "Dos turnos confirmados enlazaron dos ejecuciones confirmadas, dos trazas y dos acuses. Una ejecución fallida conservó su desenlace sin turno.",
+      "prueba": "backend/tests/turnos_reenvio.rs"
+    },
+    {
+      "id": "T026",
+      "oraculo": "La entrega invalida el derecho del turno a confirmar en el mismo commit, preserva un trabajo y su acuse, y permite recuperar un 201 perdido.",
+      "resultado": "Un fallo inyectado durante IPC dejó la reserva y la autoridad intactas. El éxito invalidó la confirmación sin retirar la reserva física. Chrome recuperó el mismo corte con un solo POST.",
+      "pruebas": [
+        "backend/tests/entregas.rs",
+        "frontend/tests/flujo_pendiente.test.mjs"
+      ]
+    },
+    {
+      "id": "T027",
+      "oraculo": "El titular puede recorrer su historial y consultar por clave o ID; recuperar una toma exige fin comprobado, clave, huella, revisión y permiso de la última ejecución.",
+      "resultado": "Dos páginas consecutivas devolvieron identificadores distintos. La consulta por ID omitió el permiso. La recuperación sin permiso o con permiso incorrecto recibió 409. El permiso válido creó un solo turno y su repetición recuperó el acuse.",
+      "pruebas": [
+        "backend/tests/turnos_reenvio.rs",
+        "backend/tests/autorizacion.rs"
+      ]
+    }
+  ]
+}

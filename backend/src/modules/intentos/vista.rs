@@ -44,6 +44,10 @@ struct OperacionVista {
     operacion_id: String,
     estado: &'static str,
     accion: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    motivo: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    recuperacion_id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -65,7 +69,7 @@ pub async fn consultar_operacion(
         let clave = cabeceras.contains_key("idempotency-key")
             .then(|| operaciones::clave(&cabeceras)).transpose()?;
         let identificador = consulta.operacion_id.as_deref();
-        if clave.is_some() == identificador.is_some() || identificador.is_some_and(|id| id.is_empty() || id.len() > 128) {
+        if clave.is_some() == identificador.is_some() || identificador.is_some_and(|id| !operaciones::id_opaco_valido(id)) {
             return Err(ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY, "Indica solo la clave o el identificador de la operación."));
         }
         let mut acuses = tx.prepare(
@@ -74,15 +78,17 @@ pub async fn consultar_operacion(
               (?4 IS NOT NULL AND json_extract(respuesta,'$.operacion_id')=?4)) LIMIT 2",
         )?;
         let mut filas = acuses.query(params![identidad.id, id, clave, identificador])?;
+        let recuperable = clave.is_some() && intento.estado == "atencion" && intento.fase == "inicial";
+        let mut propias = reservas_propias(&tx, &identidad.id, &id, clave, identificador,
+            recuperable.then_some(intento.revision))?.into_iter();
         if let Some(fila) = filas.next()? {
             let texto: String = fila.get(0)?;
-            if filas.next()?.is_some() {
+            if filas.next()?.is_some() || propias.next().is_some() {
                 return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La operación necesita conciliación manual."));
             }
             let acuse: Value = serde_json::from_str(&texto).map_err(ErrorApi::interno)?;
             return Ok((StatusCode::OK, [(header::CACHE_CONTROL, "no-store")], Json(acuse)).into_response());
         }
-        let mut propias = reservas_propias(&tx, &identidad.id, &id, clave, identificador)?.into_iter();
         let reserva = propias.next()
             .ok_or_else(|| ErrorApi::nuevo(StatusCode::NOT_FOUND, "Operación no encontrada."))?;
         if propias.next().is_some() {
@@ -99,22 +105,91 @@ pub async fn consultar_operacion(
 
 fn reservas_propias(
     db: &Connection, identidad: &str, id: &str, clave: Option<&str>, identificador: Option<&str>,
+    revision_recuperable: Option<i64>,
 ) -> rusqlite::Result<Vec<OperacionVista>> {
     let mut consulta = db.prepare(
-        "SELECT operacion_id,vence,vence>unixepoch() FROM reservas_operaciones
-         WHERE identidad_id=?1 AND ambito=?2 AND (?3 IS NULL OR clave=?3)
-           AND (?4 IS NULL OR operacion_id=?4)
-         ORDER BY (vence>0) DESC, llegada_ms DESC, clave LIMIT 25",
+        "SELECT r.operacion_id,r.vence,r.vence>unixepoch(),e.motivo,
+                CASE WHEN r.revision=?5 AND r.vence=0 AND e.estado='resuelta'
+                       AND e.motivo='fin_tras_incertidumbre' AND e.fin_ms IS NOT NULL AND e.invalidada_ms IS NULL
+                     THEN e.id END
+         FROM reservas_operaciones r LEFT JOIN ejecuciones e ON e.toma_id=r.toma_id
+         WHERE r.identidad_id=?1 AND r.ambito=?2 AND (?3 IS NULL OR r.clave=?3)
+           AND (?4 IS NULL OR r.operacion_id=?4)
+         ORDER BY (r.vence>0) DESC, r.llegada_ms DESC, r.clave LIMIT 25",
     )?;
-    consulta.query_map(params![identidad, id, clave, identificador], |fila| {
+    consulta.query_map(params![identidad, id, clave, identificador, revision_recuperable], |fila| {
         let vence: i64 = fila.get(1)?;
         let vigente: bool = fila.get(2)?;
         Ok(OperacionVista {
             operacion_id: fila.get(0)?,
             estado: if vigente { "en_curso" } else if vence > 0 { "incierta" } else { "resuelta" },
             accion: "entrevista",
+            motivo: fila.get(3)?,
+            recuperacion_id: fila.get(4)?,
         })
     })?.collect()
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConsultaPaginaOperaciones {
+    despues_de: Option<String>,
+    limite: Option<u32>,
+}
+
+#[derive(Serialize)]
+pub struct PaginaOperaciones {
+    operaciones: Vec<OperacionVista>,
+    siguiente: Option<String>,
+}
+
+pub async fn listar_operaciones(
+    State(app): State<Estado>,
+    Path(id): Path<String>,
+    Query(consulta): Query<ConsultaPaginaOperaciones>,
+    cabeceras: HeaderMap,
+) -> Result<Json<PaginaOperaciones>, ErrorApi> {
+    app.consultar(move |db| {
+        let tx = db.transaction()?;
+        let (identidad, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
+        autorizacion::pre_resuelto(&intento)?;
+        let limite = consulta.limite.unwrap_or(25);
+        if !(1..=100).contains(&limite) || consulta.despues_de.as_deref().is_some_and(|id| !operaciones::id_opaco_valido(id)) {
+            return Err(ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY, "La página de operaciones no es válida."));
+        }
+        let mut sql = tx.prepare(
+            "WITH propias(operacion_id,vence,motivo) AS (
+               SELECT r.operacion_id,r.vence,e.motivo FROM reservas_operaciones r
+               LEFT JOIN ejecuciones e ON e.toma_id=r.toma_id WHERE r.identidad_id=?1 AND r.ambito=?2
+               UNION ALL
+               SELECT json_extract(respuesta,'$.operacion_id'),NULL,NULL FROM operaciones
+               WHERE identidad_id=?1 AND ambito=?2
+             )
+             SELECT operacion_id,vence,coalesce(vence>unixepoch(),0),motivo FROM propias
+             WHERE operacion_id IS NOT NULL AND (?3 IS NULL OR operacion_id>?3) ORDER BY operacion_id LIMIT ?4",
+        )?;
+        let filas = sql.query_map(params![identidad.id, id, consulta.despues_de, limite+1], |fila| {
+            let vence: Option<i64> = fila.get(1)?;
+            let vigente: bool = fila.get(2)?;
+            let estado = match vence {
+                None => "confirmada",
+                Some(_) if vigente => "en_curso",
+                Some(0) => "resuelta",
+                Some(_) => "incierta",
+            };
+            Ok(OperacionVista {
+                operacion_id: fila.get(0)?, estado, accion: "entrevista", motivo: fila.get(3)?, recuperacion_id: None,
+            })
+        })?;
+        let mut operaciones = filas.collect::<rusqlite::Result<Vec<_>>>()?;
+        let siguiente = if operaciones.len() > limite as usize {
+            operaciones.pop();
+            operaciones.last().map(|operacion| operacion.operacion_id.clone())
+        } else {
+            None
+        };
+        Ok(Json(PaginaOperaciones { operaciones, siguiente }))
+    }).await
 }
 
 #[derive(Serialize)]
@@ -148,7 +223,7 @@ pub async fn leer(
         )).transpose()?;
         let borrador = abierto.then(|| hipotesis::ultimo(&tx, &id)).transpose()?.flatten();
         let entrega = entregas::recuperar_acuse(&tx, &id)?;
-        let operaciones = if abierto { reservas_propias(&tx, &identidad.id, &id, None, None)? } else { Vec::new() };
+        let operaciones = if abierto { reservas_propias(&tx, &identidad.id, &id, None, None, None)? } else { Vec::new() };
         Ok(Json(VistaIntento { intento, contenido, mediciones, turnos, exploraciones, ordenes, apuntes, evidencias, borrador, entrega, operaciones }))
     }).await
 }

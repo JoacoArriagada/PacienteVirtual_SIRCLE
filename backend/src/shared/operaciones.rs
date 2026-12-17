@@ -1,11 +1,12 @@
 use axum::http::{HeaderMap, StatusCode};
-use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, TransactionBehavior, params};
 use serde::{Serialize, de::DeserializeOwned};
 use sha2::{Digest, Sha256};
 
 use crate::app::errores::ErrorApi;
 
 const SEGUNDOS_RESERVA: u64 = 30;
+const PLAZO_ENTREVISTA_MS: u64 = 40_000;
 
 pub struct Operacion<'a> {
     identidad: &'a str,
@@ -47,14 +48,21 @@ impl<'a> Operacion<'a> {
     }
 
     pub(crate) fn reservar(
-        &self, db: &Transaction<'_>, revision: i64, llegada_ms: u64, esperada: Option<i64>,
+        &self, db: &Transaction<'_>, revision: i64, llegada_ms: u64, cabeceras: &HeaderMap,
     ) -> Result<Option<String>, ErrorApi> {
+        let esperada = revision_esperada(cabeceras)?;
+        let recuperacion = if let Some(valor) = cabeceras.get("x-recuperar-toma") {
+            Some(valor.to_str().ok().filter(|id| id_opaco_valido(id)).ok_or_else(||
+                ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY, "El identificador de recuperación no es válido."))?)
+        } else {
+            None
+        };
         let activa = db.query_row(
             "SELECT identidad_id,clave,vence>unixepoch() FROM reservas_operaciones WHERE ambito=?1 AND vence>0",
             [self.ambito], |fila| Ok((fila.get::<_, String>(0)?, fila.get::<_, String>(1)?, fila.get::<_, bool>(2)?)),
         ).optional()?;
         if let Some((identidad, clave, vigente)) = activa {
-            if identidad == self.identidad && clave == self.clave && vigente {
+            if identidad == self.identidad && clave == self.clave && vigente && recuperacion.is_none() {
                 return Ok(None);
             }
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento tiene una operación pendiente de conciliación."));
@@ -66,6 +74,18 @@ impl<'a> Operacion<'a> {
         if esperada.is_some_and(|r| r != revision) || revision_anterior.is_some_and(|r| r != revision) {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La revisión del intento cambió. Concilia antes de continuar.")
                 .con_codigo("revision_obsoleta"));
+        }
+        let permiso = db.query_row(
+            "SELECT e.id FROM reservas_operaciones r JOIN ejecuciones e ON r.toma_id=e.toma_id
+             WHERE r.identidad_id=?1 AND r.ambito=?2 AND r.clave=?3 AND r.huella=?4 AND r.revision=?5
+               AND r.vence=0 AND e.estado='resuelta' AND e.motivo='fin_tras_incertidumbre'
+               AND e.fin_ms IS NOT NULL AND e.invalidada_ms IS NULL",
+            params![self.identidad, self.ambito, self.clave, self.huella, revision],
+            |fila| fila.get::<_, String>(0),
+        ).optional()?;
+        if recuperacion != permiso.as_deref() || (permiso.is_some() && esperada != Some(revision)) {
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "Confirma una recuperación autorizada de esta operación.")
+                .con_codigo("recuperacion_requerida"));
         }
         Ok(db.query_row(
             "INSERT INTO reservas_operaciones (identidad_id,ambito,clave,huella,toma_id,vence,revision,llegada_ms,operacion_id)
@@ -88,20 +108,75 @@ impl<'a> Operacion<'a> {
         Ok(filas == 1)
     }
 
-    pub(crate) fn resolver_reserva(db: &Connection, toma: &str, fin_verificado: bool) -> rusqlite::Result<()> {
-        db.execute(
+    pub(crate) fn registrar_ejecucion(db: &Transaction<'_>, toma: &str, agente: &str) -> Result<(), ErrorApi> {
+        let filas = db.execute(
+            "INSERT INTO ejecuciones
+             (id,operacion_id,toma_id,intento_id,revision,agente,clase,secuencia,llegada_ms,limite_ms,estado)
+             SELECT lower(hex(randomblob(16))),operacion_id,toma_id,ambito,revision,?2,'entrevista',
+                    (SELECT coalesce(max(secuencia),0)+1 FROM ejecuciones),llegada_ms,llegada_ms+?3,'reservada'
+             FROM reservas_operaciones WHERE toma_id=?1",
+            params![toma, agente, PLAZO_ENTREVISTA_MS],
+        )?;
+        if filas != 1 {
+            return Err(ErrorApi::interno("No hay una reserva que vincular a la ejecución."));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn resolver_reserva(db: &mut Connection, toma: &str, fin_verificado: bool) -> rusqlite::Result<()> {
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute(
+            "UPDATE ejecuciones
+             SET estado=CASE WHEN ?2 THEN 'resuelta' ELSE 'incierta' END,
+                 fin_ms=CASE WHEN ?2 THEN coalesce(fin_ms,max(llegada_ms,?3)) ELSE fin_ms END,
+                 motivo=CASE
+                     WHEN NOT ?2 THEN 'fin_no_acreditado'
+                     WHEN invalidada_ms IS NOT NULL THEN 'entrega_confirmada'
+                     WHEN estado='incierta' OR EXISTS(SELECT 1 FROM reservas_operaciones
+                          WHERE toma_id=?1 AND vence>0 AND vence<=unixepoch()) THEN 'fin_tras_incertidumbre'
+                     ELSE 'resultado_descartado' END
+             WHERE toma_id=?1 AND estado IN ('reservada','finalizada','incierta')",
+            params![toma, fin_verificado, crate::shared::trazas::ahora_ms()],
+        )?;
+        tx.execute(
             "UPDATE reservas_operaciones SET vence=CASE WHEN ?2 THEN 0 ELSE min(vence,unixepoch()) END
              WHERE toma_id=?1 AND vence>0", params![toma, fin_verificado],
         )?;
+        tx.commit()
+    }
+
+    pub(crate) fn registrar_fin(
+        &self, db: &Transaction<'_>, toma: &str, revision: i64, ruta: &str,
+    ) -> Result<(), ErrorApi> {
+        let filas = db.execute(
+            "UPDATE ejecuciones SET estado='finalizada',ruta=?6,fin_ms=max(llegada_ms,?7)
+             WHERE toma_id=?1 AND revision=?5 AND estado='reservada' AND invalidada_ms IS NULL
+               AND EXISTS(SELECT 1 FROM reservas_operaciones WHERE toma_id=?1 AND identidad_id=?2
+                          AND ambito=?3 AND huella=?4 AND revision=?5 AND vence>unixepoch())",
+            params![toma, self.identidad, self.ambito, self.huella, revision, ruta, crate::shared::trazas::ahora_ms()],
+        )?;
+        if filas != 1 {
+            return Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "Ya no está vigente la toma de esta entrevista."));
+        }
         Ok(())
     }
 
     pub(crate) fn confirmar_reserva(
         &self, db: &Transaction<'_>, toma: &str, respuesta: &impl Serialize,
     ) -> Result<(), ErrorApi> {
-        let filas = db.execute("DELETE FROM reservas_operaciones WHERE toma_id=?1 AND vence>unixepoch()", [toma])?;
-        if filas == 0 {
+        let filas = db.execute(
+            "DELETE FROM reservas_operaciones WHERE toma_id=?1 AND identidad_id=?2 AND ambito=?3 AND clave=?4
+             AND huella=?5 AND vence>unixepoch()", params![toma, self.identidad, self.ambito, self.clave, self.huella],
+        )?;
+        if filas != 1 {
             return Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "La operación venció. Reintenta con la misma clave."));
+        }
+        let filas = db.execute(
+            "UPDATE ejecuciones SET estado='confirmada'
+             WHERE toma_id=?1 AND estado='finalizada' AND fin_ms IS NOT NULL AND invalidada_ms IS NULL", [toma],
+        )?;
+        if filas != 1 {
+            return Err(ErrorApi::interno("No hay exactamente una ejecución finalizada que confirmar."));
         }
         self.confirmar(db, respuesta)
     }
@@ -127,6 +202,10 @@ pub(crate) fn id_publico(identidad: &str, ambito: &str, clave: &str, huella: &st
         hash.update(parte.as_bytes());
     }
     format!("{:x}", hash.finalize())[..32].to_owned()
+}
+
+pub(crate) fn id_opaco_valido(id: &str) -> bool {
+    id.len() == 32 && id.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 pub fn revision_esperada(cabeceras: &HeaderMap) -> Result<Option<i64>, ErrorApi> {

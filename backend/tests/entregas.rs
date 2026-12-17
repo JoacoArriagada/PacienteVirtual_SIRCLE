@@ -113,11 +113,23 @@ async fn congela_a_con_v1_revierte_un_fallo_y_descarta_respuesta_tardia() {
         Some(json!({"texto":"¿Cuándo empezó la dificultad para respirar?"})));
     let confirmar = async {
         timeout(Duration::from_secs(15), barrera.recibida.notified()).await.unwrap();
+        db.execute_batch("CREATE TRIGGER falla_t056 BEFORE INSERT ON operaciones WHEN NEW.clave='t056-entrega'
+            BEGIN SELECT RAISE(ABORT,'Fallo de prueba con entrevista activa'); END;").unwrap();
+        assert_eq!(enviar(revision, CLAVE, &titular).await.estado, StatusCode::INTERNAL_SERVER_ERROR);
+        let invalidacion = |db: &Connection| db.query_row(
+            "SELECT e.invalidada_ms IS NOT NULL,r.vence>0 FROM ejecuciones e
+             JOIN reservas_operaciones r ON r.toma_id=e.toma_id WHERE e.intento_id=?1",
+            [&a], |fila| Ok((fila.get::<_, bool>(0)?, fila.get::<_, bool>(1)?)),
+        ).unwrap();
+        assert_eq!(invalidacion(&db), (false, true));
+        assert_eq!(recuentos(&db, &a)["entregas"], 0);
+        db.execute("DROP TRIGGER falla_t056", []).unwrap();
         let (primero, otro) = tokio::join!(enviar(revision, CLAVE, &titular), enviar(revision, CLAVE, &titular));
         let (creado, repetido) = if primero.estado == StatusCode::CREATED { (primero, otro) } else { (otro, primero) };
         assert_eq!(creado.estado, StatusCode::CREATED);
         assert_eq!(repetido.estado, StatusCode::OK);
         assert_eq!(creado.cuerpo, repetido.cuerpo);
+        assert_eq!(invalidacion(&db), (true, true));
         let original: String = db.query_row("SELECT instantanea FROM entregas WHERE intento_id=?1", [&a], |r| r.get(0)).unwrap();
         barrera.terminar.notify_one();
         (creado, original)

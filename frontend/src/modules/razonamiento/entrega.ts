@@ -113,17 +113,38 @@ export function montarEntrega(
       abrir.focus();
     });
     const clave = crypto.randomUUID();
+    let sinConfirmar = false;
+    async function consultarEntrega(): Promise<void> {
+      const consultada = await api<VistaIntento>(ruta).catch(() => null);
+      if (!revision.isConnected) return;
+      if (consultada?.intento_id === id && consultada.entrega?.revision === actual.revision) {
+        terminar(consultada);
+        return;
+      }
+      estado.textContent = "La entrega sigue sin confirmar.";
+      confirmar.textContent = "Consultar confirmación";
+      confirmar.disabled = false;
+    }
     confirmar.addEventListener("click", async () => {
       editar.disabled = true;
       confirmar.disabled = true;
       estado.textContent = "";
       try {
+        if (sinConfirmar) {
+          await consultarEntrega();
+          return;
+        }
         const acuse = await api<AcuseEntrega>(ruta + "/entrega",
           escribir("POST", { revision_esperada: actual.revision }, clave));
         if (revision.isConnected) terminar({ ...actual, estado: "entregado", entrega: acuse });
       } catch (error) {
+        if (!(error instanceof ErrorHttp) || error.estado >= 500) {
+          sinConfirmar = true;
+          await consultarEntrega();
+          return;
+        }
         estado.textContent = mensaje(error);
-        if (!(error instanceof ErrorHttp && error.estado === 409)) confirmar.disabled = false;
+        if (error.estado !== 409) confirmar.disabled = false;
       } finally {
         editar.disabled = false;
       }

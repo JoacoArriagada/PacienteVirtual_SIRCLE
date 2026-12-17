@@ -6,7 +6,7 @@ use std::{
     time::Duration,
 };
 
-use axum::{Json, Router, extract::State, http::{StatusCode, header}, routing::{get, post}};
+use axum::{Json, Router, body::Body, extract::State, http::{Request, StatusCode, header}, routing::{get, post}};
 use fixtures::{Servidor, intento_lr};
 use serde_json::{Value, json};
 use sircle::{
@@ -16,9 +16,11 @@ use sircle::{
     sqlite,
 };
 use tokio::{net::TcpListener, sync::Notify, time::{sleep, timeout}};
+use tower::ServiceExt;
 
 #[derive(Default)]
 struct Motor {
+    fallar_segunda: bool,
     consultas: AtomicUsize,
     recibida: Notify,
     liberar: Notify,
@@ -30,7 +32,7 @@ async fn chat(State(motor): State<Arc<Motor>>) -> (StatusCode, Json<Value>) {
         motor.recibida.notify_one();
         motor.liberar.notified().await;
     }
-    if llamada == 1 {
+    if llamada == 1 && motor.fallar_segunda {
         return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error":"fallo de prueba"})));
     }
     (StatusCode::OK, Json(json!({
@@ -46,7 +48,7 @@ async fn un_turno_en_curso_se_confirma_una_vez_y_la_clave_fallida_admite_reinten
     let intento = alta.cuerpo["intento_id"].as_str().unwrap();
     intento_lr::resolver_pre(&servidor, intento);
     let ruta = format!("/api/intentos/{intento}/turnos");
-    let motor = Arc::new(Motor::default());
+    let motor = Arc::new(Motor { fallar_segunda: true, ..Motor::default() });
     let ollama = Router::new()
         .route("/api/tags", get(|| async { Json(json!({"models":[{"name": MODELO, "digest": DIGEST_MODELO}]})) }))
         .route("/api/chat", post(chat))
@@ -118,6 +120,19 @@ async fn un_turno_en_curso_se_confirma_una_vez_y_la_clave_fallida_admite_reinten
     let cuenta = |sql| db.query_row(sql, [], |fila| fila.get::<_, usize>(0)).unwrap();
     assert_eq!(cuenta("SELECT count(*) FROM turnos"), 2);
     assert_eq!(cuenta("SELECT count(*) FROM trazas_turno"), 2);
+    assert_eq!(cuenta("SELECT count(*) FROM ejecuciones e JOIN turnos t ON t.operacion_id=e.operacion_id
+        JOIN trazas_turno tr ON tr.turno_id=t.id JOIN operaciones o ON o.ambito=t.intento_id
+          AND json_extract(o.respuesta,'$.turno_id')=t.id
+        WHERE e.estado='confirmada' AND e.fin_ms IS NOT NULL AND e.revision+1=t.revision"), 2);
+    assert_eq!(cuenta("SELECT count(*) FROM ejecuciones WHERE estado='resuelta' AND fin_ms IS NOT NULL"), 1);
+    let lista = format!("/api/intentos/{intento}/operaciones?limite=1");
+    let primera_pagina = servidor.consultar("GET", &lista, Some(&cookie), None).await;
+    assert_eq!(primera_pagina.estado, StatusCode::OK);
+    let cursor = primera_pagina.cuerpo["siguiente"].as_str().unwrap();
+    let siguiente = servidor.consultar("GET", &format!("{lista}&despues_de={cursor}"), Some(&cookie), None).await;
+    assert_eq!(siguiente.estado, StatusCode::OK);
+    assert_ne!(primera_pagina.cuerpo["operaciones"][0]["operacion_id"], siguiente.cuerpo["operaciones"][0]["operacion_id"]);
+    assert_eq!(siguiente.cuerpo["operaciones"][0]["estado"], "confirmada");
     supervisor.apagar().await;
     http.abort();
 }
@@ -224,11 +239,34 @@ async fn la_toma_vencida_sigue_incierta_hasta_el_fin_y_su_respuesta_no_se_confir
     assert_eq!(finalizada.estado, StatusCode::OK);
     assert_eq!(finalizada.cuerpo["estado"], "resuelta");
     assert_eq!(finalizada.cuerpo["operacion_id"], pendiente.cuerpo["operacion_id"]);
+    let registro = db.query_row("SELECT estado,fin_ms IS NOT NULL FROM ejecuciones WHERE operacion_id=?1",
+        [finalizada.cuerpo["operacion_id"].as_str().unwrap()],
+        |fila| Ok((fila.get::<_, String>(0)?, fila.get::<_, bool>(1)?))).unwrap();
+    assert_eq!(registro, ("resuelta".to_owned(), true));
     for tabla in ["turnos", "trazas_turno"] {
         let efectos: i64 = db.query_row(&format!("SELECT count(*) FROM {tabla}"), [], |fila| fila.get(0)).unwrap();
         assert_eq!(efectos, 0);
     }
     assert_eq!(motor.consultas.load(Ordering::SeqCst), 1);
+    let por_id = servidor.consultar("GET", &format!("{estado}?operacion_id={}",
+        pendiente.cuerpo["operacion_id"].as_str().unwrap()), Some(&cookie), None).await;
+    assert_eq!(por_id.estado, StatusCode::OK);
+    assert!(por_id.cuerpo.get("recuperacion_id").is_none());
+    let recuperacion = finalizada.cuerpo["recuperacion_id"].as_str().unwrap();
+    let revision: i64 = db.query_row("SELECT revision FROM intentos WHERE id=?1", [intento], |fila| fila.get(0)).unwrap();
+    let sin_permiso = servidor.peticion_con_revision("POST", &ruta, Some(&cookie), Some("toma-vencida"),
+        Some(revision), Some(cuerpo.clone())).await;
+    assert_eq!(sin_permiso.estado, StatusCode::CONFLICT);
+    let recuperar = |permiso: &str| {
+        servidor.app.clone().oneshot(Request::post(&ruta).header(header::COOKIE, &cookie)
+            .header(header::CONTENT_TYPE, "application/json").header("idempotency-key", "toma-vencida")
+            .header("x-revision-esperada", revision.to_string()).header("x-recuperar-toma", permiso)
+            .body(Body::from(cuerpo.to_string())).unwrap())
+    };
+    assert_eq!(recuperar(&"0".repeat(32)).await.unwrap().status(), StatusCode::CONFLICT);
+    assert_eq!(recuperar(recuperacion).await.unwrap().status(), StatusCode::CREATED);
+    assert_eq!(recuperar(recuperacion).await.unwrap().status(), StatusCode::OK);
+    assert_eq!(motor.consultas.load(Ordering::SeqCst), 2);
     supervisor.apagar().await;
     http.abort();
 }

@@ -281,6 +281,28 @@ test("un fallo en la devolución permite volver a consultarla sin recargar", opc
   });
 });
 
+test("si se pierde la respuesta de entrega se recupera el mismo corte por GET", opciones, async () => {
+  let envios = 0;
+  const acuse = { entrega_id: "entrega-perdida", revision: 1, confirmada_en: "2026-12-17T15:00:00Z" };
+  await enPagina({
+    ["GET " + peticionIntento]: (route) => route.fulfill({ json: envios
+      ? { ...intento, estado: "entregado", revision: 2, entrega: acuse }
+      : intento }),
+    ["POST " + peticionIntento + "/entrega"]: (route) => {
+      envios++;
+      assert.deepEqual(route.request().postDataJSON(), { revision_esperada: 1 });
+      return route.abort("connectionreset");
+    },
+  }, async (pagina) => {
+    await pagina.getByRole("button", { name: "Iniciar caso" }).click();
+    await pagina.getByRole("button", { name: "Revisar entrega" }).click();
+    await pagina.getByRole("button", { name: "Confirmar entrega" }).click();
+    await pagina.getByRole("heading", { name: "Entrega confirmada" }).waitFor({ timeout: 3500 });
+    assert.equal(await pagina.locator("[data-entrega-id]").getAttribute("data-entrega-id"), acuse.entrega_id);
+    assert.equal(envios, 1);
+  });
+});
+
 test("la toma de presión y la ficha muestran el origen de la lectura", opciones, async () => {
   const lectura = {
     medicion_id: "presion-prueba", intento_id: intento.intento_id, instrumento: "presion",
