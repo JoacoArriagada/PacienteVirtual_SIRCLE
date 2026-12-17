@@ -1,0 +1,37 @@
+{
+  "tarea": "T037",
+  "oraculo": "El recorrido de LR reanuda el intento, conserva valoración y evidencia propia, activa ECG tras orden y termina con post y devolución; el teclado y las escenas se contrastan con Semana 5.",
+  "resultado": "cumple control funcional con doble",
+  "controles": {
+    "recorrido_A0": "completo y publicación revisión 2",
+    "recorrido_I2": "completo y publicación revisión 2",
+    "paridad": {
+      "pares": 9,
+      "hitos_teclado_por_version": 8,
+      "altura_chat_px": 180
+    },
+    "presion_mmHg": [
+      148,
+      85
+    ],
+    "pulso_por_min": 102,
+    "auscultacion": {
+      "acciones": 2,
+      "hallazgos": 1
+    },
+    "sensores": [
+      "temperatura",
+      "saturacion",
+      "peso"
+    ],
+    "respiracion": {
+      "ciclos_registrados": 3,
+      "unidad": "resp/min"
+    },
+    "inspeccion_y_palpacion": {
+      "acciones": 4,
+      "hallazgos": 2
+    }
+  },
+  "motor_real": false
+}

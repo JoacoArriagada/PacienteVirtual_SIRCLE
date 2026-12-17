@@ -1,0 +1,16 @@
+{
+  "incremento": "I2",
+  "tarea": "T037",
+  "base": "6db90c1fcf19595747cd3a701cf464ce028abc45",
+  "referencia_A0": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "guion_historico": "frontend/scripts/verificar-recorrido-modulo01.mjs",
+  "doble": "pruebas/capacidad/fixtures/doble-recorrido-i2.mjs",
+  "chrome": "156.0.8078.80",
+  "imagen": "mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f",
+  "resolucion": {
+    "ancho": 1280,
+    "alto": 900,
+    "escala": 1
+  },
+  "motor_real": false
+}

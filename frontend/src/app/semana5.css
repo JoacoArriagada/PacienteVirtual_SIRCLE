@@ -1652,7 +1652,7 @@ details {
 }
 
 .atencion-view .chat-log {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 80px;
   padding-inline-start: 2px;
 }
