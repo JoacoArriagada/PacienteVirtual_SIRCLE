@@ -3,7 +3,7 @@ use rusqlite::{TransactionBehavior, params};
 
 use crate::{
     app::{errores::ErrorApi, estado::Estado},
-    shared::{autorizacion, operaciones::Operacion},
+    shared::{autorizacion, operaciones::{self, Operacion}},
 };
 
 use super::mediciones::{self, Medicion};
@@ -26,12 +26,14 @@ pub async fn registrar(
             if intento.estado != "atencion" {
                 return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El estado del intento impide modificar la ficha."));
             }
+            operaciones::verificar_revision(intento.revision, operaciones::revision_esperada(&cabeceras)?)?;
+            operaciones::verificar_exclusion(&tx, &intento_id)?;
             let revision = intento.revision + 1;
             tx.execute(
                 "UPDATE mediciones SET en_ficha=1, revision=?1 WHERE intento_id=?2 AND id=?3",
                 params![revision, intento_id, medicion_id],
             )?;
-            tx.execute("UPDATE intentos SET revision=?1 WHERE id=?2", params![revision, intento_id])?;
+            operaciones::avanzar_revision(&tx, &intento_id, intento.revision)?;
         }
         let confirmada = mediciones::por_id(&tx, &intento_id, &medicion_id)?;
         operacion.confirmar(&tx, &confirmada)?;

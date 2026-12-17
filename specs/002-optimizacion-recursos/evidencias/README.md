@@ -54,3 +54,5 @@ T025–T027 · [Confirmación, entrega y conciliación por API](I2/20261217T1514
 T028–T030 · [Reanudación del cliente y controles de US1](I2/20261217T152220Z-I2-T028-T030/informe.md).
 
 T031–T033 · [Oráculos de valoración, encuestas y recorrido visual](I2/20261217T153058Z-I2-T031-T033/informe.md).
+
+T034–T036 · [Revisión de valoración, razonamiento y encuestas](I2/20261217T153710Z-I2-T034-T036/informe.md).

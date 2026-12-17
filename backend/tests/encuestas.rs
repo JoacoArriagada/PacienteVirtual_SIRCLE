@@ -39,6 +39,9 @@ async fn conserva_decisiones_formas_y_pares_sin_revelar_claves() {
     let post_retroactivo = servidor.peticion("PUT", &format!("{ruta}/encuestas/post"), Some(cookie), Some("post-antes"),
         Some(json!({"estado":"omitido"}))).await;
     assert_eq!(post_retroactivo.estado, StatusCode::CONFLICT);
+    let pre_obsoleto = servidor.peticion_con_revision("PUT", &format!("{ruta}/encuestas/pre"), Some(cookie),
+        Some("pre-obsoleto"), Some(1), Some(json!({"estado":"omitido"}))).await;
+    assert_eq!(pre_obsoleto.estado, StatusCode::CONFLICT);
 
     let mut percepcion = Vec::new();
     for (n, (cookie, ruta)) in casos.iter().enumerate() {

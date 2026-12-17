@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     app::{errores::ErrorApi, estado::Estado},
-    shared::{autorizacion, operaciones::Operacion},
+    shared::{autorizacion, operaciones::{self, Operacion}},
 };
 
 const ECG_INICIAL: &str = "ecg-inicial";
@@ -82,6 +82,8 @@ pub async fn confirmar(
         if intento.estado != "atencion" || intento.pre == "pendiente" || intento.fase != "inicial" {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La fase actual no permite confirmar el ECG inicial."));
         }
+        operaciones::verificar_revision(intento.revision, operaciones::revision_esperada(&cabeceras)?)?;
+        operaciones::verificar_exclusion(&tx, &id)?;
         let (resultado, fuente): (String, i64) = tx.query_row(
             "SELECT e.resultado, e.revision_fuente_id FROM examenes_versionados e
              JOIN intentos i ON i.version_caso_id=e.version_caso_id AND i.fase=e.fase
@@ -99,7 +101,7 @@ pub async fn confirmar(
              VALUES (lower(hex(randomblob(16))), ?1, ?2, ?3)",
             params![orden.orden_id, resultado, fuente],
         )?;
-        tx.execute("UPDATE intentos SET revision=?1 WHERE id=?2", params![orden.revision, id])?;
+        operaciones::avanzar_revision(&tx, &id, intento.revision)?;
         operacion.confirmar(&tx, &orden)?;
         tx.commit()?;
         Ok((StatusCode::CREATED, Json(orden)))
@@ -111,7 +113,7 @@ pub async fn consultar(
 ) -> Result<(HeaderMap, Json<Informe>), ErrorApi> {
     app.consultar(move |db| {
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let (_, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
+        let (identidad, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
         if intento.pre == "pendiente" {
             return Err(informe_reservado());
         }
@@ -128,11 +130,21 @@ pub async fn consultar(
             if intento.estado != "atencion" {
                 return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento ya está entregado."));
             }
-            tx.execute(
-                "UPDATE informes SET consultado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1",
+            operaciones::verificar_revision(intento.revision, operaciones::revision_esperada(&cabeceras)?)?;
+            operaciones::verificar_exclusion(&tx, &id)?;
+            // El prefijo de control no puede entrar por Idempotency-Key en HTTP.
+            let clave = format!("\u{1}ecg:{}", informe.orden_id);
+            let operacion = Operacion::con_clave(&identidad.id, &id, &clave, "GET ECG: primera lectura", &informe.orden_id)?;
+            let filas = tx.execute(
+                "UPDATE informes SET consultado_en=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+                 WHERE id=?1 AND consultado_en IS NULL",
                 [&informe.informe_id],
             )?;
-            tx.execute("UPDATE intentos SET revision=revision+1 WHERE id=?1", [&id])?;
+            if filas != 1 {
+                return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El informe cambió antes de registrar su consulta."));
+            }
+            operaciones::avanzar_revision(&tx, &id, intento.revision)?;
+            operacion.confirmar(&tx, &informe)?;
         }
         let revision = intento.revision + i64::from(!consultado);
         let mut respuesta = HeaderMap::new();

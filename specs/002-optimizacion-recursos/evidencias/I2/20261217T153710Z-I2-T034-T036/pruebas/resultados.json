@@ -1,0 +1,38 @@
+{
+  "incremento": "I2",
+  "base": "3b5418029845fe647fb0565ed4500a7f9c5a55db",
+  "rust": {
+    "aprobadas": 84,
+    "omitidas": 8,
+    "fallos": 0
+  },
+  "frontend": {
+    "aprobadas": 16,
+    "omitidas": 2,
+    "fallos": 0
+  },
+  "controles": [
+    {
+      "id": "T034",
+      "oraculo": "Solo una escritura válida por revisión competida; acuses y marcas previas recuperables; primera lectura ECG atómica.",
+      "resultado": "ECG obsoleto devolvió 409. Dos lecturas concurrentes de la misma orden recuperaron el mismo informe con una marca, una revisión nueva y un acuse interno. Una medición competidora durante la entrevista fue rechazada.",
+      "pruebas": [
+        "backend/tests/valoracion.rs",
+        "backend/tests/turnos_reenvio.rs",
+        "backend/tests/entregas.rs"
+      ]
+    },
+    {
+      "id": "T035",
+      "oraculo": "El borrador reanudado enlaza fuentes propias, conserva principal y alternativa y separa anotación de evidencia clínica.",
+      "resultado": "La cabecera de revisión discordante devolvió 422. Una cita ajena se rechazó. Tras reabrir otra sesión reapareció la hipótesis con referencias al turno y la medición y la alternativa ligada al ECG.",
+      "prueba": "backend/tests/intentos.rs"
+    },
+    {
+      "id": "T036",
+      "oraculo": "Pre/post idempotentes y separados de la evaluación clínica; formas opuestas y revisión coherente.",
+      "resultado": "Una revisión obsoleta ya no cierra pre. Las tres suites de encuesta conservaron omisión, reanudación, reenvío, negativo retroactivo y pares A→B y B→A.",
+      "prueba": "backend/tests/encuestas.rs"
+    }
+  ]
+}

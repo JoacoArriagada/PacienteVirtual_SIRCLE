@@ -3,6 +3,7 @@ import { api, escribir, ErrorHttp } from "../../app/api.js";
 type Momento = "pre" | "post";
 interface Formulario {
   estado: "pendiente" | "respondido" | "omitido";
+  revision?: number;
   items: {
     id: string;
     tipo: "percepcion" | "razonamiento" | "utilidad";
@@ -25,6 +26,7 @@ export async function montarEncuesta(
       await alResolver();
       return;
     }
+    let esperada = formulario.revision ?? revision;
     const form = document.createElement("form");
     form.className = "stack encuesta";
     const titulo = document.createElement("h3");
@@ -73,7 +75,7 @@ export async function montarEncuesta(
       botones.forEach((boton) => { boton.disabled = true; });
       aviso.textContent = "";
       try {
-        await api(ruta, escribir("PUT", datos, clave, revision));
+        await api(ruta, escribir("PUT", datos, clave, esperada));
         if (panel.isConnected) await alResolver();
       } catch (error) {
         if (error instanceof ErrorHttp && error.estado === 409) {
@@ -83,6 +85,7 @@ export async function montarEncuesta(
               await alResolver();
               return;
             }
+            esperada = actual.revision ?? esperada;
           } catch {
             // Se muestra el conflicto original y se permite volver a consultar.
           }

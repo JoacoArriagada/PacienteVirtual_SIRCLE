@@ -1,0 +1,12 @@
+{
+  "incremento": "I2",
+  "modo": "pruebas funcionales aisladas",
+  "base": "3b5418029845fe647fb0565ed4500a7f9c5a55db",
+  "referencia_M01": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "rust": "1.100.1",
+  "docker": "29.9.3",
+  "node": "24.18.0",
+  "chrome": "159.0.8154.59",
+  "motor_real": false,
+  "medicion_fisica": null
+}

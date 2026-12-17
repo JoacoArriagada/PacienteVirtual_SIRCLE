@@ -12,7 +12,7 @@ use crate::{
     agentes::lr::perfil::FUENTE_ACTOR,
     app::{errores::ErrorApi, estado::Estado},
     modules::intentos::intento::Intento,
-    shared::{autorizacion, operaciones::Operacion},
+    shared::{autorizacion, operaciones::{self, Operacion}},
 };
 
 #[derive(Deserialize, Serialize)]
@@ -118,6 +118,8 @@ pub async fn crear(
         if let Some(medicion) = operacion.recuperar(&tx)? {
             return Ok((StatusCode::OK, Json(medicion)));
         }
+        operaciones::verificar_revision(intento.revision, operaciones::revision_esperada(&cabeceras)?)?;
+        operaciones::verificar_exclusion(&tx, &id)?;
         let medicion = guardar(&tx, &intento, &toma)?;
         operacion.confirmar(&tx, &medicion)?;
         tx.commit()?;
@@ -149,7 +151,7 @@ fn guardar(db: &Transaction<'_>, intento: &Intento, toma: &Toma) -> Result<Medic
         params![intento.intento_id, toma.accion, toma.instrumento, toma.ciclos],
         leer_medicion,
     ).optional()?.ok_or_else(|| ErrorApi::nuevo(StatusCode::CONFLICT, "La versión de este intento no habilita la lectura."))?;
-    db.execute("UPDATE intentos SET revision=?1 WHERE id=?2", params![alta.revision, intento.intento_id])?;
+    operaciones::avanzar_revision(db, &intento.intento_id, intento.revision)?;
     Ok(alta)
 }
 

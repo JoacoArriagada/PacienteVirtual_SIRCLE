@@ -5,7 +5,7 @@ use serde_json::json;
 
 use crate::{
     app::{errores::ErrorApi, estado::Estado},
-    shared::{autorizacion, operaciones::Operacion},
+    shared::{autorizacion, operaciones::{self, Operacion}},
 };
 
 #[derive(Deserialize, Serialize)]
@@ -123,6 +123,8 @@ pub async fn crear(
         if intento.estado != "atencion" || intento.fase != "inicial" {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La fase actual no permite explorar al paciente."));
         }
+        operaciones::verificar_revision(intento.revision, operaciones::revision_esperada(&cabeceras)?)?;
+        operaciones::verificar_exclusion(&tx, &id)?;
         let etiqueta: String = tx.query_row(
             "SELECT z.etiqueta FROM zonas_exploracion z JOIN intentos i ON i.version_caso_id=z.version_caso_id
              AND i.fase=z.fase WHERE i.id=?1 AND z.instrumento=?2 AND z.zona=?3",
@@ -146,7 +148,7 @@ pub async fn crear(
             [&exploracion_id],
         )?;
         let confirmada = tx.query_row(&format!("{CONSULTA} WHERE e.id=?1"), [&exploracion_id], desde_fila)?;
-        tx.execute("UPDATE intentos SET revision=?1 WHERE id=?2", params![confirmada.revision, id])?;
+        operaciones::avanzar_revision(&tx, &id, intento.revision)?;
         operacion.confirmar(&tx, &confirmada)?;
         tx.commit()?;
         Ok((StatusCode::CREATED, Json(confirmada)))

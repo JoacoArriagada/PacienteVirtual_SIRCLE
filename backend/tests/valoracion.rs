@@ -34,6 +34,8 @@ async fn la_primera_consulta_de_ecg_requiere_revision_actual_y_las_relecturas_no
         |fila| Ok((fila.get(0)?,fila.get(1)?)),
     ).unwrap();
     assert_eq!((confirmadas,revisada), (1,revision+1));
+    assert_eq!(db.query_row("SELECT count(*) FROM operaciones WHERE ambito=?1 AND clave GLOB char(1)||'ecg:*'",
+        [id], |fila| fila.get::<_, i64>(0)).unwrap(), 1);
 }
 
 #[tokio::test]

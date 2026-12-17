@@ -41,6 +41,40 @@ async fn un_apunte_sin_orden_no_crea_un_hallazgo_y_no_puede_citar_una_medicion_a
     assert!(vista.cuerpo.get("borrador").is_none());
     assert_eq!(vista.cuerpo["revision"], apunte.cuerpo["revision"]);
     assert_eq!(vista.cuerpo["apuntes"], json!([apunte.cuerpo]));
+
+    let discordante = servidor.peticion_con_revision("PUT", &razonamiento, Some(&titular), Some("revision-doble"),
+        Some(1), Some(json!({"revision_esperada":2,"apunte":"No se puede guardar con dos revisiones distintas."}))).await;
+    assert_eq!(discordante.estado, StatusCode::UNPROCESSABLE_ENTITY);
+    let turno = servidor.peticion("POST", &format!("{ruta}/turnos"), Some(&titular), Some("inicio"),
+        Some(json!({"texto":"¿Desde cuándo comenzó?","sugerencia_id":"inicio"}))).await;
+    assert_eq!(turno.estado, StatusCode::CREATED);
+    let presion = servidor.peticion("POST", &format!("{ruta}/mediciones"), Some(&titular), Some("presion-propia"),
+        Some(json!({"instrumento":"presion","accion":"toma_completa"}))).await;
+    assert_eq!(presion.estado, StatusCode::CREATED);
+    let orden = servidor.peticion("POST", &format!("{ruta}/ordenes"), Some(&titular), Some("ecg-propio"),
+        Some(json!({"examen":"ecg-inicial","accion":"confirmar"}))).await;
+    assert_eq!(orden.estado, StatusCode::CREATED);
+    let ecg = format!("{ruta}/ordenes/{}", orden.cuerpo["orden_id"].as_str().unwrap());
+    let informe = servidor.consultar("GET", &ecg, Some(&titular), None).await;
+    assert_eq!(informe.estado, StatusCode::OK);
+    let revision = orden.cuerpo["revision"].as_i64().unwrap() + 1;
+    let hipotesis = json!([
+        {"rol":"principal","titulo":"Hipótesis de ensayo","explicacion":"","evidencias":[
+            {"tipo":"turno","origen_id":turno.cuerpo["turno_id"]},
+            {"tipo":"medicion","origen_id":presion.cuerpo["medicion_id"]}
+        ]},
+        {"rol":"alternativa","titulo":"Alternativa de ensayo","explicacion":"","evidencias":[
+            {"tipo":"informe","origen_id":informe.cuerpo["informe_id"]}
+        ]}
+    ]);
+    let borrador = servidor.peticion("PUT", &razonamiento, Some(&titular), Some("borrador-propio"),
+        Some(json!({"revision_esperada":revision,"hipotesis":hipotesis}))).await;
+    assert_eq!(borrador.estado, StatusCode::OK);
+    assert_eq!(servidor.consultar("DELETE", "/api/sesiones", Some(&titular), None).await.estado, StatusCode::NO_CONTENT);
+    let (sesion_nueva, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let recuperada = servidor.consultar("GET", &ruta, Some(&sesion_nueva), None).await;
+    assert_eq!(recuperada.cuerpo["borrador"], borrador.cuerpo);
+    assert_eq!(recuperada.cuerpo["borrador"]["hipotesis"], hipotesis);
 }
 
 #[tokio::test]

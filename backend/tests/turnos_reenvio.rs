@@ -80,6 +80,9 @@ async fn un_turno_en_curso_se_confirma_una_vez_y_la_clave_fallida_admite_reinten
     let medicion = servidor.peticion("POST", &format!("/api/intentos/{intento}/mediciones"), Some(&cookie),
         Some("mismo-turno"), Some(json!({"instrumento":"presion","accion":"toma_completa"}))).await;
     assert_eq!(medicion.estado, StatusCode::CONFLICT);
+    let competidora = servidor.peticion("POST", &format!("/api/intentos/{intento}/mediciones"), Some(&cookie),
+        Some("medicion-competidora"), Some(json!({"instrumento":"presion","accion":"toma_completa"}))).await;
+    assert_eq!(competidora.estado, StatusCode::CONFLICT);
     let sin_sesion = servidor.peticion("POST", &ruta, None, Some("mismo-turno"), Some(texto.clone())).await;
     assert_eq!(sin_sesion.estado, StatusCode::UNAUTHORIZED);
 

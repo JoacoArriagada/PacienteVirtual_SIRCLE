@@ -20,7 +20,12 @@ impl<'a> Operacion<'a> {
         identidad: &'a str, ambito: &'a str, cabeceras: &'a HeaderMap,
         accion: &str, contenido: &impl Serialize,
     ) -> Result<Self, ErrorApi> {
-        let clave = clave(cabeceras)?;
+        Self::con_clave(identidad, ambito, clave(cabeceras)?, accion, contenido)
+    }
+
+    pub(crate) fn con_clave(
+        identidad: &'a str, ambito: &'a str, clave: &'a str, accion: &str, contenido: &impl Serialize,
+    ) -> Result<Self, ErrorApi> {
         let cuerpo = serde_json::to_vec(contenido).map_err(ErrorApi::interno)?;
         let mut huella = Sha256::new();
         huella.update(accion.as_bytes());
@@ -71,10 +76,8 @@ impl<'a> Operacion<'a> {
             "SELECT revision FROM reservas_operaciones WHERE identidad_id=?1 AND ambito=?2 AND clave=?3",
             params![self.identidad, self.ambito, self.clave], |fila| fila.get::<_, Option<i64>>(0),
         ).optional()?.flatten();
-        if esperada.is_some_and(|r| r != revision) || revision_anterior.is_some_and(|r| r != revision) {
-            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La revisión del intento cambió. Concilia antes de continuar.")
-                .con_codigo("revision_obsoleta"));
-        }
+        verificar_revision(revision, esperada)?;
+        verificar_revision(revision, revision_anterior)?;
         let permiso = db.query_row(
             "SELECT e.id FROM reservas_operaciones r JOIN ejecuciones e ON r.toma_id=e.toma_id
              WHERE r.identidad_id=?1 AND r.ambito=?2 AND r.clave=?3 AND r.huella=?4 AND r.revision=?5
@@ -206,6 +209,36 @@ pub(crate) fn id_publico(identidad: &str, ambito: &str, clave: &str, huella: &st
 
 pub(crate) fn id_opaco_valido(id: &str) -> bool {
     id.len() == 32 && id.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+pub(crate) fn verificar_revision(revision: i64, esperada: Option<i64>) -> Result<(), ErrorApi> {
+    if esperada.is_some_and(|valor| valor != revision) {
+        return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La revisión del intento cambió. Concilia antes de continuar.")
+            .con_codigo("revision_obsoleta"));
+    }
+    Ok(())
+}
+
+pub(crate) fn verificar_exclusion(db: &Transaction<'_>, intento: &str) -> Result<(), ErrorApi> {
+    let ocupada: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM reservas_operaciones WHERE ambito=?1 AND vence>0)",
+        [intento], |fila| fila.get(0),
+    )?;
+    if ocupada {
+        return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento tiene una operación pendiente de conciliación."));
+    }
+    Ok(())
+}
+
+pub(crate) fn avanzar_revision(db: &Transaction<'_>, intento: &str, revision: i64) -> Result<(), ErrorApi> {
+    let filas = db.execute(
+        "UPDATE intentos SET revision=revision+1 WHERE id=?1 AND revision=?2",
+        params![intento, revision],
+    )?;
+    if filas != 1 {
+        return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La revisión del intento cambió antes de guardar."));
+    }
+    Ok(())
 }
 
 pub fn revision_esperada(cabeceras: &HeaderMap) -> Result<Option<i64>, ErrorApi> {
