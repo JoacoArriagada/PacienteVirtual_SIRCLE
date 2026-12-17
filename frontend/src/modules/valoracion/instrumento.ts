@@ -1,4 +1,4 @@
-import { api, escribir } from "../../app/api.js";
+import { api, escribir, type RevisionIntento } from "../../app/api.js";
 import { iconoValoracion, retratoLR } from "./brazo.js";
 
 export interface Medicion {
@@ -10,6 +10,7 @@ export interface Medicion {
   origen?: string;
   momento: string;
   en_ficha: boolean;
+  revision?: number;
 }
 
 export interface Instrumento {
@@ -35,7 +36,7 @@ export function textoMedicion(medicion: Pick<Medicion, "instrumento" | "valor" |
   return `${(valor.frecuencia ?? valor.lectura).toLocaleString("es-CL")} ${unidad}`;
 }
 
-export function mostrarInstrumento(main: HTMLElement, intento: string, config: Instrumento, volver: () => void): void {
+export function mostrarInstrumento(main: HTMLElement, intento: string, config: Instrumento, volver: () => void, revision: RevisionIntento): void {
   const ruta = "/intentos/" + encodeURIComponent(intento) + "/mediciones";
   main.dataset.view = "procedure";
   main.innerHTML = `
@@ -229,15 +230,18 @@ export function mostrarInstrumento(main: HTMLElement, intento: string, config: I
     }, 200);
   }
 
-  async function confirmar(clave: string): Promise<void> {
+  async function confirmar(clave: string, esperada = revision.actual): Promise<void> {
     if (confirmando) return;
     confirmando = true;
     estado.textContent = "Guardando la lectura";
     const cuerpo = { instrumento: config.id, accion: "toma_completa", ...(config.conteo ? { ciclos } : {}) };
     try {
-      mostrarResultado(await api<Medicion>(ruta, escribir("POST", cuerpo, clave)));
+      const medicion = await api<Medicion>(ruta, escribir("POST", cuerpo, clave, esperada));
+      if (!controles.isConnected) return;
+      revision.observar(medicion.revision);
+      mostrarResultado(medicion);
     } catch (error) {
-      mostrarError(error, () => { void confirmar(clave); });
+      if (controles.isConnected) mostrarError(error, () => { void confirmar(clave, esperada); });
     } finally {
       confirmando = false;
     }
@@ -255,11 +259,14 @@ export function mostrarInstrumento(main: HTMLElement, intento: string, config: I
     controles.querySelector("[data-origen]")!.textContent = [medicion.origen, medicion.momento].filter(Boolean).join(" · ");
     const registro = controles.querySelector("[data-registro]")!;
     const clave = crypto.randomUUID();
+    const esperada = revision.actual;
     const registrar = boton("Registrar en ficha", async () => {
       registrar.disabled = true;
       try {
         const dato = await api<Medicion>(
-          ruta + "/" + encodeURIComponent(medicion.medicion_id) + "/ficha", escribir("PUT", {}, clave));
+          ruta + "/" + encodeURIComponent(medicion.medicion_id) + "/ficha", escribir("PUT", {}, clave, esperada));
+        if (!registrar.isConnected) return;
+        revision.observar(dato.revision);
         registro.textContent = dato.en_ficha ? "Registrada en ficha" : "";
       } catch (error) {
         registro.textContent = error instanceof Error ? error.message : "No se pudo guardar la lectura.";

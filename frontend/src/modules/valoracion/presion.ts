@@ -1,4 +1,4 @@
-import { api, escribir } from "../../app/api.js";
+import { api, escribir, type RevisionIntento } from "../../app/api.js";
 import { graficaPresion, metricasPresion } from "./historico-presion.js";
 import { iconoValoracion } from "./brazo.js";
 
@@ -10,6 +10,7 @@ export interface MedicionPresion {
   momento: string;
   origen?: string;
   en_ficha: boolean;
+  revision?: number;
 }
 
 interface VistaPresion {
@@ -47,7 +48,7 @@ function monitor(duracion: number): string {
   </figure>`;
 }
 
-export function prepararPresion(intento: string, vista: VistaPresion) {
+export function prepararPresion(intento: string, vista: VistaPresion, revision: RevisionIntento) {
   const { titulo, estado, escena, controles, instrumento, panelHistorico, inicial } = vista;
   const ruta = "/intentos/" + encodeURIComponent(intento) + "/mediciones";
   const duracion = 20;
@@ -110,16 +111,18 @@ export function prepararPresion(intento: string, vista: VistaPresion) {
     }, 250);
   }
 
-  async function confirmar(clave: string): Promise<void> {
+  async function confirmar(clave: string, esperada = revision.actual): Promise<void> {
     if (confirmando || cerrada) return;
     confirmando = true;
     estado.textContent = "Guardando la lectura";
     try {
       const lectura = await api<MedicionPresion>(ruta,
-        escribir("POST", { instrumento: "presion", accion: "toma_completa" }, clave));
+        escribir("POST", { instrumento: "presion", accion: "toma_completa" }, clave, esperada));
+      if (cerrada || !controles.isConnected) return;
+      revision.observar(lectura.revision);
       resultado(lectura);
     } catch (error) {
-      mostrarError(error, () => { void confirmar(clave); });
+      if (!cerrada && controles.isConnected) mostrarError(error, () => { void confirmar(clave, esperada); });
     } finally {
       confirmando = false;
     }
@@ -150,6 +153,7 @@ export function prepararPresion(intento: string, vista: VistaPresion) {
     const estadoRegistro = controles.querySelector<HTMLElement>("[data-registro]")!;
     const registrar = controles.querySelector<HTMLButtonElement>("[data-registrar]")!;
     const clave = crypto.randomUUID();
+    const esperada = revision.actual;
     function mostrarRegistro(): void {
       estadoRegistro.textContent = lectura.en_ficha ? "Registrada en ficha" : "Por registrar";
       estadoRegistro.dataset.tone = lectura.en_ficha ? "success" : "waiting";
@@ -159,7 +163,9 @@ export function prepararPresion(intento: string, vista: VistaPresion) {
       registrar.disabled = true;
       try {
         const acuse = await api<MedicionPresion>(
-          ruta + "/" + encodeURIComponent(lectura.medicion_id) + "/ficha", escribir("PUT", {}, clave));
+          ruta + "/" + encodeURIComponent(lectura.medicion_id) + "/ficha", escribir("PUT", {}, clave, esperada));
+        if (cerrada || !registrar.isConnected) return;
+        revision.observar(acuse.revision);
         lectura = acuse;
         ultima = lectura;
         mostrarRegistro();

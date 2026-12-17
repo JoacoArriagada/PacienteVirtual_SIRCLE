@@ -12,7 +12,7 @@ export function montarSugerencias(
   contenedor: HTMLElement,
   sugerencias: Sugerencia[],
   enviar: (pregunta: Pregunta, clave: string) => Promise<void>,
-): void {
+): (recuperando: boolean) => void {
   contenedor.innerHTML = `
     <details class="question-box" id="questions" ${sugerencias.length ? "" : "hidden"}>
       <summary>Preguntas de ejemplo</summary>
@@ -89,4 +89,7 @@ export function montarSugerencias(
       texto.focus();
     }
   });
+  return (recuperando) => {
+    boton.querySelector("span")!.textContent = recuperando ? "Recuperar pregunta" : "Enviar";
+  };
 }

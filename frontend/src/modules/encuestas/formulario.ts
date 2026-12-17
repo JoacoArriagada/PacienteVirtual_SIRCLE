@@ -13,6 +13,7 @@ interface Formulario {
 
 export async function montarEncuesta(
   panel: HTMLElement, intento: string, momento: Momento, alResolver: () => Promise<void>,
+  revision: number,
 ): Promise<void> {
   const ruta = `/intentos/${encodeURIComponent(intento)}/encuestas/${momento}`;
   panel.classList.add("stack");
@@ -72,7 +73,7 @@ export async function montarEncuesta(
       botones.forEach((boton) => { boton.disabled = true; });
       aviso.textContent = "";
       try {
-        await api(ruta, escribir("PUT", datos, clave));
+        await api(ruta, escribir("PUT", datos, clave, revision));
         if (panel.isConnected) await alResolver();
       } catch (error) {
         if (error instanceof ErrorHttp && error.estado === 409) {
@@ -105,7 +106,7 @@ export async function montarEncuesta(
     reintentar.textContent = "Volver a cargar la encuesta";
     reintentar.addEventListener("click", () => {
       reintentar.disabled = true;
-      void montarEncuesta(panel, intento, momento, alResolver);
+      void montarEncuesta(panel, intento, momento, alResolver, revision);
     });
     panel.replaceChildren(aviso, reintentar);
   } finally {

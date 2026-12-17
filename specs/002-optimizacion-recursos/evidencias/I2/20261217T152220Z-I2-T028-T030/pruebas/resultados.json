@@ -1,0 +1,48 @@
+{
+  "incremento": "I2",
+  "base": "465bedc218ae23ad31dbf3bcb0c4e1eb472abe40",
+  "controles": [
+    {
+      "id": "T028",
+      "oraculo": "Las escrituras de la vista llevan clave y revisión apropiadas, y una respuesta tardía no remonta una vista anterior.",
+      "resultado": "En Chrome, medir envió revisión 1 y registrar la lectura envió revisión 2, ambas con clave. Se confirmó descarte de una respuesta tras salir.",
+      "prueba": "frontend/tests/flujo_pendiente.test.mjs"
+    },
+    {
+      "id": "T029",
+      "oraculo": "Al reabrir, consultar primero el mismo pendiente. Solo la acción expresa, con contenido reintroducido y permiso, recupera la toma.",
+      "resultado": "El navegador reabrió con texto vacío y no hizo POST. Tras reintroducir la pregunta, hizo un único POST con clave original, revisión y permiso. La clave se eliminó al recuperar el acuse.",
+      "prueba": "frontend/tests/flujo_pendiente.test.mjs"
+    },
+    {
+      "id": "T030",
+      "oraculo": "20/20 accesos cruzados denegados, ningún marcador ajeno y un cálculo por revisión competida; restaurar una copia e inspeccionar la exposición pública.",
+      "resultado": "Cinco titulares, 20/20 denegaciones, cinco entradas propias al doble, cero marcadores ajenos en las entradas, acuses y trazas comprobados. 20/20 series de cuatro carreras. El navegador revisó 84 archivos públicos y 117 respuestas, sin coincidencias entre ocho testigos reservados.",
+      "evidencia": {
+        "denegaciones": 20,
+        "entradas_doble": 5,
+        "carreras_series": 20,
+        "carreras_casos_por_serie": 4,
+        "archivos_publicos": 84,
+        "respuestas_http": 117,
+        "testigos_reservados": 8,
+        "coincidencias": 0
+      },
+      "pruebas": [
+        "backend/tests/autorizacion.rs",
+        "backend/tests/turnos_reenvio.rs",
+        "backend/tests/entregas.rs",
+        "backend/tests/observabilidad.rs",
+        "backend/tests/restauracion.rs",
+        "frontend/tests/reserva_publica.test.ts"
+      ]
+    }
+  ],
+  "frontend": {
+    "aprobadas": 16,
+    "omitidas": 2,
+    "fallos": 0,
+    "integrada_reserva_aprobadas": 1
+  },
+  "motor_real": false
+}

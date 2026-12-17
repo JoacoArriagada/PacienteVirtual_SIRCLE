@@ -1,4 +1,4 @@
-import { api, escribir } from "../../app/api.js";
+import { api, escribir, type RevisionIntento } from "../../app/api.js";
 import { iconoValoracion, retratoLR } from "./brazo.js";
 import { AudioAuscultacion } from "./audio-auscultacion.js";
 
@@ -32,10 +32,11 @@ interface Exploracion {
   etiqueta: string;
   estado: string;
   momento: string;
+  revision?: number;
   hallazgo?: { hallazgo_id: string; texto: string; origen: string };
 }
 
-export function mostrarExploracion(main: HTMLElement, intento: string, equipo: InstrumentoZonado, volver: () => void): void {
+export function mostrarExploracion(main: HTMLElement, intento: string, equipo: InstrumentoZonado, volver: () => void, revision: RevisionIntento): void {
   main.dataset.view = "procedure";
   main.innerHTML = `
     <section class="view procedure-view" aria-labelledby="page-title">
@@ -240,13 +241,15 @@ export function mostrarExploracion(main: HTMLElement, intento: string, equipo: I
     }, 200);
   }
 
-  async function guardar(zona: Zona, clave: string): Promise<void> {
+  async function guardar(zona: Zona, clave: string, esperada = revision.actual): Promise<void> {
     if (guardando) return;
     guardando = true;
     try {
       const dato = await api<Exploracion>(
         "/intentos/" + encodeURIComponent(intento) + "/exploraciones",
-        escribir("POST", { instrumento: equipo.id, zona: zona.id, accion: "exploracion_completa" }, clave));
+        escribir("POST", { instrumento: equipo.id, zona: zona.id, accion: "exploracion_completa" }, clave, esperada));
+      if (!controles.isConnected) return;
+      revision.observar(dato.revision);
       fase("result", "Resultado", dato.hallazgo ? "Hallazgo disponible" : "Hallazgo pendiente");
       controles.innerHTML = '<h2>Exploración registrada</h2><p data-resultado></p><p class="small-text muted" data-origen></p>';
       controles.querySelector<HTMLElement>("[data-resultado]")!.textContent = dato.hallazgo?.texto
@@ -258,7 +261,7 @@ export function mostrarExploracion(main: HTMLElement, intento: string, equipo: I
       const aviso = document.createElement("p");
       aviso.setAttribute("role", "status");
       aviso.textContent = error instanceof Error ? error.message : "No se guardó la exploración.";
-      controles.replaceChildren(aviso, boton("Reintentar", () => { void guardar(zona, clave); }));
+      if (controles.isConnected) controles.replaceChildren(aviso, boton("Reintentar", () => { void guardar(zona, clave, esperada); }));
     } finally {
       guardando = false;
     }

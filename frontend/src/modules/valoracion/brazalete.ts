@@ -1,5 +1,6 @@
 import { escenaBrazo, escenaColocada, iconoValoracion, retratoLR } from "./brazo.js";
 import { prepararPresion } from "./presion.js";
+import type { RevisionIntento } from "../../app/api.js";
 import { metricasPresion } from "./historico-presion.js";
 
 type Etapa = "inicio" | "preparado" | "colocado" | "midiendo" | "resultado";
@@ -47,7 +48,7 @@ const pasosPresion = [
   "Confirma que el brazo permanece en posición.",
 ];
 
-export function mostrarPreparacionBrazalete(main: HTMLElement, intento: string, volver: () => void): void {
+export function mostrarPreparacionBrazalete(main: HTMLElement, intento: string, volver: () => void, revision: RevisionIntento): void {
   main.dataset.view = "procedure";
   main.innerHTML = `
     <section class="view procedure-view" aria-labelledby="page-title">
@@ -91,7 +92,7 @@ export function mostrarPreparacionBrazalete(main: HTMLElement, intento: string, 
   const controles = main.querySelector<HTMLElement>("[data-controles]")!;
   const instrumento = main.querySelector<HTMLElement>("[data-instrumento]")!;
   const panelHistorico = main.querySelector<HTMLElement>("[data-panel-historico]")!;
-  const presion = prepararPresion(intento, { titulo, escena, estado, controles, instrumento, panelHistorico, inicial });
+  const presion = prepararPresion(intento, { titulo, escena, estado, controles, instrumento, panelHistorico, inicial }, revision);
   main.querySelector("[data-atencion]")!.addEventListener("click", () => {
     if (presion.cerrar()) volver();
   });

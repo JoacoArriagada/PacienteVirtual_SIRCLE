@@ -108,7 +108,7 @@ pub async fn confirmar(
 
 pub async fn consultar(
     State(app): State<Estado>, Path((id, orden)): Path<(String, String)>, cabeceras: HeaderMap,
-) -> Result<Json<Informe>, ErrorApi> {
+) -> Result<(HeaderMap, Json<Informe>), ErrorApi> {
     app.consultar(move |db| {
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let (_, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
@@ -134,8 +134,11 @@ pub async fn consultar(
             )?;
             tx.execute("UPDATE intentos SET revision=revision+1 WHERE id=?1", [&id])?;
         }
+        let revision = intento.revision + i64::from(!consultado);
+        let mut respuesta = HeaderMap::new();
+        respuesta.insert("x-revision-actual", revision.to_string().parse().map_err(ErrorApi::interno)?);
         tx.commit()?;
-        Ok(Json(informe))
+        Ok((respuesta, Json(informe)))
     }).await
 }
 

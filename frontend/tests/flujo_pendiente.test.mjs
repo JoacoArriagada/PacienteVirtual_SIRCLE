@@ -222,6 +222,46 @@ test("un acuse perdido y un 404 posterior conservan la incertidumbre", opciones,
   });
 });
 
+test("reabrir una pregunta recuperable exige reintroducirla y autorizar un único envío", opciones, async () => {
+  const clave = "clave-original";
+  const permiso = "a".repeat(32);
+  const peticiones = [];
+  await enPagina({
+    "GET /api/actividades": (route) => route.fulfill({ json: [{
+      actividad_id: intento.actividad_id, nombre: "LR", intento_id: intento.intento_id, estado: "atencion",
+    }] }),
+    ["GET " + peticionIntento]: (route) => route.fulfill({ json: intento }),
+    ["GET " + rutaOperacion]: (route) => {
+      assert.equal(route.request().headers()["idempotency-key"], clave);
+      return route.fulfill({ json: { estado: "resuelta", recuperacion_id: permiso, operacion_id: turno.operacion_id } });
+    },
+    ["POST " + rutaTurnos]: (route) => {
+      peticiones.push({ cabeceras: route.request().headers(), cuerpo: route.request().postDataJSON() });
+      return route.fulfill({ status: 201, json: { ...turno, revision: 2 } });
+    },
+  }, async (pagina) => {
+    await pagina.evaluate(({ id, clave }) => sessionStorage.setItem("sircle:entrevista:" + id, clave), {
+      id: intento.intento_id, clave,
+    });
+    await pagina.getByRole("button", { name: "Continuar", exact: true }).click();
+    const recuperar = pagina.getByRole("button", { name: "Recuperar pregunta" });
+    await recuperar.waitFor({ timeout: 3000 });
+    const pregunta = pagina.getByRole("textbox", { name: "Pregunta al paciente" });
+    assert.equal(await pregunta.inputValue(), "");
+    assert.equal(await recuperar.isDisabled(), true);
+    assert.equal(peticiones.length, 0);
+    await pregunta.fill(turno.pregunta);
+    await recuperar.click();
+    await pagina.getByText(turno.respuesta, { exact: true }).waitFor();
+    assert.equal(peticiones.length, 1);
+    assert.equal(peticiones[0].cabeceras["idempotency-key"], clave);
+    assert.equal(peticiones[0].cabeceras["x-recuperar-toma"], permiso);
+    assert.equal(peticiones[0].cabeceras["x-revision-esperada"], "1");
+    assert.deepEqual(peticiones[0].cuerpo, { texto: turno.pregunta });
+    assert.equal(await pagina.evaluate(() => sessionStorage.length), 0);
+  });
+});
+
 test("salir impide que un acuse tardío vuelva a montar una ficha anterior", opciones, async () => {
   const iniciada = Promise.withResolvers();
   const confirmar = Promise.withResolvers();
@@ -307,18 +347,23 @@ test("la toma de presión y la ficha muestran el origen de la lectura", opciones
   const lectura = {
     medicion_id: "presion-prueba", intento_id: intento.intento_id, instrumento: "presion",
     valor: { sistolica: 148, diastolica: 85 }, unidad: "mmHg",
-    momento: "2026-11-26T15:00:00.000Z", origen: "Triaje inicial aprobado de LR", en_ficha: false,
+    momento: "2026-11-26T15:00:00.000Z", origen: "Triaje inicial aprobado de LR", en_ficha: false, revision: 2,
   };
   const peso = {
     ...lectura, medicion_id: "peso-prueba", instrumento: "peso", valor: { lectura: 72.3 },
     unidad: "kg", origen: "Báscula de ensayo", momento: "2026-11-26T15:02:00.000Z", en_ficha: true,
   };
   let registrada = false;
+  const escrituras = [];
   await enPagina({
-    ["POST " + peticionIntento + "/mediciones"]: (route) => route.fulfill({ status: 201, json: lectura }),
+    ["POST " + peticionIntento + "/mediciones"]: (route) => {
+      escrituras.push(route.request().headers());
+      return route.fulfill({ status: 201, json: lectura });
+    },
     ["PUT " + peticionIntento + "/mediciones/" + lectura.medicion_id + "/ficha"]: (route) => {
+      escrituras.push(route.request().headers());
       registrada = true;
-      return route.fulfill({ json: { ...lectura, en_ficha: true } });
+      return route.fulfill({ json: { ...lectura, en_ficha: true, revision: 3 } });
     },
     ["GET " + peticionIntento]: (route) => {
       const mediciones = registrada ? [{ ...lectura, en_ficha: true }, peso] : [peso];
@@ -343,6 +388,8 @@ test("la toma de presión y la ficha muestran el origen de la lectura", opciones
     await pagina.getByText(lectura.origen, { exact: true }).waitFor();
     await pagina.getByRole("button", { name: "Registrar en ficha" }).click();
     await pagina.getByText("Registrada en ficha", { exact: true }).waitFor();
+    assert.deepEqual(escrituras.map((cabeceras) => cabeceras["x-revision-esperada"]), ["1", "2"]);
+    assert.ok(escrituras.every((cabeceras) => cabeceras["idempotency-key"]));
     await pagina.getByRole("button", { name: "Volver a la atención" }).click();
     await pagina.getByRole("button", { name: "Ficha clínica", exact: true }).click();
     const ficha = pagina.getByRole("dialog", { name: "Ficha clínica" });

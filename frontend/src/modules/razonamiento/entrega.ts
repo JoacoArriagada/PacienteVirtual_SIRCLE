@@ -23,7 +23,7 @@ export function mostrarAcuse(contenedor: HTMLElement, acuse: AcuseEntrega, inten
   panel.append(titulo, devolucion);
   contenedor.prepend(panel);
   const continuar = () => mostrarDevolucion(devolucion, intento.intento_id, intento.evidencias ?? []);
-  if (intento.post === "pendiente") mostrarPost(devolucion, intento.intento_id, continuar);
+  if (intento.post === "pendiente") mostrarPost(devolucion, intento.intento_id, Math.max(intento.revision, acuse.revision + 1), continuar);
   else void continuar();
 }
 

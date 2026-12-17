@@ -15,21 +15,29 @@ use tokio::net::TcpListener;
 
 const PREGUNTA: &str = "¿Desde cuándo te cuesta respirar?";
 const CLAVE: &str = "t041-turno-propio";
-type Invocaciones = Arc<Mutex<Vec<String>>>;
+type Invocaciones = Arc<Mutex<Vec<(String, Value)>>>;
 
 async fn inventario() -> Json<Value> {
     Json(json!({ "models": [{ "name": MODELO, "digest": DIGEST_MODELO }] }))
 }
 
-async fn completar(State(invocaciones): State<Invocaciones>, cabeceras: HeaderMap) -> Json<Value> {
+async fn completar(State(invocaciones): State<Invocaciones>, cabeceras: HeaderMap, Json(contenido): Json<Value>) -> Json<Value> {
     let operacion = cabeceras["X-Sircle-Operacion"].to_str().unwrap().to_owned();
-    invocaciones.lock().unwrap().push(operacion);
+    invocaciones.lock().unwrap().push((operacion, contenido));
     Json(json!({ "model": MODELO, "done": true, "message": { "content": r#"{"hecho_id":"lr-inicio"}"# } }))
 }
 
 #[tokio::test]
 async fn cinco_titulares_solo_pueden_conciliar_y_leer_sus_propios_turnos() {
-    let servidor = Servidor::nuevo();
+    let mut servidor = Servidor::nuevo();
+    let invocaciones = Invocaciones::default();
+    let escucha = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let direccion = format!("http://{}", escucha.local_addr().unwrap());
+    let motor = Router::new().route("/api/tags", get(inventario)).route("/api/chat", post(completar))
+        .with_state(invocaciones.clone());
+    let tarea = tokio::spawn(async move { axum::serve(escucha, motor).await.unwrap() });
+    let trabajadores = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &direccion).await.unwrap();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(trabajadores.clone()));
     let db = sqlite::abrir_existente(&servidor.db).unwrap();
     let mut titulares = Vec::new();
     for numero in 0..5 {
@@ -42,36 +50,55 @@ async fn cinco_titulares_solo_pueden_conciliar_y_leer_sus_propios_turnos() {
         let id = alta.cuerpo["intento_id"].as_str().unwrap();
         intento_lr::resolver_pre(&servidor, id);
         let ruta = format!("/api/intentos/{id}");
+        let marcador = format!("control-privado-{numero}-i2");
         let respuesta = servidor.peticion("POST", &format!("{ruta}/turnos"), Some(&cookie),
-            Some(CLAVE), Some(json!({"texto":"¿Desde cuándo comenzó?","sugerencia_id":"inicio"}))).await;
+            Some(CLAVE), Some(json!({"texto":format!("{PREGUNTA} {marcador}")}))).await;
         assert_eq!(respuesta.estado, StatusCode::CREATED);
-        let marcador = respuesta.cuerpo["operacion_id"].as_str().unwrap();
-        let consulta = format!("{ruta}/operacion?operacion_id={marcador}");
+        let consulta = format!("{ruta}/operacion?operacion_id={}", respuesta.cuerpo["operacion_id"].as_str().unwrap());
+        let operacion = format!("{ruta}/operacion");
         let turno = respuesta.cuerpo["turno_id"].as_str().unwrap();
         let traza = format!("{ruta}/turnos/{turno}/traza");
-        titulares.push((cookie, consulta, traza, respuesta.cuerpo));
+        titulares.push((cookie, consulta, traza, respuesta.cuerpo, marcador, operacion));
     }
-    assert_eq!(titulares.iter().map(|(_, _, _, cuerpo)| cuerpo["operacion_id"].as_str().unwrap())
+    assert_eq!(titulares.iter().map(|(_, _, _, cuerpo, _, _)| cuerpo["operacion_id"].as_str().unwrap())
         .collect::<std::collections::HashSet<_>>().len(), 5);
 
     db.execute("INSERT INTO identidades VALUES ('docente-sin-asignacion','docente')", []).unwrap();
     let (docente_ajeno, _) = servidor.entrar("docente-sin-asignacion").await;
     let (docente_asignado, _) = servidor.entrar("docente-demo").await;
     let mut cruces = 0;
-    for (origen, (cookie, _, _, _)) in titulares.iter().enumerate() {
-        for (destino, (_, consulta, traza, cuerpo)) in titulares.iter().enumerate() {
+    let comprobar_marcadores = |contenido: &str, propietario: usize| {
+        for (indice, (_, _, _, _, marcador, _)) in titulares.iter().enumerate() {
+            assert_eq!(contenido.contains(marcador), indice == propietario);
+        }
+    };
+    for (origen, (cookie, _, _, _, _, _)) in titulares.iter().enumerate() {
+        for (destino, (_, consulta, traza, cuerpo, _, operacion)) in titulares.iter().enumerate() {
             let lectura = servidor.consultar("GET", consulta, Some(cookie), None).await;
             if origen == destino {
                 assert_eq!(lectura.estado, StatusCode::OK);
                 assert_eq!(&lectura.cuerpo, cuerpo);
-                assert_eq!(servidor.consultar("GET", traza, Some(&docente_asignado), None).await.estado,
-                    StatusCode::OK);
+                let con_clave = servidor.peticion("GET", operacion, Some(cookie), Some(CLAVE), None).await;
+                assert_eq!(&con_clave.cuerpo, cuerpo);
+                let traza_propia = servidor.consultar("GET", traza, Some(&docente_asignado), None).await;
+                assert_eq!(traza_propia.estado, StatusCode::OK);
+                comprobar_marcadores(&lectura.cuerpo.to_string(), destino);
+                comprobar_marcadores(&traza_propia.cuerpo.to_string(), destino);
+                let (pregunta, detalle) = db.query_row(
+                    "SELECT t.pregunta,tr.detalle FROM turnos t JOIN trazas_turno tr ON tr.turno_id=t.id
+                     WHERE t.id=?1", [cuerpo["turno_id"].as_str().unwrap()],
+                    |fila| Ok((fila.get::<_, String>(0)?, fila.get::<_, String>(1)?)),
+                ).unwrap();
+                comprobar_marcadores(&pregunta, destino);
+                comprobar_marcadores(&detalle, destino);
                 assert_eq!(servidor.consultar("GET", traza, Some(&docente_ajeno), None).await.estado,
                     StatusCode::FORBIDDEN);
             } else {
                 assert_eq!(lectura.estado, StatusCode::FORBIDDEN);
-                for (_, _, _, respuesta) in &titulares {
-                    assert!(!lectura.cuerpo.to_string().contains(respuesta["operacion_id"].as_str().unwrap()));
+                let cuerpo_denegado = lectura.cuerpo.to_string();
+                for (_, _, _, respuesta, marcador, _) in &titulares {
+                    assert!(!cuerpo_denegado.contains(respuesta["operacion_id"].as_str().unwrap()));
+                    assert!(!cuerpo_denegado.contains(marcador));
                 }
                 cruces += 1;
             }
@@ -80,6 +107,16 @@ async fn cinco_titulares_solo_pueden_conciliar_y_leer_sus_propios_turnos() {
     assert_eq!(cruces, 20);
     let efectos: i64 = db.query_row("SELECT count(*) FROM turnos", [], |fila| fila.get(0)).unwrap();
     assert_eq!(efectos, 5);
+    {
+        let invocadas = invocaciones.lock().unwrap();
+        assert_eq!(invocadas.len(), 5);
+        for (destino, (_, _, _, cuerpo, _, _)) in titulares.iter().enumerate() {
+            let (_, entrada) = invocadas.iter().find(|(id, _)| Some(id.as_str()) == cuerpo["operacion_id"].as_str()).unwrap();
+            comprobar_marcadores(&entrada.to_string(), destino);
+        }
+    }
+    trabajadores.apagar().await;
+    tarea.abort();
 }
 
 #[tokio::test]
@@ -120,7 +157,8 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
     assert_eq!(propio.estado, StatusCode::CREATED);
     let antes = recuentos();
     assert_eq!(antes, json!({ "llamadas_chat": 1, "turnos": 1 }));
-    assert_eq!(invocaciones.lock().unwrap().as_slice(), [propio.cuerpo["operacion_id"].as_str().unwrap()]);
+    assert_eq!(invocaciones.lock().unwrap().iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>(),
+        [propio.cuerpo["operacion_id"].as_str().unwrap()]);
 
     let traza = format!("{turnos}/{}/traza", propio.cuerpo["turno_id"].as_str().unwrap());
     let mut matriz = Vec::new();
