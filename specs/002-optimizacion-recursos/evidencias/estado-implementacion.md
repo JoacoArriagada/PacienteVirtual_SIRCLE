@@ -1,6 +1,6 @@
 # Estado de implementación del Módulo 02
 
-**Corte UTC del 17 de diciembre de 2026.** La rama es `feature/prototipo`. Se cerraron T001–T003 de 146. I1 está abierto y las primeras mediciones siguen pendientes. Los incrementos I2–I8 dependen de la puerta T015.
+**Corte UTC del 17 de diciembre de 2026.** La rama es `feature/prototipo`. Se cerraron 14 de 146 tareas, T001–T004 y T006–T015. La puerta técnica de I1 quedó satisfecha mediante equivalencia focal con doble. La referencia física T005 sigue pendiente. [Cierre de I1](I1/20261217T135500Z-I1-T014-T015/informe.md)
 
 ## Referencia y pruebas
 

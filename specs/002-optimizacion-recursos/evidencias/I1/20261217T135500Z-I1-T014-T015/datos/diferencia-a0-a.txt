@@ -1,0 +1,15 @@
+ backend/src/agentes/lr/entrevista.rs       |  24 +++--
+ backend/src/agentes/supervisor.rs          |  33 +++++--
+ backend/src/app/estado.rs                  |  28 +++++-
+ backend/src/app/router.rs                  |  21 ++++-
+ backend/src/bin/sircle.rs                  |   7 ++
+ backend/src/modules/entrevista/ollama.rs   |  38 +++++++-
+ backend/src/modules/entrevista/turnos.rs   |  29 +++---
+ backend/src/modules/evaluacion/trabajos.rs |  32 +++++--
+ backend/src/shared/trazas.rs               |  64 ++++++++++++-
+ backend/src/sqlite.rs                      |  28 +++++-
+ backend/tests/agente_lr.rs                 |   4 +
+ backend/tests/agente_nannu.rs              |   3 +-
+ backend/tests/mensajes.rs                  |   1 +
+ backend/tests/observabilidad.rs            | 138 +++++++++++++++++++++++++++++
+ 14 files changed, 403 insertions(+), 47 deletions(-)

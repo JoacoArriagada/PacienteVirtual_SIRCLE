@@ -1,0 +1,46 @@
+{
+  "equivalentes": true,
+  "alteracion_orden_detectada": true,
+  "normalizacion": "IDs de respuesta volátiles y turno_id en el historial del prompt",
+  "brazos": {
+    "A0": {
+      "huella_normalizada": "b61a581b2619f5b4b6140c52165cca91cf110e1b27026bff51bcab652d135318",
+      "estados": [
+        201,
+        200,
+        503,
+        503,
+        403
+      ],
+      "llamadas_doble": 3,
+      "turnos": 1,
+      "trazas": 1
+    },
+    "A": {
+      "huella_normalizada": "b61a581b2619f5b4b6140c52165cca91cf110e1b27026bff51bcab652d135318",
+      "estados": [
+        201,
+        200,
+        503,
+        503,
+        403
+      ],
+      "llamadas_doble": 3,
+      "turnos": 1,
+      "trazas": 1
+    },
+    "B": {
+      "huella_normalizada": "b61a581b2619f5b4b6140c52165cca91cf110e1b27026bff51bcab652d135318",
+      "estados": [
+        201,
+        200,
+        503,
+        503,
+        403
+      ],
+      "llamadas_doble": 3,
+      "turnos": 1,
+      "trazas": 1
+    }
+  }
+}
