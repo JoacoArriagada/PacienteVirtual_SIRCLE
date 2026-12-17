@@ -114,6 +114,8 @@ pub fn preparar_con_material(
     }
     hechos::preparar_nannu(&transaccion).context("No se prepararon los hechos de ensayo de Nannu")?;
     hechos::preparar_dan(&transaccion).context("No se prepararon los hechos de ensayo de Dan")?;
+    crate::modules::entrevista::catalogo::preparar(&transaccion)
+        .context("No se preparó el catálogo de entrevista de ensayo")?;
     medios::preparar_dan(&transaccion, &catalogo).context("No se catalogó la disponibilidad del ECG de Dan")?;
     formal::preparar_asignacion(&transaccion)?;
     if rubrica_ensayo {

@@ -1,0 +1,38 @@
+{
+  "casos": {
+    "P01": [
+      "inicio-disnea",
+      "antecedentes-familiares"
+    ],
+    "P02": [
+      "dolor-pleuritico",
+      "tos-productiva"
+    ],
+    "P03": [
+      "inicio-disnea"
+    ]
+  },
+  "inventario": {
+    "candidatos": 61,
+    "objetivos_preliminares": 43,
+    "reglas_ensayo": 5,
+    "objetivos_comparables": 4,
+    "otros_candidatos_inactivos": 56
+  },
+  "pruebas": {
+    "catalogo": 4,
+    "intenciones": 4,
+    "fallos": 0,
+    "motor": false,
+    "corpus_c_abierto": false
+  },
+  "garantias": [
+    "idempotencia",
+    "vigencia clínica",
+    "roles",
+    "procedencia y huella",
+    "dos voces de Nannu",
+    "reserva ECG",
+    "reversión para nuevas altas"
+  ]
+}

@@ -18,7 +18,7 @@ use crate::{
     shared::{autorizacion, contexto::{self, ContextoEntrevista}, ficha_aprobada::{self, Sugerencia}, operaciones::Operacion, trazas},
 };
 
-use super::hechos;
+use super::{catalogo, hechos, intenciones::{Decision, MotivoContextual}};
 use super::ollama::Invocacion;
 
 const INTERVALO_RESERVA: Duration = Duration::from_secs(10);
@@ -60,6 +60,7 @@ pub struct Turno {
 enum Inicio {
     Reenvio(Turno),
     EnCurso(String),
+    Confirmada(Turno),
     Nueva(EntrevistaPreparada),
 }
 
@@ -70,6 +71,7 @@ struct EntrevistaPreparada {
     toma_id: String,
     cabeceras: HeaderMap,
     pregunta: Pregunta,
+    motivo_contextual: Option<MotivoContextual>,
 }
 
 pub async fn crear(
@@ -105,16 +107,72 @@ async fn procesar(
             return Ok(Inicio::EnCurso(operacion_id));
         };
         let (agente, hablante) = destino(&contexto, pregunta.destinatario.as_deref())?;
+        let mut motivo_contextual = None;
+        if let Some((version, perfil)) = catalogo::perfil(&tx, &contexto, hablante)? {
+            let decision = perfil.clasificar(texto_inicial);
+            let resolucion = match decision {
+                Decision::Rapida { intencion, hecho } => {
+                    let dato = hechos::candidatos_para(&tx, &contexto, hablante, Some(&[hecho.into()]))?
+                        .into_iter().next().ok_or_else(|| ErrorApi::nuevo(
+                            StatusCode::CONFLICT, "El antecedente seleccionado ya no está vigente.",
+                        ))?;
+                    let detalle = json!({
+                        "origen":"catalogo","catalogo_version":version,"intencion_id":intencion,"hecho":dato,
+                        "mensaje":Cabecera {
+                            operacion_id:operacion_id.clone(),intento_id:contexto.intento_id.clone(),
+                            agente,caso:contexto.caso.clone(),version:contexto.version_caso.clone(),
+                            fase:contexto.fase.clone(),hablante:hablante.into(),
+                        },
+                    });
+                    Some((Some(dato),detalle,"","hecho",hablante))
+                }
+                Decision::Aclarar => Some((None,json!({"origen":"enrutador","motivo":"referente_ambiguo"}),
+                    "¿A qué te refieres?","aclaracion",hablante)),
+                Decision::ExamenReservado => Some((None,json!({"origen":"enrutador","motivo":"examen_reservado"}),
+                    "Consulta el informe desde la sección Exámenes.","limite","Sistema")),
+                Decision::Contextual(motivo) => {
+                    motivo_contextual = Some(motivo);
+                    None
+                }
+            };
+            if let Some((dato, detalle, texto, tipo, voz)) = resolucion {
+                let salida = dato.as_ref().map_or(
+                    Salida { agente, hablante:voz, texto, tipo, hecho:None },
+                    |dato| Salida::hecho(agente, dato),
+                );
+                Operacion::registrar_ejecucion(&tx, &toma_id, agente.id())?;
+                operacion.registrar_fin(&tx, &toma_id, contexto.revision, "determinista")?;
+                let turno = guardar(&tx, &contexto, salida, texto_inicial, &operacion_id, &detalle)?;
+                operacion.confirmar_reserva(&tx, &toma_id, &turno)?;
+                crate::sqlite::commit(tx, observacion.as_ref())?;
+                if let Some(observacion) = observacion {
+                    observacion.registrar("commit_turno", json!({"operacion":turno.operacion_id,"ruta":"determinista"}));
+                }
+                return Ok(Inicio::Confirmada(turno));
+            }
+        }
+        if motivo_contextual.is_some() {
+            return Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
+                "La ruta contextual de ensayo espera la habilitación del planificador.")
+                .con_codigo("planificador_no_habilitado"));
+        }
         let entorno = contexto::entrevista(&tx, &contexto, agente, hablante)?;
         if entorno.candidatos.is_empty() {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La ficha de la fase actual todavía no permite entrevistar."));
         }
         Operacion::registrar_ejecucion(&tx, &toma_id, agente.id())?;
         crate::sqlite::commit(tx, observacion.as_ref())?;
-        Ok(Inicio::Nueva(EntrevistaPreparada { intento: contexto, contexto: entorno, operacion_id, toma_id, cabeceras, pregunta }))
+        Ok(Inicio::Nueva(EntrevistaPreparada {
+            intento:contexto, contexto:entorno, operacion_id,toma_id,cabeceras,pregunta,motivo_contextual,
+        }))
     }).await?;
     let preparada = match inicio {
         Inicio::Reenvio(turno) => return Ok((StatusCode::OK, Json(turno)).into_response()),
+        Inicio::Confirmada(turno) => {
+            evento_recibido(&turno.operacion_id, &turno.intento_id, &turno.agente, recibido_ms);
+            evento_confirmado(&turno, StatusCode::CREATED);
+            return Ok((StatusCode::CREATED, Json(turno)).into_response());
+        }
         Inicio::EnCurso(operacion_id) => return Ok((
             StatusCode::ACCEPTED, [(header::RETRY_AFTER, "1")],
             Json(json!({"estado":"en_curso","operacion_id":operacion_id})),
@@ -135,7 +193,7 @@ async fn procesar(
 async fn confirmar_turno(
     app: &Estado, preparada: EntrevistaPreparada, recibido_ms: u64,
 ) -> Result<(StatusCode, Json<Turno>), ErrorApi> {
-    let EntrevistaPreparada { intento, contexto, operacion_id, toma_id, cabeceras, pregunta } = preparada;
+    let EntrevistaPreparada { intento, contexto, operacion_id, toma_id, cabeceras, pregunta, motivo_contextual } = preparada;
     let texto: std::sync::Arc<str> = pregunta.texto.trim().into();
     let candidatos = contexto.candidatos;
     let literal = ficha_aprobada::literal(pregunta.sugerencia_id.as_deref(), &pregunta.texto, &candidatos);
@@ -143,10 +201,7 @@ async fn confirmar_turno(
         operacion_id: operacion_id.clone(), intento_id: contexto.intento_id, agente: contexto.agente,
         caso: contexto.caso, version: contexto.version, fase: contexto.fase, hablante: contexto.hablante,
     };
-    trazas::evento("SIRCLE_TURNO_RECIBIDO", &json!({
-        "operacion_id": operacion_id, "intento_id": intento.intento_id,
-        "agente": cabecera.agente.id(), "recibido_unix_ms": recibido_ms,
-    }));
+    evento_recibido(&operacion_id, &intento.intento_id, cabecera.agente.id(), recibido_ms);
     let respuesta = if literal.is_none() {
         let solicitud = Solicitud {
             cabecera: cabecera.clone(),
@@ -194,7 +249,11 @@ async fn confirmar_turno(
             Some(sugerencia) => confirmar_literal_actor(&tx, &intento, &cabecera, &texto, sugerencia).map(Some)?,
             None => {
                 let respuesta = respuesta.ok_or_else(inferencia_indisponible)?;
-                confirmar_mensaje(&tx, &intento, &candidatos, &texto, &cabecera, &respuesta)?
+                if motivo_contextual.as_ref().is_some_and(MotivoContextual::requiere_antecedentes) {
+                    guardar_aclaracion_contextual(&tx, &actual, &cabecera, &texto, &respuesta, &candidatos)?
+                } else {
+                    confirmar_mensaje(&tx, &intento, &candidatos, &texto, &cabecera, &respuesta)?
+                }
             }
         };
         let Some(turno) = turno else {
@@ -212,11 +271,21 @@ async fn confirmar_turno(
         Ok((StatusCode::CREATED, Json(turno)))
     }).await?;
     let (estado, Json(turno)) = &resultado;
+    evento_confirmado(turno, *estado);
+    Ok(resultado)
+}
+
+fn evento_recibido(operacion: &str, intento: &str, agente: &str, recibido_ms: u64) {
+    trazas::evento("SIRCLE_TURNO_RECIBIDO", &json!({
+        "operacion_id":operacion,"intento_id":intento,"agente":agente,"recibido_unix_ms":recibido_ms,
+    }));
+}
+
+fn evento_confirmado(turno: &Turno, estado: StatusCode) {
     trazas::evento("SIRCLE_TURNO_CONFIRMADO", &json!({
         "operacion_id": turno.operacion_id, "intento_id": turno.intento_id, "turno_id": turno.turno_id,
         "http": estado.as_u16(), "confirmado_unix_ms": trazas::ahora_ms(),
     }));
-    Ok(resultado)
 }
 
 async fn enviar_con_reserva(
@@ -253,9 +322,7 @@ pub fn confirmar_mensaje(
     db: &Transaction<'_>, contexto: &intento::Intento, candidatos: &[hechos::Hecho], texto: &str,
     esperada: &Cabecera, recibida: &Respuesta<Invocacion>,
 ) -> Result<Option<Turno>, ErrorApi> {
-    let motivo = mensajes::discrepancia(esperada, &recibida.cabecera)
-        .or_else(|| (recibida.tipo != TipoResultado::Seleccion).then_some("tipo_no_coincide"))
-        .or_else(|| (recibida.resultado.operacion_id != esperada.operacion_id).then_some("invocacion_no_coincide"));
+    let motivo = discrepancia_seleccion(esperada, recibida);
     if let Some(motivo) = motivo {
         mensajes::registrar_rechazo(db, esperada, motivo)?;
         return Ok(None);
@@ -274,6 +341,32 @@ pub fn confirmar_mensaje(
         Agente::Nannu | Agente::DanSparks => confirmar_actor(db, contexto, esperada, candidatos, texto, &recibida.resultado),
         Agente::Evaluador => Err(inferencia_indisponible()),
     }
+}
+
+fn discrepancia_seleccion(esperada: &Cabecera, recibida: &Respuesta<Invocacion>) -> Option<&'static str> {
+    mensajes::discrepancia(esperada, &recibida.cabecera)
+        .or_else(|| (recibida.tipo != TipoResultado::Seleccion).then_some("tipo_no_coincide"))
+        .or_else(|| (recibida.resultado.operacion_id != esperada.operacion_id).then_some("invocacion_no_coincide"))
+}
+
+fn guardar_aclaracion_contextual(
+    db: &Transaction<'_>, actual: &intento::Intento, esperada: &Cabecera, pregunta: &str,
+    recibida: &Respuesta<Invocacion>, candidatos: &[hechos::Hecho],
+) -> Result<Option<Turno>, ErrorApi> {
+    if let Some(motivo) = discrepancia_seleccion(esperada, recibida) {
+        mensajes::registrar_rechazo(db, esperada, motivo)?;
+        return Ok(None);
+    }
+    if recibida.resultado.seleccion.hecho_id != "sin_hecho" {
+        rechazo_inferencia(db, esperada, "alcance_completo_no_acreditado", &recibida.resultado, candidatos)?;
+    }
+    let salida = Salida {
+        agente:esperada.agente, hablante:&esperada.hablante, texto:"¿Puedes precisar a qué te refieres?",
+        tipo:"aclaracion", hecho:None,
+    };
+    let detalle = json!({"origen":"enrutador","motivo":"alcance_completo_no_acreditado",
+        "mensaje":esperada,"invocacion":recibida.resultado});
+    guardar(db, actual, salida, pregunta, &esperada.operacion_id, &detalle).map(Some)
 }
 
 fn destino(intento: &intento::Intento, solicitado: Option<&str>) -> Result<(Agente, &'static str), ErrorApi> {
@@ -392,11 +485,13 @@ pub(crate) fn guardar(
     trazas::guardar_turno(db, &turno.turno_id, &turno.operacion_id, detalle)?;
     if let Some(hecho) = salida.hecho {
         let referencias = db.execute(
-            "INSERT INTO referencias_turno (intento_id,orden,posicion,version_clinica_id,fase_hecho,hablante_hecho,hecho_id)
-             SELECT i.id,?1,0,h.version_clinica_id,h.fase,h.hablante,h.id
+            "INSERT INTO referencias_turno (intento_id,orden,posicion,version_clinica_id,fase_hecho,hablante_hecho,hecho_id,
+                     catalogo_version,intencion_id)
+             SELECT i.id,?1,0,h.version_clinica_id,h.fase,h.hablante,h.id,?6,?7
              FROM intentos i JOIN hechos h ON h.version_clinica_id=i.version_caso_id AND h.fase=i.fase
              WHERE i.id=?2 AND h.hablante=?3 AND h.id=?4 AND h.revision_fuente_id=?5",
-            params![turno.orden, turno.intento_id, hecho.hablante, hecho.id, hecho.revision_fuente_id],
+            params![turno.orden, turno.intento_id, hecho.hablante, hecho.id, hecho.revision_fuente_id,
+                detalle.get("catalogo_version").and_then(Value::as_str), detalle.get("intencion_id").and_then(Value::as_str)],
         )?;
         if referencias != 1 {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La procedencia del hecho cambió antes de confirmar."));

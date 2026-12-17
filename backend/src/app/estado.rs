@@ -24,6 +24,7 @@ pub struct Estado {
     pub(crate) trabajadores: Option<Supervisor>,
     pub(crate) ollama: Option<Ollama>,
     pub(crate) observador: Option<trazas::Observador>,
+    pub(crate) catalogo_ensayo: bool,
 }
 
 impl Estado {
@@ -65,6 +66,11 @@ impl Estado {
 
     pub fn con_observador(mut self, observador: trazas::Observador) -> Self {
         self.observador = Some(observador);
+        self
+    }
+
+    pub fn con_catalogo_ensayo(mut self) -> Self {
+        self.catalogo_ensayo = true;
         self
     }
 

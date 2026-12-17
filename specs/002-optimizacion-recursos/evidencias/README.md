@@ -78,3 +78,5 @@ T049 pendiente y T051 aislada · [Cotejo de presupuesto y motivo de calibración
 T052 parcial, T053 y T054 · [Contexto prolongado, retención y atribución](I3/residencia-T052-T054/informe.md).
 
 T055 · [Puerta técnica de I3 y pendientes experimentales](I3/puerta-T055/informe.md).
+
+I4 · [Catálogo curado y enrutamiento probado en aislamiento](I4/catalogo-T057-T064/informe.md).

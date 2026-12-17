@@ -98,7 +98,10 @@ enum Comando {
 async fn main() -> anyhow::Result<()> {
     match Cli::parse().comando {
         Comando::Servir { direccion, db } => {
-            let estado = db.map(Estado::con_base).transpose()?.unwrap_or_default();
+            let mut estado = db.map(Estado::con_base).transpose()?.unwrap_or_default();
+            if std::env::var("SIRCLE_CATALOGO_ENSAYO").as_deref() == Ok("1") {
+                estado = estado.con_catalogo_ensayo();
+            }
             let url = std::env::var("OLLAMA_URL").unwrap_or_else(|_| "http://127.0.0.1:11434".into());
             let listener = TcpListener::bind(direccion).await?;
             let supervisor = trabajadores::iniciar(&url).await?;

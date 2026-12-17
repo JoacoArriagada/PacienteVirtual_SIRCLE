@@ -1,0 +1,132 @@
+mod fixtures;
+
+use sircle::modules::entrevista::catalogo::{Cobertura, comparar_cobertura, preparar_definicion};
+use axum::http::StatusCode;
+use serde_json::json;
+use sircle::{app::{estado::Estado, router::router}, sqlite};
+
+#[test]
+fn el_deficit_habilita_el_subconjunto_sustentado_sin_certificarlo() {
+    let casos = |total| (1..=total).map(|n| format!("objetivo-{n}")).collect::<Vec<_>>();
+    let reducida = casos(49);
+    assert_eq!(comparar_cobertura(reducida.iter().map(String::as_str)), Cobertura::Deficit(49));
+    let justas = casos(50);
+    assert_eq!(comparar_cobertura(justas.iter().map(String::as_str)), Cobertura::Completa(50));
+    let maximas = casos(100);
+    assert_eq!(comparar_cobertura(maximas.iter().map(String::as_str)), Cobertura::Completa(100));
+    assert_eq!(comparar_cobertura(justas.iter().chain(&justas).map(String::as_str)), Cobertura::Completa(50));
+    assert_eq!(comparar_cobertura(casos(101).iter().map(String::as_str)), Cobertura::Exceso(101));
+}
+
+#[test]
+fn el_importador_rechaza_version_con_otra_huella_o_regla_sin_procedencia() {
+    let servidor = fixtures::Servidor::nuevo();
+    let mut db = sircle::sqlite::abrir_existente(&servidor.db).unwrap();
+    let tx = db.transaction().unwrap();
+    let base = include_str!("../src/modules/entrevista/catalogo/intenciones.json");
+    let revisiones = include_str!("../src/modules/entrevista/catalogo/revisiones.json");
+    preparar_definicion(&tx,base,revisiones).unwrap();
+    preparar_definicion(&tx,base,revisiones).unwrap();
+    let con_otra_huella = format!("{base}\n");
+    assert!(preparar_definicion(&tx,&con_otra_huella,revisiones).is_err());
+    let version_nueva = base.replace("entrevista-m02-ensayo-v1","entrevista-m02-danada-v1");
+    let sin_hecho = version_nueva.replace("lr-inicio","no-verificado");
+    assert!(preparar_definicion(&tx,&sin_hecho,revisiones).is_err());
+    let fuentes_erroneas = version_nueva.replace("d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+        "a8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb");
+    assert!(preparar_definicion(&tx,&fuentes_erroneas,revisiones).is_err());
+    let formal = version_nueva.replace("\"ambito\": \"ensayo\"", "\"ambito\": \"formal\"");
+    assert!(preparar_definicion(&tx,&formal,revisiones).is_err());
+    assert_eq!(tx.query_row("SELECT count(*) FROM catalogos",[], |r| r.get::<_,i64>(0)).unwrap(),2);
+}
+
+#[tokio::test]
+async fn el_catalogo_fijado_responde_sin_motor_y_no_cambia_al_revertir_el_despliegue() {
+    let mut servidor = fixtures::Servidor::nuevo();
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    db.execute("INSERT INTO asignaciones VALUES ('lr-ensayo','estudiante-sin-asignacion','docente-demo')", []).unwrap();
+    let (legado, _) = servidor.entrar("estudiante-lr").await;
+    let alta_legado = fixtures::intento_lr::alta(&servidor, &legado).await;
+    let anterior = alta_legado.cuerpo["intento_id"].as_str().unwrap();
+    fixtures::intento_lr::resolver_pre(&servidor, anterior);
+
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let (nuevo, _) = servidor.entrar("estudiante-sin-asignacion").await;
+    let alta_ensayo = fixtures::intento_lr::alta(&servidor, &nuevo).await;
+    let actual = alta_ensayo.cuerpo["intento_id"].as_str().unwrap();
+    fixtures::intento_lr::resolver_pre(&servidor, actual);
+    let fallo = servidor.peticion("POST", &format!("/api/intentos/{anterior}/turnos"), Some(&legado), Some("variante"),
+        Some(json!({"texto":"¿Cuándo comenzó la dificultad para respirar?"}))).await;
+    assert_eq!(fallo.estado, StatusCode::SERVICE_UNAVAILABLE);
+    let url = format!("/api/intentos/{actual}/turnos");
+    let turno = servidor.peticion("POST", &url, Some(&nuevo), Some("variante"),
+        Some(json!({"texto":"¿Cuándo comenzó la dificultad para respirar?"}))).await;
+    assert_eq!(turno.estado, StatusCode::CREATED);
+    assert!(turno.cuerpo["respuesta"].as_str().unwrap().contains("hace dos días"));
+    assert_eq!(db.query_row("SELECT count(*) FROM referencias_turno
+        WHERE intento_id=?1 AND intencion_id='inicio-disnea'", [actual], |r| r.get::<_, i64>(0)).unwrap(),1);
+
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap());
+    let reenvio = servidor.peticion("POST", &url, Some(&nuevo), Some("variante"),
+        Some(json!({"texto":"¿Cuándo comenzó la dificultad para respirar?"}))).await;
+    assert_eq!(reenvio.estado, StatusCode::OK);
+    assert_eq!(turno.cuerpo,reenvio.cuerpo);
+    let familia = servidor.peticion("POST", &url, Some(&nuevo), Some("familia"),
+        Some(json!({"texto":"¿Sabe si hay enfermedades en su familia biológica?"}))).await;
+    assert_eq!(familia.estado, StatusCode::CREATED);
+    assert!(familia.cuerpo["respuesta"].as_str().unwrap().contains("fui adoptada"));
+    let colega = servidor.peticion("POST", &url, Some(&legado), Some("intrusa"),
+        Some(json!({"texto":"¿Desde cuándo le falta el aire?"}))).await;
+    assert_eq!(colega.estado, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn las_reglas_separan_ambas_voces_y_las_cronologias_de_nannu_y_dan() {
+    use sircle::agentes::{dan_sparks::perfil as dan, nannu::perfil as nannu};
+
+    let mut servidor = fixtures::Servidor::nuevo();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let (cookie, _) = servidor.entrar("estudiante-lr").await;
+    for (actividad, controles) in [
+        (nannu::ACTIVIDAD, &[
+            ("¿Le duele el pecho cuando respira?", nannu::PACIENTE, Some("lado derecho")),
+            ("¿Ha visto que ella tose con flema?", nannu::ACOMPANANTE, Some("expulsado flema")),
+            ("¿Ha visto que ella tose con flema?", nannu::PACIENTE, None),
+            ("¿Ya no le duele el pecho cuando respira?", nannu::PACIENTE, None),
+        ][..]),
+        (dan::ACTIVIDAD, &[
+            ("¿Cuándo empezó a faltarle el aire?", dan::HABLANTE, Some("hace cuatro horas")),
+            ("¿Cuándo empezó a faltarle el aire, ayer?", dan::HABLANTE, None),
+        ][..]),
+    ] {
+        db.execute("UPDATE actividades SET habilitada=1 WHERE id=?1", [actividad]).unwrap();
+        db.execute("INSERT OR IGNORE INTO asignaciones VALUES (?1,'estudiante-lr','docente-demo')", [actividad]).unwrap();
+        let alta = servidor.peticion("POST", "/api/intentos", Some(&cookie), Some(actividad),
+            Some(json!({"actividad_id":actividad}))).await;
+        assert_eq!(alta.estado, StatusCode::CREATED);
+        let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+        fixtures::intento_lr::resolver_pre(&servidor,intento);
+        for (i,(texto,voz,esperado)) in controles.iter().enumerate() {
+            let turno = servidor.peticion("POST", &format!("/api/intentos/{intento}/turnos"), Some(&cookie),
+                Some(&format!("control-{i}")), Some(json!({"texto":texto,"destinatario":voz}))).await;
+            if let Some(pasaje) = esperado {
+                assert_eq!(turno.estado,StatusCode::CREATED, "{:?}",turno.cuerpo);
+                assert_eq!(turno.cuerpo["hablante"],*voz);
+                assert!(turno.cuerpo["respuesta"].as_str().unwrap().contains(pasaje));
+            } else {
+                assert_eq!(turno.estado,StatusCode::SERVICE_UNAVAILABLE,"{texto}");
+                assert!(turno.cuerpo.get("respuesta").is_none());
+            }
+        }
+        if actividad == dan::ACTIVIDAD {
+            let consulta = servidor.peticion("POST", &format!("/api/intentos/{intento}/turnos"), Some(&cookie),
+                Some("examen-reservado"), Some(json!({"texto":"¿Me puede leer su informe de ECG?"}))).await;
+            assert_eq!(consulta.estado,StatusCode::CREATED);
+            assert_eq!(consulta.cuerpo["tipo_respuesta"],"limite");
+            assert_eq!(consulta.cuerpo["hablante"],"Sistema");
+            assert_eq!(db.query_row("SELECT count(*) FROM ordenes WHERE intento_id=?1",
+                [intento], |r| r.get::<_, i64>(0)).unwrap(),0);
+        }
+    }
+}

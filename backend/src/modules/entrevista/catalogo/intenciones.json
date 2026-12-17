@@ -1,0 +1,85 @@
+{
+  "version": "entrevista-m02-ensayo-v1",
+  "ambito": "ensayo",
+  "reglas": [
+    {
+      "intencion": "inicio-disnea",
+      "caso": "P01",
+      "fase": "inicial",
+      "voz": "LR",
+      "hecho": "lr-inicio",
+      "linea": 7,
+      "fuente_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+      "variantes": [
+        "¿Desde cuándo le falta el aire?",
+        "¿Cuándo empezó a faltarle el aire?",
+        "¿Desde cuándo te falta el aire?",
+        "¿Cuándo comenzó la dificultad para respirar?",
+        "¿Cuándo empezó la disnea?",
+        "¿Cuando empezó la disnea?"
+      ]
+    },
+    {
+      "intencion": "antecedentes-familiares",
+      "caso": "P01",
+      "fase": "inicial",
+      "voz": "LR",
+      "hecho": "lr-antecedentes-familiares",
+      "linea": 17,
+      "fuente_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+      "variantes": [
+        "¿Conoce los antecedentes médicos de su familia biológica?",
+        "¿Sabe si hay enfermedades en su familia biológica?",
+        "¿Qué antecedentes médicos hay en su familia biológica?",
+        "¿Conoces los antecedentes médicos de tu familia biológica?"
+      ]
+    },
+    {
+      "intencion": "dolor-pleuritico",
+      "caso": "P02",
+      "fase": "inicial",
+      "voz": "Nannu",
+      "hecho": "p02-dolor",
+      "linea": 5,
+      "fuente_sha256": "2d66213b06e33e3263043d252fcebbde478904e10b7be743e0574431ac3821cb",
+      "variantes": [
+        "¿Te duele el pecho al respirar?",
+        "¿Le duele el pecho cuando respira?",
+        "¿Siente dolor en el pecho al respirar?",
+        "¿Le duele el pecho al inhalar?"
+      ]
+    },
+    {
+      "intencion": "tos-productiva",
+      "caso": "P02",
+      "fase": "inicial",
+      "voz": "Acompañante",
+      "hecho": "p02-tos-productiva",
+      "linea": 5,
+      "fuente_sha256": "2d66213b06e33e3263043d252fcebbde478904e10b7be743e0574431ac3821cb",
+      "variantes": [
+        "¿Ha tenido tos con flema?",
+        "¿Ha visto que ella tose con flema?",
+        "¿La ha visto expulsar flema al toser?",
+        "¿Tiene tos productiva?"
+      ]
+    },
+    {
+      "intencion": "inicio-disnea",
+      "caso": "P03",
+      "fase": "inicial",
+      "voz": "Dan Sparks",
+      "hecho": "p03-inicio",
+      "linea": 29,
+      "fuente_sha256": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257",
+      "examenes_reservados": ["¿Me puede leer su informe de ECG?", "¿Cuál es el resultado del ECG?"],
+      "variantes": [
+        "¿Cuándo empezó a faltarle el aire?",
+        "¿Desde cuándo le falta el aire?",
+        "¿Cuándo empezó la falta de aire?",
+        "¿Qué estaba haciendo cuando empezó a faltarle el aire?",
+        "¿Cuándo empezó la disnea?"
+      ]
+    }
+  ]
+}
