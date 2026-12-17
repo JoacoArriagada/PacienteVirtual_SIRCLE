@@ -1,4 +1,4 @@
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Clase {
     Entrevista,
     Evaluacion,
@@ -15,11 +15,63 @@ impl Clase {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ErrorPresupuesto {
+    CalibracionIncompatible,
     VentanaDesconocida,
     EntradaDesconocida,
     EntradaExcesiva,
     ResultadoIncompleto,
     MedicionFueraDePresupuesto,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ResultadoSinPresupuesto {
+    ReformularEntrevista,
+    RevisarEvaluacion,
+    SuspenderDespacho,
+}
+
+impl ErrorPresupuesto {
+    pub fn resolucion(&self, clase: Clase) -> ResultadoSinPresupuesto {
+        match (self, clase) {
+            (Self::EntradaExcesiva, Clase::Entrevista) => ResultadoSinPresupuesto::ReformularEntrevista,
+            (Self::EntradaExcesiva, Clase::Evaluacion) => ResultadoSinPresupuesto::RevisarEvaluacion,
+            _ => ResultadoSinPresupuesto::SuspenderDespacho,
+        }
+    }
+}
+
+/// La observación de prefill puede cubrir solo el sufijo del prompt. El total
+/// independiente debe corresponder al mismo renderizado.
+pub enum EntradaMotor {
+    Completa(u32),
+    Prefill { observado: u32, total_independiente: Option<u32> },
+}
+
+pub struct EnsayoAcotado {
+    pub clase: Clase,
+    pub digest: String,
+    pub plantilla_sha256: String,
+    pub entrada_sha256: String,
+    pub ventana_verificada: u32,
+    pub margen: u32,
+    pub entrada_acreditada: u32,
+}
+
+impl EnsayoAcotado {
+    /// Acota un vector exacto. No autoriza su ejecución ni habilita tráfico
+    /// ordinario. La decisión sigue en el planificador.
+    pub fn comprobar(
+        &self, clase: Clase, digest: &str, plantilla_sha256: &str, renderizado: &[u8],
+    ) -> Result<Presupuesto, ErrorPresupuesto> {
+        use sha2::{Digest, Sha256};
+
+        if self.clase != clase || self.digest != digest || self.plantilla_sha256 != plantilla_sha256
+            || self.entrada_sha256 != format!("{:x}", Sha256::digest(renderizado))
+        {
+            return Err(ErrorPresupuesto::CalibracionIncompatible);
+        }
+        comprobar(clase, Some(self.ventana_verificada), self.margen, Some(self.entrada_acreditada))
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -65,5 +117,20 @@ impl Presupuesto {
             return Err(ErrorPresupuesto::MedicionFueraDePresupuesto);
         }
         Ok(())
+    }
+
+    pub fn cotejar_motor(
+        &self, formato_completo: bool, recorte: bool, entrada: EntradaMotor, generados: Option<u32>,
+    ) -> Result<(), ErrorPresupuesto> {
+        let total = match entrada {
+            EntradaMotor::Completa(total) => Some(total),
+            EntradaMotor::Prefill { observado, total_independiente } => {
+                if total_independiente.is_some_and(|total| total < observado) {
+                    return Err(ErrorPresupuesto::MedicionFueraDePresupuesto);
+                }
+                total_independiente
+            }
+        };
+        self.comprobar_resultado(formato_completo, recorte, total, generados)
     }
 }

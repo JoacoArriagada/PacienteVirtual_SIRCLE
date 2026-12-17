@@ -6,7 +6,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::agentes::mensajes::{Agente, Cabecera, Candidato};
-use crate::shared::{contexto::Intercambio, trazas::ahora_ms};
+use crate::shared::{
+    contexto::Intercambio,
+    presupuesto::{EntradaMotor, ErrorPresupuesto, Presupuesto},
+    trazas::ahora_ms,
+};
 
 pub const MODELO: &str = "qwen3.5:4b";
 pub const DIGEST_MODELO: &str = "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04";
@@ -46,6 +50,7 @@ struct Modelo {
 struct Chat {
     model: String,
     done: bool,
+    done_reason: Option<String>,
     message: Mensaje,
     total_duration: Option<u64>,
     load_duration: Option<u64>,
@@ -79,6 +84,8 @@ pub struct Invocacion<T = Seleccion> {
     pub duracion_motor_ns: Option<u64>,
     pub carga_modelo_ns: Option<u64>,
     pub tokens_respuesta: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub motivo_fin: Option<String>,
     #[serde(default)]
     pub tokens_entrada: Option<u64>,
     #[serde(default)]
@@ -90,6 +97,18 @@ pub struct Invocacion<T = Seleccion> {
 }
 
 impl<T> Invocacion<T> {
+    pub fn cotejar_presupuesto(
+        &self, limite: &Presupuesto, total_independiente: Option<u32>,
+    ) -> Result<(), ErrorPresupuesto> {
+        let observado = self.tokens_entrada.ok_or(ErrorPresupuesto::EntradaDesconocida)?;
+        let observado = u32::try_from(observado).map_err(|_| ErrorPresupuesto::MedicionFueraDePresupuesto)?;
+        let generados = self.tokens_respuesta.and_then(|n| u32::try_from(n).ok());
+        limite.cotejar_motor(
+            self.motivo_fin.as_deref() == Some("stop"), self.motivo_fin.as_deref() == Some("length"),
+            EntradaMotor::Prefill { observado, total_independiente }, generados,
+        )
+    }
+
     pub(crate) fn observar(&self) {
         if let Some(observacion) = crate::shared::trazas::observacion() {
             observacion.registrar("inferencia", json!({
@@ -161,6 +180,7 @@ impl Ollama {
             duracion_motor_ns: chat.total_duration,
             carga_modelo_ns: chat.load_duration,
             tokens_respuesta: chat.eval_count,
+            motivo_fin: chat.done_reason,
             tokens_entrada: chat.prompt_eval_count,
             prefill_ns: chat.prompt_eval_duration,
             generacion_ns: chat.eval_duration,

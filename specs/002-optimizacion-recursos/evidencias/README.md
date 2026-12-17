@@ -72,3 +72,5 @@ T044–T047 · [Migración contextual, conexiones y procedencia](I3/sqlite-T044-
 T048 · [Proyección selectiva y persistencia de referencias](I3/proyeccion-T048/informe.md).
 
 T050 · [Límites HTTP e IPC y control independiente de tokens](I3/transporte-T050/informe.md).
+
+T049 pendiente y T051 aislada · [Cotejo de presupuesto y motivo de calibración pendiente](I3/contraste-T049-T051/informe.md).

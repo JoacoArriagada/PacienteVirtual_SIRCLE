@@ -1,4 +1,4 @@
-use sircle::shared::presupuesto::{Clase, ErrorPresupuesto, comprobar};
+use sircle::shared::presupuesto::{Clase, EnsayoAcotado, EntradaMotor, ErrorPresupuesto, ResultadoSinPresupuesto, comprobar};
 
 #[test]
 fn aplica_reserva_y_margen_al_limite_efectivo_en_ambas_clases() {
@@ -19,6 +19,9 @@ fn aplica_reserva_y_margen_al_limite_efectivo_en_ambas_clases() {
         assert_eq!(comprobar(clase, Some(salida), margen, Some(1)), Err(ErrorPresupuesto::EntradaExcesiva));
         assert_eq!(comprobar(clase, Some(ventana), margen, Some(u32::MAX)), Err(ErrorPresupuesto::EntradaExcesiva));
     }
+    assert_eq!(ErrorPresupuesto::EntradaExcesiva.resolucion(Clase::Entrevista), ResultadoSinPresupuesto::ReformularEntrevista);
+    assert_eq!(ErrorPresupuesto::EntradaExcesiva.resolucion(Clase::Evaluacion), ResultadoSinPresupuesto::RevisarEvaluacion);
+    assert_eq!(ErrorPresupuesto::ResultadoIncompleto.resolucion(Clase::Evaluacion), ResultadoSinPresupuesto::SuspenderDespacho);
 }
 
 #[test]
@@ -62,4 +65,31 @@ fn la_entrada_integra_el_renderizado_completo_aun_con_prefijo_reutilizado() {
             }
         }
     }
+}
+
+#[test]
+fn un_vector_acotado_solo_acredita_su_identidad_plantilla_y_renderizado() {
+    use sha2::{Digest, Sha256};
+
+    let renderizado = "¿Cuándo empezó?".as_bytes();
+    let hash = format!("{:x}", Sha256::digest(renderizado));
+    let ensayo = EnsayoAcotado {
+        clase:Clase::Entrevista, digest:"modelo-doble".into(), plantilla_sha256:"plantilla-doble".into(),
+        entrada_sha256:hash, ventana_verificada:2048, margen:64, entrada_acreditada:128,
+    };
+    let p = ensayo.comprobar(Clase::Entrevista,"modelo-doble","plantilla-doble",renderizado).unwrap();
+    for (clase, digest, plantilla, datos) in [
+        (Clase::Evaluacion,"modelo-doble","plantilla-doble",renderizado),
+        (Clase::Entrevista,"otro-modelo","plantilla-doble",renderizado),
+        (Clase::Entrevista,"modelo-doble","otra-plantilla",renderizado),
+        (Clase::Entrevista,"modelo-doble","plantilla-doble",b"dato distinto"),
+    ] {
+        assert_eq!(ensayo.comprobar(clase,digest,plantilla,datos), Err(ErrorPresupuesto::CalibracionIncompatible));
+    }
+    assert_eq!(p.cotejar_motor(true,false,EntradaMotor::Prefill { observado:16, total_independiente:None },Some(10)),
+        Err(ErrorPresupuesto::EntradaDesconocida));
+    assert_eq!(p.cotejar_motor(true,false,EntradaMotor::Prefill { observado:139, total_independiente:Some(138) },Some(10)),
+        Err(ErrorPresupuesto::MedicionFueraDePresupuesto));
+    assert!(p.cotejar_motor(true,false,EntradaMotor::Completa(138),Some(10)).is_ok());
+    assert!(p.cotejar_motor(true,false,EntradaMotor::Prefill { observado:16, total_independiente:Some(138) },Some(10)).is_ok());
 }

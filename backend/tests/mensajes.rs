@@ -19,11 +19,29 @@ fn resultado(cabecera: Cabecera) -> Respuesta<Invocacion> {
             operacion_id: cabecera.operacion_id.clone(), inicio_unix_ms: 1000, fin_unix_ms: 1001,
             modelo: MODELO.into(), digest: DIGEST_MODELO.into(), solicitud: json!({ "pregunta": TEXTO }),
             seleccion: Seleccion { hecho_id: "lr-inicio".into() }, respuesta_cruda: r#"{"hecho_id":"lr-inicio"}"#.into(),
-            duracion_motor_ns: None, carga_modelo_ns: None, tokens_respuesta: None,
+            duracion_motor_ns: None, carga_modelo_ns: None, tokens_respuesta: None, motivo_fin: None,
             tokens_entrada: None, prefill_ns: None, generacion_ns: None, inventario_ns: None,
         },
         cabecera,
     }
+}
+
+#[test]
+fn el_prefill_de_ollama_no_acredita_entrada_integra_ni_fin_sin_recorte() {
+    use sircle::shared::presupuesto::{Clase, ErrorPresupuesto, comprobar};
+
+    let mut invocacion = resultado(Cabecera {
+        operacion_id:"ensayo".into(), intento_id:"ensayo".into(), agente:Agente::Lr, caso:"P01".into(),
+        version:"ensayo".into(), fase:"inicial".into(), hablante:"LR".into(),
+    }).resultado;
+    let p = comprobar(Clase::Entrevista, Some(2048), 64, Some(100)).unwrap();
+    invocacion.tokens_entrada = Some(20);
+    invocacion.tokens_respuesta = Some(15);
+    invocacion.motivo_fin = Some("stop".into());
+    assert_eq!(invocacion.cotejar_presupuesto(&p,None), Err(ErrorPresupuesto::EntradaDesconocida));
+    assert!(invocacion.cotejar_presupuesto(&p,Some(100)).is_ok());
+    invocacion.motivo_fin = Some("length".into());
+    assert_eq!(invocacion.cotejar_presupuesto(&p,Some(100)), Err(ErrorPresupuesto::ResultadoIncompleto));
 }
 
 #[tokio::test]

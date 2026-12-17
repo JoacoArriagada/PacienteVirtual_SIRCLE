@@ -1,0 +1,7 @@
+# Cotejo aislado del presupuesto de inferencia
+
+Los controles ligan el ensayo a una clase, digest, huella de plantilla y huella del renderizado. Aceptan la cuenta completa y el prefill reutilizado únicamente cuando existe un recuento independiente del mismo renderizado. Rechazan la divergencia, el fin por longitud y las salidas incompletas. Un exceso indispensable devuelve reformulación para la entrevista y revisión para la evaluación, sin producir un juicio parcial. Las pruebas usan ocho casos de los binarios `mensajes` y `presupuesto`. Ningún control inició una inferencia.
+
+El manifiesto local de Semana 17 coincide por SHA-256 con el digest fijado para Qwen 3.5 4B. La capa de plantilla de 13 bytes coincide con el texto `{{ .Prompt }}`. Este envoltorio no acredita el renderer de llama.cpp ni el vocabulario y la segmentación del GGUF. El Docker local carece de socket activo y el expediente conserva el manifiesto, sin el blob del modelo ni vectores de tokenización independientes. La comprobación con registros del motor queda pendiente en T049 y T087. Sin identificar y verificar ese artefacto y su ventana, ningún caso real está acreditado para el ensayo de calibración. Este cotejo es aislado y no cambia la habilitación del motor.
+
+Reproducir con `cargo test --offline --manifest-path backend/Cargo.toml --test mensajes --test presupuesto`. [Resultados y huellas](pruebas/resultados.json)
