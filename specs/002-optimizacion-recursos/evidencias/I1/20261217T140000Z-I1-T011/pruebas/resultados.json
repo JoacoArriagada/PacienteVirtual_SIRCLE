@@ -1,0 +1,10 @@
+{
+  "tarea": "T011",
+  "referencia": "dd92369f6a77bf3e0a56e6dad5a8f69da6044f49",
+  "modalidad": "archivos cgroup y registros simulados",
+  "pruebas": 3,
+  "aprobadas": 3,
+  "fallidas": 0,
+  "motor_real": false,
+  "controles": ["cgroups disjuntos", "lectura ausente", "cero frente a nulo", "asignaciones y picos"]
+}

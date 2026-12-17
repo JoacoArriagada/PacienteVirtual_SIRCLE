@@ -36,3 +36,5 @@ Los datos brutos quedan en el depósito privado identificado en el inventario. C
 [Estado de la ejecución y criterios SC-01–SC-16](estado-implementacion.md) · [Matriz de controles ejercitados](matriz.csv)
 
 T010 · [Visibilidad docente con dobles](I1/20261217T134500Z-I1-T010/informe.md).
+
+T011 · [Captura de recursos con entradas simuladas](I1/20261217T140000Z-I1-T011/informe.md).
