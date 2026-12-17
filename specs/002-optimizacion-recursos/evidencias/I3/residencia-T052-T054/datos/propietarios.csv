@@ -1,0 +1,6 @@
+cache_sqlite_bytes,esquema_sqlite_bytes,momento,pss_anon_kib,pss_file_kib,sentencias_sqlite_bytes
+244336,132464,calentamiento,1788,6639,0
+244336,132464,ciclo-1,1788,6831,0
+244336,132464,ciclo-2,1788,6831,0
+244336,132464,ciclo-3,1788,6831,0
+4976,132464,cache-liberable-sqlite,1788,6831,0

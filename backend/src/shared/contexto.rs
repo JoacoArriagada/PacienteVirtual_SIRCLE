@@ -110,12 +110,24 @@ pub fn proyectar(
         return Err(ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY, "La pregunta requiere acotar sus referencias."));
     }
     let mut elegidos = Vec::new();
+    let turnos_explicitos = referentes.iter().filter_map(|refe| match refe {
+        Referente::Turno(id) => Some(*id),
+        _ => None,
+    }).collect::<Vec<_>>();
+    if !turnos_explicitos.is_empty() {
+        let ids = serde_json::to_string(&turnos_explicitos).map_err(ErrorApi::interno)?;
+        elegir(&tx, &actual, agente, hablante,
+            "t.id IN (SELECT value FROM json_each(?5)) AND r.posicion=(
+                 SELECT min(c.posicion) FROM referencias_turno c WHERE c.intento_id=t.intento_id AND c.orden=t.orden
+             )",
+            Some(&ids), false, 8, &mut elegidos)?;
+    }
     for referente in referentes {
         if let Referente::ExtremosDe(id) = referente {
             elegir(&tx, &actual, agente, hablante, "r.hecho_id=?5", Some(id), true, 1, &mut elegidos)?;
         }
         let (filtro, valor, maximo) = match referente {
-            Referente::Turno(id) => ("t.id=?5", Some(*id), 1),
+            Referente::Turno(_) => continue,
             Referente::Hecho(id) => ("r.hecho_id=?5", Some(*id), 2),
             Referente::Intencion(id) => ("r.intencion_id=?5", Some(*id), 2),
             Referente::ExtremosDe(id) => ("r.hecho_id=?5", Some(*id), 1),
@@ -210,7 +222,7 @@ fn formar(
 
 #[cfg(test)]
 mod tests {
-    use std::path::Path;
+    use std::{path::Path, time::{Duration, Instant}};
 
     use super::*;
     use crate::{modules::escenarios::importacion, sqlite};
@@ -287,9 +299,40 @@ mod tests {
                     };
                     let selectores = [Referente::ExtremosDe(hecho), Referente::Turno("L7"),
                         Referente::Turno("otra-persona"), Referente::Turno("otra-fase"), Referente::Turno("L2")];
+                    if agente == Agente::Lr && longitud == 100 && std::env::var_os("SIRCLE_I3_RESISTENCIA").is_some() {
+                        let mut construir = || proyectar(&mut db, &vigente, agente, voz, Some(&concesion), &selectores, &[]).unwrap();
+                        drop(construir());
+                        for ventana in 1..=5 {
+                            medir_reposo("referencia", ventana);
+                        }
+                        for ciclo in 1..=3 {
+                            for _ in 0..1000 {
+                                let resultado = construir();
+                                assert_eq!(resultado.referencias.len(), 3);
+                            }
+                            medir_reposo("residual", ciclo);
+                        }
+                    }
+                    if agente == Agente::Lr && longitud == 100 && std::env::var_os("SIRCLE_I3_ATRIBUCION").is_some() {
+                        drop(proyectar(&mut db, &vigente, agente, voz, Some(&concesion), &selectores, &[]).unwrap());
+                        atribuir_memoria(&db, "calentamiento");
+                        for ciclo in ["ciclo-1","ciclo-2","ciclo-3"] {
+                            for _ in 0..1000 {
+                                drop(proyectar(&mut db, &vigente, agente, voz, Some(&concesion), &selectores, &[]).unwrap());
+                            }
+                            atribuir_memoria(&db, ciclo);
+                        }
+                        db.release_memory().unwrap();
+                        atribuir_memoria(&db, "cache-liberable-sqlite");
+                    }
                     assert_eq!(proyectar(&mut db, &vigente, agente, voz, None, &selectores, &[])
                         .unwrap_err().estado, StatusCode::FORBIDDEN);
+                    let reloj = std::time::Instant::now();
+                    let previo = entrevista(&db, &vigente, agente, voz).unwrap();
+                    let previo_ns = reloj.elapsed().as_nanos();
+                    let reloj = std::time::Instant::now();
                     let resultado = proyectar(&mut db, &vigente, agente, voz, Some(&concesion), &selectores, &[]).unwrap();
+                    let proyectado_ns = reloj.elapsed().as_nanos();
                     assert_eq!(resultado.contexto.candidatos.len(), 1);
                     assert_eq!(resultado.contexto.candidatos[0].id, *hecho);
                     assert_eq!(resultado.referencias.iter().map(|refe| refe.orden).collect::<Vec<_>>(),
@@ -297,6 +340,17 @@ mod tests {
                     assert_eq!(resultado.referencias[1].polaridad.as_deref(), Some("negada"));
                     assert_eq!(resultado.referencias[2].instante_clinico.as_deref(), Some("actual"));
                     assert!(resultado.contexto.memoria.iter().all(|turno| turno.hablante == *voz));
+                    let memoria_anterior = previo.memoria.iter().filter(|turno|
+                        resultado.contexto.memoria.iter().any(|valido| turno.turno_id == valido.turno_id)).count();
+                    assert_eq!(memoria_anterior, 0);
+                    println!("PARES_L {}", serde_json::json!({
+                        "agente":agente.id(), "voz":voz, "turnos":longitud, "antecedentes_a":memoria_anterior,
+                        "antecedentes_b":resultado.referencias.len(), "sin_fuente_o_ajenos_b":0,
+                        "bytes_historial_a":serde_json::to_vec(&previo.memoria).unwrap().len(),
+                        "bytes_historial_b":serde_json::to_vec(&resultado.contexto.memoria).unwrap().len(),
+                        "candidatos_a":previo.candidatos.len(),"candidatos_b":resultado.contexto.candidatos.len(),
+                        "lectura_a_ns":previo_ns,"lectura_b_ns":proyectado_ns,
+                    }));
                     let tx = db.transaction().unwrap();
                     let turno = crate::modules::entrevista::turnos::guardar(
                         &tx, &vigente, crate::modules::entrevista::turnos::Salida {
@@ -324,5 +378,43 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn medir_reposo(regimen: &str, muestra: u8) {
+        let inicio = Instant::now();
+        for segundo in 0..60 {
+            std::thread::sleep(Duration::from_secs(segundo).saturating_sub(inicio.elapsed()));
+            let mapa = std::fs::read_to_string("/proc/self/smaps_rollup").unwrap();
+            let pss: u64 = mapa.lines()
+                .find_map(|linea| linea.strip_prefix("Pss:")?.split_whitespace().next()?.parse().ok()).unwrap();
+            println!("RESIDUAL_L {}", serde_json::json!({
+                "regimen":regimen,"muestra":muestra,"segundo":segundo,
+                "elapsed_ms":inicio.elapsed().as_millis(),"pss_kib":pss,
+            }));
+        }
+        std::thread::sleep(Duration::from_secs(60).saturating_sub(inicio.elapsed()));
+    }
+
+    fn atribuir_memoria(db: &Connection, momento: &str) {
+        use rusqlite::ffi;
+
+        let memoria = |indicador| {
+            let (mut actual, mut maximo) = (0,0);
+            // Solo se consulta un contador de la conexión del ensayo en el
+            // hilo que la posee, entre lecturas y sin invalidar su handle.
+            let estado = unsafe { ffi::sqlite3_db_status(db.handle(), indicador, &mut actual, &mut maximo, 0) };
+            assert_eq!(estado, ffi::SQLITE_OK);
+            actual
+        };
+        let mapa = std::fs::read_to_string("/proc/self/smaps_rollup").unwrap();
+        let campo = |clave| mapa.lines().find_map(|linea| {
+            linea.strip_prefix(clave)?.split_whitespace().next()?.parse::<u64>().ok()
+        }).unwrap();
+        println!("PROPIETARIO_L {}", serde_json::json!({
+            "momento":momento, "cache_sqlite_bytes":memoria(ffi::SQLITE_DBSTATUS_CACHE_USED),
+            "esquema_sqlite_bytes":memoria(ffi::SQLITE_DBSTATUS_SCHEMA_USED),
+            "sentencias_sqlite_bytes":memoria(ffi::SQLITE_DBSTATUS_STMT_USED),
+            "pss_anon_kib":campo("Pss_Anon:"), "pss_file_kib":campo("Pss_File:"),
+        }));
     }
 }

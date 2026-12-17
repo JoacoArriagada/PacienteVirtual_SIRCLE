@@ -1,0 +1,24 @@
+{
+  "T052": {
+    "parcial": true,
+    "pares": 12,
+    "antecedentes_control": 0,
+    "antecedentes_selectiva": 36,
+    "tokens_reales": null,
+    "causa": "sin motor autenticado"
+  },
+  "T053": {
+    "ventanas_referencia": 5,
+    "ciclos_residuales": 3,
+    "muestras": 480,
+    "techo_kib": 8128,
+    "regresaron_al_techo": false,
+    "tendencia_ascendente": false
+  },
+  "T054": {
+    "tendencia_pss_anonima": false,
+    "cache_sqlite_estable": true,
+    "diferencia_atribuida": "PSS de archivo",
+    "fugas_comprobadas": 0
+  }
+}

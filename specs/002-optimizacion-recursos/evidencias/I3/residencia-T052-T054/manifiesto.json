@@ -1,0 +1,13 @@
+{
+  "inc": "I3",
+  "ref_original": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "arbol_base": "836fab1186f94893f36212103998b8a18107ac9c",
+  "cambios_sonda": "compilación de pruebas de contexto durante I3",
+  "motor": false,
+  "replicas": {
+    "pares_aislados": 12,
+    "reposo_60s": 5,
+    "residual_60s": 3
+  },
+  "config": "SQLite temporal en Linux, test Tokio sin servidor, build debug"
+}
