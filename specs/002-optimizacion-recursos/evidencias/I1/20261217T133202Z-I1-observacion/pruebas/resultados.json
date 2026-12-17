@@ -1,0 +1,25 @@
+{
+  "control_negativo_detectado": true,
+  "estados": [
+    201,
+    200,
+    503,
+    503,
+    403
+  ],
+  "eventos_por_etapa": {
+    "commit_turno": 1,
+    "descarte": 1,
+    "inferencia": 2,
+    "ipc": 3,
+    "recepcion": 5,
+    "respuesta": 5,
+    "sqlite": 9,
+    "sqlite_commit": 5,
+    "sqlite_escritura": 7
+  },
+  "llamadas_doble": 3,
+  "paridad": true,
+  "trazas": 1,
+  "turnos": 1
+}

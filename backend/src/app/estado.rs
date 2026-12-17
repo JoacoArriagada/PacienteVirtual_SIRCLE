@@ -1,10 +1,10 @@
-use std::path::PathBuf;
+use std::{path::PathBuf, time::Instant};
 
 use anyhow::{Context, Result, ensure};
 use axum::http::StatusCode;
 use rusqlite::Connection;
 
-use crate::{agentes::supervisor::Supervisor, modules::entrevista::ollama::Ollama, sqlite};
+use crate::{agentes::supervisor::Supervisor, modules::entrevista::ollama::Ollama, shared::trazas, sqlite};
 
 use super::errores::ErrorApi;
 
@@ -13,6 +13,7 @@ pub struct Estado {
     pub(crate) db: Option<PathBuf>,
     pub(crate) trabajadores: Option<Supervisor>,
     pub(crate) ollama: Option<Ollama>,
+    pub(crate) observador: Option<trazas::Observador>,
 }
 
 impl Estado {
@@ -39,6 +40,11 @@ impl Estado {
         self
     }
 
+    pub fn con_observador(mut self, observador: trazas::Observador) -> Self {
+        self.observador = Some(observador);
+        self
+    }
+
     pub async fn consultar<T, F>(&self, operacion: F) -> Result<T, ErrorApi>
     where
         T: Send + 'static,
@@ -47,7 +53,23 @@ impl Estado {
         let ruta = self.db.clone().ok_or_else(|| {
             ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "Prepara la base de demostración.")
         })?;
-        tokio::task::spawn_blocking(move || operacion(&mut sqlite::abrir_existente(ruta)?))
+        let observacion = trazas::observacion();
+        let espera = observacion.as_ref().map(|_| Instant::now());
+        tokio::task::spawn_blocking(move || {
+            let (Some(observacion), Some(espera)) = (observacion, espera) else {
+                return operacion(&mut sqlite::abrir_existente(ruta)?);
+            };
+            let inicio = Instant::now();
+            let conexion = sqlite::abrir_existente(ruta);
+            let apertura_ns = trazas::nanos(inicio.elapsed());
+            let resultado = conexion.map_err(ErrorApi::from).and_then(|mut db| operacion(&mut db));
+            observacion.registrar("sqlite", serde_json::json!({
+                "espera_bloqueante_ns": trazas::nanos(inicio.duration_since(espera)),
+                "apertura_ns": apertura_ns, "total_ns": trazas::nanos(inicio.elapsed()),
+                "exito": resultado.is_ok(),
+            }));
+            resultado
+        })
             .await
             .map_err(ErrorApi::interno)?
     }

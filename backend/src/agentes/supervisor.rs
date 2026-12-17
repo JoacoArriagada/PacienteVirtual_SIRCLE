@@ -1,4 +1,4 @@
-use std::{collections::HashMap, path::{Path, PathBuf}, process::Stdio, sync::Arc, time::Duration};
+use std::{collections::HashMap, path::{Path, PathBuf}, process::Stdio, sync::Arc, time::{Duration, Instant}};
 
 use anyhow::{Context, Result, anyhow, ensure};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -10,6 +10,7 @@ use tokio::{
 };
 
 use crate::modules::entrevista::ollama::{DIGEST_MODELO, Invocacion, MODELO, TIEMPO_EVALUADOR};
+use crate::shared::trazas;
 
 use super::evaluador::{inferencia::Evaluar, perfil::Propuesta};
 use super::mensajes::{Agente, Pregunta, Respuesta, Solicitud};
@@ -82,7 +83,9 @@ impl Supervisor {
     pub async fn enviar(&self, agente: Agente, peticion: Peticion) -> Result<Acuse> {
         let supervisor = self.clone();
         // Un cliente que se desconecta no interrumpe la lectura de su respuesta del canal.
-        tokio::spawn(async move { supervisor.enviar_en_canal(agente, &peticion).await }).await?
+        tokio::spawn(trazas::observar(trazas::observacion(), async move {
+            supervisor.enviar_en_canal(agente, &peticion).await
+        })).await?
     }
 
     async fn enviar_en_canal(&self, agente: Agente, peticion: &Peticion) -> Result<Acuse> {
@@ -141,8 +144,18 @@ impl Proceso {
     }
 
     async fn intercambiar(&mut self, peticion: &Peticion) -> Result<Acuse> {
-        escribir(&mut self.entrada, peticion).await?;
-        leer(&mut self.salida).await
+        let observacion = trazas::observacion();
+        let inicio = observacion.as_ref().map(|_| Instant::now());
+        let enviados = escribir_con_longitud(&mut self.entrada, peticion).await?;
+        let acuse = leer_con_longitud(&mut self.salida).await;
+        if let (Some(observacion), Some(inicio)) = (observacion, inicio) {
+            observacion.registrar("ipc", serde_json::json!({
+                "agente": self.ficha.agente, "peticion_bytes": enviados,
+                "acuse_bytes": acuse.as_ref().ok().map(|(_, bytes)| *bytes),
+                "duracion_ns": trazas::nanos(inicio.elapsed()), "exito": acuse.is_ok(),
+            }));
+        }
+        acuse.map(|(acuse, _)| acuse)
     }
 
     async fn cerrar(mut self) {
@@ -158,20 +171,28 @@ pub fn ficha_proceso(agente: Agente, pid: u32, ollama: &str) -> ProcesoActivo {
 }
 
 pub async fn escribir<W: AsyncWrite + Unpin>(salida: &mut W, mensaje: &impl Serialize) -> Result<()> {
+    escribir_con_longitud(salida, mensaje).await.map(|_| ())
+}
+
+async fn escribir_con_longitud<W: AsyncWrite + Unpin>(salida: &mut W, mensaje: &impl Serialize) -> Result<usize> {
     let mut bytes = serde_json::to_vec(mensaje)?;
     ensure!(bytes.len() < LIMITE_MENSAJE as usize, "El mensaje excede el límite del canal");
     bytes.push(b'\n');
     salida.write_all(&bytes).await?;
     salida.flush().await?;
-    Ok(())
+    Ok(bytes.len())
 }
 
 pub async fn leer<R: AsyncBufRead + Unpin, T: DeserializeOwned>(entrada: &mut R) -> Result<T> {
+    leer_con_longitud(entrada).await.map(|(mensaje, _)| mensaje)
+}
+
+async fn leer_con_longitud<R: AsyncBufRead + Unpin, T: DeserializeOwned>(entrada: &mut R) -> Result<(T, usize)> {
     let mut bytes = Vec::new();
     let leidos = entrada.take(LIMITE_MENSAJE).read_until(b'\n', &mut bytes).await?;
     if leidos == 0 {
         return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "Canal cerrado").into());
     }
     ensure!(bytes.last() == Some(&b'\n'), "Mensaje sin terminador o demasiado largo");
-    Ok(serde_json::from_slice(&bytes)?)
+    Ok((serde_json::from_slice(&bytes)?, leidos))
 }

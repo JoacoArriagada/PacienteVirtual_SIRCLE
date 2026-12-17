@@ -1,0 +1,12 @@
+# I1 · Oráculos funcionales e instrumentación pasiva
+
+La referencia original de M01 sigue en `ee733de7a03083c3c1492aba041c21ed16ab37de`. El punto de partida de esta unidad es `dcd638d3637beed777a28191285484acda415cf0`. La unidad introduce observación en el backend y controles focales. La revisión de comparación de A deberá aplicar únicamente el cambio observacional de backend al original, sin incorporar la lógica futura de B.
+
+- **T006.** Tres controles comparativos detectaron funciones ausentes al ejecutar sobre la revisión previa. En la nueva revisión pasaron esos controles y el perfil histórico con doble, que conserva sus reenvíos 503/202/200. La comparación distingue solicitudes físicas de la oferta lógica, censura, p95 de ambos conjuntos, rango y empates del p99 y recuperación por ID opaco sin repetir POST.
+- **T007.** La prueba inicial detectó la ausencia del observador. La revisión instrumentada reprodujo 201, 200, 503, 503 y 403 con el observador activo e inactivo. Por recorrido hubo tres llamadas al doble, un turno y una traza. El control negativo detectó la pérdida de la respuesta correlacionada. Se verificó que los eventos no incluyen texto, claves ni cookie.
+- **T008.** Cuatro controles con reloj simulado verificaron borrador incompleto, detección en 239, 240 y 241 s, ronda superpuesta y sesión inválida. La detección usa la recepción del detalle e informa el commit por una fuente separada de la publicación.
+- **T009.** El formato `SIRCLE_OBSERVACION` registra evento, ID opaco, UTC, proceso y tiempo monotónico por arranque. Distingue recepción HTTP, retorno del manejador, acceso y espera SQLite, transacción, commit, IPC, inventario y eventos numéricos de inferencia. La medición de la recepción completa en el cliente queda en el ejecutor de comparación. Los contadores ausentes del motor son nulos. La instrumentación conserva la traza docente persistida y elimina selección libre y mensajes del motor de los eventos ordinarios afectados.
+
+Las pruebas dirigidas de Rust pasaron 41 casos y dejaron 4 pruebas históricas reales ignoradas. El ensayo completo anterior a los últimos ajustes de instrumentación pasó 72 casos y dejó 8 ignorados. Los controles de capacidad y observación pasaron separadamente con entradas controladas. [Conteos comprobados](pruebas/resultados.json)
+
+**Dictamen.** Evidencia funcional EV01 parcial. Las comparaciones frente a A0, los costes físicos de observación, la calibración y T005 mantienen sus propios requisitos de aceptación.

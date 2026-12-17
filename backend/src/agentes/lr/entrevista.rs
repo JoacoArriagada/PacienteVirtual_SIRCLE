@@ -36,14 +36,13 @@ fn confirmar_respuesta(
     invocacion: &Invocacion, cabecera: Option<&Cabecera>,
 ) -> Result<turnos::Turno, ErrorApi> {
     let operacion = &invocacion.operacion_id;
-    let seleccion = &invocacion.seleccion.hecho_id;
-    let actual = validar_contexto(db, contexto, operacion, seleccion)?;
+    let actual = validar_contexto(db, contexto, operacion)?;
     let vigentes = hechos::candidatos_lr(db, &actual)?;
     let mut detalle = json!({ "invocacion": invocacion, "origen": "ollama" });
     if let Some(cabecera) = cabecera {
         detalle["mensaje"] = serde_json::to_value(cabecera).map_err(ErrorApi::interno)?;
     }
-    if seleccion == "sin_hecho" {
+    if invocacion.seleccion.hecho_id == "sin_hecho" {
         let pregunta = texto.trim_matches(|letra: char| letra.is_whitespace() || matches!(letra, '¿' | '?' | '.'));
         let alusion = pregunta.eq_ignore_ascii_case("y eso");
         if alusion && !hay_turno_del_actor(db, &actual)? {
@@ -53,7 +52,7 @@ fn confirmar_respuesta(
             }, texto, operacion, &detalle);
         }
         if alusion || vigentes.iter().any(|hecho| pertinente(&hecho.id, texto)) {
-            return Err(rechazar(operacion, seleccion, StatusCode::SERVICE_UNAVAILABLE, "respuesta_sin_hecho_pertinente"));
+            return Err(rechazar(operacion, StatusCode::SERVICE_UNAVAILABLE, "respuesta_sin_hecho_pertinente"));
         }
         let consulta = normalizar(texto);
         let aviso = if ["grupo sanguineo", "tipo de sangre", "tipo sanguineo"].iter().any(|dato| consulta.contains(dato)) {
@@ -67,12 +66,12 @@ fn confirmar_respuesta(
         }, texto, operacion, &detalle);
     }
     let elegido = candidatos.iter().find(|hecho| hecho.id == invocacion.seleccion.hecho_id)
-        .ok_or_else(|| rechazar(operacion, seleccion, StatusCode::SERVICE_UNAVAILABLE, "seleccion_fuera_del_contexto"))?;
+        .ok_or_else(|| rechazar(operacion, StatusCode::SERVICE_UNAVAILABLE, "seleccion_fuera_del_contexto"))?;
     if !vigentes.contains(elegido) {
-        return Err(rechazar(operacion, seleccion, StatusCode::SERVICE_UNAVAILABLE, "caso_fase_o_hablante_invalido"));
+        return Err(rechazar(operacion, StatusCode::SERVICE_UNAVAILABLE, "caso_fase_o_hablante_invalido"));
     }
     if !pertinente(&elegido.id, texto) {
-        return Err(rechazar(operacion, seleccion, StatusCode::SERVICE_UNAVAILABLE, "seleccion_no_pertinente"));
+        return Err(rechazar(operacion, StatusCode::SERVICE_UNAVAILABLE, "seleccion_no_pertinente"));
     }
 
     detalle["hecho"] = serde_json::to_value(elegido).map_err(ErrorApi::interno)?;
@@ -82,20 +81,20 @@ fn confirmar_respuesta(
 pub fn confirmar_literal(
     db: &Transaction<'_>, contexto: &Intento, texto: &str, operacion: &str, sugerencia: Sugerencia,
 ) -> Result<turnos::Turno, ErrorApi> {
-    let actual = validar_contexto(db, contexto, operacion, sugerencia.hecho_id)?;
+    let actual = validar_contexto(db, contexto, operacion)?;
     let elegido = hechos::candidatos_lr(db, &actual)?.into_iter()
         .find(|hecho| hecho.id == sugerencia.hecho_id)
-        .ok_or_else(|| rechazar(operacion, sugerencia.hecho_id, StatusCode::CONFLICT, "sugerencia_obsoleta"))?;
+        .ok_or_else(|| rechazar(operacion, StatusCode::CONFLICT, "sugerencia_obsoleta"))?;
     let detalle = json!({ "hecho": elegido, "origen": "ficha", "sugerencia_id": sugerencia.id });
     turnos::guardar(db, &actual, Salida::hecho(perfil::AGENTE, &elegido), texto, operacion, &detalle)
 }
 
 fn validar_contexto(
-    db: &Transaction<'_>, contexto: &Intento, operacion: &str, seleccion: &str,
+    db: &Transaction<'_>, contexto: &Intento, operacion: &str,
 ) -> Result<Intento, ErrorApi> {
     turnos::contexto_vigente(db, contexto).map_err(|error| {
         if error.estado == StatusCode::CONFLICT {
-            rechazar(operacion, seleccion, StatusCode::CONFLICT, "contexto_obsoleto")
+            rechazar(operacion, StatusCode::CONFLICT, "contexto_obsoleto")
         } else {
             error
         }
@@ -136,10 +135,9 @@ fn normalizar(texto: &str) -> String {
     }).collect()
 }
 
-fn rechazar(operacion: &str, seleccion: &str, estado: StatusCode, motivo: &str) -> ErrorApi {
+fn rechazar(operacion: &str, estado: StatusCode, motivo: &str) -> ErrorApi {
     eprintln!("SIRCLE_TURNO_RECHAZADO {}", json!({
         "operacion_id": operacion,
-        "seleccion": seleccion,
         "motivo": motivo,
     }));
     let mensaje = if estado == StatusCode::CONFLICT {

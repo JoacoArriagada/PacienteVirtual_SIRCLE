@@ -40,6 +40,14 @@ pub async fn procesar_siguiente(app: &Estado) -> Result<bool, ErrorApi> {
         return Ok(false);
     }
     let Some(toma) = app.consultar(tomar).await? else { return Ok(false) };
+    let observacion = app.observador.as_ref().map(|observador| observador.peticion());
+    trazas::observar(observacion, procesar_toma(app, supervisor, toma)).await
+}
+
+async fn procesar_toma(app: &Estado, supervisor: &Supervisor, toma: Toma) -> Result<bool, ErrorApi> {
+    if let Some(observacion) = trazas::observacion() {
+        observacion.registrar("toma_evaluacion", json!({"entrega":toma.entrega_id, "operacion":toma.operacion_id}));
+    }
     trazas::evento("SIRCLE_EVALUACION_TOMA", &json!({
         "entrega_id":toma.entrega_id, "toma_id":toma.operacion_id, "inicio_unix_ms":trazas::ahora_ms(),
     }));
@@ -59,9 +67,12 @@ pub async fn procesar_siguiente(app: &Estado) -> Result<bool, ErrorApi> {
         }
     };
     match inferir(supervisor, &toma, contexto, aplicables).await {
-        Ok((borrador, detalle)) => app.consultar(move |db| guardar(db, toma, borrador, detalle)).await,
-        Err(error) => {
-            trazas::registro(&format!("SIRCLE_EVALUACION_FALLO {} · {error:#}", toma.operacion_id));
+        Ok((borrador, detalle)) => {
+            let observacion = trazas::observacion();
+            app.consultar(move |db| guardar(db, toma, borrador, detalle, observacion.as_ref())).await
+        }
+        Err(_) => {
+            trazas::registro(&format!("SIRCLE_EVALUACION_FALLO {} · inferencia o validación", toma.operacion_id));
             reprogramar(app, toma, "inferencia_o_validacion").await?;
             Ok(false)
         }
@@ -123,6 +134,7 @@ async fn inferir(supervisor: &Supervisor, toma: &Toma, contexto: Contexto, aplic
         ensure!(mensajes::discrepancia(&cabecera, &respuesta.cabecera).is_none()
             && respuesta.tipo == TipoResultado::Evaluacion && r.operacion_id == toma.operacion_id
             && r.modelo == MODELO && r.digest == DIGEST_MODELO, "La respuesta no corresponde a la operación de evaluación");
+        r.observar();
         trazas::evento("SIRCLE_INFERENCIA_EVALUACION", &json!({
             "entrega_id":toma.entrega_id, "operacion_id":r.operacion_id,
             "inicio_unix_ms":r.inicio_unix_ms, "fin_unix_ms":r.fin_unix_ms,
@@ -139,14 +151,17 @@ async fn inferir(supervisor: &Supervisor, toma: &Toma, contexto: Contexto, aplic
     Ok((borrador, detalle))
 }
 
-fn guardar(db: &mut Connection, toma: Toma, borrador: Borrador, mut detalle: Value) -> Result<bool, ErrorApi> {
-    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+fn guardar(db: &mut Connection, toma: Toma, borrador: Borrador, mut detalle: Value, observacion: Option<&trazas::Observacion>) -> Result<bool, ErrorApi> {
+    let tx = crate::sqlite::escritura(db, observacion)?;
     let filas = tx.execute(
         "UPDATE trabajos_evaluacion SET estado='terminado',toma_id=NULL,vence=NULL,reintentar_desde=0,ultimo_error=NULL
          WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso' AND vence>unixepoch()",
         params![toma.entrega_id, toma.operacion_id],
     )?;
     if filas == 0 {
+        if let Some(observacion) = observacion {
+            observacion.registrar("descarte_evaluacion", json!({"entrega":toma.entrega_id, "operacion":toma.operacion_id}));
+        }
         trazas::evento("SIRCLE_EVALUACION_DESCARTADA", &json!({
             "entrega_id":toma.entrega_id,"toma_id":toma.operacion_id,"motivo":"toma_vencida_o_reemplazada",
         }));
@@ -162,7 +177,12 @@ fn guardar(db: &mut Connection, toma: Toma, borrador: Borrador, mut detalle: Val
     detalle["evaluacion_id"] = json!(id);
     detalle["borrador_guardado"] = datos;
     trazas::guardar_evaluacion(&tx, &id, &toma.operacion_id, &detalle)?;
-    tx.commit()?;
+    crate::sqlite::commit(tx, observacion)?;
+    if let Some(observacion) = observacion {
+        observacion.registrar("commit_evaluacion", json!({
+            "entrega":toma.entrega_id, "operacion":toma.operacion_id, "evaluacion":id,
+        }));
+    }
     trazas::evento("SIRCLE_EVALUACION_CONFIRMADA", &json!({"entrega_id":toma.entrega_id,"toma_id":toma.operacion_id,"evaluacion_id":id}));
     Ok(true)
 }

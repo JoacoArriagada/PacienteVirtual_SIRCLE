@@ -1,4 +1,4 @@
-use axum::{Json, Router, extract::State, routing::{get, post, put}};
+use axum::{Json, Router, extract::{Request, State}, middleware, routing::{get, post, put}};
 use serde_json::{Value, json};
 
 use crate::modules::{acceso::{actividades, sesiones}, entrevista::{traza, turnos}, intentos::{intento, vista}, valoracion::{ficha, hallazgos, mediciones}};
@@ -10,7 +10,8 @@ use crate::modules::razonamiento::escritura;
 use super::estado::Estado;
 
 pub fn router(app: Estado) -> Router {
-    Router::new()
+    let observador = app.observador.clone();
+    let rutas = Router::new()
         .route("/api/estado", get(estado))
         .route("/api/sesiones", post(sesiones::crear).get(sesiones::leer).delete(sesiones::cerrar))
         .route("/api/actividades", get(actividades::listar))
@@ -37,7 +38,21 @@ pub fn router(app: Estado) -> Router {
         .route("/api/intentos/{id}/turnos", post(turnos::crear))
         .route("/api/intentos/{id}/turnos/{turno}/traza", get(traza::leer))
         .route("/api/intentos/{id}/trazas-rechazadas", get(traza::rechazos))
-        .with_state(app)
+        .with_state(app);
+    match observador {
+        Some(observador) => rutas.layer(middleware::from_fn(move |req: Request, siguiente: middleware::Next| {
+            let observacion = observador.peticion();
+            async move {
+                let muestra = req.headers().get("x-sircle-muestra").and_then(|v| v.to_str().ok())
+                    .filter(|v| v.len() == 32 && v.bytes().all(|b| b.is_ascii_hexdigit()));
+                observacion.registrar("recepcion", json!({"muestra": muestra}));
+                let respuesta = crate::shared::trazas::observar(Some(observacion.clone()), siguiente.run(req)).await;
+                observacion.registrar("respuesta", json!({"http": respuesta.status().as_u16()}));
+                respuesta
+            }
+        })),
+        None => rutas,
+    }
 }
 
 async fn estado(State(app): State<Estado>) -> Json<Value> {

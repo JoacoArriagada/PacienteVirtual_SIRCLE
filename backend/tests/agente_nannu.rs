@@ -181,7 +181,8 @@ async fn localiza_fallo_de_atribucion() {
         resultado: Invocacion { operacion_id: cabecera.operacion_id.clone(), inicio_unix_ms: 10, fin_unix_ms: 11,
             modelo: "fixture-t050".into(), digest: "fixture".into(), solicitud: json!({}),
             seleccion: Seleccion { hecho_id: TOS.into() }, respuesta_cruda: json!({"hecho_id":TOS}).to_string(),
-            duracion_motor_ns: None, carga_modelo_ns: None, tokens_respuesta: None } };
+            duracion_motor_ns: None, carga_modelo_ns: None, tokens_respuesta: None,
+            tokens_entrada: None, prefill_ns: None, generacion_ns: None, inventario_ns: None } };
     let paciente = recuperar(&servidor, &intento, perfil::PACIENTE);
     let acompanante = recuperar(&servidor, &intento, perfil::ACOMPANANTE);
     let origen = acompanante.candidatos.iter().find(|hecho| hecho.id == TOS).unwrap();

@@ -103,6 +103,13 @@ async fn main() -> anyhow::Result<()> {
             let listener = TcpListener::bind(direccion).await?;
             let supervisor = trabajadores::iniciar(&url).await?;
             let estado = estado.con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url)?);
+            let estado = if std::env::var("SIRCLE_OBSERVACION_ENSAYO").as_deref() == Ok("1") {
+                estado.con_observador(sircle::shared::trazas::Observador::nuevo(|e| {
+                    sircle::shared::trazas::evento("SIRCLE_OBSERVACION", &e)
+                }))
+            } else {
+                estado
+            };
             let cola = estado.clone();
             let cola = tokio::spawn(trabajos::cola(cola));
             println!("SIRCLE API en http://{}", listener.local_addr()?);

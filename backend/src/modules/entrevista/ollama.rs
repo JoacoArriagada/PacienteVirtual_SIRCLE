@@ -1,4 +1,4 @@
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, ensure};
 use reqwest::{Client, Url};
@@ -38,6 +38,9 @@ struct Chat {
     total_duration: Option<u64>,
     load_duration: Option<u64>,
     eval_count: Option<u64>,
+    prompt_eval_count: Option<u64>,
+    prompt_eval_duration: Option<u64>,
+    eval_duration: Option<u64>,
 }
 
 #[derive(Deserialize)]
@@ -64,6 +67,31 @@ pub struct Invocacion<T = Seleccion> {
     pub duracion_motor_ns: Option<u64>,
     pub carga_modelo_ns: Option<u64>,
     pub tokens_respuesta: Option<u64>,
+    #[serde(default)]
+    pub tokens_entrada: Option<u64>,
+    #[serde(default)]
+    pub prefill_ns: Option<u64>,
+    #[serde(default)]
+    pub generacion_ns: Option<u64>,
+    #[serde(default)]
+    pub inventario_ns: Option<u64>,
+}
+
+impl<T> Invocacion<T> {
+    pub(crate) fn observar(&self) {
+        if let Some(observacion) = crate::shared::trazas::observacion() {
+            observacion.registrar("inferencia", json!({
+                "operacion": self.operacion_id,
+                "carga_ns": self.carga_modelo_ns,
+                "motor_ns": self.duracion_motor_ns,
+                "prefill_ns": self.prefill_ns,
+                "generacion_ns": self.generacion_ns,
+                "inventario_ns": self.inventario_ns,
+                "tokens_entrada": self.tokens_entrada,
+                "tokens_salida": self.tokens_respuesta,
+            }));
+        }
+    }
 }
 
 impl Ollama {
@@ -89,7 +117,9 @@ impl Ollama {
     pub(crate) async fn invocar<T: serde::de::DeserializeOwned>(
         &self, cabecera: &Cabecera, solicitud: Value,
     ) -> Result<Invocacion<T>> {
+        let inventario_inicio = Instant::now();
         let Modelo { digest, .. } = self.modelo().await?;
+        let inventario_previo = inventario_inicio.elapsed();
         let inicio_unix_ms = ahora_ms();
         let pedido = self.cliente
             .post(self.direccion.join("/api/chat")?)
@@ -99,7 +129,9 @@ impl Ollama {
         let chat: Chat = pedido.send().await?.error_for_status()?.json().await?;
         let fin_unix_ms = ahora_ms();
         ensure!(chat.done && chat.model == MODELO, "La inferencia no confirmó el modelo solicitado");
+        let inventario_inicio = Instant::now();
         ensure!(self.modelo().await?.digest == digest, "El modelo cambió durante la inferencia");
+        let inventario_ns = crate::shared::trazas::nanos(inventario_previo + inventario_inicio.elapsed());
         let seleccion = serde_json::from_str(&chat.message.content)
             .context("Ollama devolvió un resultado inválido")?;
         Ok(Invocacion {
@@ -114,6 +146,10 @@ impl Ollama {
             duracion_motor_ns: chat.total_duration,
             carga_modelo_ns: chat.load_duration,
             tokens_respuesta: chat.eval_count,
+            tokens_entrada: chat.prompt_eval_count,
+            prefill_ns: chat.prompt_eval_duration,
+            generacion_ns: chat.eval_duration,
+            inventario_ns: Some(inventario_ns),
         })
     }
 

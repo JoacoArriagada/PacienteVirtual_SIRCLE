@@ -204,3 +204,63 @@ async function cuerpo(peticion: IncomingMessage) {
   for await (const bloque of peticion) texto += bloque;
   return JSON.parse(texto);
 }
+
+test("la comparación cuenta cada oferta una vez y conserva cada intercambio", async () => {
+  const { resumirEntrevistas } = await import("./perfiles.ts");
+  const informe = resumirEntrevistas([
+    { id: "a", llegada: 0, terminal: 38, acuse: 38, durable: true },
+    { id: "b", llegada: 15, terminal: 25, acuse: null, durable: false },
+    { id: "c", llegada: 20, terminal: null, acuse: null, durable: true },
+    { id: "d", llegada: 40, terminal: null, acuse: null, durable: false },
+  ], [
+    { operacion: "a", metodo: "POST", estado: 202, duracion: 4 },
+    { operacion: "a", metodo: "POST", estado: 202, duracion: 5 },
+    { operacion: "a", metodo: "GET", estado: 200, duracion: 6 },
+    { operacion: "b", metodo: "POST", estado: 429, duracion: 2 },
+    { operacion: "c", metodo: "POST", estado: null, duracion: null },
+  ], 50);
+  assert.deepEqual(informe.total, { n: 4, completos: 2, censurados: 2, p95: [38, null] });
+  assert.deepEqual(informe.confirmadas, { n: 2, completos: 1, censurados: 1, p95: [38, null] });
+  assert.deepEqual(informe.confirmacion, { numerador: 2, denominador: 4, tasa: 0.5 });
+  assert.deepEqual(informe.fisicas, { envios: 4, respuestas: 3, p95: 5, sondeos: 1 });
+  assert.throws(() => resumirEntrevistas([
+    { id: "a", llegada: 0, terminal: 8, acuse: 8, durable: true },
+    { id: "a", llegada: 0, terminal: 8, acuse: 8, durable: true },
+  ], [], 50), /duplicada/);
+});
+
+test("percentiles y variaciones distinguen empates, ausencia y cero real", async () => {
+  const { percentilComparable, variacion } = await import("./perfiles.ts");
+  assert.equal(percentilComparable([], 0.95), null);
+  assert.equal(percentilComparable([0], 0.95)?.valor, 0);
+  assert.equal(percentilComparable(Array(499).fill(8), 0.99), null);
+  assert.deepEqual(percentilComparable([...Array(495).fill(8), 8, 9, 9, 9, 9], 0.99),
+    { valor: 8, posicionesPosteriores: 5, superiores: 4 });
+  assert.deepEqual(variacion(0, 4), { absoluta: 4, porcentual: null });
+  assert.deepEqual(variacion(null, 0), { absoluta: null, porcentual: null });
+});
+
+test("una respuesta ambigua o de espera nunca dispara un POST automático", async () => {
+  const { ejecutarOfertaComparativa } = await import("./perfiles.ts");
+  for (const estado of [202, 409, 429, 503, null]) {
+    const ruta = "/api/intentos/propio/turnos";
+    const solicitudes: { metodo: string; ruta: string }[] = [];
+    let tiempo = 0;
+    const resultado = await ejecutarOfertaComparativa({ ruta, intento: "propio",
+      clave: "clave-original", revision: 7, texto: "control sintético", hasta: 3000 }, {
+      ahora: () => tiempo,
+      esperar: async (ms: number) => { tiempo += ms; },
+      solicitar: async (entrada: { metodo: string; ruta: string }) => {
+        solicitudes.push(entrada);
+        if (entrada.metodo === "POST") return { estado, esperaMs: 1000, cuerpo:
+          estado === 202 ? { operacion_id: "id/servidor opaco" } : {} };
+        return { estado: 200, cuerpo: { intento_id: "propio", turno_id: "turno-1",
+          operacion_id: "id/servidor opaco", revision: 8, pregunta: "control sintético" } };
+      },
+    });
+    assert.equal(solicitudes.filter(s => s.metodo === "POST").length, 1, String(estado));
+    assert.ok(solicitudes.some(s => s.metodo === "GET"), String(estado));
+    assert.equal(resultado.acuse?.operacion_id, "id/servidor opaco");
+    assert.equal(resultado.envios.length, 2);
+  }
+});

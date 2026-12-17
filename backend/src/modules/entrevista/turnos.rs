@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use axum::{Json, extract::{Path, State}, http::{HeaderMap, StatusCode, header}, response::{IntoResponse, Response}};
-use rusqlite::{Connection, Row, Transaction, TransactionBehavior, params};
+use rusqlite::{Connection, Row, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -77,7 +77,8 @@ pub async fn crear(
 ) -> Result<Response, ErrorApi> {
     let recibido_ms = trazas::ahora_ms();
     // Conserva la reserva y el acuse aunque el cliente cierre la conexión.
-    tokio::spawn(procesar(app, id, cabeceras, pregunta, recibido_ms)).await.map_err(ErrorApi::interno)?
+    tokio::spawn(trazas::observar(trazas::observacion(), procesar(app, id, cabeceras, pregunta, recibido_ms)))
+        .await.map_err(ErrorApi::interno)?
 }
 
 async fn procesar(
@@ -85,8 +86,9 @@ async fn procesar(
 ) -> Result<Response, ErrorApi> {
     let pregunta_inicial = pregunta.clone();
     let cabeceras_iniciales = cabeceras.clone();
+    let observacion = trazas::observacion();
     let inicio = app.consultar(move |db| {
-        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let tx = crate::sqlite::escritura(db, observacion.as_ref())?;
         let (identidad, contexto) = autorizacion::intento_propio(&tx, &cabeceras_iniciales, &id)?;
         autorizacion::pre_resuelto(&contexto)?;
         let texto_inicial = pregunta_inicial.texto.trim();
@@ -106,7 +108,7 @@ async fn procesar(
         if entorno.candidatos.is_empty() {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La ficha de la fase actual todavía no permite entrevistar."));
         }
-        tx.commit()?;
+        crate::sqlite::commit(tx, observacion.as_ref())?;
         Ok(Inicio::Nueva(EntrevistaPreparada { intento: contexto, contexto: entorno, operacion_id, toma_id }))
     }).await?;
     let preparada = match inicio {
@@ -151,25 +153,26 @@ async fn confirmar_turno(
         let acuse = enviar_con_reserva(app, &toma_id, solicitud).await?;
         let respuesta = match acuse {
             Acuse::Entrevista(respuesta) => respuesta,
-            Acuse::Error { mensaje } => {
-                trazas::registro(&format!("Ollama · {operacion_id} · {mensaje}"));
+            Acuse::Error { .. } => {
+                trazas::registro(&format!("Ollama · {operacion_id} · inferencia no disponible"));
                 return Err(inferencia_indisponible());
             }
             _ => return Err(inferencia_indisponible()),
         };
         let invocacion = &respuesta.resultado;
+        invocacion.observar();
         trazas::evento("SIRCLE_INFERENCIA", &json!({
             "operacion_id": invocacion.operacion_id, "modelo": invocacion.modelo, "digest": invocacion.digest,
             "inicio_unix_ms": invocacion.inicio_unix_ms, "fin_unix_ms": invocacion.fin_unix_ms,
-            "seleccion": invocacion.seleccion,
         }));
         Some(respuesta)
     } else {
         None
     };
 
+    let evento = trazas::observacion();
     let resultado = app.consultar(move |db| {
-        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let tx = crate::sqlite::escritura(db, evento.as_ref())?;
         let (identidad, actual) = autorizacion::intento_propio(&tx, &cabeceras, &intento.intento_id)?;
         autorizacion::pre_resuelto(&actual)?;
         let operacion = pregunta.operacion(&identidad.id, &intento.intento_id, &cabeceras)?;
@@ -186,11 +189,17 @@ async fn confirmar_turno(
             }
         };
         let Some(turno) = turno else {
-            tx.commit()?;
+            crate::sqlite::commit(tx, evento.as_ref())?;
+            if let Some(evento) = evento {
+                evento.registrar("descarte", json!({}));
+            }
             return Err(inferencia_indisponible());
         };
         operacion.confirmar_reserva(&tx, &toma_id, &turno)?;
-        tx.commit()?;
+        crate::sqlite::commit(tx, evento.as_ref())?;
+        if let Some(evento) = evento {
+            evento.registrar("commit_turno", json!({"operacion": turno.operacion_id}));
+        }
         Ok((StatusCode::CREATED, Json(turno)))
     }).await?;
     let (estado, Json(turno)) = &resultado;

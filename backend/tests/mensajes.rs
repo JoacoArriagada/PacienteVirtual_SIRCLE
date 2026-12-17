@@ -20,6 +20,7 @@ fn resultado(cabecera: Cabecera) -> Respuesta<Invocacion> {
             modelo: MODELO.into(), digest: DIGEST_MODELO.into(), solicitud: json!({ "pregunta": TEXTO }),
             seleccion: Seleccion { hecho_id: "lr-inicio".into() }, respuesta_cruda: r#"{"hecho_id":"lr-inicio"}"#.into(),
             duracion_motor_ns: None, carga_modelo_ns: None, tokens_respuesta: None,
+            tokens_entrada: None, prefill_ns: None, generacion_ns: None, inventario_ns: None,
         },
         cabecera,
     }

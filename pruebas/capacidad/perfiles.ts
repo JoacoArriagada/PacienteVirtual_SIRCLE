@@ -517,3 +517,155 @@ async function inventarioModelo(origen: URL, nombre: string) {
   return ficha ? { nombre, digest: ficha.digest, cuantizacion: ficha.details?.quantization_level,
     memoria_modelo_bytes: uso?.size, vram_bytes: uso?.size_vram } : null;
 }
+
+// El modo comparativo conserva las ofertas lógicas separadas del ejecutor histórico.
+type EntrevistaComparativa = {
+  id: string;
+  llegada: number;
+  terminal: number | null;
+  acuse: number | null;
+  durable: boolean;
+};
+
+type IntercambioComparativo = {
+  operacion: string;
+  metodo: "GET" | "POST";
+  estado: number | null;
+  duracion: number | null;
+};
+
+function rangoCensurado(datos: { minimo: number; censurado: boolean }[]) {
+  const exactos = datos.filter(d => !d.censurado).map(d => d.minimo).sort((a, b) => a - b);
+  const minimo = datos.map(d => d.minimo).sort((a, b) => a - b);
+  const indice = Math.ceil(0.95 * datos.length) - 1;
+  return { n: datos.length, completos: exactos.length, censurados: datos.length - exactos.length,
+    p95: [minimo[indice] ?? null, exactos[indice] ?? null] };
+}
+
+export function resumirEntrevistas(
+  entrevistas: readonly EntrevistaComparativa[], intercambios: readonly IntercambioComparativo[], corte: number,
+) {
+  const ids = new Set<string>();
+  for (const entrevista of entrevistas) {
+    if (ids.has(entrevista.id)) throw new Error("Operación lógica duplicada");
+    ids.add(entrevista.id);
+    if (!Number.isFinite(entrevista.llegada) || entrevista.llegada > corte ||
+      [entrevista.terminal, entrevista.acuse].some(t => t !== null && (t < entrevista.llegada || t > corte || !Number.isFinite(t))) ||
+      (entrevista.acuse !== null && !entrevista.durable)) {
+      throw new Error("Cronología o acuse incompatibles con el corte");
+    }
+  }
+  const total = rangoCensurado(entrevistas.map(e => ({
+    minimo: (e.terminal ?? corte) - e.llegada, censurado: e.terminal === null,
+  })));
+  const confirmadas = entrevistas.filter(e => e.durable);
+  const tiemposConfirmados = rangoCensurado(confirmadas.map(e => ({
+    minimo: (e.acuse ?? corte) - e.llegada, censurado: e.acuse === null,
+  })));
+  const fisicas = intercambios.filter(e => e.metodo === "POST");
+  const respuestas = fisicas.filter(e => e.estado !== null);
+  const tiempos = respuestas.flatMap(e => e.duracion === null ? [] : [e.duracion]);
+  return { total, confirmadas: tiemposConfirmados,
+    confirmacion: { numerador: confirmadas.length, denominador: entrevistas.length,
+      tasa: entrevistas.length === 0 ? null : confirmadas.length / entrevistas.length },
+    fisicas: { envios: fisicas.length, respuestas: respuestas.length, p95: percentil(tiempos, 0.95),
+      sondeos: intercambios.length - fisicas.length },
+  };
+}
+
+export function percentilComparable(valores: readonly number[], p: number) {
+  const ordenados = [...valores].sort((a, b) => a - b);
+  const rango = Math.ceil(p * ordenados.length);
+  const posicionesPosteriores = ordenados.length - rango;
+  if (rango < 1 || rango > ordenados.length ||
+      (p === 0.99 && (ordenados.length < 500 || posicionesPosteriores < 5))) return null;
+  const valor = ordenados[rango - 1];
+  return { valor, posicionesPosteriores, superiores: ordenados.filter(n => n > valor).length };
+}
+
+export function variacion(anterior: number | null, posterior: number | null) {
+  if (anterior === null || posterior === null) return { absoluta: null, porcentual: null };
+  const absoluta = posterior - anterior;
+  return { absoluta, porcentual: anterior === 0 ? null : 100 * absoluta / anterior };
+}
+
+type OfertaComparativa = {
+  ruta: string;
+  intento: string;
+  clave: string;
+  revision: number;
+  texto: string;
+  hasta: number;
+};
+type PeticionComparativa = {
+  metodo: "GET" | "POST";
+  ruta: string;
+  cabeceras: Record<string, string>;
+  cuerpo?: { texto: string };
+};
+type ResultadoHttp = { estado: number | null; esperaMs?: number; cuerpo: unknown };
+type AcuseComparativo = { intento_id: string; operacion_id: string; turno_id: string; revision: number; pregunta: string };
+
+function registroComparativo(valor: unknown): Record<string, unknown> {
+  return typeof valor === "object" && valor !== null && !Array.isArray(valor) ? valor as Record<string, unknown> : {};
+}
+
+export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, control: {
+  ahora(): number;
+  esperar(ms: number): Promise<void>;
+  solicitar(peticion: PeticionComparativa): Promise<ResultadoHttp>;
+}) {
+  const desde = control.ahora();
+  const envios: { metodo: "GET" | "POST"; estado: number | null; enviado: number; recibido: number }[] = [];
+  let idServidor: string | null = null;
+  const pedir = async (peticion: PeticionComparativa): Promise<ResultadoHttp> => {
+    const enviado = control.ahora();
+    let respuesta: ResultadoHttp;
+    try {
+      respuesta = await control.solicitar(peticion);
+    } catch {
+      respuesta = { estado: null, cuerpo: null };
+    }
+    envios.push({ metodo: peticion.metodo, estado: respuesta.estado, enviado, recibido: control.ahora() });
+    return respuesta;
+  };
+  const verificar = (respuesta: ResultadoHttp): AcuseComparativo | null => {
+    if (respuesta.estado !== 200 && respuesta.estado !== 201) return null;
+    const cuerpo = registroComparativo(respuesta.cuerpo);
+    const acuse = registroComparativo(cuerpo.acuse ?? cuerpo);
+    if (acuse.intento_id !== oferta.intento || acuse.pregunta !== oferta.texto ||
+      typeof acuse.operacion_id !== "string" || acuse.operacion_id.length === 0 ||
+      typeof acuse.turno_id !== "string" || acuse.turno_id.length === 0 ||
+      typeof acuse.revision !== "number" || !Number.isSafeInteger(acuse.revision) || acuse.revision < oferta.revision ||
+      (idServidor !== null && acuse.operacion_id !== idServidor)) return null;
+    return acuse as AcuseComparativo;
+  };
+  const salida = (acuse: AcuseComparativo | null, estado: number | null) => ({ desde, envios, acuse, estado });
+  if (desde >= oferta.hasta) return salida(null, null);
+  const consulta = "/api/intentos/" + encodeURIComponent(oferta.intento) + "/operacion";
+  let respuesta = await pedir({ metodo: "POST", ruta: oferta.ruta,
+    cabeceras: { "Idempotency-Key": oferta.clave, "X-Revision-Esperada": String(oferta.revision) },
+    cuerpo: { texto: oferta.texto } });
+  const final = verificar(respuesta);
+  if (final !== null) return salida(final, respuesta.estado);
+
+  while ([null, 202, 409, 429, 503].includes(respuesta.estado) && control.ahora() < oferta.hasta) {
+    const cuerpo = registroComparativo(respuesta.cuerpo);
+    if (respuesta.estado === 202 && typeof cuerpo.operacion_id === "string" && cuerpo.operacion_id.length > 0) {
+      if ((cuerpo.intento_id !== undefined && cuerpo.intento_id !== oferta.intento) ||
+        (idServidor !== null && idServidor !== cuerpo.operacion_id)) return salida(null, 409);
+      idServidor = cuerpo.operacion_id;
+    }
+    const intervalo = respuesta.esperaMs;
+    const espera = typeof intervalo === "number" && Number.isFinite(intervalo) && intervalo > 0
+      ? Math.max(1000, intervalo) : 1000;
+    if (control.ahora() + espera > oferta.hasta) break;
+    await control.esperar(espera);
+    respuesta = await pedir(idServidor === null
+      ? { metodo: "GET", ruta: consulta, cabeceras: { "Idempotency-Key": oferta.clave } }
+      : { metodo: "GET", ruta: consulta + "?" + new URLSearchParams({ operacion_id: idServidor }), cabeceras: {} });
+    const acuse = verificar(respuesta);
+    if (acuse !== null) return salida(acuse, respuesta.estado);
+  }
+  return salida(null, respuesta.estado);
+}

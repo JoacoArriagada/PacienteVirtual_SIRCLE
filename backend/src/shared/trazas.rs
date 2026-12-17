@@ -1,9 +1,69 @@
-use std::{io::{self, Write}, time::{SystemTime, UNIX_EPOCH}};
+use std::{
+    future::Future,
+    io::{self, Write},
+    sync::{Arc, atomic::{AtomicU64, Ordering}},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+};
 
 use rusqlite::{Transaction, params};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::app::errores::ErrorApi;
+
+#[derive(Clone)]
+pub struct Observador {
+    destino: Arc<dyn Fn(Value) + Send + Sync>,
+    inicio: Instant,
+    arranque: u64,
+    secuencia: Arc<AtomicU64>,
+}
+
+impl Observador {
+    pub fn nuevo(destino: impl Fn(Value) + Send + Sync + 'static) -> Self {
+        Self { destino: Arc::new(destino), inicio: Instant::now(), arranque: ahora_ms(),
+            secuencia: Arc::new(AtomicU64::new(0)) }
+    }
+
+    pub(crate) fn peticion(&self) -> Observacion {
+        let secuencia = self.secuencia.fetch_add(1, Ordering::Relaxed);
+        Observacion { observador: self.clone(), id: format!("{:x}-{secuencia:x}", self.arranque) }
+    }
+}
+
+#[derive(Clone)]
+pub(crate) struct Observacion {
+    observador: Observador,
+    id: String,
+}
+
+impl Observacion {
+    pub(crate) fn registrar(&self, etapa: &'static str, mut medidas: Value) {
+        medidas["id"] = json!(self.id);
+        medidas["etapa"] = json!(etapa);
+        medidas["utc_ms"] = json!(ahora_ms());
+        medidas["arranque_utc_ms"] = json!(self.observador.arranque);
+        medidas["proceso"] = json!(std::process::id());
+        medidas["monotono_ns"] = json!(nanos(self.observador.inicio.elapsed()));
+        (self.observador.destino)(medidas);
+    }
+}
+
+tokio::task_local! { static OBSERVACION: Observacion; }
+
+pub(crate) fn observacion() -> Option<Observacion> {
+    OBSERVACION.try_with(Clone::clone).ok()
+}
+
+pub(crate) async fn observar<T>(observacion: Option<Observacion>, f: impl Future<Output = T>) -> T {
+    match observacion {
+        Some(observacion) => OBSERVACION.scope(observacion, f).await,
+        None => f.await,
+    }
+}
+
+pub(crate) fn nanos(duracion: Duration) -> u64 {
+    duracion.as_nanos().min(u64::MAX.into()) as u64
+}
 
 pub fn ahora_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64

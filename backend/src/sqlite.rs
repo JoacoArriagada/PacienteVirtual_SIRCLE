@@ -1,6 +1,30 @@
-use std::{fs, path::Path, time::Duration};
+use std::{fs, path::Path, time::{Duration, Instant}};
 
-use rusqlite::{Connection, Error, OpenFlags, Result, TransactionBehavior};
+use rusqlite::{Connection, Error, OpenFlags, Result, Transaction, TransactionBehavior};
+
+use crate::shared::trazas::{self, Observacion};
+
+pub(crate) fn escritura<'a>(db: &'a mut Connection, observacion: Option<&Observacion>) -> Result<Transaction<'a>> {
+    let inicio = observacion.map(|_| Instant::now());
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate);
+    if let (Some(observacion), Some(inicio)) = (observacion, inicio) {
+        observacion.registrar("sqlite_escritura", serde_json::json!({
+            "espera_ns": trazas::nanos(inicio.elapsed()), "exito": tx.is_ok(),
+        }));
+    }
+    tx
+}
+
+pub(crate) fn commit(tx: Transaction<'_>, observacion: Option<&Observacion>) -> Result<()> {
+    let inicio = observacion.map(|_| Instant::now());
+    let resultado = tx.commit();
+    if let (Some(observacion), Some(inicio)) = (observacion, inicio) {
+        observacion.registrar("sqlite_commit", serde_json::json!({
+            "duracion_ns": trazas::nanos(inicio.elapsed()), "exito": resultado.is_ok(),
+        }));
+    }
+    resultado
+}
 
 const MIGRACIONES: &[&str] = &[
     include_str!("../migrations/0001_fuentes.sql"),
