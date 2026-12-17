@@ -30,10 +30,12 @@ async fn los_dos_candidatos_pertenecen_al_actor_y_a_la_fase_del_intento() {
         match hecho.id.as_str() {
             "lr-inicio" => {
                 assert!(hecho.respuesta.contains("hace dos días"));
+                assert!(hecho.pasaje.contains("Breathing problems started 2 days ago"));
                 assert_eq!(hecho.linea, 7);
             }
             "lr-antecedentes-familiares" => {
                 assert!(hecho.respuesta.contains("fui adoptada"));
+                assert!(hecho.respuesta.contains("No conozco"));
                 assert_eq!(hecho.linea, 17);
             }
             id => panic!("Candidato inesperado: {id}"),

@@ -1,0 +1,13 @@
+agente,bytes_contexto_vivo,bytes_historial_serializado,candidatos,consultas,copias_identificadores,cpu_hilo_ns,escritura_fixture_lote_ns,lectura_ns,pasos_sql,sql_ns,turnos_por_voz,turnos_proyectados,voz
+lr,2636,349,2,4,4,1161268,5012153,808072,243,0,30,3,LR
+lr,2636,349,2,4,4,977639,4454738,536699,243,0,50,3,LR
+lr,2637,350,2,4,4,995695,5843943,401523,243,0,100,3,LR
+nannu,2193,367,1,4,4,0,4570452,346909,220,0,30,3,Nannu
+nannu,2304,388,1,4,4,0,4570452,275283,220,0,30,3,Acompañante
+nannu,2193,367,1,4,4,0,2666291,283996,220,0,50,3,Nannu
+nannu,2304,388,1,4,4,0,2666291,255221,220,0,50,3,Acompañante
+nannu,2194,368,1,4,4,0,6411656,295430,220,0,100,3,Nannu
+nannu,2305,389,1,4,4,997618,6411656,253686,220,0,100,3,Acompañante
+dan_sparks,2335,397,1,4,4,995432,3070093,323090,219,0,30,3,Dan Sparks
+dan_sparks,2335,397,1,4,4,996137,1284380,284261,219,0,50,3,Dan Sparks
+dan_sparks,2336,398,1,4,4,0,3254032,285653,219,0,100,3,Dan Sparks

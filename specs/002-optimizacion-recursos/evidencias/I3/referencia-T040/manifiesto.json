@@ -1,0 +1,28 @@
+{
+  "tarea": "T040",
+  "revision_producto": "6c23658afd80900a746983efd5c2c1351e6e98fa",
+  "referencia_m01_original": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "motor_real": false,
+  "perfil": "SQLite temporal, una conexión; calentamiento y filtros por voz de LR, Nannu, Acompañante y Dan Sparks",
+  "duraciones_turnos": [
+    30,
+    50,
+    100
+  ],
+  "muestreo": {
+    "selecciones": 12,
+    "pss": "una muestra por segundo",
+    "ventanas_reposo": 5,
+    "segundos_por_ventana": 60,
+    "coste": "depuración con traza SQLite y asignación de la sonda"
+  },
+  "comparacion": {
+    "repetir_mismo_guion_tras_cambio": true,
+    "ventana_temporal_viva_motor": "T133"
+  },
+  "medidas_ausentes": {
+    "asignaciones_globales": "la sonda cuantifica capacidad de los datos vivos del contexto, no asignaciones globales",
+    "tokens_motor": "no se invoca el motor",
+    "memoria_modelo": "no se carga el modelo"
+  }
+}

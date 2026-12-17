@@ -1,0 +1,168 @@
+{
+  "controles": [
+    {
+      "id": "T040",
+      "oraculo": "doce combinaciones y cinco ventanas consecutivas sobre proyección aislada",
+      "positivo": "12 lecturas, 48 planes y 301 muestras monotónicas",
+      "negativo": "un escritor bloqueado no inicia con busy_timeout=0",
+      "datos": [
+        "../datos/metricas.csv",
+        "../datos/planes.json",
+        "../datos/espera.csv",
+        "../datos/reposo.csv"
+      ]
+    },
+    {
+      "id": "T041",
+      "oraculo": "tres referencias propias distantes por cada diálogo de 30, 50 y 100 turnos, con dos voces independientes de Nannu",
+      "positivo": "se verificaron 36 referencias de los cuatro perfiles de voz por procedencia, alcance y orden",
+      "negativo": "las 36 quedaron fuera del contexto histórico de tres turnos",
+      "casos": [
+        {
+          "agente": "lr",
+          "hecho": "lr-inicio",
+          "ordenes": [
+            2,
+            7,
+            15
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 30,
+          "voz": "LR"
+        },
+        {
+          "agente": "lr",
+          "hecho": "lr-inicio",
+          "ordenes": [
+            2,
+            7,
+            25
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 50,
+          "voz": "LR"
+        },
+        {
+          "agente": "lr",
+          "hecho": "lr-inicio",
+          "ordenes": [
+            2,
+            7,
+            50
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 100,
+          "voz": "LR"
+        },
+        {
+          "agente": "nannu",
+          "hecho": "p02-dolor",
+          "ordenes": [
+            2,
+            7,
+            15
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 30,
+          "voz": "Nannu"
+        },
+        {
+          "agente": "nannu",
+          "hecho": "p02-dolor",
+          "ordenes": [
+            2,
+            7,
+            25
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 50,
+          "voz": "Nannu"
+        },
+        {
+          "agente": "nannu",
+          "hecho": "p02-dolor",
+          "ordenes": [
+            2,
+            7,
+            50
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 100,
+          "voz": "Nannu"
+        },
+        {
+          "agente": "nannu",
+          "hecho": "p02-tos-productiva",
+          "ordenes": [
+            2,
+            7,
+            15
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 30,
+          "voz": "Acompañante"
+        },
+        {
+          "agente": "nannu",
+          "hecho": "p02-tos-productiva",
+          "ordenes": [
+            2,
+            7,
+            25
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 50,
+          "voz": "Acompañante"
+        },
+        {
+          "agente": "nannu",
+          "hecho": "p02-tos-productiva",
+          "ordenes": [
+            2,
+            7,
+            50
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 100,
+          "voz": "Acompañante"
+        },
+        {
+          "agente": "dan_sparks",
+          "hecho": "p03-inicio",
+          "ordenes": [
+            2,
+            7,
+            15
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 30,
+          "voz": "Dan Sparks"
+        },
+        {
+          "agente": "dan_sparks",
+          "hecho": "p03-inicio",
+          "ordenes": [
+            2,
+            7,
+            25
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 50,
+          "voz": "Dan Sparks"
+        },
+        {
+          "agente": "dan_sparks",
+          "hecho": "p03-inicio",
+          "ordenes": [
+            2,
+            7,
+            50
+          ],
+          "referencias_en_ventana_historica": 0,
+          "turnos": 100,
+          "voz": "Dan Sparks"
+        }
+      ]
+    }
+  ]
+}

@@ -62,3 +62,5 @@ T037 · [Recorrido clínico de LR con doble](I2/20261217T154228Z-I2-T037/informe
 T038–T039 · [Comparación funcional y puerta técnica de I2](I2/20261217T154430Z-I2-T038-T039/informe.md).
 
 T043 · [Frontera IPC en solicitudes y respuestas](I3/encuadre-T043/informe.md).
+
+T040–T041 · [Referencia aislada y oráculo de contexto con 30, 50 y 100 turnos](I3/referencia-T040/informe.md).

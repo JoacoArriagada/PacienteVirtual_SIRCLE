@@ -17,5 +17,6 @@ sha2 = "0.10"
 tokio = { version = "1", features = ["io-std", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
 
 [dev-dependencies]
+rusqlite = { version = "0.37", features = ["trace"] }
 tempfile = "3"
 tower = { version = "0.5", features = ["util"] }
