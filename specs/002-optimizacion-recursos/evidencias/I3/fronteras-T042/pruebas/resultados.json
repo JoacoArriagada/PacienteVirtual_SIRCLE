@@ -1,0 +1,12 @@
+{
+  "tarea": "T042",
+  "motor": false,
+  "ejecutadas": 3,
+  "superadas": 3,
+  "positivos": [
+    "entrevista y evaluación dentro y justo en límite, con y sin prefijo"
+  ],
+  "negativos": [
+    "exceso, ventana o contador ausente, recorte, salida incompleta"
+  ]
+}
