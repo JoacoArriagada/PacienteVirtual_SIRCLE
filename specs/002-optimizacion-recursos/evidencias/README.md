@@ -46,3 +46,5 @@ T014–T015 · [Equivalencia focal y cierre técnico de I1](I1/20261217T135500Z-
 T016 · [Referencia funcional de sesiones y concurrencia](I2/referencia-T016/informe.md).
 
 T017–T020 · [Controles de acceso, carreras, navegador y restauración](I2/20261217T145827Z-I2-T017-T020/informe.md).
+
+T021–T024 · [Migración, autorización y vigencia de la reserva](I2/20261217T150456Z-I2-T021-T024/informe.md).

@@ -88,8 +88,11 @@ impl<'a> Operacion<'a> {
         Ok(filas == 1)
     }
 
-    pub(crate) fn liberar_reserva(db: &Connection, toma: &str) -> rusqlite::Result<()> {
-        db.execute("UPDATE reservas_operaciones SET vence=0 WHERE toma_id=?1", [toma])?;
+    pub(crate) fn resolver_reserva(db: &Connection, toma: &str, fin_verificado: bool) -> rusqlite::Result<()> {
+        db.execute(
+            "UPDATE reservas_operaciones SET vence=CASE WHEN ?2 THEN 0 ELSE min(vence,unixepoch()) END
+             WHERE toma_id=?1 AND vence>0", params![toma, fin_verificado],
+        )?;
         Ok(())
     }
 

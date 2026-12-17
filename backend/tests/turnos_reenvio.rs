@@ -205,6 +205,8 @@ async fn la_toma_vencida_sigue_incierta_hasta_el_fin_y_su_respuesta_no_se_confir
     timeout(Duration::from_secs(10), motor.recibida.notified()).await.unwrap();
     let db = sqlite::abrir_existente(&servidor.db).unwrap();
     assert_eq!(db.execute("UPDATE reservas_operaciones SET vence=unixepoch()-1 WHERE ambito=?1", [intento]).unwrap(), 1);
+    sleep(Duration::from_secs(11)).await;
+    assert!(!envio.is_finished(), "perder la renovación no acredita el fin en el motor");
 
     let pendiente = servidor.peticion("GET", &estado, Some(&cookie), Some("toma-vencida"), None).await;
     assert_eq!(pendiente.estado, StatusCode::ACCEPTED);

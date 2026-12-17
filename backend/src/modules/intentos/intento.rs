@@ -8,11 +8,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     app::{errores::ErrorApi, estado::Estado},
-    modules::{acceso::{actividades::actividad_no_asignada, sesiones}, encuestas::{formas, respuestas}},
-    shared::operaciones::Operacion,
+    modules::{acceso::actividades::actividad_no_asignada, encuestas::{formas, respuestas}},
+    shared::{autorizacion, operaciones::Operacion},
 };
 
 #[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 pub struct AltaIntento {
     actividad_id: String,
 }
@@ -75,14 +76,14 @@ pub async fn crear(
 ) -> Result<(StatusCode, Json<Intento>), ErrorApi> {
     app.consultar(move |db| {
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let identidad = sesiones::autenticar(&tx, &cabeceras)?;
+        let identidad = autorizacion::estudiante(&tx, &cabeceras)?;
         let asignada: bool = tx.query_row(
             "SELECT EXISTS(SELECT 1 FROM asignaciones s JOIN actividades a ON a.id=s.actividad_id
              WHERE s.estudiante_id=?1 AND a.id=?2 AND a.habilitada=1)",
             params![identidad.id, alta.actividad_id],
             |fila| fila.get(0),
         )?;
-        if identidad.rol != "estudiante" || !asignada {
+        if !asignada {
             return Err(actividad_no_asignada());
         }
         let operacion = Operacion::nueva(&identidad.id, &alta.actividad_id, &cabeceras, "POST intentos", &alta)?;

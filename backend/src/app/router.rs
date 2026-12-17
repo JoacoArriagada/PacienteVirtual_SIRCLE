@@ -1,4 +1,4 @@
-use axum::{Json, Router, extract::{Request, State}, middleware, routing::{get, post, put}};
+use axum::{Json, Router, extract::{Request, State}, http::{HeaderValue, header}, middleware, routing::{get, post, put}};
 use serde_json::{Value, json};
 
 use crate::modules::{acceso::{actividades, sesiones}, entrevista::{traza, turnos}, intentos::{intento, vista}, valoracion::{ficha, hallazgos, mediciones}};
@@ -39,6 +39,11 @@ pub fn router(app: Estado) -> Router {
         .route("/api/intentos/{id}/turnos", post(turnos::crear))
         .route("/api/intentos/{id}/turnos/{turno}/traza", get(traza::leer))
         .route("/api/intentos/{id}/trazas-rechazadas", get(traza::rechazos))
+        .layer(middleware::from_fn(|req: Request, siguiente: middleware::Next| async move {
+            let mut respuesta = siguiente.run(req).await;
+            respuesta.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+            respuesta
+        }))
         .with_state(app);
     match observador {
         Some(observador) => rutas.layer(middleware::from_fn(move |req: Request, siguiente: middleware::Next| {

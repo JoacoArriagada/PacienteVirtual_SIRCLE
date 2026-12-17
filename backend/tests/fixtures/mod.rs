@@ -72,7 +72,13 @@ impl Servidor {
         let res = self.app.clone().oneshot(peticion.body(cuerpo).unwrap()).await.unwrap();
         let (partes, cuerpo) = res.into_parts();
         let bytes = to_bytes(cuerpo, 1024 * 1024).await.unwrap();
-        let cuerpo = if bytes.is_empty() { Value::Null } else { serde_json::from_slice(&bytes).unwrap() };
+        let cuerpo = if bytes.is_empty() {
+            Value::Null
+        } else if partes.headers.get(header::CONTENT_TYPE).is_some_and(|tipo| tipo.as_bytes().starts_with(b"text/plain")) {
+            Value::String(String::from_utf8(bytes.to_vec()).unwrap())
+        } else {
+            serde_json::from_slice(&bytes).unwrap()
+        };
         Respuesta { estado: partes.status, cabeceras: partes.headers, cuerpo }
     }
 

@@ -1,0 +1,17 @@
+{
+  "incremento": "I2",
+  "modo": "funcional con doble",
+  "base": "ef608dc16a18e724ad6119431abb27ea103db1e4",
+  "referencia_M01": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "rust": "1.100.1",
+  "imagen": "rust:1.100-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85",
+  "docker": "29.9.3",
+  "limites_pruebas_docker": {
+    "cpu": 3,
+    "memoria_gib": 3,
+    "red": "none"
+  },
+  "renovacion_s": 10,
+  "espera_controlada_s": 11,
+  "metrica_fisica": null
+}

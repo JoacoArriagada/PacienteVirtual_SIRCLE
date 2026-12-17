@@ -85,7 +85,20 @@ pub fn migrar(conexion: &mut Connection) -> Result<()> {
         Error::InvalidParameterName(format!("versión de SQLite no reconocida: {actual}"))
     })?;
 
-    for migracion in pendientes {
+    for (version, migracion) in (actual + 1..).zip(pendientes) {
+        if version == VERSION_EJECUCIONES {
+            let hay_conflictos: bool = transaccion.query_row(
+                "SELECT EXISTS(SELECT 1 FROM reservas_operaciones WHERE vence>0
+                 GROUP BY ambito HAVING count(*)>1)",
+                [], |fila| fila.get(0),
+            )?;
+            if hay_conflictos {
+                return Err(Error::SqliteFailure(
+                    rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_CONSTRAINT),
+                    Some("Se deben conciliar las reservas heredadas del mismo intento antes de migrar.".into()),
+                ));
+            }
+        }
         transaccion.execute_batch(migracion)?;
     }
     if actual < VERSION_EJECUCIONES {

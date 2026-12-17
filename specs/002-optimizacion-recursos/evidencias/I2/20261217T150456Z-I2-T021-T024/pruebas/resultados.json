@@ -1,0 +1,43 @@
+{
+  "incremento": "I2",
+  "referencia": "ef608dc16a18e724ad6119431abb27ea103db1e4",
+  "motor_real": false,
+  "pruebas_rust": {
+    "acceso": 4,
+    "autorizacion": 2,
+    "entregas": 1,
+    "observabilidad": 1,
+    "restauracion": 5,
+    "turnos_reenvio": 3,
+    "fallos": 0
+  },
+  "controles": [
+    {
+      "id": "T021",
+      "oraculo": "Rechazar reservas v26 superpuestas sin alterar huellas, vencimientos ni versión",
+      "resultado": "El fallo dejó v26 y las dos reservas intactas. Tras conciliar una, v27 conservó la otra, produjo dos identificadores estables e inicializó la época en cero.",
+      "prueba": "backend/tests/restauracion.rs"
+    },
+    {
+      "id": "T022",
+      "oraculo": "Respuestas privadas sin caché, sesión sin campos desconocidos y trazas sujetas a la asignación activa",
+      "resultado": "Las vistas aplican no-store. El campo rol del cliente produce 422 sin cookie. El docente asignado pierde acceso a la traza cuando la actividad está deshabilitada.",
+      "pruebas": [
+        "backend/tests/acceso.rs",
+        "backend/tests/autorizacion.rs"
+      ]
+    },
+    {
+      "id": "T023",
+      "oraculo": "Resolver el alta autenticada y el acuse existente por propietario y ámbito antes de crear efectos nuevos",
+      "resultado": "Reenvío 200 recupera el intento propio actualizado. El campo adicional se rechaza con 422; la misma clave funciona en el ámbito del turno. Una sesión sin asignación recibe 403.",
+      "prueba": "backend/tests/acceso.rs"
+    },
+    {
+      "id": "T024",
+      "oraculo": "Mientras se desconoce el fin, la toma vencida excluye otros envíos y jamás confirma la respuesta tardía",
+      "resultado": "Con 11 segundos de espera y toma vencida, la reserva siguió incierta y dos reintentos recibieron 409. Hubo una llamada al doble y cero turnos y trazas. Al recibir el fin se resolvió la reserva.",
+      "prueba": "backend/tests/turnos_reenvio.rs"
+    }
+  ]
+}

@@ -46,6 +46,40 @@ fn el_estado_rechaza_una_version_desconocida() {
 }
 
 #[tokio::test]
+async fn la_migracion_exige_conciliar_las_tomas_heredadas_antes_de_hacerlas_exclusivas() {
+    let servidor = Servidor::nuevo();
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
+    assert!(proyectar_v26_en_copia(&mut db).unwrap());
+    let huella = "b".repeat(64);
+    for clave in ["a", "b"] {
+        db.execute("INSERT INTO reservas_operaciones (identidad_id,ambito,clave,huella,toma_id,vence)
+            VALUES (?1,?2,?3,?4,?3,unixepoch()-1)",
+            rusqlite::params![intento_lr::ESTUDIANTE_LR,intento,clave,huella]).unwrap();
+    }
+    let error = sqlite::migrar(&mut db).unwrap_err();
+    assert!(error.to_string().contains("conciliar las reservas heredadas"));
+    let version = |db: &rusqlite::Connection| db.pragma_query_value(None, "user_version", |fila| fila.get::<_, i64>(0)).unwrap();
+    assert_eq!(version(&db), 26);
+    assert_eq!(db.query_row("SELECT count(*) FROM reservas_operaciones WHERE vence>0 AND huella=?1", [&huella],
+        |fila| fila.get::<_, i64>(0)).unwrap(), 2);
+    assert!(db.prepare("SELECT operacion_id FROM reservas_operaciones").is_err());
+
+    // El ensayo acredita el fin de una de las dos antes de liberar su reserva.
+    db.execute("UPDATE reservas_operaciones SET vence=0 WHERE clave='a'", []).unwrap();
+    sqlite::migrar(&mut db).unwrap();
+    assert_eq!(version(&db), 27);
+    assert_eq!(db.query_row("SELECT count(*) FROM reservas_operaciones WHERE vence>0 AND huella=?1", [&huella],
+        |fila| fila.get::<_, i64>(0)).unwrap(), 1);
+    assert_eq!(db.query_row("SELECT generacion FROM epoca_inferencia WHERE id=1", [],
+        |fila| fila.get::<_, i64>(0)).unwrap(), 0);
+    assert_eq!(db.query_row("SELECT count(DISTINCT operacion_id) FROM reservas_operaciones", [],
+        |fila| fila.get::<_, i64>(0)).unwrap(), 2);
+}
+
+#[tokio::test]
 async fn migrar_desde_v26_conserva_huellas_y_acuses_al_repetir() {
     let servidor = Servidor::nuevo();
     let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;

@@ -176,6 +176,7 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
     let inhabilitada = enviar(Some(&titular), CLAVE).await;
     assert_eq!(inhabilitada.estado, StatusCode::FORBIDDEN);
     comprobar_denegacion(&inhabilitada);
+    assert_eq!(servidor.consultar("GET", &traza, Some(&docente), None).await.estado, StatusCode::FORBIDDEN);
     db.execute("UPDATE actividades SET habilitada=1 WHERE id='lr-ensayo'", []).unwrap();
     db.execute("UPDATE identidades SET rol='docente' WHERE id='estudiante-lr'", []).unwrap();
     let rol_cambiado = enviar(Some(&titular), CLAVE).await;

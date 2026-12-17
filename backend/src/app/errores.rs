@@ -9,7 +9,7 @@ use serde_json::json;
 pub struct ErrorApi {
     pub estado: StatusCode,
     pub mensaje: &'static str,
-    codigo: Option<&'static str>,
+    pub codigo: Option<&'static str>,
 }
 
 impl ErrorApi {

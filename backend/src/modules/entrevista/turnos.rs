@@ -22,6 +22,7 @@ use super::hechos;
 use super::ollama::Invocacion;
 
 const INTERVALO_RESERVA: Duration = Duration::from_secs(10);
+const EJECUCION_INCIERTA: &str = "ejecucion_incierta";
 
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -122,9 +123,10 @@ async fn procesar(
     };
     let toma = preparada.toma_id.clone();
     let resultado = confirmar_turno(&app, preparada, cabeceras, pregunta, recibido_ms).await;
-    if resultado.is_err() {
-        if let Err(error) = app.consultar(move |db| Ok(Operacion::liberar_reserva(db, &toma)?)).await {
-            trazas::registro(&format!("No se pudo liberar la reserva del turno · {}", error.mensaje));
+    if let Err(error) = &resultado {
+        let fin_verificado = error.codigo != Some(EJECUCION_INCIERTA);
+        if let Err(error) = app.consultar(move |db| Ok(Operacion::resolver_reserva(db, &toma, fin_verificado)?)).await {
+            trazas::registro(&format!("No se pudo registrar el estado de la reserva del turno · {}", error.mensaje));
         }
     }
     Ok(resultado?.into_response())
@@ -219,17 +221,23 @@ async fn enviar_con_reserva(
     let envio = trabajadores.enviar(solicitud.cabecera.agente, Peticion::Entrevistar(solicitud));
     tokio::pin!(envio);
     let mut renovacion = tokio::time::interval_at(tokio::time::Instant::now() + INTERVALO_RESERVA, INTERVALO_RESERVA);
+    let mut vigencia_perdida = false;
     loop {
         tokio::select! {
-            acuse = &mut envio => return acuse.map_err(|error| {
-                trazas::registro(&format!("Ollama · {operacion_id} · {error:#}"));
-                inferencia_indisponible()
-            }),
-            _ = renovacion.tick() => {
-                let toma = toma.to_owned();
-                if !app.consultar(move |db| Ok(Operacion::renovar_reserva(db, &toma)?)).await? {
-                    return Err(inferencia_indisponible());
+            acuse = &mut envio => return match acuse {
+                Ok(_) if vigencia_perdida => Err(inferencia_indisponible()),
+                Ok(acuse) => Ok(acuse),
+                Err(error) => {
+                    trazas::registro(&format!("Ollama · {operacion_id} · {error:#}"));
+                    Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
+                        "La entrevista sigue sin confirmar. Consulta el estado antes de volver a enviar.")
+                        .con_codigo(EJECUCION_INCIERTA))
                 }
+            },
+            _ = renovacion.tick(), if !vigencia_perdida => {
+                let toma = toma.to_owned();
+                // Perder la renovación quita autoridad para confirmar. El canal aún debe acreditar el fin.
+                vigencia_perdida = !matches!(app.consultar(move |db| Ok(Operacion::renovar_reserva(db, &toma)?)).await, Ok(true));
             }
         }
     }

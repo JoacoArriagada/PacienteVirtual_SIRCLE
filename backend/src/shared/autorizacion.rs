@@ -9,11 +9,16 @@ use crate::{
     },
 };
 
-pub fn intento_propio(db: &Connection, cabeceras: &HeaderMap, id: &str) -> Result<(Identidad, Intento), ErrorApi> {
+pub fn estudiante(db: &Connection, cabeceras: &HeaderMap) -> Result<Identidad, ErrorApi> {
     let identidad = sesiones::autenticar(db, cabeceras)?;
     if identidad.rol != "estudiante" {
         return Err(actividad_no_asignada());
     }
+    Ok(identidad)
+}
+
+pub fn intento_propio(db: &Connection, cabeceras: &HeaderMap, id: &str) -> Result<(Identidad, Intento), ErrorApi> {
+    let identidad = estudiante(db, cabeceras)?;
     let intento = intento::recuperar(db, id, &identidad.id)?;
     Ok((identidad, intento))
 }
@@ -24,9 +29,10 @@ pub fn docente_del_intento(db: &Connection, cabeceras: &HeaderMap, id: &str) -> 
         return Err(revision_reservada());
     }
     let asignado: bool = db.query_row(
-        "SELECT EXISTS(SELECT 1 FROM intentos i JOIN asignaciones a
+        "SELECT EXISTS(SELECT 1 FROM intentos i JOIN actividades actividad ON actividad.id=i.actividad_id
+         JOIN asignaciones a
          ON a.actividad_id=i.actividad_id AND a.estudiante_id=i.estudiante_id
-         WHERE i.id=?1 AND a.docente_id=?2)",
+         WHERE i.id=?1 AND a.docente_id=?2 AND actividad.habilitada=1)",
         params![id, identidad.id], |fila| fila.get(0),
     )?;
     if !asignado {

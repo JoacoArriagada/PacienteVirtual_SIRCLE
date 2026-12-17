@@ -13,6 +13,7 @@ const COOKIE: &str = "sircle_sesion";
 const DURACION_SEGUNDOS: i64 = 8 * 60 * 60;
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct AltaSesion {
     identidad: String,
 }
