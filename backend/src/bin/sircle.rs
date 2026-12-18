@@ -117,10 +117,12 @@ async fn main() -> anyhow::Result<()> {
             };
             let cola = estado.clone();
             let cola = tokio::spawn(trabajos::cola(cola));
+            let vigilar_recursos=estado.vigilar_recursos();
             println!("SIRCLE API en http://{}", listener.local_addr()?);
             let resultado = axum::serve(listener, router(estado))
                 .with_graceful_shutdown(trabajadores::senal_de_cierre()).await;
             cola.abort();
+            vigilar_recursos.abort();
             supervisor.apagar().await;
             resultado?;
         }

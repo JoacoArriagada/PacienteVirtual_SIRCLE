@@ -167,6 +167,28 @@ impl Estado {
         self
     }
 
+    pub fn vigilar_recursos(&self) -> tokio::task::JoinHandle<()> {
+        let planificador=Arc::clone(&self.planificador);
+        let cuota=match std::env::var("SIRCLE_INFERENCIA_MIB") {
+            Ok(valor) => valor.parse::<u64>().ok().filter(|n| *n>=7168),
+            Err(std::env::VarError::NotPresent) => Some(7168),
+            Err(_) => None,
+        };
+        let requiere_red=std::env::var("SIRCLE_ALIMENTACION").as_deref()!=Ok("bateria");
+        let pausado=std::env::var("SIRCLE_REGIMEN").as_deref()==Ok("pausado");
+        planificador.iniciar_guardas(pausado);
+        tokio::spawn(async move {
+            let mut reloj=tokio::time::interval(Duration::from_secs(1));
+            reloj.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                reloj.tick().await;
+                let muestra=tokio::task::spawn_blocking(move || cuota.and_then(|n|super::recursos::adquirir(n,requiere_red)))
+                    .await.ok().flatten();
+                planificador.observar_recursos(muestra);
+            }
+        })
+    }
+
     pub fn con_catalogo_ensayo(mut self) -> Self {
         self.catalogo_ensayo = true;
         self

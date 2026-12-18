@@ -6,6 +6,7 @@ use crate::{
     agentes::mensajes::Agente,
     shared::presupuesto::Presupuesto,
 };
+use super::recursos::{Guardia,Muestra};
 
 const MAX_PENDIENTES: usize = 2;
 
@@ -62,6 +63,7 @@ struct Coordinacion {
     colas: Colas,
     receptores: BTreeMap<String, oneshot::Sender<Result<Permiso, Rechazo>>>,
     contraste: Option<ContrasteAutorizado>,
+    guardia: Option<Guardia>,
 }
 
 pub(crate) struct ContrasteAutorizado {
@@ -81,6 +83,14 @@ pub(crate) struct ControlDespacho {
 
 impl Coordinacion {
     fn avanzar(&mut self, ahora: Instant) -> Result<(), Rechazo> {
+        if self.guardias(ahora).is_err() || self.colas.motor==DisposicionMotor::Protegido {
+            for cola in &mut self.colas.pendientes { cola.clear(); }
+            self.colas.evaluacion.take();
+            for (_,receptor) in std::mem::take(&mut self.receptores) {
+                let _=receptor.send(Err(Rechazo::Proteccion));
+            }
+            return Ok(());
+        }
         for vencida in self.colas.retirar_vencidas(ahora) {
             if let Some(receptor) = self.receptores.remove(&vencida.ejecucion_id) {
                 let _ = receptor.send(Err(Rechazo::Plazo));
@@ -99,6 +109,11 @@ impl Coordinacion {
         }
         Ok(())
     }
+
+    fn guardias(&self, ahora: Instant) -> Result<(),Rechazo> {
+        if self.guardia.as_ref().and_then(|g|g.impedimento(ahora)).is_some() { Err(Rechazo::Proteccion) }
+        else { Ok(()) }
+    }
 }
 
 #[derive(Default)]
@@ -116,6 +131,7 @@ impl Planificador {
             let ahora = Instant::now();
             let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
             estado.avanzar(ahora)?;
+            estado.guardias(ahora)?;
             if let Some(c) = &estado.contraste {
                 if c.agente != llegada.agente || estado.colas.activo.is_some() {
                     return Err(Rechazo::Indisponible);
@@ -146,11 +162,13 @@ impl Planificador {
     pub(crate) fn suspender(&self) {
         if let Ok(mut estado) = self.estado.lock() {
             estado.colas.set_motor(DisposicionMotor::Protegido);
+            let _=estado.avanzar(Instant::now());
         }
     }
 
     pub(crate) fn consumir_control(&self, permiso: &Permiso, huella: &str) -> Result<ControlDespacho, Rechazo> {
         let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
+        estado.guardias(Instant::now())?;
         estado.colas.comprobar_motor()?;
         if !estado.colas.activo.as_ref().is_some_and(|activo| Arc::ptr_eq(activo,&permiso.0))
             || permiso.vence() <= Instant::now()
@@ -169,8 +187,39 @@ impl Planificador {
     }
 
     pub(crate) fn control_disponible(&self, agente: Agente) -> bool {
-        self.estado.lock().is_ok_and(|estado| estado.colas.comprobar_motor().is_ok()
+        self.estado.lock().is_ok_and(|estado| estado.guardias(Instant::now()).is_ok() && estado.colas.comprobar_motor().is_ok()
             && estado.contraste.as_ref().is_some_and(|c| c.agente==agente))
+    }
+
+    pub(crate) fn autorizar_canal(&self, permiso:&Permiso) -> bool {
+        let ahora=Instant::now();
+        self.estado.lock().is_ok_and(|estado| estado.guardias(ahora).is_ok()
+            && estado.colas.motor!=DisposicionMotor::Protegido && permiso.vence()>ahora
+            && estado.colas.activo.as_ref().is_some_and(|activo| Arc::ptr_eq(activo,&permiso.0)))
+    }
+
+    pub(crate) fn iniciar_guardas(&self, pausado: bool) {
+        if let Ok(mut estado)=self.estado.lock() {
+            estado.guardia=Some(Guardia::nueva(pausado));
+        }
+    }
+
+    pub(crate) fn observar_recursos(&self, muestra: Option<Muestra>) {
+        if let Ok(mut estado)=self.estado.lock() {
+            let ahora=Instant::now();
+            if let Some(guardia)=&mut estado.guardia { guardia.observar(muestra,ahora); }
+            let _=estado.avanzar(ahora);
+            self.aviso.notify_one();
+        }
+    }
+
+    pub(crate) fn impedimento(&self) -> Option<&'static str> {
+        let Ok(estado)=self.estado.lock() else { return Some("proteccion_activa") };
+        estado.guardia.as_ref().and_then(|g|g.impedimento(Instant::now())).or(match estado.colas.motor {
+            DisposicionMotor::Operativo => None,
+            DisposicionMotor::NoVerificado => Some("calibracion_pendiente"),
+            DisposicionMotor::Protegido => Some("conciliacion_pendiente"),
+        })
     }
 
     pub(crate) fn avisar_trabajo(&self) { self.aviso.notify_one(); }

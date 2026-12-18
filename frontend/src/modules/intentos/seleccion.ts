@@ -15,6 +15,7 @@ interface Actividad {
 interface Disponibilidad {
   base: { disponible: boolean };
   modelo: { disponible: boolean; aviso?: string };
+  despacho?: { disponible: boolean; motivo: string | null };
 }
 
 const main = document.querySelector<HTMLElement>("#main")!;
@@ -258,7 +259,7 @@ function mostrarDisponibilidad(dialogo: HTMLDialogElement): void {
       const estado = await api<Disponibilidad>("/estado");
       if (!informe.isConnected || !dialogo.open) return;
       const practica = estado.base.disponible;
-      const inferencia = practica && estado.modelo.disponible;
+      const inferencia = practica && (estado.despacho?.disponible ?? estado.modelo.disponible);
       const lista = document.createElement("ul");
       for (const texto of [
         "Práctica · " + (practica ? "Disponible" : "No disponible"),
@@ -273,6 +274,14 @@ function mostrarDisponibilidad(dialogo: HTMLDialogElement): void {
       if (estado.modelo.aviso && !estado.modelo.disponible) {
         const aviso = document.createElement("p");
         aviso.textContent = estado.modelo.aviso;
+        informe.append(aviso);
+      } else if (practica && !inferencia && estado.despacho?.motivo) {
+        const aviso = document.createElement("p");
+        aviso.textContent = estado.despacho.motivo === "conciliacion_pendiente"
+          ? "La inferencia anterior sigue en conciliación. Actualiza el estado antes de enviar otra pregunta contextual."
+          : estado.despacho.motivo === "calibracion_pendiente"
+            ? "La inferencia está pendiente de verificación. Puedes continuar con las actividades disponibles."
+            : "La protección de recursos limita temporalmente la inferencia. Puedes continuar con las actividades disponibles.";
         informe.append(aviso);
       }
     } catch (error) {

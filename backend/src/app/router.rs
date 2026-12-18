@@ -88,6 +88,7 @@ async fn estado(State(app): State<Estado>) -> Json<Value> {
             None => false,
         }
     });
+    let impedimento=app.planificador.impedimento();
     let mut modelo = json!({ "disponible": disponible });
     if app.ollama.is_some() {
         modelo["nombre"] = json!(crate::modules::entrevista::ollama::MODELO);
@@ -101,5 +102,10 @@ async fn estado(State(app): State<Estado>) -> Json<Value> {
         "servicio": "sircle",
         "base": { "disponible": base_disponible },
         "modelo": modelo,
+        "despacho": {
+            "disponible": base_disponible && disponible && impedimento.is_none(),
+            "motivo": if !base_disponible { Some("base_no_disponible") }
+                else if !disponible { Some("motor_no_verificado") } else { impedimento },
+        },
     }))
 }

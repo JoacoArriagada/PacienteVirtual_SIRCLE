@@ -178,7 +178,8 @@ async fn ejecutar_controlada(
             permiso,toma.operacion_id.clone(),revision,
             Peticion::Evaluar(Solicitud { cabecera:cabecera.clone(),contenido }),
             |correlacion| async move {
-                app.consultar_reservada(move |db| {
+                if !app.planificador.autorizar_canal(permiso) { return false; }
+                let registrada=app.consultar_reservada(move |db| {
                     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
                     let actualizadas = tx.execute(
                         "UPDATE ejecuciones SET estado='enviando',generacion_canal=?1,generacion_motor=?2
@@ -199,7 +200,8 @@ async fn ejecutar_controlada(
                     if contada!=1 { return Ok(false); }
                     tx.commit()?;
                     Ok(true)
-                }).await.unwrap_or(false)
+                }).await.unwrap_or(false);
+                registrada && app.planificador.autorizar_canal(permiso)
             },
         );
         let (salida,perdida) = con_renovacion(app,toma,envio).await;

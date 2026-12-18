@@ -328,14 +328,16 @@ async fn ejecutar_planificada(
         permiso,pendiente.toma_id.clone(),pendiente.intento.revision,
         Peticion::Entrevistar(Solicitud { cabecera:cabecera.clone(),contenido }),
         |correlacion| async move {
-            app.consultar_reservada(move |db| {
+            if !app.planificador.autorizar_canal(permiso) { return false; }
+            let registrada=app.consultar_reservada(move |db| {
                 let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
                 let actual = para_despacho.vigente(&tx)?;
                 let autorizada = para_despacho.operacion()?.autorizar_ejecucion(&tx,&correlacion.ejecucion_id,
                     &para_despacho.toma_id,actual.revision,correlacion.orden_canal,generacion_motor)?;
                 tx.commit()?;
                 Ok(autorizada)
-            }).await.unwrap_or(false)
+            }).await.unwrap_or(false);
+            registrada && app.planificador.autorizar_canal(permiso)
         },
     );
     tokio::pin!(envio);

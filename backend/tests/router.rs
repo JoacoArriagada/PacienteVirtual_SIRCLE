@@ -23,6 +23,7 @@ async fn el_router_responde_json_sin_frontend_ni_inferencia() {
             "servicio": "sircle",
             "base": { "disponible": false },
             "modelo": { "disponible": false },
+            "despacho": { "disponible": false, "motivo": "base_no_disponible" },
         }),
     );
 }
@@ -43,6 +44,7 @@ async fn estado_detecta_la_perdida_y_recuperacion_de_sqlite_sin_inferencia() {
         assert_eq!(respuesta.estado, StatusCode::OK);
         assert_eq!(respuesta.cuerpo["base"]["disponible"], esperado);
         assert_eq!(respuesta.cuerpo["modelo"]["disponible"], false);
+        assert_eq!(respuesta.cuerpo["despacho"]["disponible"], false);
         assert_eq!(servidor.db.is_file(), esperado);
     }
 }
