@@ -509,17 +509,19 @@ fn contenido_evaluacion(ctx: &Contexto, aplicables: &[String]) -> Evaluar {
         entrada:Arc::clone(&ctx.entrada),aplicables:aplicables.to_vec(),
         fuentes_permitidas:ctx.rubrica.criterios.iter().map(|c| (c.id.clone(),c.evidencias.clone())).collect(),
         posiciones:ctx.rubrica.criterios.iter().filter_map(|c| c.hipotesis_posicion.map(|n| (c.id.clone(),n))).collect(),
+        hipotesis_generales:ctx.rubrica.criterios.iter().any(|c| c.hipotesis_posicion.is_none()
+            && c.ambito==super::rubricas::Ambito::Hipotesis && aplicables.contains(&c.id)),
     }
 }
 
-fn interpretar_evaluacion(
-    toma: &Toma, cabecera: &Cabecera,
 #[cfg(feature="dobles-m02")]
 pub fn vector_de_doble(db:&mut Connection,entrega:&str) -> Result<Evaluar,ErrorApi> {
     let (contexto,aplicables)=preparar_contexto(db,entrega)?;
     Ok(contenido_evaluacion(&contexto,&aplicables))
 }
 
+fn interpretar_evaluacion(
+    toma: &Toma, cabecera: &Cabecera,
     respuesta: mensajes::Respuesta<crate::modules::entrevista::ollama::Invocacion<Propuesta>>,
 ) -> Result<(Propuesta,Value)> {
     let r = &respuesta.resultado;

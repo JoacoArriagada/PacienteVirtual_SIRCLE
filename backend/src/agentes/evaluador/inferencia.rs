@@ -18,6 +18,7 @@ pub struct Evaluar {
     pub aplicables: Vec<String>,
     pub fuentes_permitidas: BTreeMap<String, Vec<TipoEvidencia>>,
     pub posiciones: BTreeMap<String, usize>,
+    pub hipotesis_generales: bool,
 }
 
 pub(crate) async fn ejecutar_controlada(
@@ -50,7 +51,7 @@ fn solicitud(contenido: &Evaluar) -> Value {
         .filter(|dato| contenido.aplicables.iter().any(|criterio| contenido.fuentes_permitidas[criterio].contains(&dato.tipo)))
         .map(|dato| json!({"id":dato.id,"tipo":dato.tipo,"resumen":dato.resumen})).collect();
     let hipotesis: Vec<_> = entrada.hipotesis.iter().enumerate().filter(|(n,_)|
-        contenido.aplicables.iter().any(|criterio| contenido.posiciones.get(criterio)==Some(&(n+1))))
+        contenido.hipotesis_generales || contenido.aplicables.iter().any(|criterio| contenido.posiciones.get(criterio)==Some(&(n+1))))
         .map(|(n,h)| json!({"numero":n+1,"rol":h.rol,"titulo":h.titulo,"explicacion":h.explicacion,"evidencias":h.evidencias}))
         .collect();
     let datos = json!({"criterios":criterios,"evidencias":evidencias,"hipotesis":hipotesis});

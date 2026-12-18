@@ -324,3 +324,49 @@ async fn una_entrevista_contextual_controlada_confirma_solo_una_invocacion() {
     supervisor.apagar().await;
     http.abort();
 }
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn dos_reactivaciones_docentes_preservan_un_unico_ciclo_y_su_acuse() {
+    use sircle::{agentes::mensajes::Agente,modules::entrevista::ollama::Ollama};
+
+    let mut servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let v1=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,v1.id).unwrap();
+    let alumno=versiones_rubrica::abrir(&servidor,intento_lr::ESTUDIANTE_LR,v1).await;
+    intento_lr::resolver_pre(&servidor,&alumno.id);
+    let (docente,_)=servidor.entrar("docente-demo").await;
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",alumno.id),Some(&alumno.cookie),Some("entrega-ciclo"),
+        Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+    db.execute("UPDATE trabajos_evaluacion SET manual=1,ultimo_error='motor_indisponible',aviso_tardio_ms=llegada_ms+240000
+        WHERE entrega_id=?1",[entrega]).unwrap();
+    let vector=trabajos::vector_de_doble(&mut db,entrega).unwrap();
+    let tiempos=|| db.query_row("SELECT llegada_ms,aviso_tardio_ms,secuencia FROM trabajos_evaluacion WHERE entrega_id=?1",[entrega],
+        |r|Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?))).unwrap();
+    let original=tiempos();
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let motor=Router::new().route("/sircle/motor/preparado",get(marca_motor));
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    let estado=Estado::con_base(servidor.db.clone()).unwrap().con_ollama(Ollama::nueva(&url).unwrap());
+    estado.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    servidor.app=router(estado);
+    let ruta=format!("/api/entregas/{entrega}/reintentos");
+    let reactivar=|clave| servidor.peticion("POST",&ruta,Some(&docente),Some(clave),Some(json!({"ciclo":0,"motivo":"Causa conciliada"})));
+    let (a,b)=tokio::join!(reactivar("uno"),reactivar("dos"));
+    assert_eq!(usize::from(a.estado==StatusCode::OK)+usize::from(b.estado==StatusCode::OK),1);
+    let (clave,correcta,conflicto)=if a.estado==StatusCode::OK { ("uno",a,b) } else { ("dos",b,a) };
+    assert_eq!(conflicto.estado,StatusCode::CONFLICT);
+    assert_eq!(correcta.cuerpo["ciclo"],1);
+    assert_eq!(tiempos(),original);
+    assert_eq!(db.query_row("SELECT count(*) FROM ciclos_evaluacion",[],|r|r.get::<_,i64>(0)).unwrap(),1);
+    assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones",[],|r|r.get::<_,i64>(0)).unwrap(),0);
+    servidor.app=router(Estado::con_base(servidor.db.clone()).unwrap());
+    let reenvio=servidor.peticion("POST",&ruta,Some(&docente),Some(clave),Some(json!({"ciclo":0,"motivo":"Causa conciliada"}))).await;
+    assert_eq!(reenvio.estado,StatusCode::OK);
+    assert_eq!(reenvio.cuerpo,correcta.cuerpo);
+    http.abort();
+}
