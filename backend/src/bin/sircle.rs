@@ -91,6 +91,8 @@ enum Comando {
         agente: Agente,
         #[arg(long)]
         ollama_url: String,
+        #[arg(long)]
+        generacion_canal: Option<String>,
     },
 }
 
@@ -98,7 +100,7 @@ enum Comando {
 async fn main() -> anyhow::Result<()> {
     match Cli::parse().comando {
         Comando::Servir { direccion, db } => {
-            let mut estado = db.map(Estado::con_base).transpose()?.unwrap_or_default();
+            let mut estado = db.map(Estado::con_base).transpose()?.unwrap_or_default().con_epoca_persistida()?;
             if std::env::var("SIRCLE_CATALOGO_ENSAYO").as_deref() == Ok("1") {
                 estado = estado.con_catalogo_ensayo();
             }
@@ -158,7 +160,7 @@ async fn main() -> anyhow::Result<()> {
             rubricas::habilitar_ensayo(&sqlite::abrir_existente(db)?, rubrica_id)?;
             println!("Rúbrica {rubrica_id} habilitada para nuevos intentos de ensayo");
         }
-        Comando::Trabajador { agente, ollama_url } => trabajadores::ejecutar(agente, &ollama_url).await?,
+        Comando::Trabajador { agente, ollama_url, generacion_canal } => trabajadores::ejecutar(agente,&ollama_url,generacion_canal).await?,
     }
     Ok(())
 }

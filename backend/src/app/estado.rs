@@ -1,16 +1,40 @@
-use std::{path::PathBuf, sync::Arc, time::{Duration, Instant}};
+use std::{path::PathBuf, sync::{Arc, atomic::{AtomicU32, Ordering}}, time::{Duration, Instant}};
 
 use anyhow::{Context, Result, ensure};
 use axum::http::StatusCode;
 use rusqlite::Connection;
-use tokio::sync::Semaphore;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
 use crate::{agentes::supervisor::Supervisor, modules::entrevista::ollama::Ollama, shared::trazas, sqlite};
 
 use super::errores::ErrorApi;
+use super::planificacion::Planificador;
 
 const CONEXIONES_ORDINARIAS: usize = 7;
 const ESPERA_CONEXION: Duration = Duration::from_millis(500);
+const MAX_ENTRADAS_HTTP: usize = 128;
+
+struct EntradaHttp {
+    cupos: Arc<Semaphore>,
+    secuencia: AtomicU32,
+    epoca: Option<i64>,
+    ultima_llegada: u64,
+}
+
+impl Default for EntradaHttp {
+    fn default() -> Self {
+        Self { cupos:Arc::new(Semaphore::new(MAX_ENTRADAS_HTTP)), secuencia:AtomicU32::new(0), epoca:None, ultima_llegada:0 }
+    }
+}
+
+#[derive(Clone)]
+pub(crate) struct Llegada {
+    pub(crate) instante: Instant,
+    pub(crate) unix_ms: u64,
+    pub(crate) secuencia: Option<i64>,
+    pub(crate) hora_confiable: bool,
+    _cupo: Arc<OwnedSemaphorePermit>,
+}
 
 struct Base {
     ruta: PathBuf,
@@ -21,6 +45,8 @@ struct Base {
 #[derive(Clone, Default)]
 pub struct Estado {
     base: Option<Arc<Base>>,
+    entrada: Arc<EntradaHttp>,
+    pub(crate) planificador: Arc<Planificador>,
     pub(crate) trabajadores: Option<Supervisor>,
     pub(crate) ollama: Option<Ollama>,
     pub(crate) observador: Option<trazas::Observador>,
@@ -48,6 +74,67 @@ impl Estado {
 
     pub(crate) fn tiene_base(&self) -> bool {
         self.base.is_some()
+    }
+
+    pub fn con_epoca_persistida(mut self) -> Result<Self> {
+        if let Some(base) = &self.base {
+            let mut db = sqlite::abrir_existente(&base.ruta)?;
+            let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+            let (ultima_epoca, ultima_llegada): (i64, u64) = tx.query_row(
+                "SELECT coalesce(max(secuencia),0)>>32,coalesce(max(llegada_ms),0) FROM ejecuciones",
+                [], |r| Ok((r.get(0)?,r.get(1)?)),
+            )?;
+            let epoca: i64 = tx.query_row(
+                "UPDATE epoca_inferencia SET generacion=max(generacion,?1)+1 WHERE id=1 AND max(generacion,?1)<?2
+                 RETURNING generacion", rusqlite::params![ultima_epoca,i64::from(i32::MAX)], |r| r.get(0),
+            ).context("No se pudo reservar una época de recepción en SQLite")?;
+            // Una espera sin autorización queda conciliable al reiniciar. Las
+            // barreras de llamadas posibles se conservan intactas.
+            tx.execute(
+                "UPDATE reservas_operaciones SET vence=0 WHERE toma_id IN (
+                    SELECT toma_id FROM ejecuciones WHERE estado='pendiente' AND generacion_canal IS NULL
+                )", [],
+            )?;
+            tx.execute(
+                "UPDATE ejecuciones SET estado='resuelta',motivo='reinicio_sin_envio',fin_ms=max(llegada_ms,?1)
+                 WHERE estado='pendiente' AND generacion_canal IS NULL",
+                [trazas::ahora_ms()],
+            )?;
+            let hay_barrera: bool = tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM ejecuciones WHERE estado IN ('autorizada','enviando','incierta')
+                     OR (estado='reservada' AND ruta IS NULL))
+                 OR EXISTS(SELECT 1 FROM trabajos_evaluacion
+                     WHERE estado='en_curso' AND ultimo_error IN ('ejecucion_incierta','despacho_en_curso'))",
+                [], |r| r.get(0),
+            )?;
+            tx.commit()?;
+            if hay_barrera {
+                self.planificador.suspender();
+            }
+            self.entrada = Arc::new(EntradaHttp { epoca:Some(epoca), ultima_llegada, ..EntradaHttp::default() });
+        }
+        Ok(self)
+    }
+
+    pub(crate) fn recibir(&self) -> Result<Llegada, ErrorApi> {
+        let cupo = Arc::clone(&self.entrada.cupos).try_acquire_owned().map_err(|_| {
+            ErrorApi::nuevo(StatusCode::TOO_MANY_REQUESTS, "La API agotó sus operaciones simultáneas.")
+                .con_codigo("entrada_saturada")
+        })?;
+        let instante = Instant::now();
+        let unix_ms = trazas::ahora_ms();
+        let secuencia = self.siguiente_secuencia()?;
+        Ok(Llegada { instante, unix_ms, secuencia, hora_confiable:unix_ms >= self.entrada.ultima_llegada, _cupo:Arc::new(cupo) })
+    }
+
+    pub(crate) fn siguiente_secuencia(&self) -> Result<Option<i64>, ErrorApi> {
+        if let Some(epoca) = self.entrada.epoca {
+            let anterior = self.entrada.secuencia.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_add(1))
+                .map_err(|_| ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "Se agotó la secuencia de recepciones."))?;
+            Ok(Some((epoca << 32) | i64::from(anterior + 1)))
+        } else {
+            Ok(None)
+        }
     }
 
     pub(crate) async fn base_disponible(&self) -> bool {
@@ -149,6 +236,30 @@ fn catalogo_preparado(db: &Connection) -> rusqlite::Result<bool> {
 mod tests {
     use super::*;
     use tokio::sync::oneshot;
+
+    #[tokio::test]
+    async fn la_entrada_limita_sin_esperar_y_una_epoca_nueva_no_reutiliza_secuencia() {
+        let temporal = tempfile::tempdir().unwrap();
+        let ruta = temporal.path().join("epoca.sqlite");
+        crate::modules::escenarios::importacion::preparar(
+            &ruta, &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../datos"),
+        ).unwrap();
+        let inicial = Estado::con_base(ruta.clone()).unwrap().con_epoca_persistida().unwrap();
+        let entradas = (0..MAX_ENTRADAS_HTTP).map(|_| inicial.recibir().unwrap()).collect::<Vec<_>>();
+        assert_eq!(inicial.recibir().err().unwrap().estado,StatusCode::TOO_MANY_REQUESTS);
+        assert!(entradas.windows(2).all(|par| par[0].secuencia < par[1].secuencia && par[0].instante <= par[1].instante));
+        let ultimo = entradas.last().unwrap().secuencia.unwrap();
+        let reinicio = Estado::con_base(ruta).unwrap().con_epoca_persistida().unwrap();
+        assert!(reinicio.recibir().unwrap().secuencia.unwrap() > ultimo);
+        drop(entradas);
+        assert!(inicial.recibir().is_ok());
+
+        let retrasada = Estado {
+            entrada:Arc::new(EntradaHttp { ultima_llegada:u64::MAX,..EntradaHttp::default() }),
+            ..Estado::default()
+        };
+        assert!(!retrasada.recibir().unwrap().hora_confiable);
+    }
 
     #[tokio::test]
     async fn la_cancelacion_retiene_el_carril_y_la_reserva_sigue_disponible() {

@@ -1,0 +1,370 @@
+use std::{collections::{BTreeMap, VecDeque}, sync::{Arc, Mutex}, time::{Duration, Instant}};
+
+use tokio::sync::{Notify,oneshot};
+
+use crate::{
+    agentes::mensajes::Agente,
+    shared::presupuesto::Presupuesto,
+};
+
+const MAX_PENDIENTES: usize = 2;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DisposicionMotor {
+    #[default]
+    NoVerificado,
+    Protegido,
+    Operativo,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Rechazo {
+    Indisponible,
+    Proteccion,
+    Saturacion,
+    Plazo,
+    IntentoOcupado,
+}
+
+#[derive(Clone, Debug)]
+pub struct LlegadaIa {
+    pub secuencia: i64,
+    pub agente: Agente,
+    pub intento_id: String,
+    pub ejecucion_id: String,
+    pub recibido: Instant,
+    pub vence: Instant,
+    pub coste: Duration,
+}
+
+#[derive(Debug)]
+struct Autorizada {
+    llegada: LlegadaIa,
+    inicio: Instant,
+    limite_inicio: Instant,
+}
+
+#[derive(Debug)]
+pub struct Permiso(Arc<Autorizada>);
+
+impl Permiso {
+    pub fn ejecucion_id(&self) -> &str { &self.0.llegada.ejecucion_id }
+
+    pub(crate) fn agente(&self) -> Agente { self.0.llegada.agente }
+
+    pub(crate) fn vence(&self) -> Instant { self.0.limite_inicio }
+
+    pub(crate) fn intento_id(&self) -> &str { &self.0.llegada.intento_id }
+}
+
+#[derive(Default)]
+struct Coordinacion {
+    colas: Colas,
+    receptores: BTreeMap<String, oneshot::Sender<Result<Permiso, Rechazo>>>,
+    contraste: Option<ContrasteAutorizado>,
+}
+
+pub(crate) struct ContrasteAutorizado {
+    agente: Agente,
+    huella: String,
+    entrada_total: u32,
+    presupuesto: Arc<Presupuesto>,
+    coste: Duration,
+    generacion_motor: u64,
+}
+
+pub(crate) struct ControlDespacho {
+    pub(crate) entrada_total: u32,
+    pub(crate) presupuesto: Arc<Presupuesto>,
+    pub(crate) generacion_motor: u64,
+}
+
+impl Coordinacion {
+    fn avanzar(&mut self, ahora: Instant) -> Result<(), Rechazo> {
+        for vencida in self.colas.retirar_vencidas(ahora) {
+            if let Some(receptor) = self.receptores.remove(&vencida.ejecucion_id) {
+                let _ = receptor.send(Err(Rechazo::Plazo));
+            }
+        }
+        while let Some(permiso) = self.colas.elegir(ahora) {
+            if let Some(receptor) = self.receptores.remove(permiso.ejecucion_id()) {
+                match receptor.send(Ok(permiso)) {
+                    Ok(()) => break,
+                    Err(Ok(sin_entregar)) => self.colas.liberar(sin_entregar)?,
+                    Err(Err(error)) => return Err(error),
+                }
+            } else {
+                self.colas.liberar(permiso)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct Planificador {
+    estado: Mutex<Coordinacion>,
+    aviso: Notify,
+}
+
+impl Planificador {
+    pub(crate) async fn solicitar(&self, mut llegada: LlegadaIa) -> Result<Permiso, Rechazo> {
+        let vence = llegada.vence;
+        let clave = llegada.ejecucion_id.clone();
+        let (entregar, mut recibir) = oneshot::channel();
+        {
+            let ahora = Instant::now();
+            let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
+            estado.avanzar(ahora)?;
+            if let Some(c) = &estado.contraste {
+                if c.agente != llegada.agente || estado.colas.activo.is_some() {
+                    return Err(Rechazo::Indisponible);
+                }
+                llegada.coste = c.coste;
+            }
+            estado.colas.admitir(llegada,ahora)?;
+            estado.receptores.insert(clave,entregar);
+            estado.avanzar(ahora)?;
+        }
+        tokio::select! {
+            r = &mut recibir => r.map_err(|_| Rechazo::Proteccion)?,
+            _ = tokio::time::sleep_until(vence.into()) => {
+                self.estado.lock().map_err(|_| Rechazo::Proteccion)?.avanzar(Instant::now())?;
+                recibir.await.map_err(|_| Rechazo::Proteccion)?
+            }
+        }
+    }
+
+    pub(crate) fn fin_acreditado(&self, permiso: Permiso) -> Result<(), Rechazo> {
+        let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
+        estado.colas.liberar(permiso)?;
+        estado.avanzar(Instant::now())?;
+        self.aviso.notify_one();
+        Ok(())
+    }
+
+    pub(crate) fn suspender(&self) {
+        if let Ok(mut estado) = self.estado.lock() {
+            estado.colas.set_motor(DisposicionMotor::Protegido);
+        }
+    }
+
+    pub(crate) fn consumir_control(&self, permiso: &Permiso, huella: &str) -> Result<ControlDespacho, Rechazo> {
+        let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
+        estado.colas.comprobar_motor()?;
+        if !estado.colas.activo.as_ref().is_some_and(|activo| Arc::ptr_eq(activo,&permiso.0))
+            || permiso.vence() <= Instant::now()
+        {
+            return Err(Rechazo::Proteccion);
+        }
+        let valido = estado.contraste.as_ref().is_some_and(|c| c.agente==permiso.agente() && c.huella==huella);
+        if !valido {
+            return Err(Rechazo::Indisponible);
+        }
+        let contraste = estado.contraste.take().ok_or(Rechazo::Indisponible)?;
+        estado.colas.set_motor(DisposicionMotor::NoVerificado);
+        Ok(ControlDespacho {
+            entrada_total:contraste.entrada_total,presupuesto:contraste.presupuesto,generacion_motor:contraste.generacion_motor,
+        })
+    }
+
+    pub(crate) fn control_disponible(&self, agente: Agente) -> bool {
+        self.estado.lock().is_ok_and(|estado| estado.colas.comprobar_motor().is_ok()
+            && estado.contraste.as_ref().is_some_and(|c| c.agente==agente))
+    }
+
+    pub(crate) fn avisar_trabajo(&self) { self.aviso.notify_one(); }
+
+    pub(crate) async fn esperar_trabajo(&self) {
+        let _ = tokio::time::timeout(Duration::from_secs(1),self.aviso.notified()).await;
+    }
+}
+
+#[derive(Debug)]
+pub struct Colas {
+    pendientes: [VecDeque<LlegadaIa>;3],
+    evaluacion: Option<LlegadaIa>,
+    activo: Option<Arc<Autorizada>>,
+    canales: [bool;3],
+    motor: DisposicionMotor,
+    clase_anterior: Option<Agente>,
+}
+
+impl Default for Colas {
+    fn default() -> Self {
+        Self {
+            pendientes:Default::default(),evaluacion:None,activo:None,canales:[true;3],
+            motor:DisposicionMotor::NoVerificado,clase_anterior:None,
+        }
+    }
+}
+
+impl Colas {
+    pub fn set_motor(&mut self, estado: DisposicionMotor) { self.motor = estado; }
+
+    pub fn canal(&mut self, agente: Agente, operativo: bool) {
+        if let Some(posicion) = posicion(agente) {
+            self.canales[posicion] = operativo;
+        }
+    }
+
+    pub fn admitir(&mut self, llegada: LlegadaIa, ahora: Instant) -> Result<(), Rechazo> {
+        self.comprobar_motor()?;
+        let restante = match &self.activo {
+            Some(activa) => {
+                let ejecutado = ahora.saturating_duration_since(activa.inicio);
+                activa.llegada.coste.checked_sub(ejecutado).filter(|c| !c.is_zero())
+                    .ok_or(Rechazo::Proteccion)?
+            }
+            None => Duration::ZERO,
+        };
+        if self.activo.as_ref().is_some_and(|a| a.llegada.intento_id == llegada.intento_id) ||
+            self.pendientes.iter().flatten().any(|p| p.intento_id == llegada.intento_id) ||
+            self.evaluacion.as_ref().is_some_and(|p| p.intento_id == llegada.intento_id)
+        {
+            return Err(Rechazo::IntentoOcupado);
+        }
+        if llegada.recibido>ahora || llegada.coste.is_zero() {
+            return Err(Rechazo::Plazo);
+        }
+        if llegada.agente==Agente::Evaluador {
+            if self.evaluacion.is_some() {
+                return Err(Rechazo::Saturacion);
+            }
+            self.evaluacion=Some(llegada);
+            return Ok(());
+        }
+        let puesto = posicion(llegada.agente).filter(|puesto| self.canales[*puesto])
+            .ok_or(Rechazo::Indisponible)?;
+        if self.pendientes.iter().map(VecDeque::len).sum::<usize>() >= MAX_PENDIENTES {
+            return Err(Rechazo::Saturacion);
+        }
+        let anteriores = self.pendientes.iter().zip(self.canales).filter(|(_,canal)| *canal)
+            .flat_map(|(cola,_)| cola).filter(|p| p.secuencia < llegada.secuencia && p.vence > ahora);
+        let coste = anteriores.fold(restante.saturating_add(llegada.coste), |total,p| total.saturating_add(p.coste));
+        if !alcanza(ahora,coste,llegada.vence) {
+            return Err(Rechazo::Plazo);
+        }
+        if self.evaluacion.as_ref().is_some_and(|cabeza|
+            cabeza.vence>ahora && !alcanza(ahora,coste.saturating_add(cabeza.coste),cabeza.vence))
+        {
+            return Err(Rechazo::Plazo);
+        }
+        let cola = &mut self.pendientes[puesto];
+        let insercion = cola.partition_point(|p| p.secuencia < llegada.secuencia);
+        cola.insert(insercion, llegada);
+        Ok(())
+    }
+
+    pub fn retirar_vencidas(&mut self, ahora: Instant) -> Vec<LlegadaIa> {
+        let mut vencidas = Vec::new();
+        for cola in &mut self.pendientes {
+            let mut vigentes = VecDeque::with_capacity(cola.len());
+            for pendiente in cola.drain(..) {
+                if alcanza(ahora, pendiente.coste, pendiente.vence) {
+                    vigentes.push_back(pendiente);
+                } else {
+                    vencidas.push(pendiente);
+                }
+            }
+            *cola = vigentes;
+        }
+        vencidas
+    }
+
+    pub fn elegir(&mut self, ahora: Instant) -> Option<Permiso> {
+        if self.activo.is_some() || self.comprobar_motor().is_err() {
+            return None;
+        }
+        let entrevista = self.pendientes.iter().enumerate()
+            .filter(|(i,_)| self.canales[*i])
+            .filter_map(|(puesto,cola)| cola.front().map(|p| (puesto,p)))
+            .filter(|(_,p)| alcanza(ahora,p.coste,p.vence))
+            .min_by_key(|(_,p)| p.secuencia);
+        let elegir_evaluacion = match (self.evaluacion.as_ref(),entrevista) {
+            (Some(_),None) => true,
+            (Some(eval),Some((_,entrevista))) => {
+                let suma = eval.coste.saturating_add(entrevista.coste);
+                let primero_entrevista = alcanza(ahora,suma,eval.vence);
+                let primero_evaluacion = alcanza(ahora,eval.coste,eval.vence) && alcanza(ahora,suma,entrevista.vence);
+                if primero_entrevista { false }
+                else if primero_evaluacion { true }
+                else if eval.vence<=ahora { self.clase_anterior!=Some(Agente::Evaluador) }
+                else { eval.vence<=entrevista.vence }
+            }
+            (None,_) => false,
+        };
+        let llegada = if elegir_evaluacion { self.evaluacion.take()? } else {
+            self.pendientes[entrevista?.0].pop_front()?
+        };
+        let limite_inicio = if llegada.agente==Agente::Evaluador {
+            // Es una vigencia de autorización, independiente del objetivo
+            // original de visibilidad. Un resultado tardío sigue siéndolo.
+            ahora.checked_add(Duration::from_secs(10))?
+        } else {
+            llegada.vence
+        };
+        let activa = Arc::new(Autorizada { llegada, inicio:ahora,limite_inicio });
+        self.activo = Some(Arc::clone(&activa));
+        Some(Permiso(activa))
+    }
+
+    pub fn liberar(&mut self, permiso: Permiso) -> Result<(), Rechazo> {
+        if !self.activo.as_ref().is_some_and(|actual| Arc::ptr_eq(actual,&permiso.0)) {
+            return Err(Rechazo::Proteccion);
+        }
+        self.clase_anterior=Some(permiso.agente());
+        self.activo = None;
+        Ok(())
+    }
+
+    fn comprobar_motor(&self) -> Result<(), Rechazo> {
+        match self.motor {
+            DisposicionMotor::Operativo => Ok(()),
+            DisposicionMotor::NoVerificado => Err(Rechazo::Indisponible),
+            DisposicionMotor::Protegido => Err(Rechazo::Proteccion),
+        }
+    }
+}
+
+fn posicion(agente: Agente) -> Option<usize> {
+    match agente {
+        Agente::Lr => Some(0),
+        Agente::Nannu => Some(1),
+        Agente::DanSparks => Some(2),
+        Agente::Evaluador => None,
+    }
+}
+
+fn alcanza(ahora: Instant, coste: Duration, plazo: Instant) -> bool {
+    ahora.checked_add(coste).is_some_and(|fin| fin <= plazo)
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[tokio::test]
+    async fn un_control_minimo_solo_se_consume_en_su_ejecucion_con_dato_exacto() {
+        let plan = Planificador::default();
+        let ahora = Instant::now();
+        let llamada = LlegadaIa { secuencia:1,agente:Agente::Lr,intento_id:"propio".into(),
+            ejecucion_id:"prueba".into(),recibido:ahora,vence:ahora+Duration::from_secs(30),coste:Duration::ZERO };
+        assert!(matches!(plan.solicitar(llamada.clone()).await,Err(Rechazo::Indisponible)));
+        {
+            let mut estado=plan.estado.lock().unwrap();
+            estado.colas.set_motor(DisposicionMotor::Operativo);
+            estado.contraste=Some(ContrasteAutorizado { agente:Agente::Lr,huella:"huella-de-ensayo".into(),
+                entrada_total:20,presupuesto:Arc::new(crate::shared::presupuesto::comprobar(
+                    crate::shared::presupuesto::Clase::Entrevista,Some(2048),64,Some(20),
+                ).unwrap()),coste:Duration::from_secs(1),generacion_motor:1 });
+        }
+        let permiso=plan.solicitar(llamada.clone()).await.unwrap();
+        assert!(matches!(plan.solicitar(llamada.clone()).await,Err(Rechazo::Indisponible)));
+        assert!(matches!(plan.consumir_control(&permiso,"otra-huella"),Err(Rechazo::Indisponible)));
+        assert_eq!(plan.consumir_control(&permiso,"huella-de-ensayo").unwrap().entrada_total,20);
+        assert!(plan.consumir_control(&permiso,"huella-de-ensayo").is_err());
+        plan.fin_acreditado(permiso).unwrap();
+        assert!(matches!(plan.solicitar(llamada).await,Err(Rechazo::Indisponible)));
+    }
+}

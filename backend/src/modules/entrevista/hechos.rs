@@ -103,7 +103,11 @@ pub(crate) fn ids_lr(db: &Connection, intento: &Intento) -> Result<Vec<String>, 
     if intento.caso != perfil::ESCENARIO {
         return Ok(Vec::new());
     }
-    consultar(db, intento, perfil::HABLANTE, "h.id", None, |fila| fila.get(0))
+    ids(db, intento, perfil::HABLANTE)
+}
+
+pub(crate) fn ids(db: &Connection, intento: &Intento, hablante: &str) -> Result<Vec<String>, ErrorApi> {
+    consultar(db, intento, hablante, "h.id", None, |fila| fila.get(0))
 }
 
 pub fn candidatos(db: &Connection, intento: &Intento, hablante: &str) -> Result<Vec<Hecho>, ErrorApi> {

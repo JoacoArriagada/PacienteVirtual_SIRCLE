@@ -10,6 +10,89 @@ use sircle::{
 };
 
 #[tokio::test]
+async fn cuatro_identidades_envian_un_post_solo_despues_de_consumir_su_reto() {
+    use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
+
+    use axum::{Json, Router, extract::State, routing::{get, post}};
+    use sircle::{
+        agentes::{
+            autorizacion_ipc::{Correlacion, VERSION_PROTOCOLO, huella_solicitud},
+            supervisor::{escribir, leer},
+        },
+        shared::trazas::ahora_ms,
+    };
+    use tokio::{io::BufReader, net::TcpListener, process::Command};
+
+    let posts = Arc::new(AtomicUsize::new(0));
+    let motor = Router::new()
+        .route("/api/tags",get(|| async { Json(json!({"models":[{"name":MODELO,"digest":DIGEST_MODELO}]})) }))
+        .route("/api/chat",post(|State(posts): State<Arc<AtomicUsize>>, Json(solicitud): Json<serde_json::Value>| async move {
+            posts.fetch_add(1,Ordering::SeqCst);
+            let resultado = if solicitud["format"]["properties"].get("resultados").is_some() {
+                json!({"resultados":{"ejemplo":{"a":"Ensayo","e":[],"j":"omision","x":"Sin datos","m":"Revisar registro"}}})
+            } else {
+                json!({"hecho_id":"sin_hecho"})
+            };
+            Json(json!({"model":MODELO,"done":true,"done_reason":"stop","message":{"content":resultado.to_string()}}))
+        })).with_state(posts.clone());
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}",listener.local_addr().unwrap());
+    let http = tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    for (i,(agente,caso,voz)) in [
+        (Agente::Lr,"P01","LR"),(Agente::Nannu,"P02","Nannu"),
+        (Agente::DanSparks,"P03","Dan Sparks"),(Agente::Evaluador,"P01","Evaluador"),
+    ].into_iter().enumerate() {
+        let mut hijo = Command::new(env!("CARGO_BIN_EXE_sircle")).args([
+            "trabajador","--agente",agente.id(),"--ollama-url",&url,"--generacion-canal","canal-prueba",
+        ]).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).kill_on_drop(true).spawn().unwrap();
+        let mut entrada = hijo.stdin.take().unwrap();
+        let mut salida = BufReader::new(hijo.stdout.take().unwrap());
+        let Acuse::Inicio(saludo) = leer(&mut salida).await.unwrap() else { panic!("Se esperaba un saludo") };
+        assert_eq!(saludo.protocolo,Some(VERSION_PROTOCOLO));
+        assert_eq!(saludo.generacion.as_deref(),Some("canal-prueba"));
+        let cabecera = Cabecera { operacion_id:format!("ensayo-{i}"),intento_id:"intento".into(),agente,
+            caso:caso.into(),version:"v1".into(),
+            fase:if agente == Agente::Evaluador { "entregado" } else { "inicial" }.into(),hablante:voz.into() };
+        let peticion = if agente == Agente::Evaluador {
+            serde_json::from_value::<Peticion>(json!({"tipo":"evaluar","datos":{
+                "cabecera":cabecera,"contenido":{
+                    "entrada":{"entrega":{"id":"entrega","intento_id":"intento","revision":1,"caso":"P01","version_caso":"v1","confirmada":true},
+                        "rubrica":{"id":"r","version":"v1","sha256":"0".repeat(64),"nivel":"pregrado_avanzado",
+                            "criterios":[{"id":"ejemplo","expectativa":"Revisar"}]},
+                        "evidencias":[],"hipotesis":[]},
+                    "aplicables":["ejemplo"],"fuentes_permitidas":{"ejemplo":[]},"posiciones":{}
+                },
+            }})).unwrap()
+        } else {
+            Peticion::Entrevistar(Solicitud { cabecera,contenido:Pregunta {
+                texto:"Pregunta de ensayo".into(),candidatos:Vec::new(),memoria:Vec::new(),
+            }})
+        };
+        escribir(&mut entrada,&peticion).await.unwrap();
+        assert!(matches!(leer::<_,Acuse>(&mut salida).await.unwrap(),Acuse::Error { .. }));
+        assert_eq!(posts.load(Ordering::SeqCst),i);
+        let correlacion = Correlacion { ejecucion_id:"1".repeat(32),toma_id:"2".repeat(32),revision:1,
+            agente,pid:saludo.pid,generacion:"canal-prueba".into(),orden_canal:1,
+            inicio_limite_ms:ahora_ms()+30_000,digest:DIGEST_MODELO.into(),huella:huella_solicitud(&peticion).unwrap() };
+        escribir(&mut entrada,&Peticion::Preparar { datos:correlacion.clone(),solicitud:Box::new(peticion) }).await.unwrap();
+        let Acuse::Listo(reto) = leer(&mut salida).await.unwrap() else { panic!("Se esperaba el reto") };
+        assert_eq!(posts.load(Ordering::SeqCst),i);
+        let autorizar = Peticion::Autorizar(reto);
+        escribir(&mut entrada,&autorizar).await.unwrap();
+        let Acuse::FinAutorizado { datos,resultado } = leer(&mut salida).await.unwrap() else { panic!("Se esperaba el fin correlacionado") };
+        assert_eq!(datos,correlacion);
+        assert!(matches!((agente,*resultado),
+            (Agente::Evaluador,Acuse::Evaluacion(_)) | (Agente::Lr | Agente::Nannu | Agente::DanSparks,Acuse::Entrevista(_))));
+        assert_eq!(posts.load(Ordering::SeqCst),i+1);
+        escribir(&mut entrada,&autorizar).await.unwrap();
+        assert!(matches!(leer::<_,Acuse>(&mut salida).await.unwrap(),Acuse::Error { .. }));
+        assert_eq!(posts.load(Ordering::SeqCst),i+1);
+        hijo.kill().await.unwrap();
+    }
+    http.abort();
+}
+
+#[tokio::test]
 async fn inicia_cuatro_canales_y_cada_uno_responde_con_su_identidad() {
     let destino = "http://127.0.0.1:11434";
     let supervisor = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), destino).await.unwrap();
@@ -44,4 +127,53 @@ async fn inicia_cuatro_canales_y_cada_uno_responde_con_su_identidad() {
         "inventario": inventario, "pruebas_de_enrutamiento": comprobaciones,
         "canal_equivocado": acuse, "trabajadores_tras_cierre": 0,
     }));
+}
+#[test]
+fn el_reto_ipc_es_unico_y_cierra_ante_toda_divergencia() {
+    use serde_json::json;
+    use sircle::agentes::{
+        autorizacion_ipc::{CanalAutorizado, Correlacion, Reto, huella_solicitud},
+        mensajes::{Agente, Cabecera},
+    };
+    use sircle::modules::entrevista::ollama::DIGEST_MODELO;
+
+    for agente in [Agente::Lr,Agente::Nannu,Agente::DanSparks,Agente::Evaluador] {
+        let cabecera = Cabecera { operacion_id:"op".into(),intento_id:"intento".into(),agente,
+            caso:"P01".into(),version:"v1".into(),fase:"inicial".into(),hablante:"ensayo".into() };
+        let solicitud = json!({"cabecera":cabecera,"pregunta":"Texto mínimo de prueba"});
+        let original = Correlacion { ejecucion_id:"a".repeat(32),toma_id:"b".repeat(32),revision:2,agente,
+            pid:1,generacion:"canal-1".into(),orden_canal:1,inicio_limite_ms:1000,digest:DIGEST_MODELO.into(),
+            huella:huella_solicitud(&solicitud).unwrap() };
+        for (ruta, dato) in [
+            ("/reto",json!("copiado")),
+            ("/datos/ejecucion_id",json!("c".repeat(32))),
+            ("/datos/toma_id",json!("d".repeat(32))),
+            ("/datos/revision",json!(3)),
+            ("/datos/pid",json!(2)),
+            ("/datos/generacion",json!("otro-canal")),
+            ("/datos/orden_canal",json!(2)),
+            ("/datos/inicio_limite_ms",json!(1001)),
+            ("/datos/digest",json!("digest-diferente")),
+            ("/datos/huella",json!("huella-diferente")),
+        ] {
+            let mut canal = CanalAutorizado::nuevo(agente,1,"canal-1".into());
+            let reto = canal.preparar(original.clone(),&cabecera,&solicitud,500).unwrap();
+            let legitimo = serde_json::to_value(reto).unwrap();
+            let mut ajeno = legitimo.clone();
+            *ajeno.pointer_mut(ruta).unwrap()=dato;
+            assert!(canal.autorizar(serde_json::from_value(ajeno).unwrap(),500).is_err());
+            assert!(canal.autorizar(serde_json::from_value(legitimo).unwrap(),500).is_err());
+        }
+        let mut canal = CanalAutorizado::nuevo(agente,1,"canal-1".into());
+        let reto = canal.preparar(original.clone(),&cabecera,&solicitud,500).unwrap();
+        let copia: Reto = serde_json::from_value(serde_json::to_value(&reto).unwrap()).unwrap();
+        assert!(canal.autorizar(reto,1000).is_ok());
+        assert!(canal.autorizar(copia,1000).is_err());
+        assert!(canal.preparar(original.clone(),&cabecera,&solicitud,500).is_err());
+        let mut reiniciado = CanalAutorizado::nuevo(agente,1,"canal-2".into());
+        assert!(reiniciado.preparar(original.clone(),&cabecera,&solicitud,500).is_err());
+        let mut nuevo = CanalAutorizado::nuevo(agente,1,"canal-1".into());
+        let reto = nuevo.preparar(original,&cabecera,&solicitud,500).unwrap();
+        assert!(nuevo.autorizar(reto,1001).is_err());
+    }
 }

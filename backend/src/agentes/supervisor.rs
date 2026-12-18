@@ -1,4 +1,4 @@
-use std::{collections::HashMap, path::{Path, PathBuf}, process::Stdio, sync::Arc, time::{Duration, Instant}};
+use std::{collections::HashMap, future::Future, path::{Path, PathBuf}, process::Stdio, sync::Arc, time::{Duration, Instant}};
 
 use anyhow::{Context, Result, anyhow, ensure};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -9,14 +9,21 @@ use tokio::{
     time::timeout,
 };
 
-use crate::modules::entrevista::ollama::{DIGEST_MODELO, Invocacion, MODELO, TIEMPO_EVALUADOR};
+use crate::{app::planificacion::Permiso, modules::entrevista::ollama::{DIGEST_MODELO, Invocacion, MODELO, TIEMPO_EVALUADOR}};
 use crate::shared::trazas;
 
+use super::autorizacion_ipc::{Correlacion, Reto, VERSION_PROTOCOLO, huella_solicitud, nonce};
 use super::evaluador::{inferencia::Evaluar, perfil::Propuesta};
 use super::mensajes::{Agente, Pregunta, Respuesta, Solicitud};
 
 const LIMITE_MENSAJE: u64 = 1024 * 1024;
 const AGENTES: [Agente; 4] = [Agente::Lr, Agente::Nannu, Agente::DanSparks, Agente::Evaluador];
+
+pub(crate) enum Desenlace {
+    SinEnvio,
+    Fin(Acuse),
+    Incierto,
+}
 
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case", tag = "tipo", content = "datos")]
@@ -24,6 +31,9 @@ pub enum Peticion {
     Probar { operacion_id: String },
     Entrevistar(Solicitud<Pregunta>),
     Evaluar(Solicitud<Evaluar>),
+    Preparar { datos: Correlacion, solicitud: Box<Peticion> },
+    Autorizar(Reto),
+    Cancelar(Reto),
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -35,6 +45,9 @@ pub enum Acuse {
     Evaluacion(Respuesta<Invocacion<Propuesta>>),
     Error { mensaje: String },
     FinIncierto,
+    Listo(Reto),
+    SinEnvio(Correlacion),
+    FinAutorizado { datos: Correlacion, resultado: Box<Acuse> },
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -45,6 +58,10 @@ pub struct ProcesoActivo {
     pub ollama: String,
     pub modelo: String,
     pub digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generacion: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub protocolo: Option<u16>,
 }
 
 #[derive(Clone)]
@@ -52,6 +69,7 @@ pub struct Supervisor {
     procesos: Arc<HashMap<Agente, Mutex<Option<Proceso>>>>,
     ejecutable: Arc<PathBuf>,
     ollama: Arc<String>,
+    controlado: bool,
 }
 
 struct Proceso {
@@ -59,16 +77,27 @@ struct Proceso {
     entrada: ChildStdin,
     salida: BufReader<ChildStdout>,
     ficha: ProcesoActivo,
+    orden: u64,
 }
 
 impl Supervisor {
+    pub(crate) fn es_controlado(&self) -> bool { self.controlado }
+
     pub async fn iniciar(ejecutable: &Path, ollama: &str) -> Result<Self> {
+        Self::iniciar_modo(ejecutable,ollama,false).await
+    }
+
+    pub async fn iniciar_controlado(ejecutable: &Path, ollama: &str) -> Result<Self> {
+        Self::iniciar_modo(ejecutable,ollama,true).await
+    }
+
+    async fn iniciar_modo(ejecutable: &Path, ollama: &str, controlado: bool) -> Result<Self> {
         let mut procesos = HashMap::new();
         for agente in AGENTES {
-            let proceso = Proceso::iniciar(ejecutable, agente, ollama).await?;
+            let proceso = Proceso::iniciar(ejecutable, agente, ollama, controlado).await?;
             procesos.insert(agente, Mutex::new(Some(proceso)));
         }
-        Ok(Self { procesos: Arc::new(procesos), ejecutable: Arc::new(ejecutable.into()), ollama: Arc::new(ollama.into()) })
+        Ok(Self { procesos:Arc::new(procesos),ejecutable:Arc::new(ejecutable.into()),ollama:Arc::new(ollama.into()),controlado })
     }
 
     pub async fn inventario(&self) -> Vec<ProcesoActivo> {
@@ -82,6 +111,10 @@ impl Supervisor {
     }
 
     pub async fn enviar(&self, agente: Agente, peticion: Peticion) -> Result<Acuse> {
+        ensure!(!matches!(peticion, Peticion::Preparar { .. } | Peticion::Autorizar(_) | Peticion::Cancelar(_)),
+            "Los mensajes del planificador no se envían por el flujo heredado.");
+        ensure!(!self.controlado || matches!(peticion,Peticion::Probar { .. }),
+            "Un canal controlado requiere un permiso del planificador.");
         let supervisor = self.clone();
         // Un cliente que se desconecta no interrumpe la lectura de su respuesta del canal.
         tokio::spawn(trazas::observar(trazas::observacion(), async move {
@@ -91,14 +124,7 @@ impl Supervisor {
 
     async fn enviar_en_canal(&self, agente: Agente, peticion: &Peticion) -> Result<Acuse> {
         let mut puesto = self.procesos[&agente].lock().await;
-        let repuesto = match puesto.as_mut() {
-            None => true,
-            Some(proceso) => proceso.hijo.try_wait()?.is_some(),
-        };
-        if repuesto {
-            *puesto = Some(Proceso::iniciar(&self.ejecutable, agente, &self.ollama).await?);
-        }
-        let proceso = puesto.as_mut().context("Falta el trabajador seleccionado")?;
+        let proceso = self.proceso(agente,&mut puesto).await?;
         let espera = if agente == Agente::Evaluador { TIEMPO_EVALUADOR + Duration::from_secs(12) } else { Duration::from_secs(192) };
         let respuesta = timeout(espera, proceso.intercambiar(peticion)).await;
         let error = match respuesta {
@@ -112,6 +138,75 @@ impl Supervisor {
         Err(error)
     }
 
+    async fn proceso<'a>(&self, agente: Agente, puesto: &'a mut Option<Proceso>) -> Result<&'a mut Proceso> {
+        let repuesto = match puesto.as_mut() {
+            None => true,
+            Some(proceso) => proceso.hijo.try_wait()?.is_some(),
+        };
+        if repuesto {
+            *puesto = Some(Proceso::iniciar(&self.ejecutable, agente, &self.ollama,self.controlado).await?);
+        }
+        puesto.as_mut().context("Falta el trabajador seleccionado")
+    }
+
+    pub(crate) async fn enviar_autorizado<F, Fut>(
+        &self, permiso: &Permiso, toma: String, revision: i64, solicitud: Peticion, comprobar: F,
+    ) -> Desenlace
+    where
+        F: FnOnce(Correlacion) -> Fut,
+        Fut: Future<Output = bool>,
+    {
+        if !self.controlado || permiso.vence() <= Instant::now() {
+            return Desenlace::SinEnvio;
+        }
+        let agente = permiso.agente();
+        let cabecera = match &solicitud {
+            Peticion::Entrevistar(s) if agente != Agente::Evaluador => &s.cabecera,
+            Peticion::Evaluar(s) if agente == Agente::Evaluador => &s.cabecera,
+            _ => return Desenlace::SinEnvio,
+        };
+        if cabecera.agente != agente || cabecera.intento_id != permiso.intento_id() {
+            return Desenlace::SinEnvio;
+        }
+        let Ok(huella) = huella_solicitud(&solicitud) else { return Desenlace::SinEnvio };
+        let mut puesto = self.procesos[&agente].lock().await;
+        let Ok(proceso) = self.proceso(agente,&mut puesto).await else { return Desenlace::SinEnvio };
+        let Some(generacion) = proceso.ficha.generacion.clone() else { return Desenlace::SinEnvio };
+        let Some(orden_canal) = proceso.orden.checked_add(1) else { return Desenlace::SinEnvio };
+        proceso.orden = orden_canal;
+        let datos = Correlacion {
+            ejecucion_id:permiso.ejecucion_id().into(),toma_id:toma,revision,agente,
+            pid:proceso.ficha.pid,generacion,orden_canal,huella,digest:DIGEST_MODELO.into(),
+            inicio_limite_ms:trazas::ahora_ms().saturating_add(
+                u64::try_from(permiso.vence().saturating_duration_since(Instant::now()).as_millis()).unwrap_or(u64::MAX),
+            ),
+        };
+        let preparo = Peticion::Preparar { datos:datos.clone(),solicitud:Box::new(solicitud) };
+        let intercambio = timeout(Duration::from_secs(5), proceso.intercambiar(&preparo)).await;
+        let Ok(Ok(Acuse::Listo(reto))) = intercambio else {
+            if let Some(proceso) = puesto.take() {
+                proceso.cerrar().await;
+            }
+            return Desenlace::SinEnvio;
+        };
+        if reto.datos != datos || Instant::now() >= permiso.vence() || !comprobar(datos.clone()).await {
+            let _ = timeout(Duration::from_secs(5),proceso.intercambiar(&Peticion::Cancelar(reto))).await;
+            return Desenlace::SinEnvio;
+        }
+        let limite_ipc = if agente == Agente::Evaluador { TIEMPO_EVALUADOR+Duration::from_secs(12) } else { Duration::from_secs(192) };
+        let respuesta = timeout(limite_ipc,proceso.intercambiar(&Peticion::Autorizar(reto))).await;
+        match respuesta {
+            Ok(Ok(Acuse::SinEnvio(r))) if r == datos => Desenlace::SinEnvio,
+            Ok(Ok(Acuse::FinAutorizado { datos:r, resultado })) if r == datos => Desenlace::Fin(*resultado),
+            _ => {
+                if let Some(proceso) = puesto.take() {
+                    proceso.cerrar().await;
+                }
+                Desenlace::Incierto
+            }
+        }
+    }
+
     pub async fn apagar(&self) {
         for agente in AGENTES {
             if let Some(proceso) = self.procesos[&agente].lock().await.take() {
@@ -122,9 +217,13 @@ impl Supervisor {
 }
 
 impl Proceso {
-    async fn iniciar(ejecutable: &Path, agente: Agente, ollama: &str) -> Result<Self> {
+    async fn iniciar(ejecutable: &Path, agente: Agente, ollama: &str, controlado: bool) -> Result<Self> {
         let mut comando = Command::new(ejecutable);
         comando.arg("trabajador").arg("--agente").arg(agente.id()).arg("--ollama-url").arg(ollama).env_clear();
+        let generacion = controlado.then(nonce).transpose()?;
+        if let Some(generacion) = &generacion {
+            comando.arg("--generacion-canal").arg(generacion);
+        }
         #[cfg(windows)]
         if let Some(raiz) = std::env::var_os("SystemRoot") {
             // Winsock usa SystemRoot para cargar sus proveedores.
@@ -139,16 +238,19 @@ impl Proceso {
         let inicio: Acuse = timeout(Duration::from_secs(5), leer(&mut salida)).await
             .context("El trabajador no confirmó el canal")??;
         let Acuse::Inicio(ficha) = inicio else { return Err(anyhow!("Acuse de inicio inválido")) };
-        ensure!(ficha == ficha_proceso(agente, pid, ollama), "El trabajador confirmó una identidad o configuración distintas");
+        ensure!(ficha == ficha_proceso(agente,pid,ollama,generacion), "El trabajador confirmó una identidad o configuración distintas");
         eprintln!("SIRCLE_TRABAJADOR {}", serde_json::to_string(&ficha)?);
-        Ok(Self { hijo, entrada, salida, ficha })
+        Ok(Self { hijo, entrada, salida, ficha, orden:0 })
     }
 
     async fn intercambiar(&mut self, peticion: &Peticion) -> Result<Acuse> {
         let observacion = trazas::observacion();
         let inicio = observacion.as_ref().map(|_| Instant::now());
         let enviados = escribir_con_longitud(&mut self.entrada, peticion).await?;
-        let acuse = leer_con_longitud(&mut self.salida).await;
+        let acuse = leer_con_longitud(&mut self.salida).await.and_then(|respuesta| {
+            ensure!(self.salida.buffer().is_empty(), "El trabajador emitió una segunda respuesta sin solicitud.");
+            Ok(respuesta)
+        });
         if let (Some(observacion), Some(inicio)) = (observacion, inicio) {
             observacion.registrar("ipc", serde_json::json!({
                 "agente": self.ficha.agente, "peticion_bytes": enviados,
@@ -164,10 +266,12 @@ impl Proceso {
     }
 }
 
-pub fn ficha_proceso(agente: Agente, pid: u32, ollama: &str) -> ProcesoActivo {
+pub fn ficha_proceso(agente: Agente, pid: u32, ollama: &str, generacion: Option<String>) -> ProcesoActivo {
+    let protocolo = generacion.as_ref().map(|_| VERSION_PROTOCOLO);
     ProcesoActivo {
         agente, pid, canal: format!("stdin/stdout:{}", agente.id()),
         ollama: ollama.into(), modelo: MODELO.into(), digest: DIGEST_MODELO.into(),
+        generacion,protocolo,
     }
 }
 

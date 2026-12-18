@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::modules::entrevista::{hechos::Hecho, ollama::{Invocacion, Ollama}};
 use crate::shared::contexto::Intercambio;
+use super::autorizacion_ipc::AutorizacionLocal;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize, clap::ValueEnum)]
 #[serde(rename_all = "snake_case")]
@@ -115,7 +116,17 @@ pub(crate) fn registrar_rechazo_con_evidencia(
 }
 
 pub async fn entrevistar(motor: &Ollama, solicitud: Solicitud<Pregunta>) -> Result<Respuesta<Invocacion>> {
-    let resultado = motor.seleccionar(&solicitud.cabecera,
-        &solicitud.contenido.texto, &solicitud.contenido.candidatos, &solicitud.contenido.memoria).await?;
-    Ok(Respuesta { cabecera: solicitud.cabecera, tipo: TipoResultado::Seleccion, resultado })
+    entrevistar_controlada(motor, solicitud, None).await
+}
+
+pub(crate) async fn entrevistar_controlada(
+    motor: &Ollama, solicitud: Solicitud<Pregunta>, permiso: Option<AutorizacionLocal>,
+) -> Result<Respuesta<Invocacion>> {
+    let Solicitud { cabecera, contenido } = solicitud;
+    let Pregunta { texto,candidatos,memoria } = contenido;
+    let resultado = match permiso {
+        Some(permiso) => motor.seleccionar_autorizada(&cabecera,&texto,&candidatos,&memoria,permiso).await?,
+        None => motor.seleccionar(&cabecera,&texto,&candidatos,&memoria).await?,
+    };
+    Ok(Respuesta { cabecera, tipo: TipoResultado::Seleccion, resultado })
 }

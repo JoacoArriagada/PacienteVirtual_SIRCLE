@@ -1,0 +1,47 @@
+{
+  "controles": {
+    "T075": {
+      "limite_http": 128,
+      "rechazo_entrada_129": 429,
+      "secuencia_reinicio": "creciente",
+      "utc_retrocede": "no confiable"
+    },
+    "T081": {
+      "protocolo": 2,
+      "identidades": 4,
+      "post_con_permiso": 4,
+      "post_sin_permiso_o_repetido": 0
+    },
+    "T083": {
+      "preparaciones_acreditadas": 2,
+      "rechazo_con_texto": 1,
+      "marcas_distintas": true
+    }
+  },
+  "R01": [
+    {
+      "causa": "toma_perdida",
+      "evaluaciones": 0,
+      "invocaciones": 1,
+      "perdida_forzada": true,
+      "trabajo": "pendiente"
+    },
+    {
+      "causa": null,
+      "evaluaciones": 1,
+      "invocaciones": 1,
+      "perdida_forzada": false,
+      "trabajo": "terminado"
+    }
+  ],
+  "regresion": {
+    "pasaron": 118,
+    "omitidas": 8
+  },
+  "pendientes": [
+    "EOF y pérdida de IPC en la ruta completa",
+    "calibración Qwen y recursos efectivos",
+    "perfil ordinario",
+    "cotejo de eventos con navegador"
+  ]
+}

@@ -111,19 +111,48 @@ impl<'a> Operacion<'a> {
         Ok(filas == 1)
     }
 
-    pub(crate) fn registrar_ejecucion(db: &Transaction<'_>, toma: &str, agente: &str) -> Result<(), ErrorApi> {
+    pub(crate) fn vigente(&self, db: &Connection, toma: &str, revision: i64) -> rusqlite::Result<bool> {
+        db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM reservas_operaciones
+             WHERE toma_id=?1 AND identidad_id=?2 AND ambito=?3 AND clave=?4 AND huella=?5
+               AND revision=?6 AND vence>unixepoch())",
+            params![toma,self.identidad,self.ambito,self.clave,self.huella,revision], |r| r.get(0),
+        )
+    }
+
+    /// La barrera se confirma antes de enviar Autorizar por el pipe. La
+    /// generación de canal y la del motor pertenecen a esa ejecución.
+    pub(crate) fn autorizar_ejecucion(
+        &self, db: &Transaction<'_>, ejecucion: &str, toma: &str, revision: i64,
+        generacion_canal: u64, generacion_motor: u64,
+    ) -> Result<bool, ErrorApi> {
+        if !self.vigente(db,toma,revision)? {
+            return Ok(false);
+        }
         let filas = db.execute(
+            "UPDATE ejecuciones SET estado='enviando',generacion_canal=?5,generacion_motor=?6,ruta='inferencia'
+             WHERE id=?1 AND toma_id=?2 AND intento_id=?3 AND revision=?4
+               AND estado='pendiente' AND invalidada_ms IS NULL
+               AND NOT EXISTS(SELECT 1 FROM ejecuciones WHERE estado IN ('enviando','autorizada','incierta'))",
+            params![ejecucion,toma,self.ambito,revision,generacion_canal,generacion_motor],
+        )?;
+        Ok(filas==1)
+    }
+
+    pub(crate) fn registrar_ejecucion(
+        db: &Transaction<'_>, toma: &str, agente: &str, secuencia: Option<i64>, en_cola: bool,
+    ) -> Result<(String,i64), ErrorApi> {
+        let ejecucion = db.query_row(
             "INSERT INTO ejecuciones
              (id,operacion_id,toma_id,intento_id,revision,agente,clase,secuencia,llegada_ms,limite_ms,estado)
              SELECT lower(hex(randomblob(16))),operacion_id,toma_id,ambito,revision,?2,'entrevista',
-                    (SELECT coalesce(max(secuencia),0)+1 FROM ejecuciones),llegada_ms,llegada_ms+?3,'reservada'
-             FROM reservas_operaciones WHERE toma_id=?1",
-            params![toma, agente, PLAZO_ENTREVISTA_MS],
-        )?;
-        if filas != 1 {
-            return Err(ErrorApi::interno("No hay una reserva que vincular a la ejecución."));
-        }
-        Ok(())
+                    coalesce(?4,(SELECT coalesce(max(secuencia),0)+1 FROM ejecuciones)),llegada_ms,llegada_ms+?3,
+                    CASE WHEN ?5 THEN 'pendiente' ELSE 'reservada' END
+             FROM reservas_operaciones WHERE toma_id=?1 RETURNING id,secuencia",
+            params![toma, agente, PLAZO_ENTREVISTA_MS,secuencia,en_cola],
+            |fila| Ok((fila.get(0)?,fila.get(1)?)),
+        ).optional()?;
+        ejecucion.ok_or_else(|| ErrorApi::interno("No hay una reserva que vincular a la ejecución."))
     }
 
     pub(crate) fn resolver_reserva(db: &mut Connection, toma: &str, fin_verificado: bool) -> rusqlite::Result<()> {
@@ -138,7 +167,7 @@ impl<'a> Operacion<'a> {
                      WHEN estado='incierta' OR EXISTS(SELECT 1 FROM reservas_operaciones
                           WHERE toma_id=?1 AND vence>0 AND vence<=unixepoch()) THEN 'fin_tras_incertidumbre'
                      ELSE 'resultado_descartado' END
-             WHERE toma_id=?1 AND estado IN ('reservada','finalizada','incierta')",
+             WHERE toma_id=?1 AND estado IN ('reservada','pendiente','autorizada','enviando','finalizada','incierta')",
             params![toma, fin_verificado, crate::shared::trazas::ahora_ms()],
         )?;
         tx.execute(
@@ -153,7 +182,7 @@ impl<'a> Operacion<'a> {
     ) -> Result<(), ErrorApi> {
         let filas = db.execute(
             "UPDATE ejecuciones SET estado='finalizada',ruta=?6,fin_ms=max(llegada_ms,?7)
-             WHERE toma_id=?1 AND revision=?5 AND estado='reservada' AND invalidada_ms IS NULL
+             WHERE toma_id=?1 AND revision=?5 AND estado IN ('reservada','enviando') AND invalidada_ms IS NULL
                AND EXISTS(SELECT 1 FROM reservas_operaciones WHERE toma_id=?1 AND identidad_id=?2
                           AND ambito=?3 AND huella=?4 AND revision=?5 AND vence>unixepoch())",
             params![toma, self.identidad, self.ambito, self.huella, revision, ruta, crate::shared::trazas::ahora_ms()],

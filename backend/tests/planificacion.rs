@@ -1,0 +1,73 @@
+use std::time::{Duration, Instant};
+
+use sircle::{
+    agentes::mensajes::Agente,
+    app::planificacion::{Colas, DisposicionMotor, LlegadaIa, Rechazo},
+};
+
+fn llegada(instante: Instant, n: i64, agente: Agente) -> LlegadaIa {
+    LlegadaIa { secuencia:n, agente, intento_id:format!("intento-{n}"), ejecucion_id:format!("ejecucion-{n}"),
+        recibido:instante, vence:instante+Duration::from_secs(40), coste:Duration::from_secs(3) }
+}
+
+#[test]
+fn respeta_fifo_entre_canales_y_preserva_antiguedad_de_un_canal_caido() {
+    let t = Instant::now();
+    let mut colas = Colas::default();
+    colas.set_motor(DisposicionMotor::Operativo);
+    colas.admitir(llegada(t,1,Agente::Lr),t).unwrap();
+    let activa = colas.elegir(t).unwrap();
+    assert_eq!(activa.ejecucion_id(),"ejecucion-1");
+    colas.admitir(llegada(t,3,Agente::Nannu),t).unwrap();
+    colas.admitir(llegada(t,2,Agente::DanSparks),t).unwrap();
+    assert_eq!(colas.admitir(llegada(t,4,Agente::Lr),t), Err(Rechazo::Saturacion));
+
+    colas.set_motor(DisposicionMotor::Protegido);
+    assert_eq!(colas.admitir(llegada(t,4,Agente::Lr),t), Err(Rechazo::Proteccion));
+    assert!(colas.elegir(t).is_none());
+    colas.set_motor(DisposicionMotor::Operativo);
+    colas.canal(Agente::DanSparks,false);
+    colas.liberar(activa).unwrap();
+    let nannu = colas.elegir(t).unwrap();
+    assert_eq!(nannu.ejecucion_id(),"ejecucion-3");
+    colas.admitir(llegada(t,4,Agente::Lr),t).unwrap();
+    colas.liberar(nannu).unwrap();
+    colas.canal(Agente::DanSparks,true);
+    assert_eq!(colas.elegir(t).unwrap().ejecucion_id(),"ejecucion-2");
+}
+
+#[test]
+fn deniega_sin_calibracion_o_cuando_el_coste_impide_el_plazo() {
+    let t = Instant::now();
+    let mut colas = Colas::default();
+    assert_eq!(colas.admitir(llegada(t,1,Agente::Lr),t),Err(Rechazo::Indisponible));
+    colas.set_motor(DisposicionMotor::Operativo);
+    let mut cara = llegada(t,2,Agente::Lr);
+    cara.coste = Duration::from_secs(39);
+    colas.admitir(cara,t).unwrap();
+    let activa = colas.elegir(t).unwrap();
+    assert_eq!(colas.admitir(llegada(t,3,Agente::DanSparks),t),Err(Rechazo::Plazo));
+    assert_eq!(colas.admitir(llegada(t,4,Agente::DanSparks),t+Duration::from_secs(39)),Err(Rechazo::Proteccion));
+    colas.liberar(activa).unwrap();
+}
+
+#[test]
+fn el_evaluador_usa_el_unico_permiso_sin_perder_la_entrevista_admitida() {
+    let t = Instant::now();
+    let mut cola = Colas::default();
+    cola.set_motor(DisposicionMotor::Operativo);
+    cola.admitir(llegada(t,1,Agente::Nannu),t).unwrap();
+    let activa=cola.elegir(t).unwrap();
+    cola.admitir(llegada(t,2,Agente::DanSparks),t).unwrap();
+    let mut evaluacion=llegada(t,3,Agente::Evaluador);
+    evaluacion.vence=t+Duration::from_secs(7);
+    evaluacion.coste=Duration::from_secs(4);
+    cola.admitir(evaluacion,t).unwrap();
+    assert!(cola.elegir(t+Duration::from_secs(3)).is_none());
+    cola.liberar(activa).unwrap();
+    let evaluacion=cola.elegir(t+Duration::from_secs(3)).unwrap();
+    assert_eq!(evaluacion.ejecucion_id(),"ejecucion-3");
+    assert!(cola.elegir(t+Duration::from_secs(7)).is_none());
+    cola.liberar(evaluacion).unwrap();
+    assert_eq!(cola.elegir(t+Duration::from_secs(7)).unwrap().ejecucion_id(),"ejecucion-2");
+}

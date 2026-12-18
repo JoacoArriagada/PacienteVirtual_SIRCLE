@@ -6,10 +6,60 @@ use axum::{Json, Router, extract::State, http::{HeaderMap, StatusCode}, routing:
 use fixtures::{Servidor, intento_lr, versiones_rubrica::{self, V1}};
 use serde_json::{Value, json};
 use sircle::{
-    agentes::supervisor::Supervisor, app::estado::Estado,
+    agentes::supervisor::Supervisor, app::{estado::Estado, router::router},
     modules::{entrevista::ollama::{DIGEST_MODELO, MODELO}, evaluacion::{rubricas, trabajos}}, sqlite,
 };
 use tokio::{net::TcpListener, sync::Notify, time::{sleep, timeout}};
+
+#[tokio::test]
+async fn reiniciar_conserva_barrera_y_resuelve_solo_la_espera_sin_envio() {
+    let mut servidor = Servidor::nuevo();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    db.execute("INSERT INTO asignaciones VALUES ('lr-ensayo','estudiante-sin-asignacion','docente-demo')", []).unwrap();
+    let mut alumnos = Vec::new();
+    for identidad in ["estudiante-lr","estudiante-sin-asignacion"] {
+        let (cookie,_) = servidor.entrar(identidad).await;
+        let alta = intento_lr::alta(&servidor,&cookie).await;
+        let intento = alta.cuerpo["intento_id"].as_str().unwrap().to_owned();
+        intento_lr::resolver_pre(&servidor,&intento);
+        alumnos.push((identidad,cookie,intento));
+    }
+    for (i,(identidad,_,intento)) in alumnos.iter().enumerate() {
+        let estado = if i==0 { "enviando" } else { "pendiente" };
+        let toma = format!("{:032x}",i+1);
+        let llegada = sircle::shared::trazas::ahora_ms();
+        db.execute(
+            "INSERT INTO reservas_operaciones (identidad_id,ambito,clave,huella,toma_id,vence,revision,llegada_ms,operacion_id)
+             VALUES (?1,?2,'previa',?3,?4,unixepoch()+30,1,?5,?4)",
+            rusqlite::params![identidad,intento,"a".repeat(64),toma,llegada],
+        ).unwrap();
+        db.execute(
+            "INSERT INTO ejecuciones
+             (id,operacion_id,toma_id,intento_id,revision,agente,clase,secuencia,llegada_ms,limite_ms,estado)
+             VALUES (?1,?2,?2,?3,1,'lr','entrevista',?4,?5,?5+40000,?6)",
+            rusqlite::params![format!("{:032x}",i+11),toma,intento,i+1,llegada,estado],
+        ).unwrap();
+    }
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo().con_epoca_persistida().unwrap());
+    let estados = db.prepare("SELECT estado FROM ejecuciones ORDER BY secuencia").unwrap()
+        .query_map([], |r| r.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(estados,["enviando","resuelta"]);
+    let (_,cookie,id) = &alumnos[1];
+    let ruta = format!("/api/intentos/{id}/turnos");
+    let contextual = servidor.peticion("POST",&ruta,Some(cookie),Some("contextual"),
+        Some(json!({"texto":"¿Está peor que antes?"}))).await;
+    assert_eq!(contextual.estado,StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(contextual.cuerpo["codigo"],"proteccion_activa");
+    assert_eq!(contextual.cuerpo["reintentable"],false);
+    let confirmada = servidor.peticion("POST",&ruta,Some(cookie),Some("propia-rapida"),
+        Some(json!({"texto":"¿Cuándo empezó la disnea?"}))).await;
+    assert_eq!(confirmada.estado,StatusCode::CREATED);
+    assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones WHERE estado='enviando'",[], |r| r.get::<_,i64>(0)).unwrap(),1);
+    let (_, cookie, id) = &alumnos[0];
+    let vencimiento = servidor.consultar("GET",&format!("/api/intentos/{id}/operacion?operacion_id={:032x}",1),Some(cookie),None).await;
+    assert_eq!(vencimiento.estado,StatusCode::ACCEPTED);
+}
 
 #[derive(Default)]
 struct Control {
@@ -41,8 +91,7 @@ async fn evaluar(State(control): State<Arc<Control>>, headers: HeaderMap, Json(d
     Json(json!({"model":MODELO,"done":true,"message":{"content":json!({"resultados":resultados}).to_string()}}))
 }
 
-#[tokio::test]
-async fn descarta_resultado_tardio_de_toma_vencida_y_confirma_una_evaluacion() {
+async fn comprobar_toma_larga(forzar_perdida: bool) {
     let servidor = Servidor::nuevo();
     let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
     let v1 = versiones_rubrica::cargar(&mut db, V1);
@@ -68,35 +117,53 @@ async fn descarta_resultado_tardio_de_toma_vencida_y_confirma_una_evaluacion() {
         [entrega], |r| Ok((r.get::<_, String>(0)?,r.get::<_, i64>(1)?)),
     ).unwrap();
     let (toma_anterior, vencimiento) = vigente();
-    db.execute("UPDATE trabajos_evaluacion SET vence=unixepoch()-1 WHERE entrega_id=?1 AND toma_id=?2",
-        rusqlite::params![entrega,toma_anterior]).unwrap();
-    let segunda_app = app.clone();
-    let segunda = tokio::spawn(async move { trabajos::procesar_siguiente(&segunda_app).await.unwrap() });
-    let (toma_nueva, segundo_vencimiento) = timeout(Duration::from_secs(5), async {
-        loop {
-            let nueva = vigente();
-            if nueva.0 != toma_anterior { break nueva; }
-            sleep(Duration::from_millis(20)).await;
-        }
-    }).await.unwrap();
+    if forzar_perdida {
+        db.execute("UPDATE trabajos_evaluacion SET vence=unixepoch()-1 WHERE entrega_id=?1 AND toma_id=?2",
+            rusqlite::params![entrega,toma_anterior]).unwrap();
+        sleep(Duration::from_secs(11)).await;
+    } else {
+        sleep(Duration::from_secs(31)).await;
+        assert!(vigente().1 > vencimiento);
+    }
+    assert_eq!(vigente().0, toma_anterior);
+    assert!(!trabajos::procesar_siguiente(&app).await.unwrap());
     assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
     control.liberar.notify_one();
-    assert!(!timeout(Duration::from_secs(10), primera).await.unwrap().unwrap());
-    assert!(timeout(Duration::from_secs(10), segunda).await.unwrap().unwrap());
-    let (evaluacion, operacion, borrador, trabajo): (String, String, String, String) = db.query_row(
-        "SELECT v.id,v.operacion_id,v.borrador,t.estado FROM evaluaciones v JOIN trabajos_evaluacion t ON t.entrega_id=v.entrega_id WHERE v.entrega_id=?1",
-        [entrega], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
+    assert_eq!(timeout(Duration::from_secs(10), primera).await.unwrap().unwrap(), !forzar_perdida);
+    let (trabajo, error): (String, Option<String>) = db.query_row(
+        "SELECT estado,ultimo_error FROM trabajos_evaluacion WHERE entrega_id=?1",
+        [entrega], |r| Ok((r.get(0)?,r.get(1)?)),
     ).unwrap();
-    assert_eq!(operacion, toma_nueva);
-    assert!(borrador.contains("Ensayo de toma 2") && !borrador.contains("Ensayo de toma 1"));
-    assert_eq!(trabajo, "terminado");
-    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
-    assert_eq!(db.query_row("SELECT count(*) FROM trazas_evaluacion", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
+    let evaluaciones = db.query_row("SELECT count(*) FROM evaluaciones", [], |r| r.get::<_, i64>(0)).unwrap();
+    assert_eq!(evaluaciones, i64::from(!forzar_perdida));
+    if forzar_perdida {
+        assert_eq!(trabajo, "pendiente");
+        assert_eq!(error.as_deref(), Some("toma_perdida"));
+    } else {
+        let (operacion,borrador): (String,String) = db.query_row(
+            "SELECT operacion_id,borrador FROM evaluaciones WHERE entrega_id=?1",
+            [entrega], |r| Ok((r.get(0)?,r.get(1)?)),
+        ).unwrap();
+        assert_eq!(trabajo, "terminado");
+        assert!(error.is_none());
+        assert_eq!(operacion, toma_anterior);
+        assert!(borrador.contains("Ensayo de toma 1"));
+    }
+    assert_eq!(db.query_row("SELECT count(*) FROM trazas_evaluacion", [], |r| r.get::<_, i64>(0)).unwrap(), evaluaciones);
     assert!(!trabajos::procesar_siguiente(&app).await.unwrap());
-    assert_eq!(*control.operaciones.lock().unwrap(), [toma_anterior.clone(), toma_nueva.clone()]);
+    assert_eq!(*control.operaciones.lock().unwrap(), [toma_anterior]);
     supervisor.apagar().await;
     http.abort();
-    println!("EVIDENCIA {}", json!({"entrega_id":entrega,"toma_vencida":toma_anterior,"vencimiento_original":vencimiento,
-        "toma_recuperada":toma_nueva,"vencimiento_nuevo":segundo_vencimiento,"evaluacion_id":evaluacion,
-        "evaluaciones":1,"trazas":1,"resultado_tardio":"descartado","trabajo":trabajo}));
+    println!("EVIDENCIA_R01 {}", json!({"perdida_forzada":forzar_perdida,"evaluaciones":evaluaciones,
+        "invocaciones":1,"trabajo":trabajo,"causa":error}));
+}
+
+#[tokio::test]
+async fn una_toma_renovada_confirma_una_evaluacion_mayor_que_treinta_segundos() {
+    comprobar_toma_larga(false).await;
+}
+
+#[tokio::test]
+async fn perder_la_renovacion_conserva_el_despacho_y_evitar_repetir() {
+    comprobar_toma_larga(true).await;
 }

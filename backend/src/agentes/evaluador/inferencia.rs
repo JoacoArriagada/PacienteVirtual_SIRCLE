@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::{
-    agentes::mensajes::{Respuesta, Solicitud, TipoResultado},
+    agentes::{autorizacion_ipc::AutorizacionLocal, mensajes::{Respuesta, Solicitud, TipoResultado}},
     modules::entrevista::ollama::{Invocacion, MODELO, Ollama},
 };
 
@@ -20,7 +20,9 @@ pub struct Evaluar {
     pub posiciones: BTreeMap<String, usize>,
 }
 
-pub async fn ejecutar(motor: &Ollama, mensaje: Solicitud<Evaluar>) -> Result<Respuesta<Invocacion<Propuesta>>> {
+pub(crate) async fn ejecutar_controlada(
+    motor: &Ollama, mensaje: Solicitud<Evaluar>, permiso: Option<AutorizacionLocal>,
+) -> Result<Respuesta<Invocacion<Propuesta>>> {
     let Solicitud { cabecera, contenido } = mensaje;
     perfil::validar_entrada(&contenido.entrada)?;
     ensure!(cabecera.agente == perfil::AGENTE && cabecera.fase == "entregado" && cabecera.hablante == "Evaluador"
@@ -29,7 +31,11 @@ pub async fn ejecutar(motor: &Ollama, mensaje: Solicitud<Evaluar>) -> Result<Res
     ensure!(contenido.aplicables.iter().all(|id| contenido.fuentes_permitidas.contains_key(id)),
         "Faltan los tipos de evidencia de un criterio");
     ensure!(contenido.posiciones.values().all(|n| (1..=12).contains(n)), "Posición de hipótesis inválida");
-    let resultado = motor.invocar(&cabecera, solicitud(&contenido)).await?;
+    let pedido = solicitud(&contenido);
+    let resultado = match permiso {
+        Some(permiso) => motor.invocar_autorizada(&cabecera,pedido,permiso).await?,
+        None => motor.invocar(&cabecera,pedido).await?,
+    };
     Ok(Respuesta { cabecera, tipo: TipoResultado::Evaluacion, resultado })
 }
 

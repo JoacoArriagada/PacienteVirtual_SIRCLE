@@ -1,0 +1,7 @@
+# Ingreso, autorización IPC y recuperación del Evaluador
+
+La prueba de ingreso mantiene 128 operaciones simultáneas sin espera auxiliar. El intento 129 recibe 429. Las secuencias del proceso y de un nuevo arranque se ordenaron sin reutilización. Ante reloj atrasado se registró que la hora no era fiable. Una espera sin envío se resolvió al reiniciar y la barrera de una ejecución enviada se conservó. En protección permanecieron disponibles una respuesta rápida y la conciliación de solicitudes propias.
+
+Los cuatro canales controlados verificaron identidad, PID, versión y generación. Cada trabajador llegó al doble con un único POST tras consumir el reto. Las tramas directas, las copias y los cambios de identidad, huella, digest, ventana o toma fallaron. En la preparación del contenedor se aceptaron dos resultados de carga vacía con generaciones distintas y se rechazó una respuesta con texto. [Resultados](pruebas/resultados.json)
+
+Con un doble, la evaluación retenida durante 31 segundos renovó su toma y confirmó una vez. Al forzar la pérdida de renovación se descartó la salida y la toma quedó en revisión sin una segunda llamada. El recorrido contextual y el de evaluación permanecen cerrados al tráfico ordinario sin un perfil de motor y servicio acreditado. La prueba dirigida acredita el control funcional, con la campaña física, el manejo integral de IPC perdido y las pruebas de navegador aún abiertos.

@@ -62,11 +62,19 @@ pub async fn crear(
 }
 
 pub fn autenticar(db: &Connection, cabeceras: &HeaderMap) -> Result<Identidad, ErrorApi> {
-    let token = token(cabeceras).ok_or_else(sesion_requerida)?;
+    let huella = huella_sesion(cabeceras)?;
+    autenticar_huella(db,&huella)
+}
+
+pub(crate) fn huella_sesion(cabeceras: &HeaderMap) -> Result<String, ErrorApi> {
+    Ok(huella(token(cabeceras).ok_or_else(sesion_requerida)?))
+}
+
+pub(crate) fn autenticar_huella(db: &Connection, huella: &str) -> Result<Identidad, ErrorApi> {
     db.query_row(
         "SELECT i.id, i.rol FROM sesiones s JOIN identidades i ON i.id=s.identidad_id
          WHERE s.huella=?1 AND s.vence > unixepoch()",
-        [huella(token)],
+        [huella],
         leer_identidad,
     ).optional()?.ok_or_else(sesion_requerida)
 }

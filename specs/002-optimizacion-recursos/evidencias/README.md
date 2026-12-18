@@ -82,3 +82,5 @@ T055 · [Puerta técnica de I3 y pendientes experimentales](I3/puerta-T055/infor
 I4 · [Catálogo curado y enrutamiento probado en aislamiento](I4/catalogo-T057-T064/informe.md).
 
 I4 · [Revisión de reglas, inventario y cobertura del subconjunto](I4/revision-T057-T063/informe.md).
+
+I5 · [Ingreso, autorización IPC y recuperación del Evaluador](I5/barrera-y-canales/informe.md).

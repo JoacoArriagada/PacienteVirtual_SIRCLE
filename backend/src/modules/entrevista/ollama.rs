@@ -5,7 +5,7 @@ use reqwest::{Client, Response, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::agentes::mensajes::{Agente, Cabecera, Candidato};
+use crate::agentes::{autorizacion_ipc::AutorizacionLocal, mensajes::{Agente, Cabecera, Candidato}};
 use crate::shared::{
     contexto::Intercambio,
     presupuesto::{EntradaMotor, ErrorPresupuesto, Presupuesto},
@@ -28,6 +28,15 @@ impl std::fmt::Display for FinFisicoIncierto {
 }
 
 impl std::error::Error for FinFisicoIncierto {}
+
+#[derive(Debug)]
+pub(crate) struct ErrorConFin(pub(crate) &'static str);
+
+impl std::fmt::Display for ErrorConFin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str(self.0) }
+}
+
+impl std::error::Error for ErrorConFin {}
 
 #[derive(Clone)]
 pub struct Ollama {
@@ -132,6 +141,7 @@ impl Ollama {
         let cliente = Client::builder()
             .no_proxy()
             .redirect(reqwest::redirect::Policy::none())
+            .retry(reqwest::retry::never())
             .connect_timeout(Duration::from_secs(5))
             .timeout(Duration::from_secs(180))
             .build()?;
@@ -142,6 +152,12 @@ impl Ollama {
         self.invocar(cabecera, solicitud(cabecera, texto, hechos, memoria)).await
     }
 
+    pub(crate) async fn seleccionar_autorizada(
+        &self, cabecera: &Cabecera, texto: &str, hechos: &[Candidato], memoria: &[Intercambio], permiso: AutorizacionLocal,
+    ) -> Result<Invocacion> {
+        self.invocar_autorizada(cabecera, solicitud(cabecera,texto,hechos,memoria), permiso).await
+    }
+
     pub async fn disponible(&self) -> bool {
         tokio::time::timeout(Duration::from_secs(2), self.modelo()).await.is_ok_and(|modelo| modelo.is_ok())
     }
@@ -149,6 +165,21 @@ impl Ollama {
     pub(crate) async fn invocar<T: serde::de::DeserializeOwned>(
         &self, cabecera: &Cabecera, solicitud: Value,
     ) -> Result<Invocacion<T>> {
+        self.llamar(cabecera, solicitud, None).await
+    }
+
+    pub(crate) async fn invocar_autorizada<T: serde::de::DeserializeOwned>(
+        &self, cabecera: &Cabecera, solicitud: Value, permiso: AutorizacionLocal,
+    ) -> Result<Invocacion<T>> {
+        self.llamar(cabecera, solicitud, Some(permiso)).await
+    }
+
+    async fn llamar<T: serde::de::DeserializeOwned>(
+        &self, cabecera: &Cabecera, solicitud: Value, permiso: Option<AutorizacionLocal>,
+    ) -> Result<Invocacion<T>> {
+        if let Some(permiso) = &permiso {
+            permiso.verificar(cabecera)?;
+        }
         let inventario_inicio = Instant::now();
         let Modelo { digest, .. } = self.modelo().await?;
         let inventario_previo = inventario_inicio.elapsed();
@@ -158,16 +189,24 @@ impl Ollama {
             .header("X-Sircle-Operacion", &cabecera.operacion_id)
             .json(&solicitud);
         let pedido = if cabecera.agente == Agente::Evaluador { pedido.timeout(TIEMPO_EVALUADOR) } else { pedido };
+        let bajo_control = permiso.is_some();
+        if let Some(permiso) = permiso {
+            permiso.verificar(cabecera)?;
+        }
         let respuesta = pedido.send().await.context(FinFisicoIncierto)?;
-        let respuesta = respuesta.error_for_status()?;
+        let respuesta = if bajo_control {
+            respuesta.error_for_status().context(FinFisicoIncierto)?
+        } else {
+            respuesta.error_for_status()?
+        };
         let chat: Chat = json_acotado(respuesta).await.context(FinFisicoIncierto)?;
         let fin_unix_ms = ahora_ms();
         ensure!(chat.done && chat.model == MODELO, FinFisicoIncierto);
         let inventario_inicio = Instant::now();
-        ensure!(self.modelo().await?.digest == digest, "El modelo cambió durante la inferencia");
+        let entrega = self.modelo().await.context(ErrorConFin("motor_no_verificado"))?;
+        ensure!(entrega.digest==digest,ErrorConFin("motor_no_verificado"));
         let inventario_ns = crate::shared::trazas::nanos(inventario_previo + inventario_inicio.elapsed());
-        let seleccion = serde_json::from_str(&chat.message.content)
-            .context("Ollama devolvió un resultado inválido")?;
+        let seleccion = serde_json::from_str(&chat.message.content).context(ErrorConFin("salida_invalida"))?;
         Ok(Invocacion {
             operacion_id: cabecera.operacion_id.clone(),
             inicio_unix_ms,

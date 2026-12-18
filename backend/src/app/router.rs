@@ -1,4 +1,4 @@
-use axum::{Json, Router, extract::{Request, State}, http::{HeaderValue, header}, middleware, routing::{get, post, put}};
+use axum::{Json, Router, extract::{Request, State}, http::{HeaderValue, header}, middleware, response::Response, routing::{get, post, put}};
 use serde_json::{Value, json};
 
 use crate::modules::{acceso::{actividades, sesiones}, entrevista::{traza, turnos}, intentos::{intento, vista}, valoracion::{ficha, hallazgos, mediciones}};
@@ -7,7 +7,7 @@ use crate::modules::encuestas::{informe, respuestas};
 use crate::modules::evaluacion::{entregas, publicacion, revisiones, trabajos, traza as traza_evaluacion};
 use crate::modules::razonamiento::escritura;
 
-use super::estado::Estado;
+use super::{errores::ErrorApi, estado::Estado};
 
 pub fn router(app: Estado) -> Router {
     let observador = app.observador.clone();
@@ -40,6 +40,7 @@ pub fn router(app: Estado) -> Router {
         .route("/api/intentos/{id}/turnos", post(turnos::crear))
         .route("/api/intentos/{id}/turnos/{turno}/traza", get(traza::leer))
         .route("/api/intentos/{id}/trazas-rechazadas", get(traza::rechazos))
+        .layer(middleware::from_fn_with_state(app.clone(), recibir))
         .layer(middleware::from_fn(|req: Request, siguiente: middleware::Next| async move {
             let mut respuesta = siguiente.run(req).await;
             respuesta.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
@@ -60,6 +61,23 @@ pub fn router(app: Estado) -> Router {
         })),
         None => rutas,
     }
+}
+
+async fn recibir(
+    State(app): State<Estado>, mut req: Request, siguiente: middleware::Next,
+) -> Result<Response, ErrorApi> {
+    let llegada = app.recibir()?;
+    if let Some(observacion) = crate::shared::trazas::observacion() {
+        observacion.registrar("admitida_http", json!({
+            "llegada_ms":llegada.unix_ms,"secuencia":llegada.secuencia,
+            "hora_confiable":llegada.hora_confiable,
+            "adquisicion_ns":crate::shared::trazas::nanos(llegada.instante.elapsed()),
+        }));
+    }
+    req.extensions_mut().insert(llegada.clone());
+    let respuesta = siguiente.run(req).await;
+    drop(llegada);
+    Ok(respuesta)
 }
 
 async fn estado(State(app): State<Estado>) -> Json<Value> {

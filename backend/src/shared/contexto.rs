@@ -38,6 +38,19 @@ pub struct ConcesionContexto {
     revision: i64,
 }
 
+impl ConcesionContexto {
+    pub(crate) fn para_permiso(
+        intento: &Intento, permiso: &crate::app::planificacion::Permiso,
+    ) -> Result<Self, ErrorApi> {
+        if permiso.intento_id() != intento.intento_id || permiso.vence() <= std::time::Instant::now() {
+            return Err(ErrorApi::nuevo(StatusCode::FORBIDDEN, "La proyección requiere el permiso del intento vigente."));
+        }
+        Ok(Self {
+            intento_id:intento.intento_id.clone(), estudiante_id:intento.estudiante_id.clone(), revision:intento.revision,
+        })
+    }
+}
+
 pub enum Referente<'a> {
     Turno(&'a str),
     Hecho(&'a str),

@@ -11,6 +11,65 @@ const FUENTE: &str = "medsp1000/mededportal_3171/scenario1/evaluator/Pulmonary E
 const LR_ACTOR: &str = "medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md";
 const LR_CONTROLADOR: &str = "medsp1000/mededportal_10181/scenario1/environment_controller/Case A-Asthma.md";
 
+#[cfg(unix)]
+#[test]
+fn preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let temporal = tempfile::tempdir().unwrap();
+    let bin = temporal.path().join("bin");
+    fs::create_dir(&bin).unwrap();
+    let marca = temporal.path().join("marca");
+    let instalar = |nombre, codigo: &str| {
+        let destino = bin.join(nombre);
+        fs::write(&destino, codigo).unwrap();
+        fs::set_permissions(destino, fs::Permissions::from_mode(0o700)).unwrap();
+    };
+    instalar("ollama", "#!/bin/sh\nexec /bin/sleep 1\n");
+    instalar("sleep", "#!/bin/sh\nexit 0\n");
+    instalar("nginx", "#!/bin/sh\ncat \"$SIRCLE_MARCA_MOTOR_DIR/preparado.json\"\n");
+    instalar("curl", r#"#!/bin/sh
+set -eu
+datos=
+while [ "$#" -gt 1 ]; do
+    if [ "$1" = "-d" ]; then datos=$2; shift; fi
+    shift
+done
+case "$1" in
+    */api/version) printf '{}' ;;
+    */api/tags) printf '{"models":[{"name":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}]}' ;;
+    */api/generate)
+        printf '%s' "$datos" | jq -e '.prompt == "" and .stream == false' >/dev/null
+        if [ "$GENERA" = "0" ]; then
+            printf '{"model":"qwen3.5:4b","done":true,"done_reason":"load","response":"","eval_count":0}'
+        else
+            printf '{"model":"qwen3.5:4b","done":true,"done_reason":"stop","response":"texto","eval_count":1}'
+        fi ;;
+    *) exit 1 ;;
+esac
+"#);
+    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../inferencia/preparar.sh");
+    let mut generaciones = Vec::new();
+    for genera in ["0","1","0"] {
+        let salida = Command::new("/bin/sh").arg(&script).env_clear()
+            .env("PATH",format!("{}:/usr/bin:/bin",bin.display()))
+            .env("GENERA",genera).env("SIRCLE_MARCA_MOTOR_DIR",&marca).output().unwrap();
+        assert!(salida.status.success());
+        let stdout = String::from_utf8(salida.stdout).unwrap();
+        let registro = stdout.lines().find_map(|l| serde_json::from_str::<serde_json::Value>(l).ok());
+        if genera == "0" {
+            let registro = registro.unwrap();
+            assert_eq!(registro["carga_sin_generacion"],true);
+            generaciones.push(registro["generacion"].as_str().unwrap().to_owned());
+        } else {
+            assert!(registro.is_none());
+            assert!(String::from_utf8_lossy(&salida.stderr).contains("no disponible"));
+        }
+        assert!(!marca.join("preparado.json").exists());
+    }
+    assert_ne!(generaciones[0],generaciones[1]);
+}
+
 #[tokio::test]
 async fn migra_contexto_desde_27_sin_inventar_procedencia_y_preserva_la_copia() {
     let servidor = Servidor::nuevo();

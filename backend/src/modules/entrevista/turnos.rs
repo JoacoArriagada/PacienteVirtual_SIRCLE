@@ -19,6 +19,11 @@ use crate::{
 };
 
 use super::{catalogo, hechos, intenciones::{Decision, MotivoContextual}};
+use crate::{
+    agentes::{autorizacion_ipc::huella_solicitud, supervisor::Desenlace},
+    app::{estado::Llegada, planificacion::{LlegadaIa, Permiso, Rechazo}},
+    modules::acceso::sesiones,
+};
 use super::ollama::Invocacion;
 
 const INTERVALO_RESERVA: Duration = Duration::from_secs(10);
@@ -61,7 +66,43 @@ enum Inicio {
     Reenvio(Turno),
     EnCurso(String),
     Confirmada(Turno),
+    Pendiente(EntrevistaPendiente),
     Nueva(EntrevistaPreparada),
+}
+
+struct EntrevistaPendiente {
+    intento: intento::Intento,
+    llegada: LlegadaIa,
+    toma_id: String,
+    operacion_id: String,
+    sesion: String,
+    clave: String,
+    hablante: &'static str,
+    pregunta: Pregunta,
+    motivo: MotivoContextual,
+}
+
+impl EntrevistaPendiente {
+    fn operacion(&self) -> Result<Operacion<'_>, ErrorApi> {
+        let intento = &self.intento;
+        let accion = "POST turnos";
+        if self.pregunta.sugerencia_id.is_some() || self.pregunta.destinatario.is_some() {
+            Operacion::con_clave(&intento.estudiante_id,&intento.intento_id,&self.clave,accion,&self.pregunta)
+        } else {
+            Operacion::con_clave(&intento.estudiante_id,&intento.intento_id,&self.clave,accion,&self.pregunta.texto.trim())
+        }
+    }
+
+    fn vigente(&self, db: &Connection) -> Result<intento::Intento, ErrorApi> {
+        let identidad = sesiones::autenticar_huella(db,&self.sesion)?;
+        if identidad.id != self.intento.estudiante_id || identidad.rol != "estudiante" {
+            return Err(ErrorApi::nuevo(StatusCode::FORBIDDEN,"La sesión no corresponde al intento."));
+        }
+        if !self.operacion()?.vigente(db,&self.toma_id,self.intento.revision)? {
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT,"La toma de la entrevista ya no está vigente."));
+        }
+        contexto_vigente(db,&self.intento)
+    }
 }
 
 struct EntrevistaPreparada {
@@ -74,21 +115,32 @@ struct EntrevistaPreparada {
     motivo_contextual: Option<MotivoContextual>,
 }
 
-pub async fn crear(
+pub(crate) async fn crear(
     State(app): State<Estado>,
     Path(id): Path<String>,
     cabeceras: HeaderMap,
+    axum::Extension(llegada): axum::Extension<Llegada>,
     Json(pregunta): Json<Pregunta>,
 ) -> Result<Response, ErrorApi> {
-    let recibido_ms = trazas::ahora_ms();
+    let limite = tokio::time::Instant::from_std(llegada.instante + Duration::from_secs(40));
     // Conserva la reserva y el acuse aunque el cliente cierre la conexión.
-    tokio::spawn(trazas::observar(trazas::observacion(), procesar(app, id, cabeceras, pregunta, recibido_ms)))
-        .await.map_err(ErrorApi::interno)?
+    let tarea = tokio::spawn(trazas::observar(trazas::observacion(), procesar(app,id,cabeceras,pregunta,llegada)));
+    match tokio::time::timeout_at(limite,tarea).await {
+        Ok(resultado) => resultado.map_err(ErrorApi::interno)?,
+        Err(_) => Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
+            "La pregunta sigue sin confirmar. Consulta su estado antes de reenviarla.")
+            .con_codigo(EJECUCION_INCIERTA).con_reintento(false,1)),
+    }
 }
 
 async fn procesar(
-    app: Estado, id: String, cabeceras: HeaderMap, pregunta: Pregunta, recibido_ms: u64,
+    app: Estado, id: String, cabeceras: HeaderMap, pregunta: Pregunta, llegada: Llegada,
 ) -> Result<Response, ErrorApi> {
+    let recibido_ms = llegada.unix_ms;
+    let secuencia = llegada.secuencia;
+    let instante = llegada.instante;
+    let hora_confiable = llegada.hora_confiable;
+    let canal_controlado = app.trabajadores.as_ref().is_some_and(|s| s.es_controlado());
     let observacion = trazas::observacion();
     let inicio = app.consultar(move |db| {
         let tx = crate::sqlite::escritura(db, observacion.as_ref())?;
@@ -140,7 +192,7 @@ async fn procesar(
                     Salida { agente, hablante:voz, texto, tipo, hecho:None },
                     |dato| Salida::hecho(agente, dato),
                 );
-                Operacion::registrar_ejecucion(&tx, &toma_id, agente.id())?;
+                Operacion::registrar_ejecucion(&tx, &toma_id, agente.id(), secuencia,false)?;
                 operacion.registrar_fin(&tx, &toma_id, contexto.revision, "determinista")?;
                 let turno = guardar(&tx, &contexto, salida, texto_inicial, &operacion_id, &detalle)?;
                 operacion.confirmar_reserva(&tx, &toma_id, &turno)?;
@@ -151,16 +203,36 @@ async fn procesar(
                 return Ok(Inicio::Confirmada(turno));
             }
         }
-        if motivo_contextual.is_some() {
-            return Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
-                "La ruta contextual de ensayo espera la habilitación del planificador.")
-                .con_codigo("planificador_no_habilitado"));
+        let literal_heredada = if canal_controlado && motivo_contextual.is_none() {
+            let ids = hechos::ids(&tx,&contexto,hablante)?;
+            ficha_aprobada::sugerencias_autorizadas(|id| ids.iter().any(|valor| valor == id))
+                .into_iter().any(|s| Some(s.id) == pregunta.sugerencia_id.as_deref() && s.texto == pregunta.texto)
+        } else {
+            false
+        };
+        if motivo_contextual.is_some() || (canal_controlado && !literal_heredada) {
+            if !hora_confiable {
+                return Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
+                    "No se pudo comprobar el reloj de recepción.").con_codigo("reloj_no_verificado"));
+            }
+            let (ejecucion_id,secuencia) = Operacion::registrar_ejecucion(&tx,&toma_id,agente.id(),secuencia,true)?;
+            let sesion = sesiones::huella_sesion(&cabeceras)?;
+            let clave = crate::shared::operaciones::clave(&cabeceras)?.to_owned();
+            crate::sqlite::commit(tx, observacion.as_ref())?;
+            return Ok(Inicio::Pendiente(EntrevistaPendiente {
+                llegada:LlegadaIa {
+                    secuencia,agente,intento_id:contexto.intento_id.clone(),ejecucion_id,
+                    recibido:instante, vence:instante+Duration::from_secs(40), coste:Duration::ZERO,
+                },
+                intento:contexto,toma_id,operacion_id,sesion,clave,hablante,pregunta,
+                motivo:motivo_contextual.unwrap_or(MotivoContextual::SinRegla),
+            }));
         }
         let entorno = contexto::entrevista(&tx, &contexto, agente, hablante)?;
         if entorno.candidatos.is_empty() {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La ficha de la fase actual todavía no permite entrevistar."));
         }
-        Operacion::registrar_ejecucion(&tx, &toma_id, agente.id())?;
+        Operacion::registrar_ejecucion(&tx, &toma_id, agente.id(), secuencia,false)?;
         crate::sqlite::commit(tx, observacion.as_ref())?;
         Ok(Inicio::Nueva(EntrevistaPreparada {
             intento:contexto, contexto:entorno, operacion_id,toma_id,cabeceras,pregunta,motivo_contextual,
@@ -173,6 +245,7 @@ async fn procesar(
             evento_confirmado(&turno, StatusCode::CREATED);
             return Ok((StatusCode::CREATED, Json(turno)).into_response());
         }
+        Inicio::Pendiente(pendiente) => return intentar_planificar(&app,pendiente).await,
         Inicio::EnCurso(operacion_id) => return Ok((
             StatusCode::ACCEPTED, [(header::RETRY_AFTER, "1")],
             Json(json!({"estado":"en_curso","operacion_id":operacion_id})),
@@ -188,6 +261,159 @@ async fn procesar(
         }
     }
     Ok(resultado?.into_response())
+}
+
+async fn intentar_planificar(app: &Estado, pendiente: EntrevistaPendiente) -> Result<Response, ErrorApi> {
+    let toma = pendiente.toma_id.clone();
+    let pendiente = std::sync::Arc::new(pendiente);
+    let permiso = match app.planificador.solicitar(pendiente.llegada.clone()).await {
+        Ok(permiso) => permiso,
+        Err(causa) => {
+            app.consultar_reservada(move |db| Ok(Operacion::resolver_reserva(db,&toma,true)?)).await?;
+            return Err(error_admision(causa));
+        }
+    };
+    let resultado = ejecutar_planificada(app, &permiso, pendiente).await;
+    let incierta = resultado.as_ref().err().is_some_and(|e| e.codigo == Some(EJECUCION_INCIERTA));
+    match app.consultar_reservada(move |db| Ok(Operacion::resolver_reserva(db,&toma,!incierta)?)).await {
+        Ok(()) if !incierta => app.planificador.fin_acreditado(permiso).map_err(error_admision)?,
+        _ => app.planificador.suspender(),
+    }
+    Ok(resultado?.into_response())
+}
+
+async fn ejecutar_planificada(
+    app: &Estado, permiso: &Permiso, pendiente: std::sync::Arc<EntrevistaPendiente>,
+) -> Result<(StatusCode, Json<Turno>), ErrorApi> {
+    let supervisor = app.trabajadores.as_ref().ok_or_else(inferencia_indisponible)?;
+    let agente = permiso.agente();
+    let concesion = contexto::ConcesionContexto::para_permiso(&pendiente.intento,permiso)?;
+    let local = pendiente.clone();
+    let mut proyeccion = app.consultar(move |db| {
+        let actual = local.vigente(db)?;
+        let candidatos = hechos::candidatos(db,&actual,local.hablante)?;
+        let relevantes = candidatos.into_iter().filter(|hecho| match agente {
+            Agente::Lr => entrevista::pertinente(&hecho.id,&local.pregunta.texto),
+            Agente::Nannu => nannu::entrevista::pertinente(hecho,&local.pregunta.texto),
+            Agente::DanSparks => dan::entrevista::pertinente(hecho,&local.pregunta.texto),
+            Agente::Evaluador => false,
+        }).map(|hecho| hecho.id).collect::<Vec<_>>();
+        let referentes = match local.motivo {
+            MotivoContextual::Alusion => vec![contexto::Referente::Alusion],
+            MotivoContextual::Temporal => relevantes.iter().map(|id| contexto::Referente::ExtremosDe(id)).collect(),
+            _ => relevantes.iter().map(|id| contexto::Referente::Hecho(id)).collect(),
+        };
+        contexto::proyectar(db,&actual,agente,local.hablante,Some(&concesion),&referentes,&relevantes)
+    }).await?;
+    let cabecera = Cabecera {
+        operacion_id:pendiente.operacion_id.clone(),intento_id:pendiente.intento.intento_id.clone(),
+        agente,caso:pendiente.intento.caso.clone(),version:pendiente.intento.version_caso.clone(),
+        fase:pendiente.intento.fase.clone(),hablante:pendiente.hablante.into(),
+    };
+    let contenido = mensajes::Pregunta {
+        texto:pendiente.pregunta.texto.trim().into(),
+        candidatos:proyeccion.contexto.candidatos.iter().map(Into::into).collect(),
+        memoria:std::mem::take(&mut proyeccion.contexto.memoria),
+    };
+    if contenido.candidatos.is_empty() {
+        return Err(ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY,
+            "No hay antecedentes suficientes para esa pregunta. Precisa el referente.")
+            .con_codigo("reformular_entrevista"));
+    }
+    let huella = huella_solicitud(&contenido).map_err(ErrorApi::interno)?;
+    let control = app.planificador.consumir_control(permiso,&huella).map_err(error_admision)?;
+    let para_despacho = pendiente.clone();
+    let generacion_motor = control.generacion_motor;
+    let envio = supervisor.enviar_autorizado(
+        permiso,pendiente.toma_id.clone(),pendiente.intento.revision,
+        Peticion::Entrevistar(Solicitud { cabecera:cabecera.clone(),contenido }),
+        |correlacion| async move {
+            app.consultar_reservada(move |db| {
+                let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+                let actual = para_despacho.vigente(&tx)?;
+                let autorizada = para_despacho.operacion()?.autorizar_ejecucion(&tx,&correlacion.ejecucion_id,
+                    &para_despacho.toma_id,actual.revision,correlacion.orden_canal,generacion_motor)?;
+                tx.commit()?;
+                Ok(autorizada)
+            }).await.unwrap_or(false)
+        },
+    );
+    tokio::pin!(envio);
+    let mut reloj = tokio::time::interval_at(tokio::time::Instant::now()+INTERVALO_RESERVA,INTERVALO_RESERVA);
+    let mut perdida = false;
+    let desenlace = loop {
+        tokio::select! {
+            fin = &mut envio => break fin,
+            _ = reloj.tick(), if !perdida => {
+                let toma = pendiente.toma_id.clone();
+                perdida = !matches!(app.consultar_reservada(move |db| Ok(Operacion::renovar_reserva(db,&toma)?)).await,Ok(true));
+            }
+        }
+    };
+    let respuesta = match desenlace {
+        Desenlace::Fin(Acuse::Entrevista(respuesta)) => respuesta,
+        Desenlace::Fin(Acuse::Error { mensaje }) if mensaje=="motor_no_verificado" => {
+            app.planificador.suspender();
+            return Err(inferencia_indisponible());
+        }
+        Desenlace::Incierto => return Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
+            "La entrevista sigue sin confirmar. Consulta su estado.")
+            .con_codigo(EJECUCION_INCIERTA).con_reintento(false,1)),
+        _ => return Err(inferencia_indisponible()),
+    };
+    respuesta.resultado.cotejar_presupuesto(&control.presupuesto,Some(control.entrada_total))
+        .map_err(|_| {
+            app.planificador.suspender();
+            ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "La respuesta excedió o perdió su presupuesto acreditado.")
+                .con_codigo("presupuesto_no_verificado").con_reintento(false,1)
+        })?;
+    if perdida || permiso.vence() < std::time::Instant::now() {
+        return Err(ErrorApi::nuevo(StatusCode::CONFLICT,"La operación perdió vigencia antes de confirmar."));
+    }
+    let registrado = app.consultar_reservada(move |db| {
+        let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let actual = pendiente.vigente(&tx)?;
+        let operacion = pendiente.operacion()?;
+        operacion.registrar_fin(&tx,&pendiente.toma_id,actual.revision,"inferencia")?;
+        let candidatos = &proyeccion.contexto.candidatos;
+        let pregunta = pendiente.pregunta.texto.trim();
+        let turno = if pendiente.motivo.requiere_antecedentes() {
+            guardar_aclaracion_contextual(&tx,&actual,&cabecera,pregunta,&respuesta,candidatos)?
+        } else {
+            confirmar_mensaje(&tx,&actual,candidatos,pregunta,&cabecera,&respuesta)?
+        };
+        let Some(turno) = turno else {
+            tx.commit()?;
+            return Err(inferencia_indisponible());
+        };
+        proyeccion.guardar_antecedentes(&tx,&turno)?;
+        operacion.confirmar_reserva(&tx,&pendiente.toma_id,&turno)?;
+        tx.commit()?;
+        Ok(turno)
+    }).await?;
+    evento_confirmado(&registrado,StatusCode::CREATED);
+    Ok((StatusCode::CREATED,Json(registrado)))
+}
+
+fn error_admision(causa: Rechazo) -> ErrorApi {
+    let (estado,codigo,mensaje) = match causa {
+        Rechazo::Indisponible => (StatusCode::SERVICE_UNAVAILABLE,"planificador_no_habilitado",
+            "La inferencia contextual requiere una calibración vigente."),
+        Rechazo::Proteccion => (StatusCode::SERVICE_UNAVAILABLE,"proteccion_activa",
+            "La inferencia contextual está suspendida por protección."),
+        Rechazo::Saturacion => (StatusCode::TOO_MANY_REQUESTS,"cola_saturada",
+            "La cola de inferencia está ocupada."),
+        Rechazo::Plazo => (StatusCode::TOO_MANY_REQUESTS,"plazo_inviable",
+            "No hay capacidad para atender la pregunta dentro del plazo."),
+        Rechazo::IntentoOcupado => (StatusCode::CONFLICT,"intento_ocupado",
+            "Consulta el estado de la pregunta en curso."),
+    };
+    let error = ErrorApi::nuevo(estado,mensaje).con_codigo(codigo);
+    match causa {
+        Rechazo::Saturacion => error.con_reintento(true,1),
+        Rechazo::Plazo | Rechazo::Indisponible | Rechazo::Proteccion => error.con_reintento(false,1),
+        Rechazo::IntentoOcupado => error,
+    }
 }
 
 async fn confirmar_turno(

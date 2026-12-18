@@ -6,10 +6,14 @@ digest=d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04
 interno=127.0.0.1:11435
 ollama_url=http://$interno
 directorio=$(mktemp -d)
+marca_dir=${SIRCLE_MARCA_MOTOR_DIR:-/run/sircle-ollama}
+marca=$marca_dir/preparado.json
 proxy=
 motor=
 trap 'exit 0' TERM INT
-trap 'test -z "$proxy" || kill "$proxy" 2>/dev/null || :; test -z "$motor" || kill "$motor" 2>/dev/null || :; rm -f "$directorio/descarga"; rmdir "$directorio"' EXIT
+trap 'test -z "$proxy" || kill "$proxy" 2>/dev/null || :; test -z "$motor" || kill "$motor" 2>/dev/null || :; rm -f "$directorio/descarga" "$marca" "$marca.tmp"; rmdir "$directorio"' EXIT
+mkdir -p "$marca_dir"
+rm -f "$marca" "$marca.tmp"
 
 OLLAMA_HOST=$interno OLLAMA_NO_CLOUD=1 ollama serve &
 motor=$!
@@ -35,15 +39,25 @@ preparar() {
     causa="huella inesperada: esperada $digest, disponible ${local_digest:-ninguna}"
     [ "$local_digest" = "$digest" ] || return 2
 
-    causa='no se pudo verificar una generación breve con el modelo'
-    generacion=$(curl -sS --fail-with-body --connect-timeout 4 --max-time 150 -H 'Content-Type: application/json' \
-        -d "{\"model\":\"$modelo\",\"prompt\":\"Responde únicamente OK\",\"stream\":false,\"think\":false,\"options\":{\"temperature\":0,\"num_ctx\":2048,\"num_predict\":8}}" \
+    causa='no se pudo verificar la carga sin generación del modelo'
+    carga=$(curl -sS --fail-with-body --connect-timeout 4 --max-time 150 -H 'Content-Type: application/json' \
+        -d "{\"model\":\"$modelo\",\"prompt\":\"\",\"stream\":false,\"keep_alive\":\"10m\",\"options\":{\"num_ctx\":2048}}" \
         "$ollama_url/api/generate") || {
-        detalle=$(printf '%s' "$generacion" | jq -r '.error // empty' 2>/dev/null) || detalle=
-        causa="$causa${detalle:+ · $detalle}"
         return 1
     }
-    printf '%s' "$generacion" | jq -e --arg modelo "$modelo" '.done == true and .model == $modelo and (.response | test("^[[:space:]]*OK[[:space:]]*$"; "i"))' >/dev/null
+    printf '%s' "$carga" | jq -e --arg modelo "$modelo" '
+        .done == true and .model == $modelo and .done_reason == "load"
+        and .response == "" and (.eval_count // 0) == 0 and (.thinking // "") == ""
+    ' >/dev/null || return 1
+    inventario=$(curl -fsS --connect-timeout 4 --max-time 8 "$ollama_url/api/tags") || return 1
+    printf '%s' "$inventario" | jq -e --arg modelo "$modelo" --arg digest "$digest" '
+        any(.models[]; .name == $modelo and .digest == $digest)
+    ' >/dev/null || return 1
+    identificador=$(cat /proc/sys/kernel/random/uuid) || return 1
+    jq -nc --arg generacion "$identificador" --arg modelo "$modelo" --arg digest "$digest" '
+        {generacion:$generacion,modelo:$modelo,digest:$digest,carga_sin_generacion:true}
+    ' > "$marca.tmp" || return 1
+    mv "$marca.tmp" "$marca"
 }
 
 for espera in 1 2 3 4 5 6 7 8 9 10; do

@@ -108,7 +108,7 @@ fn hay_turno_del_actor(db: &Transaction<'_>, intento: &Intento) -> Result<bool, 
     )?)
 }
 
-fn pertinente(id: &str, texto: &str) -> bool {
+pub(crate) fn pertinente(id: &str, texto: &str) -> bool {
     let texto = normalizar(texto);
     let contiene = |partes: &[&str]| partes.iter().any(|parte| texto.contains(parte));
     match id {

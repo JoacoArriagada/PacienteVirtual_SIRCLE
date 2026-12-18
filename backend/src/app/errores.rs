@@ -1,6 +1,6 @@
 use axum::{
     Json,
-    http::StatusCode,
+    http::{HeaderValue, StatusCode, header},
     response::{IntoResponse, Response},
 };
 use serde_json::json;
@@ -10,15 +10,21 @@ pub struct ErrorApi {
     pub estado: StatusCode,
     pub mensaje: &'static str,
     pub codigo: Option<&'static str>,
+    reintento: Option<(bool,u32)>,
 }
 
 impl ErrorApi {
     pub fn nuevo(estado: StatusCode, mensaje: &'static str) -> Self {
-        Self { estado, mensaje, codigo: None }
+        Self { estado, mensaje, codigo: None, reintento:None }
     }
 
     pub fn con_codigo(mut self, codigo: &'static str) -> Self {
         self.codigo = Some(codigo);
+        self
+    }
+
+    pub fn con_reintento(mut self, permitido: bool, espera_segundos: u32) -> Self {
+        self.reintento = Some((permitido,espera_segundos));
         self
     }
 
@@ -39,6 +45,10 @@ impl IntoResponse for ErrorApi {
         let mut cuerpo = json!({ "mensaje": self.mensaje });
         if let Some(codigo) = self.codigo {
             cuerpo["codigo"] = json!(codigo);
+        }
+        if let Some((permitido,espera)) = self.reintento {
+            cuerpo["reintentable"] = json!(permitido);
+            return (self.estado,[(header::RETRY_AFTER,HeaderValue::from(espera))],Json(cuerpo)).into_response();
         }
         (self.estado, Json(cuerpo)).into_response()
     }

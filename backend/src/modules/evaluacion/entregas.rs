@@ -45,7 +45,7 @@ pub async fn confirmar(
     State(app): State<Estado>, Path(id): Path<String>, cabeceras: HeaderMap,
     Json(peticion): Json<Peticion>,
 ) -> Result<(StatusCode, Json<Acuse>), ErrorApi> {
-    app.consultar(move |db| {
+    let respuesta = app.consultar(move |db| {
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let (identidad, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
         let operacion = Operacion::nueva(&identidad.id, &id, &cabeceras, "POST entrega", &peticion)?;
@@ -102,7 +102,11 @@ pub async fn confirmar(
         operacion.confirmar(&tx, &acuse)?;
         tx.commit()?;
         Ok((StatusCode::CREATED, Json(acuse)))
-    }).await
+    }).await?;
+    if respuesta.0==StatusCode::CREATED {
+        app.planificador.avisar_trabajo();
+    }
+    Ok(respuesta)
 }
 
 pub(crate) fn recuperar_acuse(db: &Connection, intento: &str) -> rusqlite::Result<Option<Acuse>> {
