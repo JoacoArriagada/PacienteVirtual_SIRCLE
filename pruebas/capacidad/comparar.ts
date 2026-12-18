@@ -140,7 +140,7 @@ export type OfertaFocal = {
   toma?: { instrumento: string; accion: string; ciclos?: number };
   esperado?: { hablante: string; tipo_respuesta: string; respuesta: string };
 };
-export type Calendario = { serie: "L" | "S" | "M" | "P" | "F" | "R" | "X"; corteMs: number; ofertas: OfertaFocal[] };
+export type Calendario = { serie: "L" | "S" | "M" | "P" | "F" | "R" | "X" | "U" | "D"; corteMs: number; ofertas: OfertaFocal[] };
 type EntradaP = Omit<OfertaFocal,"referencia"|"clave"|"desdeMs"|"hastaMs"|"accion"|"autorizaReintento">;
 type PerfilP = { agente: Exclude<OfertaFocal["agente"],"evaluador">; rapidas: EntradaP[]; contextuales: EntradaP[] };
 type EntradaM = Omit<OfertaFocal,"referencia"|"clave"|"desdeMs"|"hastaMs"|"accion"|"autorizaReintento"|"rutaEsperada">;
@@ -313,7 +313,7 @@ export type ClienteFocal = {
 };
 
 function validarCalendario(calendario: Calendario) {
-  if (!["L", "S", "M", "P", "F", "R", "X"].includes(calendario.serie) || !Number.isSafeInteger(calendario.corteMs) ||
+  if (!["L", "S", "M", "P", "F", "R", "X", "U", "D"].includes(calendario.serie) || !Number.isSafeInteger(calendario.corteMs) ||
     calendario.corteMs <= 0 || !Array.isArray(calendario.ofertas) || calendario.ofertas.length === 0) {
     throw new Error("Calendario focal no válido");
   }
