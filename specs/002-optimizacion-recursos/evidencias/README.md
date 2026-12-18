@@ -102,3 +102,5 @@ I5 · [Admisión y recorridos integrados con doble](I5/20261218-avance-seguro/in
 I7 · [Lecturas ambiguas en la protección de recursos](I7/20261218-sensores-incompletos/informe.md). Controles parciales de T106, T107 y T112.
 
 I8 · [Calendarios, ráfagas, conciliación y dictamen de SC-15 con datos sintéticos](I8/20261218-ejecutor-parcial/informe.md). T117–T119 continúan abiertas.
+
+I3 · [Renderizado y ventanas del motor real sin generación](I3/20261218-render-ollama/informe.md). El contraste autorizado de servicio continúa pendiente.

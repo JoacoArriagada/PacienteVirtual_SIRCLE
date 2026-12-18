@@ -1,0 +1,22 @@
+{
+  "tipo": "motor_real_sin_generacion",
+  "ollama": "0.40.5",
+  "imagen_amd64": "sha256:0e8ff22ff86b4718cfa886844062117af13b50eb5689cca78279778e15744980",
+  "modelo_sha256": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "renderer": "qwen3.5",
+  "plantilla_gguf_sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+  "cuota_motor_bytes": 7516192768,
+  "swap_motor_bytes": 0,
+  "cache_prefijos_limite_mib": 256,
+  "secuencias_activas_configuradas": 1,
+  "cpu_hilos": 4,
+  "host_memoria_minima_durante_kib": 7198224,
+  "motor_memoria_pico_muestreado_bytes": 4995477504,
+  "configuraciones": [
+    {"solicitada": 2048, "efectiva": 2048, "kv_f16_mib": 64, "size_bytes": 3077528615, "generacion": false},
+    {"solicitada": 4096, "efectiva": 4096, "kv_f16_mib": 128, "size_bytes": 3146734631, "generacion": false}
+  ],
+  "almacen_restringido": "archivo-m02/20261218-render-ollama",
+  "sha256_lista_archivo": "9e16be09d27d978b057d040409ed5e110b38d785748570777b2fa6387ceafc44",
+  "pendientes": ["despacho_real_autorizado", "medicion_con_prefijos", "calibracion_costes"]
+}
