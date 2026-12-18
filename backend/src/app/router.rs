@@ -31,6 +31,7 @@ pub fn router(app: Estado) -> Router {
         .route("/api/intentos/{id}/ordenes/{orden}", get(ordenes::consultar))
         .route("/api/intentos/{id}/razonamiento", put(escritura::guardar))
         .route("/api/intentos/{id}/entrega", post(entregas::confirmar))
+        .route("/api/entregas/{id}/reintentos", post(entregas::reactivar))
         .route("/api/intentos/{id}/devolucion", get(publicacion::leer))
         .route("/api/evaluaciones/{id}", get(trabajos::leer).patch(revisiones::rectificar))
         .route("/api/evaluaciones/{id}/revisiones/{revision}", get(revisiones::leer))

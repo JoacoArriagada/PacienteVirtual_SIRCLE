@@ -85,6 +85,14 @@ pub struct EntregaDocente {
     confirmada_en: String,
     estado: String,
     evaluacion_id: Option<String>,
+    estado_logico: String,
+    antiguedad_ms: Option<u64>,
+    llegada_verificada: bool,
+    motivo: Option<String>,
+    siguiente_intento_ms: Option<i64>,
+    ciclo: i64,
+    recuperacion_disponible: bool,
+    aviso_tardio_ms: Option<u64>,
 }
 
 pub async fn actividades(State(app): State<Estado>, cabeceras: HeaderMap) -> Result<Json<Vec<ActividadDocente>>, ErrorApi> {
@@ -105,6 +113,7 @@ pub async fn actividades(State(app): State<Estado>, cabeceras: HeaderMap) -> Res
 pub async fn entregas(
     State(app): State<Estado>, Path(id): Path<String>, cabeceras: HeaderMap,
 ) -> Result<Json<Vec<EntregaDocente>>, ErrorApi> {
+    let planificador=app.planificador.clone();
     app.consultar(move |db| {
         let tx = db.transaction()?;
         let identidad = sesiones::autenticar(&tx, &cabeceras)?;
@@ -116,16 +125,43 @@ pub async fn entregas(
             return Err(reservada());
         }
         let mut consulta = tx.prepare(
-            "SELECT e.id,i.estudiante_id,i.id,e.confirmada_en,t.estado,v.id
+            "SELECT e.id,i.estudiante_id,i.id,e.confirmada_en,t.estado,v.id,t.llegada_ms,t.llegada_verificada,
+                    t.manual,t.ultimo_error,t.reintentar_desde,t.ciclo,t.aviso_tardio_ms,
+                    EXISTS(SELECT 1 FROM ejecuciones x WHERE x.entrega_id=e.id AND x.estado IN ('pendiente','autorizada','enviando','incierta')),
+                    t.toma_id IS NOT NULL
              FROM entregas e JOIN intentos i ON i.id=e.intento_id
              JOIN asignaciones s ON s.estudiante_id=i.estudiante_id AND s.actividad_id=i.actividad_id
              JOIN trabajos_evaluacion t ON t.entrega_id=e.id LEFT JOIN evaluaciones v ON v.entrega_id=e.id
              WHERE i.actividad_id=?1 AND s.docente_id=?2 ORDER BY e.confirmada_en,e.id",
         )?;
-        let filas = consulta.query_map(params![id, identidad.id], |r| Ok(EntregaDocente {
-            entrega_id:r.get(0)?, estudiante_id:r.get(1)?, intento_id:r.get(2)?, confirmada_en:r.get(3)?,
-            estado:r.get(4)?, evaluacion_id:r.get(5)?,
-        }))?;
+        let ahora=crate::shared::trazas::ahora_ms();
+        let operativo=trabajos::motor_evaluacion(&planificador);
+        let filas = consulta.query_map(params![id, identidad.id], |r| {
+            let estado:String=r.get(4)?;
+            let manual:bool=r.get(8)?;
+            let ultimo_error:Option<String>=r.get(9)?;
+            let desde:i64=r.get(10)?;
+            let barrera:bool=r.get(13)?;
+            let toma:bool=r.get(14)?;
+            let sin_motor=estado=="pendiente" && !manual && !barrera && !operativo;
+            let motivo=match ultimo_error.as_deref() {
+                Some("ejecucion_incierta" | "motor_indisponible" | "plazo_de_espera" | "toma_perdida"
+                    | "envio_no_realizado" | "reintentos_agotados" | "revision_tecnica") => ultimo_error,
+                _ if sin_motor => Some("motor_indisponible".into()),
+                _ => None,
+            };
+            let estado_logico=if manual { "manual" }
+                else if motivo.as_deref()==Some("ejecucion_incierta") { "conciliacion" }
+                else { &estado };
+            let llegada=r.get::<_,u64>(6)?;
+            Ok(EntregaDocente {
+                entrega_id:r.get(0)?, estudiante_id:r.get(1)?, intento_id:r.get(2)?, confirmada_en:r.get(3)?,
+                estado_logico:estado_logico.into(), estado, evaluacion_id:r.get(5)?,
+                antiguedad_ms:ahora.checked_sub(llegada).filter(|_| llegada>0),llegada_verificada:r.get(7)?,
+                motivo,siguiente_intento_ms:(desde>0).then_some(desde.saturating_mul(1000)),ciclo:r.get(11)?,
+                recuperacion_disponible:manual && operativo && !barrera && !toma,aviso_tardio_ms:r.get(12)?,
+            })
+        })?;
         Ok(Json(filas.collect::<rusqlite::Result<_>>()?))
     }).await
 }

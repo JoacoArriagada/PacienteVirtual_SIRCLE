@@ -4,7 +4,20 @@ import { JUICIOS, montarPublicacion, tituloCriterio, tituloJuicio, type Publicac
 import { mostrarInforme } from "../encuestas/informe.js";
 
 interface Actividad { actividad_id: string; nombre: string }
-interface Entrega { estudiante_id: string; intento_id: string; estado: string; evaluacion_id: string | null }
+interface Entrega {
+  entrega_id: string;
+  estudiante_id: string;
+  intento_id: string;
+  evaluacion_id: string | null;
+  estado_logico: string;
+  motivo: string | null;
+  aviso_tardio_ms: number | null;
+  antiguedad_ms: number | null;
+  llegada_verificada: boolean;
+  siguiente_intento_ms: number | null;
+  ciclo: number;
+  recuperacion_disponible: boolean;
+}
 interface Evidencia { id: string; tipo: string; resumen: string }
 interface Observacion {
   criterio_id: string;
@@ -38,6 +51,15 @@ interface Evaluacion {
 
 const mensaje = (error: unknown): string => error instanceof Error ? error.message : "No se pudo cargar la revisión.";
 const formato = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 2 });
+const motivos: Record<string, string> = {
+  ejecucion_incierta: "El fin de la evaluación debe conciliarse.",
+  motor_indisponible: "Motor de evaluación indisponible.",
+  plazo_de_espera: "Se agotó el plazo de espera para iniciar.",
+  toma_perdida: "La ejecución perdió su autorización de confirmación.",
+  envio_no_realizado: "El envío anterior no llegó al motor.",
+  reintentos_agotados: "Se agotaron los reintentos automáticos.",
+  revision_tecnica: "La evaluación requiere revisión técnica.",
+};
 
 export async function mostrarSupervision(main: HTMLElement, vigente: () => boolean): Promise<void> {
   if (!vigente()) return;
@@ -48,6 +70,7 @@ export async function mostrarSupervision(main: HTMLElement, vigente: () => boole
       <div class="page-heading"><div class="heading-copy"><h1 id="page-title" tabindex="-1">Supervisión</h1></div></div>
       <div class="panel stack" data-listado>
         <div class="field"><label for="actividad-docente">Actividad</label><select id="actividad-docente"></select></div>
+        <div><button class="button small" type="button" data-actualizar>Actualizar entregas</button></div>
         <div class="table-wrap"><table>
           <thead><tr><th>Estudiante</th><th>Caso e intento</th><th>Estado</th><th>Acción</th></tr></thead>
           <tbody></tbody>
@@ -80,6 +103,9 @@ export async function mostrarSupervision(main: HTMLElement, vigente: () => boole
     informe.replaceChildren();
     void cargar();
   });
+  raiz.querySelector("[data-actualizar]")?.addEventListener("click", () => {
+    if (selector.value) void cargar();
+  });
   resultados.addEventListener("toggle", () => {
     if (resultados.open && selector.value) {
       const panel = document.createElement("div");
@@ -106,7 +132,25 @@ export async function mostrarSupervision(main: HTMLElement, vigente: () => boole
         const fila = cuerpo.insertRow();
         fila.insertCell().textContent = entrega.estudiante_id;
         fila.insertCell().textContent = `${actividad} · ${entrega.intento_id}`;
-        fila.insertCell().textContent = entrega.evaluacion_id ? "Para revisar" : "Evaluación pendiente";
+        const estado = fila.insertCell();
+        const etiqueta = entrega.evaluacion_id ? "Para revisar"
+          : entrega.estado_logico === "manual" ? "Requiere intervención"
+          : entrega.estado_logico === "conciliacion" ? "En conciliación"
+          : entrega.estado_logico === "en_curso" ? "Evaluación en curso" : "Evaluación pendiente";
+        estado.append(etiqueta);
+        if (entrega.aviso_tardio_ms != null) estado.append(" · Fuera de plazo");
+        if (!entrega.evaluacion_id && entrega.antiguedad_ms != null) {
+          const minutos = Math.floor(entrega.antiguedad_ms / 60000);
+          estado.append(` · ${entrega.llegada_verificada ? "" : "≈ "}${minutos} min`);
+        }
+        if (entrega.motivo && motivos[entrega.motivo]) {
+          const detalle = document.createElement("p");
+          detalle.textContent = motivos[entrega.motivo];
+          if (entrega.siguiente_intento_ms != null) {
+            detalle.append(` Próximo intento desde ${new Date(entrega.siguiente_intento_ms).toLocaleTimeString("es-CL")}.`);
+          }
+          estado.append(detalle);
+        }
         const acciones = fila.insertCell();
         if (entrega.evaluacion_id) {
           const id = entrega.evaluacion_id;
@@ -126,6 +170,8 @@ export async function mostrarSupervision(main: HTMLElement, vigente: () => boole
             }
           });
           acciones.append(boton);
+        } else if (entrega.estado_logico === "manual" && entrega.recuperacion_disponible) {
+          acciones.append(formularioRecuperacion(entrega, aviso, sigueAbierta, cargar));
         }
       }
       if (!lista.length) aviso.textContent = "Aún no hay entregas confirmadas.";
@@ -133,6 +179,42 @@ export async function mostrarSupervision(main: HTMLElement, vigente: () => boole
       if (sigueAbierta()) aviso.textContent = mensaje(error);
     }
   }
+}
+
+function formularioRecuperacion(
+  entrega: Entrega, aviso: HTMLElement, vigente: () => boolean, recargar: () => Promise<void>,
+): HTMLFormElement {
+  const form = document.createElement("form");
+  form.className = "stack tight";
+  const razon = document.createElement("label");
+  razon.textContent = "Motivo de recuperación";
+  const motivo = document.createElement("input");
+  motivo.required = true;
+  motivo.maxLength = 256;
+  razon.append(motivo);
+  const enviar = document.createElement("button");
+  enviar.className = "button small";
+  enviar.textContent = "Reactivar evaluación";
+  enviar.type = "submit";
+  form.append(razon, enviar);
+  let pendiente: { motivo: string; clave: string } | undefined;
+  form.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    const valor = motivo.value.trim();
+    if (!valor || enviar.disabled) return;
+    if (pendiente?.motivo !== valor) pendiente = { motivo: valor, clave: crypto.randomUUID() };
+    enviar.disabled = motivo.disabled = true;
+    try {
+      await api(`/entregas/${encodeURIComponent(entrega.entrega_id)}/reintentos`,
+        escribir("POST", { motivo: valor, ciclo: entrega.ciclo }, pendiente.clave));
+      if (vigente()) await recargar();
+    } catch (error) {
+      if (vigente()) aviso.textContent = mensaje(error);
+    } finally {
+      enviar.disabled = motivo.disabled = false;
+    }
+  });
+  return form;
 }
 
 function mostrarRevision(

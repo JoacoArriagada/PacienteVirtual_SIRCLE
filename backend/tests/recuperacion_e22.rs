@@ -12,6 +12,77 @@ use sircle::{
 use tokio::{net::TcpListener, sync::Notify, time::{sleep, timeout}};
 
 #[tokio::test]
+async fn migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_recepcion() {
+    let servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    db.execute("INSERT INTO asignaciones VALUES ('lr-ensayo','estudiante-sin-asignacion','docente-demo')",[]).unwrap();
+    for alumno in ["estudiante-lr","estudiante-sin-asignacion"] {
+        let (cookie,_)=servidor.entrar(alumno).await;
+        let alta=intento_lr::alta(&servidor,&cookie).await;
+        let id=alta.cuerpo["intento_id"].as_str().unwrap();
+        intento_lr::resolver_pre(&servidor,id);
+        let respuesta=servidor.peticion("POST",&format!("/api/intentos/{id}/entrega"),Some(&cookie),Some("estable"),
+            Some(json!({"revision_esperada":1}))).await;
+        assert_eq!(respuesta.estado,StatusCode::CREATED,"{:?}",respuesta.cuerpo);
+    }
+    fixtures::proyectar_trabajos_v28(&db);
+    db.execute("UPDATE trabajos_evaluacion SET creado_en='2026-01-01T01:00:00.000Z'",[]).unwrap();
+    let ids=db.prepare("SELECT entrega_id FROM trabajos_evaluacion ORDER BY creado_en,entrega_id").unwrap()
+        .query_map([],|r| r.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    let copia=servidor.db.with_extension("v28.sqlite");
+    sqlite::respaldar(&servidor.db,&copia).unwrap();
+    for _ in 0..2 {
+        sqlite::migrar(&mut db).unwrap();
+        assert_eq!(db.pragma_query_value(None,"user_version",|r|r.get::<_,i64>(0)).unwrap(),29);
+        let mut lista=db.prepare("SELECT entrega_id,llegada_verificada,secuencia FROM trabajos_evaluacion ORDER BY llegada_ms,secuencia").unwrap();
+        let filas=lista.query_map([],|r| Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?)))
+            .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        assert_eq!(filas,[(ids[0].clone(),0,1),(ids[1].clone(),0,2)]);
+        assert_eq!(db.query_row("SELECT count(*) FROM pragma_foreign_key_check",[],|r|r.get::<_,i64>(0)).unwrap(),0);
+    }
+    let original=sqlite::abrir_existente(&copia).unwrap();
+    assert_eq!(original.pragma_query_value(None,"user_version",|r|r.get::<_,i64>(0)).unwrap(),28);
+    assert_eq!(original.query_row("SELECT count(*) FROM entregas",[],|r|r.get::<_,i64>(0)).unwrap(),2);
+    assert!(original.prepare("SELECT llegada_verificada FROM trabajos_evaluacion").is_err());
+}
+
+#[tokio::test]
+async fn reintentar_entrega_exige_docente_asignado_y_motor_y_no_duplica_trabajo() {
+    let servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    let (alumno,_)=servidor.entrar("estudiante-lr").await;
+    let (docente,_)=servidor.entrar("docente-demo").await;
+    let alta=intento_lr::alta(&servidor,&alumno).await;
+    let id=alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor,id);
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{id}/entrega"),Some(&alumno),Some("una-entrega"),
+        Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED);
+    let id=acuse.cuerpo["entrega_id"].as_str().unwrap();
+    let ruta=format!("/api/entregas/{id}/reintentos");
+    db.execute("UPDATE trabajos_evaluacion SET manual=1,ultimo_error='motor_indisponible' WHERE entrega_id=?1",[id]).unwrap();
+    let accion=json!({"ciclo":0,"motivo":"Revisión de condición operativa"});
+    for (cookie,estado) in [(&alumno,StatusCode::FORBIDDEN),(&docente,StatusCode::CONFLICT)] {
+        let respuesta=servidor.peticion("POST",&ruta,Some(cookie),Some("estable"),Some(accion.clone())).await;
+        assert_eq!(respuesta.estado,estado,"{:?}",respuesta.cuerpo);
+    }
+    let vista=servidor.consultar("GET","/api/actividades/lr-ensayo/entregas",Some(&docente),None).await;
+    assert_eq!(vista.estado,StatusCode::OK);
+    let datos=&vista.cuerpo[0];
+    assert_eq!(datos["entrega_id"],id);
+    assert_eq!(datos["estado_logico"],"manual");
+    assert_eq!(datos["recuperacion_disponible"],false);
+    for tabla in ["ciclos_evaluacion","ejecuciones","evaluaciones"] {
+        let total:i64=db.query_row(&format!("SELECT count(*) FROM {tabla}"),[],|r|r.get(0)).unwrap();
+        assert_eq!(total,0);
+    }
+}
+
+#[tokio::test]
 async fn reiniciar_conserva_barrera_y_resuelve_solo_la_espera_sin_envio() {
     let mut servidor = Servidor::nuevo();
     servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());

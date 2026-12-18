@@ -81,7 +81,10 @@ impl Estado {
             let mut db = sqlite::abrir_existente(&base.ruta)?;
             let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
             let (ultima_epoca, ultima_llegada): (i64, u64) = tx.query_row(
-                "SELECT coalesce(max(secuencia),0)>>32,coalesce(max(llegada_ms),0) FROM ejecuciones",
+                "SELECT coalesce(max(secuencia),0)>>32,coalesce(max(llegada_ms),0)
+                 FROM (SELECT max(secuencia) AS secuencia,max(llegada_ms) AS llegada_ms FROM ejecuciones
+                       UNION ALL SELECT max(secuencia),max(CASE WHEN llegada_verificada=1 THEN llegada_ms END)
+                                 FROM trabajos_evaluacion)",
                 [], |r| Ok((r.get(0)?,r.get(1)?)),
             )?;
             let epoca: i64 = tx.query_row(
@@ -94,6 +97,14 @@ impl Estado {
                 "UPDATE reservas_operaciones SET vence=0 WHERE toma_id IN (
                     SELECT toma_id FROM ejecuciones WHERE estado='pendiente' AND generacion_canal IS NULL
                 )", [],
+            )?;
+            tx.execute(
+                "UPDATE trabajos_evaluacion
+                 SET estado='pendiente',toma_id=NULL,vence=NULL,ultimo_error='reinicio_sin_envio'
+                 WHERE estado='en_curso' AND toma_id IN (
+                    SELECT toma_id FROM ejecuciones WHERE clase='evaluacion'
+                      AND estado='pendiente' AND generacion_canal IS NULL
+                 )", [],
             )?;
             tx.execute(
                 "UPDATE ejecuciones SET estado='resuelta',motivo='reinicio_sin_envio',fin_ms=max(llegada_ms,?1)

@@ -17,6 +17,24 @@ pub struct Servidor {
     pub app: Router,
 }
 
+/// Preparar una copia temporal representativa de v28 para ensayar ascenso.
+pub fn proyectar_trabajos_v28(db: &rusqlite::Connection) {
+    db.execute_batch(
+        "DROP TABLE IF EXISTS ciclos_evaluacion;
+         DROP INDEX IF EXISTS ejecuciones_por_entrega;
+         DROP INDEX IF EXISTS evaluacion_plazos;
+         DROP INDEX IF EXISTS evaluacion_abiertas_fifo;
+         DROP INDEX IF EXISTS evaluacion_secuencia;"
+    ).unwrap();
+    let version: i64 = db.pragma_query_value(None,"user_version",|r|r.get(0)).unwrap();
+    if version>=29 {
+        for columna in ["aviso_tardio_ms","inicio_ciclo_ms","ciclo","secuencia","llegada_verificada","llegada_ms","manual","intentos"] {
+            db.execute_batch(&format!("ALTER TABLE trabajos_evaluacion DROP COLUMN {columna};")).unwrap();
+        }
+    }
+    db.pragma_update(None,"user_version",28).unwrap();
+}
+
 impl Servidor {
     pub fn nuevo() -> Self {
         let directorio = tempfile::tempdir().unwrap();

@@ -13,7 +13,7 @@ use crate::{
         mensajes::{self, Cabecera, Solicitud, TipoResultado},
         supervisor::{Acuse, Desenlace, Peticion, Supervisor},
     },
-    app::{errores::ErrorApi, estado::Estado, planificacion::{LlegadaIa,Permiso}},
+    app::{errores::ErrorApi, estado::Estado, planificacion::{LlegadaIa,Permiso,Planificador}},
     modules::acceso::sesiones::Identidad,
     modules::entrevista::ollama::{DIGEST_MODELO, FinFisicoIncierto, MODELO},
     shared::{autorizacion, operaciones::Operacion, trazas},
@@ -23,6 +23,17 @@ use super::{criterios, evidencia::{self, Contexto}, publicacion, revisiones};
 
 const VIGENCIA_TOMA: i64 = 30;
 const INTERVALO_RENOVACION: Duration = Duration::from_secs(10);
+
+#[derive(Debug)]
+struct ReintentoSeguro;
+
+impl std::fmt::Display for ReintentoSeguro {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("El canal acreditó que la evaluación no se envió al motor.")
+    }
+}
+
+impl std::error::Error for ReintentoSeguro {}
 
 #[derive(Clone)]
 struct Toma {
@@ -34,68 +45,92 @@ struct Cabeza {
     entrega_id: String,
     intento_id: String,
     revision: i64,
-    llegada_estimada_ms: u64,
+    llegada_ms: u64,
+    llegada_verificada: bool,
+    secuencia: i64,
+    ciclo: i64,
+}
+
+pub(super) fn motor_evaluacion(planificador: &Planificador) -> bool {
+    planificador.control_disponible(perfil::AGENTE)
+}
+
+pub(super) fn abrir_ciclo(db: &Connection, entrega: &str, ciclo: i64, ahora: u64, operativo: bool) -> Result<i64,ErrorApi> {
+    db.query_row(
+        "UPDATE trabajos_evaluacion SET ciclo=ciclo+1,inicio_ciclo_ms=?3,intentos=0,manual=0,reintentar_desde=0,ultimo_error=NULL
+         WHERE entrega_id=?1 AND ciclo=?2 AND manual=1 AND estado='pendiente' AND toma_id IS NULL
+           AND ?4 AND ?3>=inicio_ciclo_ms
+           AND NOT EXISTS(SELECT 1 FROM evaluaciones WHERE entrega_id=?1)
+           AND NOT EXISTS(SELECT 1 FROM ejecuciones WHERE entrega_id=?1 AND estado IN ('pendiente','autorizada','enviando','incierta'))
+         RETURNING ciclo",
+        params![entrega,ciclo,ahora,operativo],|r| r.get(0),
+    ).optional()?.ok_or_else(|| ErrorApi::nuevo(StatusCode::CONFLICT,"El ciclo no permite recuperar la evaluación o el motor sigue indisponible."))
 }
 
 async fn procesar_controlada(app: &Estado, supervisor: &Supervisor) -> Result<bool, ErrorApi> {
-    if !app.planificador.control_disponible(perfil::AGENTE) {
+    let operativo = motor_evaluacion(&app.planificador);
+    if !operativo {
         return Ok(false);
     }
+    app.consultar(move |db| gestionar_plazos(db,trazas::ahora_ms(),operativo)).await?;
     let cabeza = app.consultar(|db| Ok(db.query_row(
-        "SELECT l.id,l.intento_id,l.revision,coalesce(unixepoch(w.creado_en)*1000,0)
+        "SELECT l.id,l.intento_id,l.revision,w.llegada_ms,w.llegada_verificada,w.secuencia,w.ciclo
          FROM trabajos_evaluacion w JOIN entregas l ON l.id=w.entrega_id
-         WHERE w.estado='pendiente' AND w.reintentar_desde<=unixepoch()
+         WHERE w.estado='pendiente' AND w.manual=0 AND w.intentos<3 AND w.reintentar_desde<=unixepoch()
            AND w.ultimo_error IS NOT 'toma_perdida'
            AND NOT EXISTS(SELECT 1 FROM evaluaciones v WHERE v.entrega_id=l.id)
-         ORDER BY w.creado_en,w.entrega_id LIMIT 1", [],
-        |r| Ok(Cabeza { entrega_id:r.get(0)?,intento_id:r.get(1)?,revision:r.get(2)?,llegada_estimada_ms:r.get(3)? }),
+         ORDER BY w.llegada_ms,w.secuencia LIMIT 1", [],
+        |r| Ok(Cabeza { entrega_id:r.get(0)?,intento_id:r.get(1)?,revision:r.get(2)?,
+            llegada_ms:r.get(3)?,llegada_verificada:r.get(4)?,secuencia:r.get(5)?,ciclo:r.get(6)? }),
     ).optional()?)).await?;
     let Some(cabeza) = cabeza else { return Ok(false) };
     let Some(secuencia) = app.siguiente_secuencia()? else { return Ok(false) };
     let ahora = Instant::now();
-    let edad = trazas::ahora_ms().saturating_sub(cabeza.llegada_estimada_ms);
-    let vence = if edad>=240_000 {
+    let edad = trazas::ahora_ms().checked_sub(cabeza.llegada_ms);
+    let vence = if !cabeza.llegada_verificada || edad.is_none_or(|edad| edad>=240_000) {
         ahora
     } else {
-        ahora+Duration::from_millis(240_000-edad)
+        ahora+Duration::from_millis(240_000-edad.unwrap_or(240_000))
     };
     let id = nonce().map_err(ErrorApi::interno)?;
     let llegada = LlegadaIa {
-        secuencia,agente:perfil::AGENTE,intento_id:cabeza.intento_id.clone(),ejecucion_id:id.clone(),
+        secuencia:cabeza.secuencia,agente:perfil::AGENTE,intento_id:cabeza.intento_id.clone(),ejecucion_id:id.clone(),
         recibido:ahora,vence,coste:Duration::ZERO,
     };
     let toma = Arc::new(Toma { entrega_id:cabeza.entrega_id.clone(),operacion_id:nonce().map_err(ErrorApi::interno)? });
     let Ok(permiso) = app.planificador.solicitar(llegada).await else { return Ok(false) };
     let resultado = ejecutar_controlada(app,supervisor,&permiso,&toma,cabeza,secuencia).await;
     let incierta = resultado.as_ref().err().is_some_and(|error| error.is::<FinFisicoIncierto>());
-    let persistido = {
-        let toma = toma.clone();
+    let persistido = async {
+        let conciliacion = toma.clone();
         app.consultar_reservada(move |db| {
-            Operacion::resolver_reserva(db,&toma.operacion_id,!incierta)?;
+            Operacion::resolver_reserva(db,&conciliacion.operacion_id,!incierta)?;
             if incierta {
                 db.execute(
                     "UPDATE trabajos_evaluacion SET ultimo_error='ejecucion_incierta'
                      WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso'",
-                    params![toma.entrega_id,toma.operacion_id],
+                    params![conciliacion.entrega_id,conciliacion.operacion_id],
                 )?;
             }
             Ok(())
-        }).await
-    };
+        }).await?;
+        if let Err(error) = &resultado {
+            if error.is::<ReintentoSeguro>() {
+                reprogramar_controlada(app,(*toma).clone()).await?;
+            } else if !incierta {
+                let toma = toma.clone();
+                app.consultar_reservada(move |db| Ok(pasar_a_manual(db,&toma,"revision_tecnica")?)).await?;
+            }
+        }
+        Ok::<_,ErrorApi>(())
+    }.await;
     if persistido.is_ok() && !incierta {
         app.planificador.fin_acreditado(permiso).map_err(|_| ErrorApi::interno("No se pudo liberar el planificador."))?;
     } else {
         app.planificador.suspender();
     }
     persistido?;
-    match resultado {
-        Ok(procesada) => Ok(procesada),
-        Err(_) if incierta => Ok(false),
-        Err(_) => {
-            reprogramar(app,(*toma).clone(),"evaluacion_no_confirmada").await?;
-            Ok(false)
-        }
-    }
+    Ok(resultado.unwrap_or(false))
 }
 
 async fn ejecutar_controlada(
@@ -109,10 +144,10 @@ async fn ejecutar_controlada(
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let filas = tx.execute(
             "UPDATE trabajos_evaluacion SET estado='en_curso',toma_id=?1,vence=unixepoch()+?2,ultimo_error=NULL
-             WHERE entrega_id=?3 AND estado='pendiente' AND reintentar_desde<=unixepoch()
-               AND ultimo_error IS NOT 'toma_perdida'
+             WHERE entrega_id=?3 AND estado='pendiente' AND manual=0 AND intentos<3 AND reintentar_desde<=unixepoch()
+               AND ciclo=?4 AND secuencia=?5 AND ultimo_error IS NOT 'toma_perdida'
                AND NOT EXISTS(SELECT 1 FROM evaluaciones WHERE entrega_id=?3)",
-            params![previa.operacion_id,VIGENCIA_TOMA,previa.entrega_id],
+            params![previa.operacion_id,VIGENCIA_TOMA,previa.entrega_id,cabeza.ciclo,cabeza.secuencia],
         )?;
         if filas!=1 { return Ok(false); }
         tx.execute(
@@ -120,7 +155,7 @@ async fn ejecutar_controlada(
                  secuencia,llegada_ms,limite_ms,estado,ruta)
              VALUES (?1,?2,?2,?3,?4,?5,'evaluador','evaluacion',?6,?7,?7+240000,'pendiente','evaluacion')",
             params![ejecucion,previa.operacion_id,cabeza.intento_id,previa.entrega_id,revision,
-                secuencia,cabeza.llegada_estimada_ms],
+                secuencia,cabeza.llegada_ms],
         )?;
         tx.commit()?;
         Ok(true)
@@ -155,27 +190,36 @@ async fn ejecutar_controlada(
                         params![correlacion.orden_canal,generacion_motor,correlacion.ejecucion_id,para_envio.operacion_id,
                             revision,para_envio.entrega_id],
                     )?;
+                    if actualizadas!=1 { return Ok(false); }
+                    let contada=tx.execute(
+                        "UPDATE trabajos_evaluacion SET intentos=intentos+1,ultimo_error='despacho_en_curso'
+                         WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso' AND intentos<3 AND vence>unixepoch()",
+                        params![para_envio.entrega_id,para_envio.operacion_id],
+                    )?;
+                    if contada!=1 { return Ok(false); }
                     tx.commit()?;
-                    Ok(actualizadas==1)
+                    Ok(true)
                 }).await.unwrap_or(false)
             },
         );
         let (salida,perdida) = con_renovacion(app,toma,envio).await;
-        let respuesta = match salida {
-            Desenlace::Fin(Acuse::Evaluacion(respuesta)) => respuesta,
-            Desenlace::Fin(Acuse::Error { mensaje }) if mensaje=="motor_no_verificado" => {
-                app.planificador.suspender();
-                return Err(anyhow!("La huella del motor dejó de estar verificada."));
-            }
-            Desenlace::Incierto => return Err(FinFisicoIncierto.into()),
-            _ => return Err(anyhow!("No se obtuvo respuesta válida del Evaluador.")),
-        };
+        if matches!(&salida,Desenlace::Incierto) { return Err(FinFisicoIncierto.into()); }
         if perdida {
             let toma = toma.clone();
             app.consultar_reservada(move |db| Ok(dejar_en_revision(db,&toma)?)).await
                 .map_err(|error| anyhow!(error.mensaje))?;
             return Ok(false);
         }
+        let respuesta = match salida {
+            Desenlace::Fin(Acuse::Evaluacion(respuesta)) => respuesta,
+            Desenlace::Fin(Acuse::Error { mensaje }) if mensaje=="motor_no_verificado" => {
+                app.planificador.suspender();
+                return Err(anyhow!("La huella del motor dejó de estar verificada."));
+            }
+            Desenlace::SinEnvio => return Err(ReintentoSeguro.into()),
+            Desenlace::Incierto => return Err(FinFisicoIncierto.into()),
+            _ => return Err(anyhow!("No se obtuvo respuesta válida del Evaluador.")),
+        };
         if respuesta.resultado.cotejar_presupuesto(&control.presupuesto,Some(control.entrada_total)).is_err() {
             app.planificador.suspender();
             return Err(anyhow!("La evaluación perdió su presupuesto acreditado."));
@@ -190,11 +234,29 @@ async fn ejecutar_controlada(
 }
 
 pub async fn cola(app: Estado) {
+    if app.trabajadores.as_ref().is_some_and(Supervisor::es_controlado) {
+        tokio::join!(procesar_cola(&app), vigilar_plazos(&app));
+    } else {
+        procesar_cola(&app).await;
+    }
+}
+
+async fn procesar_cola(app: &Estado) {
     loop {
-        if let Err(error) = procesar_siguiente(&app).await {
+        if let Err(error) = procesar_siguiente(app).await {
             trazas::registro(&format!("Error en la cola de evaluación: {}", error.mensaje));
         }
         app.planificador.esperar_trabajo().await;
+    }
+}
+
+async fn vigilar_plazos(app: &Estado) {
+    loop {
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        let operativo = motor_evaluacion(&app.planificador);
+        if let Err(error) = app.consultar(move |db| gestionar_plazos(db,trazas::ahora_ms(),operativo)).await {
+            trazas::registro(&format!("No se pudieron vigilar los plazos del Evaluador: {}",error.mensaje));
+        }
     }
 }
 
@@ -271,12 +333,77 @@ async fn marcar_despacho(app: &Estado, toma: Toma) -> Result<bool, ErrorApi> {
 }
 
 fn dejar_en_revision(db: &Connection, toma: &Toma) -> rusqlite::Result<()> {
+    pasar_a_manual(db,toma,"toma_perdida")
+}
+
+fn pasar_a_manual(db: &Connection, toma: &Toma, causa: &'static str) -> rusqlite::Result<()> {
     db.execute(
         "UPDATE trabajos_evaluacion
-         SET estado='pendiente',toma_id=NULL,vence=NULL,reintentar_desde=0,ultimo_error='toma_perdida'
-         WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso'",
+         SET estado='pendiente',toma_id=NULL,vence=NULL,reintentar_desde=0,manual=1,ultimo_error=?3
+         WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso' AND ultimo_error IS NOT 'ejecucion_incierta'",
+        params![toma.entrega_id,toma.operacion_id,causa],
+    )?;
+    Ok(())
+}
+
+async fn reprogramar_controlada(app: &Estado, toma: Toma) -> Result<(), ErrorApi> {
+    app.consultar_reservada(move |db| Ok(reintento_seguro(db,&toma)?)).await
+}
+
+fn reintento_seguro(db: &Connection, toma: &Toma) -> rusqlite::Result<()> {
+    db.execute(
+        "WITH intento AS MATERIALIZED (
+             SELECT intentos+NOT EXISTS (SELECT 1 FROM ejecuciones WHERE toma_id=?2 AND generacion_canal IS NOT NULL) AS total
+             FROM trabajos_evaluacion WHERE entrega_id=?1 AND toma_id=?2
+         )
+         UPDATE trabajos_evaluacion
+         SET estado='pendiente',toma_id=NULL,vence=NULL,intentos=(SELECT total FROM intento),
+             manual=(SELECT total>=3 FROM intento),
+             reintentar_desde=CASE (SELECT total FROM intento) WHEN 1 THEN unixepoch()+15 WHEN 2 THEN unixepoch()+30 ELSE 0 END,
+             ultimo_error=CASE WHEN (SELECT total>=3 FROM intento) THEN 'reintentos_agotados' ELSE 'envio_no_realizado' END
+         WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso' AND ultimo_error IS NOT 'ejecucion_incierta'",
         params![toma.entrega_id,toma.operacion_id],
     )?;
+    Ok(())
+}
+
+fn gestionar_plazos(db: &mut Connection, ahora:u64, operativo:bool) -> Result<(),ErrorApi> {
+    let candidatos = {
+        let mut consulta=db.prepare_cached(
+            "SELECT w.entrega_id,w.ciclo FROM trabajos_evaluacion w
+             WHERE w.estado!='terminado' AND (w.manual=0 OR w.aviso_tardio_ms IS NULL) AND (
+                (w.aviso_tardio_ms IS NULL AND ?1-w.llegada_ms>=240000)
+                OR (w.estado='pendiente' AND w.manual=0 AND (
+                    (?1-w.llegada_ms>=240000 AND NOT ?2)
+                    OR (w.ciclo=0 AND ?1-w.llegada_ms>=480000)
+                    OR (w.ciclo>0 AND ?1-w.inicio_ciclo_ms>=240000)
+                ) AND NOT EXISTS (SELECT 1 FROM ejecuciones e WHERE e.entrega_id=w.entrega_id
+                    AND e.estado IN ('pendiente','enviando','autorizada','incierta')))
+             ) ORDER BY w.llegada_ms,w.secuencia LIMIT 64",
+        )?;
+        consulta.query_map(params![ahora,operativo],|r| Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?)))?
+            .collect::<rusqlite::Result<Vec<_>>>()?
+    };
+    if candidatos.is_empty() { return Ok(()); }
+    let tx=db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    for (entrega,ciclo) in candidatos {
+        tx.execute(
+            "UPDATE trabajos_evaluacion SET aviso_tardio_ms=?1
+             WHERE entrega_id=?2 AND estado!='terminado' AND aviso_tardio_ms IS NULL AND ?1-llegada_ms>=240000",
+            params![ahora,entrega],
+        )?;
+        tx.execute(
+            "UPDATE trabajos_evaluacion SET manual=1,reintentar_desde=0,
+                 ultimo_error=CASE WHEN ?4 THEN 'plazo_de_espera' ELSE 'motor_indisponible' END
+             WHERE entrega_id=?2 AND ciclo=?3 AND estado='pendiente' AND manual=0 AND (
+                 (?1-llegada_ms>=240000 AND NOT ?4) OR (ciclo=0 AND ?1-llegada_ms>=480000)
+                 OR (ciclo>0 AND ?1-inicio_ciclo_ms>=240000)
+             ) AND NOT EXISTS (SELECT 1 FROM ejecuciones e WHERE e.entrega_id=?2
+                 AND e.estado IN ('pendiente','enviando','autorizada','incierta'))",
+            params![ahora,entrega,ciclo,operativo],
+        )?;
+    }
+    tx.commit()?;
     Ok(())
 }
 
@@ -311,11 +438,12 @@ fn tomar(db: &mut Connection) -> Result<Option<Toma>, ErrorApi> {
         "UPDATE trabajos_evaluacion SET estado='en_curso',toma_id=lower(hex(randomblob(16))),vence=unixepoch()+?1
          WHERE entrega_id=(
            SELECT entrega_id FROM trabajos_evaluacion
-           WHERE ((estado='pendiente' AND reintentar_desde<=unixepoch()) OR (estado='en_curso' AND vence<=unixepoch()))
+           WHERE manual=0
+             AND ((estado='pendiente' AND reintentar_desde<=unixepoch()) OR (estado='en_curso' AND vence<=unixepoch()))
              AND ultimo_error IS NOT 'toma_perdida'
              AND NOT EXISTS(SELECT 1 FROM trabajos_evaluacion WHERE estado='en_curso'
                  AND (vence>unixepoch() OR ultimo_error IN ('ejecucion_incierta','despacho_en_curso')))
-           ORDER BY creado_en,entrega_id LIMIT 1
+           ORDER BY llegada_ms,secuencia LIMIT 1
          ) RETURNING entrega_id,toma_id",
         [VIGENCIA_TOMA], |fila| Ok(Toma { entrega_id: fila.get(0)?, operacion_id: fila.get(1)? }),
     ).optional()?;
@@ -411,9 +539,10 @@ fn aplicar_evaluacion(
 fn guardar(db: &mut Connection, toma: Toma, borrador: Borrador, mut detalle: Value, observacion: Option<&trazas::Observacion>) -> Result<bool, ErrorApi> {
     let tx = crate::sqlite::escritura(db, observacion)?;
     let filas = tx.execute(
-        "UPDATE trabajos_evaluacion SET estado='terminado',toma_id=NULL,vence=NULL,reintentar_desde=0,ultimo_error=NULL
+        "UPDATE trabajos_evaluacion SET estado='terminado',toma_id=NULL,vence=NULL,reintentar_desde=0,ultimo_error=NULL,
+             aviso_tardio_ms=coalesce(aviso_tardio_ms,CASE WHEN ?3-llegada_ms>240000 THEN ?3 END)
          WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso' AND vence>unixepoch()",
-        params![toma.entrega_id, toma.operacion_id],
+        params![toma.entrega_id, toma.operacion_id,trazas::ahora_ms()],
     )?;
     if filas == 0 {
         dejar_en_revision(&tx, &toma)?;
@@ -505,4 +634,67 @@ pub(crate) fn autorizar(db: &Connection, id: &str, cabeceras: &HeaderMap) -> Res
         [id], |fila| fila.get(0),
     ).optional()?.ok_or_else(|| ErrorApi::nuevo(StatusCode::FORBIDDEN, "La evaluación está reservada al docente responsable."))?;
     autorizacion::docente_del_intento(db, cabeceras, &id)
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    fn esquema() -> Connection {
+        let db=Connection::open_in_memory().unwrap();
+        db.execute_batch(
+            "CREATE TABLE identidades(id TEXT PRIMARY KEY);
+             CREATE TABLE trabajos_evaluacion(entrega_id TEXT PRIMARY KEY,estado TEXT,creado_en TEXT,
+                 toma_id TEXT,vence INTEGER,ultimo_error TEXT,reintentar_desde INTEGER DEFAULT 0);
+             CREATE TABLE ejecuciones(entrega_id TEXT,toma_id TEXT,estado TEXT,generacion_canal TEXT);
+             CREATE TABLE evaluaciones(entrega_id TEXT PRIMARY KEY);",
+        ).unwrap();
+        db.execute_batch(include_str!("../../../migrations/0020_evaluacion.sql")).unwrap();
+        db
+    }
+
+    #[test]
+    fn las_esperas_consumen_solo_dos_reintentos_y_no_reabren_incertidumbre() {
+        let db=esquema();
+        let toma=Toma { entrega_id:"uno".into(),operacion_id:"toma".into() };
+        db.execute("INSERT INTO trabajos_evaluacion(entrega_id,estado) VALUES('uno','pendiente')",[]).unwrap();
+        for (n,espera) in [(1,15_i64),(2,30),(3,0)] {
+            db.execute("UPDATE trabajos_evaluacion SET manual=0,estado='en_curso',toma_id='toma',vence=unixepoch()+30",[]).unwrap();
+            reintento_seguro(&db,&toma).unwrap();
+            let (intentos,restante,manual,estado)=db.query_row(
+                "SELECT intentos,max(0,reintentar_desde-unixepoch()),manual,estado FROM trabajos_evaluacion",[],
+                |r| Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get::<_,bool>(2)?,r.get::<_,String>(3)?)),
+            ).unwrap();
+            assert_eq!((intentos,manual,estado.as_str()),(n,n==3,"pendiente"));
+            assert!((espera.saturating_sub(1)..=espera).contains(&restante));
+        }
+        db.execute("UPDATE trabajos_evaluacion SET manual=0,estado='en_curso',toma_id='toma',ultimo_error='ejecucion_incierta'",[]).unwrap();
+        reintento_seguro(&db,&toma).unwrap();
+        let estado:String=db.query_row("SELECT estado FROM trabajos_evaluacion",[],|r|r.get(0)).unwrap();
+        assert_eq!(estado,"en_curso");
+    }
+
+    #[test]
+    fn los_plazos_conservan_la_barrera_y_no_reinician_la_llegada() {
+        let mut db=esquema();
+        db.execute_batch(
+            "INSERT INTO trabajos_evaluacion(entrega_id,estado,llegada_ms,inicio_ciclo_ms,secuencia) VALUES
+              ('uno','pendiente',1000,1000,1),('dos','pendiente',1000,1000,2),('tres','en_curso',1000,1000,3);
+             INSERT INTO ejecuciones VALUES('dos','toma2','incierta','canal'),('tres','toma3','enviando','canal');",
+        ).unwrap();
+        gestionar_plazos(&mut db,240_999,false).unwrap();
+        assert_eq!(db.query_row("SELECT count(*) FROM trabajos_evaluacion WHERE aviso_tardio_ms IS NOT NULL",[],|r|r.get::<_,i64>(0)).unwrap(),0);
+        gestionar_plazos(&mut db,241_000,true).unwrap();
+        assert_eq!(db.query_row("SELECT count(*) FROM trabajos_evaluacion WHERE aviso_tardio_ms=241000 AND manual=0",[],|r|r.get::<_,i64>(0)).unwrap(),3);
+        gestionar_plazos(&mut db,241_001,false).unwrap();
+        assert_eq!(db.query_row("SELECT entrega_id FROM trabajos_evaluacion WHERE manual=1",[],|r|r.get::<_,String>(0)).unwrap(),"uno");
+        assert!(abrir_ciclo(&db,"uno",0,250_000,false).is_err());
+        assert!(abrir_ciclo(&db,"dos",0,250_000,true).is_err());
+        assert_eq!(abrir_ciclo(&db,"uno",0,250_000,true).unwrap(),1);
+        assert!(abrir_ciclo(&db,"uno",0,250_001,true).is_err());
+        gestionar_plazos(&mut db,490_000,true).unwrap();
+        let (llegada,aviso,manual)=db.query_row("SELECT llegada_ms,aviso_tardio_ms,manual FROM trabajos_evaluacion WHERE entrega_id='uno'",[],
+            |r| Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get::<_,bool>(2)?))).unwrap();
+        assert_eq!((llegada,aviso,manual),(1000,241000,true));
+    }
 }

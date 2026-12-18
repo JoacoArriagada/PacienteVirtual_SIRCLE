@@ -18,6 +18,7 @@ fn proyectar_v26_en_copia(db: &mut rusqlite::Connection) -> rusqlite::Result<boo
     if datos_no_representables {
         return Ok(false);
     }
+    fixtures::proyectar_trabajos_v28(&tx);
     tx.execute_batch("DROP TABLE referencias_turno; DROP TABLE intenciones_hechos;
         DROP TABLE catalogo_intento; DROP TABLE intenciones; DROP TABLE catalogos; DROP TABLE fichas_lr_verificadas;
         DROP TABLE ejecuciones; DROP TABLE epoca_inferencia;
@@ -72,7 +73,7 @@ async fn la_migracion_exige_conciliar_las_tomas_heredadas_antes_de_hacerlas_excl
     // El ensayo acredita el fin de una de las dos antes de liberar su reserva.
     db.execute("UPDATE reservas_operaciones SET vence=0 WHERE clave='a'", []).unwrap();
     sqlite::migrar(&mut db).unwrap();
-    assert_eq!(version(&db), 28);
+    assert_eq!(version(&db), 29);
     assert_eq!(db.query_row("SELECT count(*) FROM reservas_operaciones WHERE vence>0 AND huella=?1", [&huella],
         |fila| fila.get::<_, i64>(0)).unwrap(), 1);
     assert_eq!(db.query_row("SELECT generacion FROM epoca_inferencia WHERE id=1", [],
@@ -112,7 +113,7 @@ async fn migrar_desde_v26_conserva_huellas_y_acuses_al_repetir() {
     for _ in 0..2 {
         sqlite::migrar(&mut db).unwrap();
         let version: i64 = db.pragma_query_value(None, "user_version", |fila| fila.get(0)).unwrap();
-        assert_eq!(version, 28);
+        assert_eq!(version, 29);
         assert_eq!(leer_acuse(&db), acuse);
         let (legada, id_publico): (String, String) = db.query_row("SELECT huella,operacion_id
             FROM reservas_operaciones WHERE toma_id='toma-legada'", [],

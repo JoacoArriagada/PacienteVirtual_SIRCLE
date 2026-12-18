@@ -85,6 +85,7 @@ async fn migra_contexto_desde_27_sin_inventar_procedencia_y_preserva_la_copia() 
         ids.push(turno.cuerpo["turno_id"].as_str().unwrap().to_owned());
     }
     let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
+    fixtures::proyectar_trabajos_v28(&db);
     // Construir la entrada 27 en una copia de ensayo. Las tablas de 28 están
     // ausentes en la caracterización que precede a la migración.
     db.execute_batch("DROP TABLE IF EXISTS referencias_turno; DROP TABLE IF EXISTS intenciones_hechos;
@@ -109,7 +110,7 @@ async fn migra_contexto_desde_27_sin_inventar_procedencia_y_preserva_la_copia() 
     sqlite::respaldar(&servidor.db, &respaldo).unwrap();
     for _ in 0..2 {
         sqlite::migrar(&mut db).unwrap();
-        assert_eq!(db.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0)).unwrap(), 28);
+        assert_eq!(db.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0)).unwrap(), 29);
         let (orden, hecho): (i64, String) = db.query_row(
             "SELECT orden, hecho_id FROM referencias_turno WHERE intento_id=?1",
             [intento], |r| Ok((r.get(0)?,r.get(1)?)),

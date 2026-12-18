@@ -55,6 +55,7 @@ const MIGRACIONES: &[&str] = &[
     include_str!("../migrations/0017_reservas_operaciones.sql"),
     include_str!("../migrations/0018_ejecuciones.sql"),
     include_str!("../migrations/0019_contexto.sql"),
+    include_str!("../migrations/0020_evaluacion.sql"),
 ];
 const VERSION_REVISIONES: usize = 21;
 const VERSION_ENCUESTAS: usize = 23;
