@@ -16,6 +16,7 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
   const base = join(carpeta, "ensayo.sqlite");
   const salida = join(carpeta, "informe.json");
   const salidaSesiones = join(carpeta, "sesiones.json");
+  const salidaM02 = join(carpeta, "m02.json");
   const log = join(carpeta, "backend.log");
   const db = new DatabaseSync(base);
   db.exec(`
@@ -31,6 +32,7 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
     solicitudes: string[]; turno?: { turno_id: string; intento_id: string; operacion_id: string; pregunta: string };
     medicion?: { intento_id: string; medicion_id: string }; entrega?: { intento_id: string; entrega_id: string } }>();
   let mezcla = false;
+  let m02 = false;
   let inferenciasActivas = 0;
   const simultaneas = Promise.withResolvers<void>();
   async function esperarInferencias() {
@@ -62,10 +64,16 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
       intentos.set(id, { identidad, orden, lecturas: 0, solicitudes: [] });
       return json(res, 201, { intento_id: id });
     }
-    const [, , , id, accion] = ruta.split("/");
+    const direccion = new URL(ruta, "http://127.0.0.1");
+    const [, , , id, accion] = direccion.pathname.split("/");
     const intento = intentos.get(id);
     if (!intento || intento.identidad !== identidad) return json(res, 403, {});
     if (accion === "encuestas") return json(res, 200, {});
+    if (m02 && accion === "operacion") {
+      assert.equal(peticion.method, "GET");
+      assert.equal(direccion.searchParams.get("operacion_id"), intento.turno?.operacion_id);
+      return json(res, 200, { ...intento.turno, revision: 8 });
+    }
     if (accion === "mediciones") {
       intento.medicion = { intento_id: id, medicion_id: "medicion-" + id };
       return json(res, 201, intento.medicion);
@@ -93,6 +101,12 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
     const { texto } = await cuerpo(peticion);
     const clave = String(peticion.headers["idempotency-key"]);
     intento.solicitudes.push(clave);
+    if (m02) {
+      assert.equal(peticion.headers["x-revision-esperada"], "7");
+      const operacion = `servidor/${intento.orden}`;
+      intento.turno = { intento_id: id, turno_id: `turno-${id}`, operacion_id: operacion, pregunta: texto };
+      return json(res, 202, { operacion_id: operacion, estado: "en_curso" });
+    }
     const huella = createHash("sha256").update("POST turnos\n" + JSON.stringify(texto)).digest("hex");
     const hash = createHash("sha256");
     for (const parte of [identidad, id, clave, huella]) {
@@ -188,9 +202,25 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
     assert.equal(sesiones.telemetria.intervalos_evaluacion, 1);
     assert.equal(sesiones.conciliacion.pico_inferencias_entrevista_observadas, 1);
     assert.equal(sesiones.conciliacion.pico_inferencias_observadas, 2);
+
+    intentos.clear();
+    m02 = true;
+    await promisify(execFile)(process.execPath, [
+      fileURLToPath(new URL("preguntas_simultaneas.ts", import.meta.url)), "--modulo", "m02",
+      "--base", base, "--salida", salidaM02, "--url", url, "--usuarios", "4", "--espera-http", "4",
+    ], { windowsHide: true });
+    const actuales = JSON.parse(readFileSync(salidaM02, "utf8"));
+    assert.equal(actuales.serie, "X-rafaga-4");
+    assert.equal(actuales.resultados.dialogo.total, 4);
+    assert.equal(actuales.resultados.dialogo.completadas, 4);
+    assert.equal(actuales.conciliacion.cruces, 0);
+    assert.equal(actuales.operaciones_sin_correlacion, 0);
+    assert.equal(actuales.intercambios_entrevista.length, 8);
+    assert.equal(actuales.intercambios_entrevista.filter((envio: { metodo: string }) => envio.metodo === "POST").length, 4);
+    assert.deepEqual([...intentos.values()].map(i => i.solicitudes.length), [1, 1, 1, 1]);
   } finally {
     await new Promise<void>((resolve) => simulador.close(() => resolve()));
-    for (const ruta of [base, salida, salidaSesiones, log]) rmSync(ruta, { force: true });
+    for (const ruta of [base, salida, salidaSesiones, salidaM02, log]) rmSync(ruta, { force: true });
     rmdirSync(carpeta);
   }
 });
@@ -262,6 +292,34 @@ test("una respuesta ambigua o de espera nunca dispara un POST automático", asyn
     assert.ok(solicitudes.some(s => s.metodo === "GET"), String(estado));
     assert.equal(resultado.acuse?.operacion_id, "id/servidor opaco");
     assert.equal(resultado.envios.length, 2);
+  }
+});
+
+test("un reintento M02 explícito exige fin propio y recuperación de la causa", async () => {
+  const { ejecutarOfertaComparativa, conciliarReintento } = await import("./perfiles.ts");
+  for (const operativo of [false, true]) {
+    const envios: string[] = [];
+    let instante = 0;
+    const respuesta = await ejecutarOfertaComparativa({ ruta: "/api/intentos/propio/turnos", intento: "propio",
+      clave: "misma-clave", revision: 7, texto: "pregunta", hasta: 5000, autorizaReintento: true }, {
+      ahora: () => instante,
+      esperar: async ms => { instante += ms; },
+      solicitar: async envio => {
+        envios.push(envio.metodo);
+        if (envios.length === 1) return { estado: 429, esperaMs: 2000, cuerpo: { codigo: "cola_saturada", reintentable: true } };
+        assert.equal(instante, 2000);
+        if (envio.metodo === "GET") return { estado: 200, cuerpo: { operacion_id: "opaco",
+          estado: "resuelta", accion: "entrevista", motivo: "rechazo_sin_envio" } };
+        assert.equal(envio.cabeceras["Idempotency-Key"], "misma-clave");
+        assert.equal(envio.cabeceras["X-Revision-Esperada"], "7");
+        return { estado: 201, cuerpo: { intento_id: "propio", turno_id: "turno", operacion_id: "opaco", revision: 8, pregunta: "pregunta" } };
+      },
+      pruebaConciliacion: resultado => conciliarReintento("propio", resultado),
+      recuperacionVerificada: async motivo => motivo === "cola_saturada" && operativo,
+    });
+    assert.deepEqual(envios, operativo ? ["POST", "GET", "POST"] : ["POST", "GET"]);
+    assert.equal(!!respuesta.acuse, operativo);
+    assert.equal(respuesta.idServidor, "opaco");
   }
 });
 

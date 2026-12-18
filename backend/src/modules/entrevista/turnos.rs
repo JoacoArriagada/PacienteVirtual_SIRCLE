@@ -269,7 +269,7 @@ async fn intentar_planificar(app: &Estado, pendiente: EntrevistaPendiente) -> Re
     let permiso = match app.planificador.solicitar(pendiente.llegada.clone()).await {
         Ok(permiso) => permiso,
         Err(causa) => {
-            app.consultar_reservada(move |db| Ok(Operacion::resolver_reserva(db,&toma,true)?)).await?;
+            app.consultar_reservada(move |db| Ok(Operacion::resolver_admision_sin_envio(db,&toma)?)).await?;
             return Err(error_admision(causa));
         }
     };

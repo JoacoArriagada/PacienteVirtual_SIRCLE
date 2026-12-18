@@ -11,6 +11,7 @@ type Accion = "abrir" | "guardar" | "dialogo" | "entregar";
 type Datos = {
   base?: { disponible: boolean };
   modelo?: { nombre: string; digest_esperado: string; contexto_entrevista: number; disponible: boolean };
+  despacho?: { disponible: boolean; motivo?: string };
   estudiante_id?: string;
   intento_id?: string;
   revision?: number;
@@ -32,6 +33,7 @@ type Muestra = {
   identidad: string; intento: string; accion: Accion; enviado_ms: number; duracion_ms: number;
   http: number; confirmada: boolean; cruce: boolean; en_curso: boolean; recuperacion: boolean;
   operacion?: string; registro?: string; reintentar_ms?: number; error?: Respuesta["error"];
+  oferta?: string;
 };
 type TurnoEsperado = { cliente: Cliente; texto: string; clave: string; operacion: string; solicitudes: Muestra[] };
 
@@ -41,7 +43,14 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
     salida: { type: "string" }, log: { type: "string" }, "ollama-url": { type: "string" },
     usuarios: { type: "string" }, segundos: { type: "string", default: "900" },
     "espera-http": { type: "string", default: "600" },
+    modulo: { type: "string", default: "m01" },
+    "autorizar-reintento": { type: "boolean", default: false },
+    "lectura-pura": { type: "boolean", default: false },
   } });
+  assert.ok(values.modulo === "m01" || values.modulo === "m02", "Indica m01 o m02");
+  const m02 = values.modulo === "m02";
+  const lecturaPura = values["lectura-pura"];
+  assert.ok(!lecturaPura || (m02 && perfil === "sesiones"), "Lectura pura requiere el perfil M02 de sesiones");
   assert.ok(values.base && values.salida, "Indica --base de ensayo y --salida para guardar el informe");
   assert.ok(statSync(values.base).isFile(), "La base de ensayo debe existir");
   assert.ok(!existsSync(values.salida), "Usa una ruta de informe nueva");
@@ -86,10 +95,49 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
   ];
   const muestras: Muestra[] = [];
   const esperadas = new Map<string, TurnoEsperado>();
+  const fisicas: ({ oferta: string; operacion: string | null; metodo: "GET" | "POST"; estado: number | null;
+    enviado: number; recibido: number })[] = [];
   const usar = async (cliente: Cliente, accion: Accion, indice: number, reenvio?: TurnoEsperado, limite = esperaMs) => {
     const ruta = "/intentos/" + cliente.intento;
     const clave = reenvio?.clave ?? randomUUID();
     const texto = reenvio?.texto ?? preguntas[indice % preguntas.length];
+    if (m02 && accion === "dialogo") {
+      const oferta = randomUUID();
+      const enviado = Date.now();
+      const comienzo = performance.now();
+      const resultado = await ejecutarOfertaComparativa({ ruta: "/api" + ruta + "/turnos", intento: cliente.intento,
+        clave, revision: cliente.revision, texto, hasta: comienzo + limite, autorizaReintento: values["autorizar-reintento"] }, {
+        ahora: () => performance.now(), esperar,
+        solicitar: async (envio) => {
+          const restante = Math.floor(comienzo + limite - performance.now());
+          if (restante <= 0) return { estado: null, cuerpo: null };
+          const respuesta = await consultar(origen, envio.ruta.slice(4), restante, envio.metodo, envio.cuerpo,
+            cliente.cookie, undefined, envio.cabeceras);
+          return { estado: respuesta.http || null, cuerpo: respuesta.contenido, esperaMs: respuesta.reintentar_ms };
+        },
+        pruebaConciliacion: (respuesta) => conciliarReintento(cliente.intento, respuesta),
+        recuperacionVerificada: async (motivo) => {
+          const restante = Math.floor(comienzo + limite - performance.now());
+          if (restante <= 0) return false;
+          const actual = await peticion("/estado", "GET", undefined, undefined, Math.min(restante, 2000));
+          return actual.http === 200 && actual.contenido?.despacho?.disponible === true && motivo !== "plazo_inviable";
+        },
+      });
+      const acuse = resultado.acuse;
+      const primero = resultado.envios[0];
+      const idDuplicado = resultado.idServidor !== null && esperadas.has(resultado.idServidor);
+      const operacion = !idDuplicado && resultado.idServidor !== null ? resultado.idServidor : `oferta:${oferta}`;
+      fisicas.push(...resultado.envios.map(envio => ({ ...envio, oferta, operacion: resultado.idServidor })));
+      if (acuse && !idDuplicado) cliente.revision = acuse.revision;
+      const muestra: Muestra = { identidad: cliente.identidad, intento: cliente.intento, accion, oferta,
+        enviado_ms: enviado, duracion_ms: Math.round(performance.now() - comienzo), http: primero?.estado ?? 0,
+        confirmada: acuse !== null && !idDuplicado && !resultado.cruce,
+        cruce: idDuplicado || resultado.cruce, en_curso: resultado.estado === 202,
+        recuperacion: false, operacion, registro: acuse?.turno_id };
+      muestras.push(muestra);
+      esperadas.set(operacion, { cliente, texto, clave, operacion, solicitudes: [muestra] });
+      return muestra;
+    }
     const operacion = accion === "dialogo" ? idTurno(cliente, clave, texto) : undefined;
     const turno: TurnoEsperado | undefined = reenvio
       ?? (operacion ? { cliente, texto, clave, operacion, solicitudes: [] } : undefined);
@@ -161,12 +209,16 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
           await usar(cliente, acciones[n % acciones.length], n);
         }
       }));
+    } else if (lecturaPura) {
+      for (let ronda = 0; ronda < 2; ronda++) {
+        await Promise.all(clientes.map((cliente, i) => usar(cliente, "abrir", i)));
+      }
     } else {
       const mezcla: Accion[] = ["abrir", "guardar", "dialogo", "entregar"];
       await Promise.all(clientes.map((cliente, i) => usar(cliente, perfil === "rafaga" ? "dialogo" : mezcla[i % mezcla.length], i)));
     }
     finCarga = Date.now();
-    if (perfil === "rafaga") {
+    if (perfil === "rafaga" && !m02) {
       const sinAcuse = [...esperadas.values()].filter((turno) => recuperable(turno.solicitudes[0]));
       await Promise.all(sinAcuse.map(async (turno) => {
         const limite = performance.now() + esperaMs;
@@ -201,6 +253,7 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
       return { identidad: cliente.identidad, intento: ajeno, http: vista.http };
     })) : [];
   let duplicados = 0;
+  let sinCorrelacion = 0;
   let cruces = muestras.filter((fila) => fila.cruce).length
     + accesosAjenos.filter(({ http }) => http >= 200 && http < 300).length;
   const historialesPropios = new Set(historiales.filter((historial) => historial.propia).map(({ cliente }) => cliente.intento));
@@ -213,6 +266,10 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
       const esperada = esperadas.get(turno.operacion_id);
       if (operacionesVistas.has(turno.operacion_id)) duplicados++;
       operacionesVistas.add(turno.operacion_id);
+      if (m02 && propia && turno.intento_id === cliente.intento && !esperada) {
+        sinCorrelacion++;
+        continue;
+      }
       if (!propia || turno.intento_id !== cliente.intento
         || esperada?.cliente.intento !== cliente.intento || turno.pregunta !== esperada.texto) {
         cruces++;
@@ -302,6 +359,10 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
   );
   const informe = {
     perfil, caracter: "exploratorio", inicio, fin, fin_carga_inicial: finCarga, usuarios,
+    ...(m02 ? { modulo: "m02", serie: lecturaPura ? "B-lectura-pura"
+      : perfil === "rr01" ? "X-activos-20" : perfil === "sesiones" ? "X-sesiones-mixtas"
+      : usuarios === 4 ? "X-rafaga-4" : usuarios === 100 ? "X-rafaga-100" : "rafaga-focal",
+      intercambios_entrevista: fisicas, operaciones_sin_correlacion: sinCorrelacion } : {}),
     carga_completa: usuarios === previstos && (perfil !== "rr01" || segundos === 900),
     equipo: { plataforma: platform(), arquitectura: arch(), cpu: cpus()[0]?.model, cpus: cpus().length,
       ram_bytes: totalmem(), ram_pico_sistema_bytes: ramPico, muestras_ram: muestrasRam },
@@ -371,8 +432,9 @@ function asignar(ruta: string, cantidad: number): string[] {
 
 async function consultar(
   origen: URL, ruta: string, milisegundos: number, metodo: string, contenido?: object, cookie?: string, clave?: string,
+  adicionales?: Record<string,string>,
 ): Promise<Respuesta> {
-  const headers = new Headers();
+  const headers = new Headers(adicionales);
   if (cookie) headers.set("Cookie", cookie);
   if (clave) headers.set("Idempotency-Key", clave);
   if (contenido) headers.set("Content-Type", "application/json");
@@ -633,6 +695,17 @@ export async function consultarOperacionPropia(
   return respuesta;
 }
 
+export function conciliarReintento(intento: string, respuesta: ResultadoHttp): PruebaConciliacion | null {
+  const cuerpo = registroComparativo(respuesta.cuerpo);
+  if (respuesta.estado !== 200 || cuerpo.estado !== "resuelta" || cuerpo.accion !== "entrevista" ||
+      typeof cuerpo.operacion_id !== "string" || !cuerpo.operacion_id) return null;
+  if (cuerpo.motivo === "rechazo_sin_envio") return { intento, fin: true, efecto: false, clase: "sin_envio" };
+  if (cuerpo.motivo === "fin_tras_incertidumbre" && typeof cuerpo.recuperacion_id === "string" && cuerpo.recuperacion_id) {
+    return { intento, fin: true, efecto: false, clase: "incierta", recuperarToma: cuerpo.recuperacion_id };
+  }
+  return null;
+}
+
 export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, control: {
   ahora(): number;
   esperar(ms: number): Promise<void>;
@@ -644,6 +717,7 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
   const envios: { metodo: "GET" | "POST"; estado: number | null; enviado: number; recibido: number }[] = [];
   let idServidor: string | null = null;
   let reintentoConsumido = false;
+  let cruce = false;
   const pedir = async (peticion: PeticionComparativa): Promise<ResultadoHttp> => {
     const enviado = control.ahora();
     let respuesta: ResultadoHttp;
@@ -659,6 +733,8 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
     if (respuesta.estado !== 200 && respuesta.estado !== 201) return null;
     const cuerpo = registroComparativo(respuesta.cuerpo);
     const acuse = registroComparativo(cuerpo.acuse ?? cuerpo);
+    if ((typeof acuse.intento_id === "string" && acuse.intento_id !== oferta.intento) ||
+        (idServidor !== null && typeof acuse.operacion_id === "string" && acuse.operacion_id !== idServidor)) cruce = true;
     if (acuse.intento_id !== oferta.intento || acuse.pregunta !== oferta.texto ||
       typeof acuse.operacion_id !== "string" || acuse.operacion_id.length === 0 ||
       typeof acuse.turno_id !== "string" || acuse.turno_id.length === 0 ||
@@ -666,7 +742,9 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
       (idServidor !== null && acuse.operacion_id !== idServidor)) return null;
     return acuse as AcuseComparativo;
   };
-  const salida = (acuse: AcuseComparativo | null, estado: number | null) => ({ desde, envios, acuse, estado });
+  const salida = (acuse: AcuseComparativo | null, estado: number | null) => ({
+    desde, envios, acuse, estado, idServidor: acuse?.operacion_id ?? idServidor, cruce,
+  });
   if (desde >= oferta.hasta) return salida(null, null);
   const consulta = "/api/intentos/" + encodeURIComponent(oferta.intento) + "/operacion";
   const post = (recuperarToma?: string): PeticionComparativa => {
@@ -685,7 +763,10 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
     const cuerpo = registroComparativo(respuesta.cuerpo);
     if (respuesta.estado === 202 && typeof cuerpo.operacion_id === "string" && cuerpo.operacion_id.length > 0) {
       if ((cuerpo.intento_id !== undefined && cuerpo.intento_id !== oferta.intento) ||
-        (idServidor !== null && idServidor !== cuerpo.operacion_id)) return salida(null, 409);
+        (idServidor !== null && idServidor !== cuerpo.operacion_id)) {
+        cruce = true;
+        return salida(null, 409);
+      }
       idServidor = cuerpo.operacion_id;
     }
     const intervalo = respuesta.esperaMs;
@@ -693,14 +774,17 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
       ? Math.max(1000, intervalo) : 1000;
     if (control.ahora() + espera > oferta.hasta) break;
     await control.esperar(espera);
-    respuesta = await pedir(idServidor === null
+    respuesta = await pedir(idServidor === null || (oferta.autorizaReintento && cuerpo.estado === "incierta")
       ? { metodo: "GET", ruta: consulta, cabeceras: { "Idempotency-Key": oferta.clave } }
       : { metodo: "GET", ruta: consulta + "?" + new URLSearchParams({ operacion_id: idServidor }), cabeceras: {} });
     const acuse = verificar(respuesta);
     if (acuse !== null) return salida(acuse, respuesta.estado);
+    if (cruce) return salida(null,409);
     if (oferta.autorizaReintento && !reintentoConsumido && respuesta.estado === 200) {
       const prueba = control.pruebaConciliacion?.(respuesta);
-      const motivo = typeof cuerpo.motivo === "string" ? cuerpo.motivo : "";
+      const idConciliado = registroComparativo(respuesta.cuerpo).operacion_id;
+      if (prueba && typeof idConciliado === "string" && idConciliado) idServidor ??= idConciliado;
+      const motivo = typeof cuerpo.codigo === "string" ? cuerpo.codigo : typeof cuerpo.motivo === "string" ? cuerpo.motivo : "";
       const rechazoOperativo = (estadoAnterior === 429 || estadoAnterior === 503) && cuerpo.reintentable === true;
       const servicioVerificado = !rechazoOperativo
         ? estadoAnterior !== 429 && estadoAnterior !== 503

@@ -156,6 +156,14 @@ impl<'a> Operacion<'a> {
     }
 
     pub(crate) fn resolver_reserva(db: &mut Connection, toma: &str, fin_verificado: bool) -> rusqlite::Result<()> {
+        Self::resolver_reserva_con_motivo(db,toma,fin_verificado,false)
+    }
+
+    pub(crate) fn resolver_admision_sin_envio(db: &mut Connection, toma: &str) -> rusqlite::Result<()> {
+        Self::resolver_reserva_con_motivo(db,toma,true,true)
+    }
+
+    fn resolver_reserva_con_motivo(db: &mut Connection, toma: &str, fin_verificado: bool, rechazo_admision: bool) -> rusqlite::Result<()> {
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         tx.execute(
             "UPDATE ejecuciones
@@ -164,11 +172,12 @@ impl<'a> Operacion<'a> {
                  motivo=CASE
                      WHEN NOT ?2 THEN 'fin_no_acreditado'
                      WHEN invalidada_ms IS NOT NULL THEN 'entrega_confirmada'
+                     WHEN ?4 AND estado='pendiente' AND generacion_canal IS NULL THEN 'rechazo_sin_envio'
                      WHEN estado='incierta' OR EXISTS(SELECT 1 FROM reservas_operaciones
                           WHERE toma_id=?1 AND vence>0 AND vence<=unixepoch()) THEN 'fin_tras_incertidumbre'
                      ELSE 'resultado_descartado' END
              WHERE toma_id=?1 AND estado IN ('reservada','pendiente','autorizada','enviando','finalizada','incierta')",
-            params![toma, fin_verificado, crate::shared::trazas::ahora_ms()],
+            params![toma, fin_verificado, crate::shared::trazas::ahora_ms(),rechazo_admision],
         )?;
         tx.execute(
             "UPDATE reservas_operaciones SET vence=CASE WHEN ?2 THEN 0 ELSE min(vence,unixepoch()) END
