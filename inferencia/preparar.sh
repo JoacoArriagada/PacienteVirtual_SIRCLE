@@ -15,15 +15,38 @@ trap 'test -z "$proxy" || kill "$proxy" 2>/dev/null || :; test -z "$motor" || ki
 mkdir -p "$marca_dir"
 rm -f "$marca" "$marca.tmp"
 
+recursos_para_cargar() {
+    cuota_mib=${SIRCLE_INFERENCIA_MIB:-7168}
+    case "$cuota_mib" in ''|*[!0-9]*|0*) return 1;; esac
+    [ "${#cuota_mib}" -le 8 ] && [ "$cuota_mib" -ge 7168 ] || return 1
+    cuota_bytes=$((cuota_mib * 1048576))
+    cgroup=/sys/fs/cgroup
+    [ "$(cat "$cgroup/memory.max")" = "$cuota_bytes" ] || return 1
+    [ "$(cat "$cgroup/memory.swap.max")" = 0 ] && [ "$(cat "$cgroup/memory.swap.current")" = 0 ] || return 1
+    awk '$1=="oom" && $2==0 {oom=1} $1=="oom_kill" && $2==0 {kill=1} END {exit !(oom && kill)}' \
+        "$cgroup/memory.events" || return 1
+    # Incluye backend, frontend e inicializador en la suma y 2 GiB de margen.
+    memoria_minima=$(((cuota_mib + 1024 + 2048) * 1024))
+    awk -v minimo="$memoria_minima" '
+        $1=="MemTotal:" && $3=="kB" {total=$2}
+        $1=="MemAvailable:" && $3=="kB" {disp=$2}
+        END {exit !(disp>=minimo && total>=disp)}' /proc/meminfo || return 1
+}
+
 OLLAMA_HOST=$interno OLLAMA_NO_CLOUD=1 ollama serve &
 motor=$!
 
 preparar() {
+    causa='la cuota efectiva, el intercambio o el margen del anfitrión no se pueden verificar'
+    recursos_para_cargar || return 2
     causa='el servicio local no responde'
     inventario=$(curl -fsS --connect-timeout 4 --max-time 8 "$ollama_url/api/tags") || return 1
     causa='el inventario de modelos es inválido'
     local_digest=$(printf '%s' "$inventario" | jq -r --arg modelo "$modelo" '.models[] | select(.name==$modelo) | .digest') || return 1
     if [ -z "$local_digest" ]; then
+        causa='el volumen no acredita espacio para el modelo fijado y el margen de descarga'
+        # La revisión fijada declara 3 324 173 757 bytes en capas.
+        df -Pk /root/.ollama | awk 'NR==2 {ok=($4>=4194304)} END {exit !ok}' || return 2
         causa='falló la descarga del registro oficial o dejó de avanzar'
         curl -fsS --no-buffer --connect-timeout 8 --speed-limit 1 --speed-time 90 \
             -H 'Content-Type: application/json' -d "{\"model\":\"$modelo\",\"stream\":true}" \
@@ -39,9 +62,11 @@ preparar() {
     causa="huella inesperada: esperada $digest, disponible ${local_digest:-ninguna}"
     [ "$local_digest" = "$digest" ] || return 2
 
+    causa='cambió la protección de recursos antes de cargar el modelo'
+    recursos_para_cargar || return 2
     causa='no se pudo verificar la carga sin generación del modelo'
     carga=$(curl -sS --fail-with-body --connect-timeout 4 --max-time 150 -H 'Content-Type: application/json' \
-        -d "{\"model\":\"$modelo\",\"prompt\":\"\",\"stream\":false,\"keep_alive\":\"10m\",\"options\":{\"num_ctx\":2048}}" \
+        -d "{\"model\":\"$modelo\",\"prompt\":\"\",\"stream\":false,\"keep_alive\":\"10m\",\"options\":{\"num_ctx\":2048,\"num_thread\":4}}" \
         "$ollama_url/api/generate") || {
         return 1
     }

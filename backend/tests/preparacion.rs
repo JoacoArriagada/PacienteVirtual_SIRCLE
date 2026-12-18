@@ -28,6 +28,24 @@ fn preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto() {
     instalar("ollama", "#!/bin/sh\nexec /bin/sleep 1\n");
     instalar("sleep", "#!/bin/sh\nexit 0\n");
     instalar("nginx", "#!/bin/sh\ncat \"$SIRCLE_MARCA_MOTOR_DIR/preparado.json\"\n");
+    instalar("cat", r#"#!/bin/sh
+case "$1" in
+    /sys/fs/cgroup/memory.max)
+        if [ "$CUOTA" = "correcta" ]; then echo 7516192768; else echo max; fi ;;
+    /sys/fs/cgroup/memory.swap.max|/sys/fs/cgroup/memory.swap.current) echo 0 ;;
+    *) exec /bin/cat "$@" ;;
+esac
+"#);
+    instalar("awk", r#"#!/bin/sh
+for argumento do archivo=$argumento; done
+case "$archivo" in
+    /sys/fs/cgroup/memory.events)
+        printf 'oom 0\noom_kill 0\n' | /usr/bin/awk "$1" ;;
+    /proc/meminfo)
+        printf 'MemTotal: 16777216 kB\nMemAvailable: %s kB\n' "$DISPONIBLE" | /usr/bin/awk "$1" "$2" "$3" ;;
+    *) exec /usr/bin/awk "$@" ;;
+esac
+"#);
     instalar("curl", r#"#!/bin/sh
 set -eu
 datos=
@@ -50,15 +68,17 @@ esac
 "#);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../inferencia/preparar.sh");
     let mut generaciones = Vec::new();
-    for genera in ["0","1","0"] {
+    for (genera,cuota,disponible) in [("0","correcta","12000000"),("1","correcta","12000000"),
+        ("0","ignorada","12000000"),("0","correcta","10000000"),("0","correcta","12000000")] {
         let salida = Command::new("/bin/sh").arg(&script).env_clear()
             .env("PATH",format!("{}:/usr/bin:/bin",bin.display()))
-            .env("GENERA",genera).env("SIRCLE_MARCA_MOTOR_DIR",&marca).output().unwrap();
+            .env("GENERA",genera).env("CUOTA",cuota).env("DISPONIBLE",disponible)
+            .env("SIRCLE_MARCA_MOTOR_DIR",&marca).output().unwrap();
         assert!(salida.status.success());
         let stdout = String::from_utf8(salida.stdout).unwrap();
         let registro = stdout.lines().find_map(|l| serde_json::from_str::<serde_json::Value>(l).ok());
-        if genera == "0" {
-            let registro = registro.unwrap();
+        if genera == "0" && cuota == "correcta" && disponible == "12000000" {
+            let registro = registro.unwrap_or_else(|| panic!("{:?}", String::from_utf8_lossy(&salida.stderr)));
             assert_eq!(registro["carga_sin_generacion"],true);
             generaciones.push(registro["generacion"].as_str().unwrap().to_owned());
         } else {
