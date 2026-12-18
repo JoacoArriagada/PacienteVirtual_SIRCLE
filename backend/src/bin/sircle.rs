@@ -120,7 +120,13 @@ async fn main() -> anyhow::Result<()> {
             let vigilar_recursos=estado.vigilar_recursos();
             println!("SIRCLE API en http://{}", listener.local_addr()?);
             let resultado = axum::serve(listener, router(estado))
-                .with_graceful_shutdown(trabajadores::senal_de_cierre()).await;
+                .with_graceful_shutdown(async move {
+                    trabajadores::senal_de_cierre().await;
+                    aviso_cierre.cerrar_admision_inferencia();
+                }).await;
+            if !cierre.drenar_inferencia().await {
+                eprintln!("SIRCLE se detiene con una ejecución pendiente de conciliación durable.");
+            }
             cola.abort();
             vigilar_recursos.abort();
             supervisor.apagar().await;
@@ -128,6 +134,8 @@ async fn main() -> anyhow::Result<()> {
         }
         Comando::Preparar { db, fuentes, rubrica_ensayo, actividad_formal } => {
             let archivo_local = fuentes.join("adaptaciones/lr/actividad-formal.local.json");
+            let cierre=estado.clone();
+            let aviso_cierre=cierre.clone();
             let actividad_formal = actividad_formal.or_else(|| archivo_local.is_file().then_some(archivo_local));
             let inventario = importacion::preparar_con_material(&db, &fuentes, rubrica_ensayo, actividad_formal.as_deref())?;
             println!("escenario\tfuente_id\trevision_id\tversion_id\tversion\trol\truta\tsha256");

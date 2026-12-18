@@ -143,6 +143,11 @@ async fn inventario() -> Json<Value> {
     Json(json!({"models":[{"name":MODELO,"digest":DIGEST_MODELO}]}))
 }
 
+async fn marca_motor() -> Json<Value> {
+    Json(json!({"modelo":MODELO,"digest":DIGEST_MODELO,"generacion":"67bae062-17d1-44c5-90ba-ff31262edb99",
+        "carga_sin_generacion":true}))
+}
+
 async fn evaluar(State(control): State<Arc<Control>>, headers: HeaderMap, Json(datos): Json<Value>) -> Json<Value> {
     let numero = {
         let mut ops = control.operaciones.lock().unwrap();
@@ -159,10 +164,11 @@ async fn evaluar(State(control): State<Arc<Control>>, headers: HeaderMap, Json(d
         (id.to_owned(), json!({"a":format!("Ensayo de toma {numero}"),"j":"omision","e":[],
             "x":"El registro de esta prueba está vacío.","m":"Realiza y registra la acción del criterio."}))
     }).collect();
-    Json(json!({"model":MODELO,"done":true,"message":{"content":json!({"resultados":resultados}).to_string()}}))
+    Json(json!({"model":MODELO,"done":true,"done_reason":"stop","prompt_eval_count":80,"eval_count":12,
+        "message":{"content":json!({"resultados":resultados}).to_string()}}))
 }
 
-async fn comprobar_toma_larga(forzar_perdida: bool) {
+async fn comprobar_toma_larga(forzar_perdida: bool,controlado:bool) {
     let servidor = Servidor::nuevo();
     let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
     let v1 = versiones_rubrica::cargar(&mut db, V1);
@@ -174,12 +180,21 @@ async fn comprobar_toma_larga(forzar_perdida: bool) {
     assert_eq!(acuse.estado, StatusCode::CREATED);
     let entrega = acuse.cuerpo["entrega_id"].as_str().unwrap();
     let control = Arc::new(Control::default());
-    let motor = Router::new().route("/api/tags", get(inventario)).route("/api/chat", post(evaluar)).with_state(control.clone());
+    let motor = Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(evaluar)).with_state(control.clone());
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
     let http = tokio::spawn(async move { axum::serve(listener, motor).await.unwrap() });
-    let supervisor = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &url).await.unwrap();
-    let app = Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(supervisor.clone());
+    let binario=Path::new(env!("CARGO_BIN_EXE_sircle"));
+    let supervisor=if controlado { Supervisor::iniciar_controlado(binario,&url).await.unwrap() }
+        else { Supervisor::iniciar(binario,&url).await.unwrap() };
+    let app = Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(supervisor.clone())
+        .con_epoca_persistida().unwrap().con_ollama(sircle::modules::entrevista::ollama::Ollama::nueva(&url).unwrap());
+    #[cfg(feature="dobles-m02")]
+    if controlado {
+        let vector=trabajos::vector_de_doble(&mut db,entrega).unwrap();
+        app.autorizar_vector_de_doble(sircle::agentes::mensajes::Agente::Evaluador,&vector,80).await.unwrap();
+    }
     let primera_app = app.clone();
     let primera = tokio::spawn(async move { trabajos::procesar_siguiente(&primera_app).await.unwrap() });
     timeout(Duration::from_secs(15), control.primera_llamada.notified()).await.unwrap();
@@ -196,11 +211,21 @@ async fn comprobar_toma_larga(forzar_perdida: bool) {
         sleep(Duration::from_secs(31)).await;
         assert!(vigente().1 > vencimiento);
     }
+    if controlado {
+        let estado:String=db.query_row("SELECT estado FROM ejecuciones WHERE clase='evaluacion' AND entrega_id=?1",
+            [entrega],|r|r.get(0)).unwrap();
+        assert_eq!(estado,"enviando");
+    }
     assert_eq!(vigente().0, toma_anterior);
     assert!(!trabajos::procesar_siguiente(&app).await.unwrap());
     assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
     control.liberar.notify_one();
     assert_eq!(timeout(Duration::from_secs(10), primera).await.unwrap().unwrap(), !forzar_perdida);
+    if controlado {
+        let estado:String=db.query_row("SELECT estado FROM ejecuciones WHERE clase='evaluacion' AND entrega_id=?1",
+            [entrega],|r|r.get(0)).unwrap();
+        assert_eq!(estado,if forzar_perdida {"resuelta"} else {"confirmada"});
+    }
     let (trabajo, error): (String, Option<String>) = db.query_row(
         "SELECT estado,ultimo_error FROM trabajos_evaluacion WHERE entrega_id=?1",
         [entrega], |r| Ok((r.get(0)?,r.get(1)?)),
@@ -225,16 +250,77 @@ async fn comprobar_toma_larga(forzar_perdida: bool) {
     assert_eq!(*control.operaciones.lock().unwrap(), [toma_anterior]);
     supervisor.apagar().await;
     http.abort();
-    println!("EVIDENCIA_R01 {}", json!({"perdida_forzada":forzar_perdida,"evaluaciones":evaluaciones,
+    println!("EVIDENCIA_R01 {}", json!({"controlado":controlado,"perdida_forzada":forzar_perdida,"evaluaciones":evaluaciones,
         "invocaciones":1,"trabajo":trabajo,"causa":error}));
 }
 
 #[tokio::test]
 async fn una_toma_renovada_confirma_una_evaluacion_mayor_que_treinta_segundos() {
-    comprobar_toma_larga(false).await;
+    comprobar_toma_larga(false,false).await;
 }
 
 #[tokio::test]
 async fn perder_la_renovacion_conserva_el_despacho_y_evitar_repetir() {
-    comprobar_toma_larga(true).await;
+    comprobar_toma_larga(true,false).await;
+}
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn el_planificador_renueva_la_toma_durante_la_llamada_controlada() {
+    comprobar_toma_larga(false,true).await;
+}
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn el_planificador_retiene_la_ejecucion_ante_perdida_de_toma() {
+    comprobar_toma_larga(true,true).await;
+}
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn una_entrevista_contextual_controlada_confirma_solo_una_invocacion() {
+    use std::sync::atomic::{AtomicUsize,Ordering};
+    use sircle::{agentes::mensajes::{Agente,Pregunta}, modules::{entrevista::{hechos,ollama::Ollama},intentos::intento}};
+
+    let mut servidor=Servidor::nuevo();
+    let envios=Arc::new(AtomicUsize::new(0));
+    let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(|State(envios):State<Arc<AtomicUsize>>,Json(datos):Json<Value>| async move {
+            envios.fetch_add(1,Ordering::SeqCst);
+            assert_eq!(datos["model"],MODELO);
+            Json(json!({"model":MODELO,"done":true,"done_reason":"stop","prompt_eval_count":80,"eval_count":5,
+                "message":{"content":"{\"hecho_id\":\"lr-inicio\"}"}}))
+        })).with_state(envios.clone());
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let estado=Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    servidor.app=router(estado.clone());
+    let (cookie,_)=servidor.entrar("estudiante-lr").await;
+    let alta=intento_lr::alta(&servidor,&cookie).await;
+    let id=alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor,id);
+    let db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let recuperado=intento::recuperar(&db,id,"estudiante-lr").unwrap();
+    let candidatos=hechos::candidatos_lr(&db,&recuperado).unwrap();
+    let texto="¿Cuándo empezaste a notar que te faltaba el aire?";
+    let vector=Pregunta { texto:texto.into(),candidatos:candidatos.iter().filter(|hecho|hecho.id=="lr-inicio").map(Into::into).collect(),memoria:Vec::new() };
+    let ruta=format!("/api/intentos/{id}/turnos");
+    let previo=servidor.peticion("POST",&ruta,Some(&cookie),Some("sin-vector"),Some(json!({"texto":texto}))).await;
+    assert_eq!(previo.estado,StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(envios.load(Ordering::SeqCst),0);
+    estado.autorizar_vector_de_doble(Agente::Lr,&vector,80).await.unwrap();
+    let confirmada=servidor.peticion("POST",&ruta,Some(&cookie),Some("vector-unico"),Some(json!({"texto":texto}))).await;
+    assert_eq!(confirmada.estado,StatusCode::CREATED,"{:?}",confirmada.cuerpo);
+    let mismo=servidor.peticion("POST",&ruta,Some(&cookie),Some("vector-unico"),Some(json!({"texto":texto}))).await;
+    assert_eq!(mismo.estado,StatusCode::OK);
+    assert_eq!(mismo.cuerpo,confirmada.cuerpo);
+    let posteriores=servidor.peticion("POST",&ruta,Some(&cookie),Some("vector-consumido"),Some(json!({"texto":texto}))).await;
+    assert_eq!(posteriores.estado,StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(envios.load(Ordering::SeqCst),1);
+    assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones WHERE estado='confirmada' AND ruta='inferencia'",[],|r|r.get::<_,i64>(0)).unwrap(),1);
+    supervisor.apagar().await;
+    http.abort();
 }

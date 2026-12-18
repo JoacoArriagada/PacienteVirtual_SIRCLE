@@ -29,6 +29,7 @@ services:
     pull_policy: never
     mem_limit: 512m
     memswap_limit: 512m
+    stop_grace_period: 9m15s
     command: ["servir", "--db", "/var/lib/sircle/sircle.sqlite", "--direccion", "0.0.0.0:8081"]
     environment:
       OLLAMA_URL: http://inferencia:11434

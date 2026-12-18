@@ -1,4 +1,4 @@
-use std::{path::PathBuf, sync::{Arc, atomic::{AtomicU32, Ordering}}, time::{Duration, Instant}};
+use std::{path::PathBuf, sync::{Arc, atomic::{AtomicU32, AtomicU64, Ordering}}, time::{Duration, Instant}};
 
 use anyhow::{Context, Result, ensure};
 use axum::http::StatusCode;
@@ -18,12 +18,13 @@ struct EntradaHttp {
     cupos: Arc<Semaphore>,
     secuencia: AtomicU32,
     epoca: Option<i64>,
-    ultima_llegada: u64,
+    ultima_llegada: AtomicU64,
 }
 
 impl Default for EntradaHttp {
     fn default() -> Self {
-        Self { cupos:Arc::new(Semaphore::new(MAX_ENTRADAS_HTTP)), secuencia:AtomicU32::new(0), epoca:None, ultima_llegada:0 }
+        Self { cupos:Arc::new(Semaphore::new(MAX_ENTRADAS_HTTP)), secuencia:AtomicU32::new(0), epoca:None,
+            ultima_llegada:AtomicU64::new(0) }
     }
 }
 
@@ -122,7 +123,8 @@ impl Estado {
             if hay_barrera {
                 self.planificador.suspender();
             }
-            self.entrada = Arc::new(EntradaHttp { epoca:Some(epoca), ultima_llegada, ..EntradaHttp::default() });
+            self.entrada = Arc::new(EntradaHttp { epoca:Some(epoca), ultima_llegada:AtomicU64::new(ultima_llegada),
+                ..EntradaHttp::default() });
         }
         Ok(self)
     }
@@ -135,7 +137,8 @@ impl Estado {
         let instante = Instant::now();
         let unix_ms = trazas::ahora_ms();
         let secuencia = self.siguiente_secuencia()?;
-        Ok(Llegada { instante, unix_ms, secuencia, hora_confiable:unix_ms >= self.entrada.ultima_llegada, _cupo:Arc::new(cupo) })
+        let ultima=self.entrada.ultima_llegada.fetch_max(unix_ms,Ordering::Relaxed);
+        Ok(Llegada { instante,unix_ms,secuencia,hora_confiable:unix_ms>=ultima,_cupo:Arc::new(cupo) })
     }
 
     pub(crate) fn siguiente_secuencia(&self) -> Result<Option<i64>, ErrorApi> {
@@ -160,6 +163,23 @@ impl Estado {
     pub fn con_ollama(mut self, ollama: Ollama) -> Self {
         self.ollama = Some(ollama);
         self
+    }
+
+    pub(crate) async fn generacion_vigente(&self, esperada:u64) -> bool {
+        match &self.ollama {
+            Some(motor) => motor.verificar_generacion(esperada).await,
+            None => false,
+        }
+    }
+
+    #[cfg(feature="dobles-m02")]
+    pub async fn autorizar_vector_de_doble(
+        &self, agente:crate::agentes::mensajes::Agente,vector:&impl serde::Serialize,entrada_total:u32,
+    ) -> Result<()> {
+        let motor=self.ollama.as_ref().context("Falta configurar el motor de prueba")?;
+        let generacion=motor.generacion().await.context("Falta la generación del motor de prueba")?;
+        let huella=crate::agentes::autorizacion_ipc::huella_solicitud(vector)?;
+        self.planificador.armar_doble(agente,huella,entrada_total,generacion)
     }
 
     pub fn con_observador(mut self, observador: trazas::Observador) -> Self {
@@ -187,6 +207,18 @@ impl Estado {
                 planificador.observar_recursos(muestra);
             }
         })
+    }
+
+    pub fn cerrar_admision_inferencia(&self) {
+        self.planificador.suspender();
+    }
+
+    pub async fn drenar_inferencia(&self) -> bool {
+        self.cerrar_admision_inferencia();
+        matches!(tokio::time::timeout(
+            crate::modules::entrevista::ollama::TIEMPO_EVALUADOR+Duration::from_secs(22),
+            self.planificador.esperar_fin(),
+        ).await,Ok(true))
     }
 
     pub fn con_catalogo_ensayo(mut self) -> Self {
@@ -288,7 +320,7 @@ mod tests {
         assert!(inicial.recibir().is_ok());
 
         let retrasada = Estado {
-            entrada:Arc::new(EntradaHttp { ultima_llegada:u64::MAX,..EntradaHttp::default() }),
+            entrada:Arc::new(EntradaHttp { ultima_llegada:AtomicU64::new(u64::MAX),..EntradaHttp::default() }),
             ..Estado::default()
         };
         assert!(!retrasada.recibir().unwrap().hora_confiable);

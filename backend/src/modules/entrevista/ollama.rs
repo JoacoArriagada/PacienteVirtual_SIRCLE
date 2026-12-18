@@ -162,6 +162,16 @@ impl Ollama {
         tokio::time::timeout(Duration::from_secs(2), self.modelo()).await.is_ok_and(|modelo| modelo.is_ok())
     }
 
+    pub(crate) async fn verificar_generacion(&self, esperada: u64) -> bool {
+        self.generacion().await==Some(esperada)
+    }
+
+    pub(crate) async fn generacion(&self) -> Option<u64> {
+        let ruta=self.direccion.join("/sircle/motor/preparado").ok()?;
+        let respuesta=self.cliente.get(ruta).timeout(Duration::from_secs(1)).send().await.ok()?;
+        json_acotado::<MarcaPreparacion>(respuesta).await.ok()?.generacion_local()
+    }
+
     pub(crate) async fn invocar<T: serde::de::DeserializeOwned>(
         &self, cabecera: &Cabecera, solicitud: Value,
     ) -> Result<Invocacion<T>> {
@@ -237,6 +247,32 @@ impl Ollama {
             .context("El inventario local no contiene qwen3.5:4b")?;
         ensure!(modelo.digest == DIGEST_MODELO, "La huella del modelo local no coincide con la versión de ensayo");
         Ok(modelo)
+    }
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MarcaPreparacion {
+    generacion: String,
+    modelo: String,
+    digest: String,
+    carga_sin_generacion: bool,
+}
+
+impl MarcaPreparacion {
+    fn generacion_local(&self) -> Option<u64> {
+        use sha2::{Digest,Sha256};
+
+        if self.modelo!=MODELO || self.digest!=DIGEST_MODELO || !self.carga_sin_generacion || self.generacion.len()!=36 {
+            return None;
+        }
+        for (n,b) in self.generacion.bytes().enumerate() {
+            if [8,13,18,23].contains(&n) {
+                if b!=b'-' { return None; }
+            } else if !b.is_ascii_hexdigit() { return None; }
+        }
+        let hash=Sha256::digest(self.generacion.as_bytes());
+        Some(u64::from_be_bytes(hash[..8].try_into().ok()?) & i64::MAX as u64)
     }
 }
 

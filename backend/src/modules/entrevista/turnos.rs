@@ -277,7 +277,7 @@ async fn intentar_planificar(app: &Estado, pendiente: EntrevistaPendiente) -> Re
     let incierta = resultado.as_ref().err().is_some_and(|e| e.codigo == Some(EJECUCION_INCIERTA));
     match app.consultar_reservada(move |db| Ok(Operacion::resolver_reserva(db,&toma,!incierta)?)).await {
         Ok(()) if !incierta => app.planificador.fin_acreditado(permiso).map_err(error_admision)?,
-        _ => app.planificador.suspender(),
+        _ => app.planificador.inmovilizar(),
     }
     Ok(resultado?.into_response())
 }
@@ -323,7 +323,7 @@ async fn ejecutar_planificada(
         permiso,pendiente.toma_id.clone(),pendiente.intento.revision,
         Peticion::Entrevistar(Solicitud { cabecera:cabecera.clone(),contenido }),
         |correlacion| async move {
-            if !app.planificador.autorizar_canal(permiso) { return false; }
+            if !app.planificador.autorizar_canal(permiso) || !app.generacion_vigente(generacion_motor).await { return false; }
             let registrada=app.consultar_reservada(move |db| {
                 let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
                 let actual = para_despacho.vigente(&tx)?;
@@ -358,6 +358,10 @@ async fn ejecutar_planificada(
             .con_codigo(EJECUCION_INCIERTA).con_reintento(false,1)),
         _ => return Err(inferencia_indisponible()),
     };
+    if !app.generacion_vigente(generacion_motor).await {
+        app.planificador.suspender();
+        return Err(inferencia_indisponible());
+    }
     respuesta.resultado.cotejar_presupuesto(&control.presupuesto,Some(control.entrada_total))
         .map_err(|_| {
             app.planificador.suspender();

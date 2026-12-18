@@ -64,6 +64,7 @@ struct Coordinacion {
     receptores: BTreeMap<String, oneshot::Sender<Result<Permiso, Rechazo>>>,
     contraste: Option<ContrasteAutorizado>,
     guardia: Option<Guardia>,
+    fin_incierto: bool,
 }
 
 pub(crate) struct ContrasteAutorizado {
@@ -120,6 +121,7 @@ impl Coordinacion {
 pub(crate) struct Planificador {
     estado: Mutex<Coordinacion>,
     aviso: Notify,
+    fin: Notify,
 }
 
 impl Planificador {
@@ -156,6 +158,7 @@ impl Planificador {
         estado.colas.liberar(permiso)?;
         estado.avanzar(Instant::now())?;
         self.aviso.notify_one();
+        self.fin.notify_one();
         Ok(())
     }
 
@@ -163,6 +166,27 @@ impl Planificador {
         if let Ok(mut estado) = self.estado.lock() {
             estado.colas.set_motor(DisposicionMotor::Protegido);
             let _=estado.avanzar(Instant::now());
+        }
+    }
+
+    pub(crate) fn inmovilizar(&self) {
+        if let Ok(mut estado)=self.estado.lock() {
+            estado.fin_incierto=true;
+            estado.colas.set_motor(DisposicionMotor::Protegido);
+            let _=estado.avanzar(Instant::now());
+        }
+        self.fin.notify_one();
+    }
+
+    pub(crate) async fn esperar_fin(&self) -> bool {
+        loop {
+            let fin=self.fin.notified();
+            {
+                let Ok(estado)=self.estado.lock() else { return false };
+                if estado.fin_incierto { return false; }
+                if estado.colas.activo.is_none() { return true; }
+            }
+            fin.await;
         }
     }
 
@@ -223,6 +247,23 @@ impl Planificador {
     }
 
     pub(crate) fn avisar_trabajo(&self) { self.aviso.notify_one(); }
+
+    #[cfg(feature="dobles-m02")]
+    pub(crate) fn armar_doble(&self, agente:Agente,huella:String,entrada_total:u32,generacion_motor:u64) -> anyhow::Result<()> {
+        use crate::shared::presupuesto::{self,Clase};
+
+        let (clase,ventana)=if agente==Agente::Evaluador { (Clase::Evaluacion,4096) } else { (Clase::Entrevista,2048) };
+        let presupuesto=presupuesto::comprobar(clase,Some(ventana),32,Some(entrada_total))
+            .map_err(|error| anyhow::anyhow!("Presupuesto del doble inválido: {error:?}"))?;
+        let mut estado=self.estado.lock().map_err(|_| anyhow::anyhow!("Planificador no verificable"))?;
+        anyhow::ensure!(estado.colas.activo.is_none() && estado.contraste.is_none() && !estado.fin_incierto
+            && estado.colas.motor!=DisposicionMotor::Protegido && estado.guardia.is_none(),"El planificador no admite el control de doble");
+        estado.contraste=Some(ContrasteAutorizado { agente,huella,entrada_total,presupuesto:Arc::new(presupuesto),
+            coste:Duration::from_secs(35),generacion_motor });
+        estado.colas.set_motor(DisposicionMotor::Operativo);
+        self.aviso.notify_one();
+        Ok(())
+    }
 
     pub(crate) async fn esperar_trabajo(&self) {
         let _ = tokio::time::timeout(Duration::from_secs(1),self.aviso.notified()).await;
@@ -392,6 +433,38 @@ fn alcanza(ahora: Instant, coste: Duration, plazo: Instant) -> bool {
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[tokio::test]
+    async fn la_proteccion_desaloja_pendientes_y_retiene_la_inferencia_activa() {
+        let plan=Planificador::default();
+        let t=Instant::now();
+        let entrada=|secuencia,agente| LlegadaIa { secuencia,agente,intento_id:format!("propio-{secuencia}"),
+            ejecucion_id:format!("ejecucion-{secuencia}"),recibido:t,vence:t+Duration::from_secs(40),coste:Duration::from_secs(5) };
+        {
+            let mut estado=plan.estado.lock().unwrap();
+            estado.colas.set_motor(DisposicionMotor::Operativo);
+        }
+        plan.iniciar_guardas(false);
+        plan.observar_recursos(Some(Muestra::sana(t-Duration::from_secs(1))));
+        plan.observar_recursos(Some(Muestra::sana(t)));
+        let permiso=plan.solicitar(entrada(1,Agente::Lr)).await.unwrap();
+        let dan=plan.solicitar(entrada(2,Agente::DanSparks));
+        let nannu=plan.solicitar(entrada(3,Agente::Nannu));
+        tokio::pin!(dan,nannu);
+        tokio::select! { _ = &mut dan => panic!("Dan debe esperar"), _=tokio::task::yield_now()=>{} }
+        tokio::select! { _ = &mut nannu => panic!("Nannu debe esperar"), _=tokio::task::yield_now()=>{} }
+        assert!(matches!(plan.solicitar(entrada(4,Agente::Lr)).await,Err(Rechazo::Saturacion)));
+        plan.observar_recursos(None);
+        assert!(matches!(dan.await,Err(Rechazo::Proteccion)));
+        assert!(matches!(nannu.await,Err(Rechazo::Proteccion)));
+        assert!(matches!(plan.solicitar(entrada(4,Agente::Lr)).await,Err(Rechazo::Proteccion)));
+        assert!(!plan.autorizar_canal(&permiso));
+        let drenaje=plan.esperar_fin();
+        tokio::pin!(drenaje);
+        tokio::select! { _ = &mut drenaje => panic!("La toma sigue activa"), _=tokio::task::yield_now()=>{} }
+        plan.fin_acreditado(permiso).unwrap();
+        assert!(drenaje.await);
+    }
 
     #[tokio::test]
     async fn un_control_minimo_solo_se_consume_en_su_ejecucion_con_dato_exacto() {

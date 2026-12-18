@@ -127,7 +127,7 @@ async fn procesar_controlada(app: &Estado, supervisor: &Supervisor) -> Result<bo
     if persistido.is_ok() && !incierta {
         app.planificador.fin_acreditado(permiso).map_err(|_| ErrorApi::interno("No se pudo liberar el planificador."))?;
     } else {
-        app.planificador.suspender();
+        app.planificador.inmovilizar();
     }
     persistido?;
     Ok(resultado.unwrap_or(false))
@@ -178,7 +178,7 @@ async fn ejecutar_controlada(
             permiso,toma.operacion_id.clone(),revision,
             Peticion::Evaluar(Solicitud { cabecera:cabecera.clone(),contenido }),
             |correlacion| async move {
-                if !app.planificador.autorizar_canal(permiso) { return false; }
+                if !app.planificador.autorizar_canal(permiso) || !app.generacion_vigente(generacion_motor).await { return false; }
                 let registrada=app.consultar_reservada(move |db| {
                     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
                     let actualizadas = tx.execute(
@@ -222,6 +222,10 @@ async fn ejecutar_controlada(
             Desenlace::Incierto => return Err(FinFisicoIncierto.into()),
             _ => return Err(anyhow!("No se obtuvo respuesta válida del Evaluador.")),
         };
+        if !app.generacion_vigente(generacion_motor).await {
+            app.planificador.suspender();
+            return Err(anyhow!("El motor cambió de generación durante la evaluación."));
+        }
         if respuesta.resultado.cotejar_presupuesto(&control.presupuesto,Some(control.entrada_total)).is_err() {
             app.planificador.suspender();
             return Err(anyhow!("La evaluación perdió su presupuesto acreditado."));
@@ -510,6 +514,12 @@ fn contenido_evaluacion(ctx: &Contexto, aplicables: &[String]) -> Evaluar {
 
 fn interpretar_evaluacion(
     toma: &Toma, cabecera: &Cabecera,
+#[cfg(feature="dobles-m02")]
+pub fn vector_de_doble(db:&mut Connection,entrega:&str) -> Result<Evaluar,ErrorApi> {
+    let (contexto,aplicables)=preparar_contexto(db,entrega)?;
+    Ok(contenido_evaluacion(&contexto,&aplicables))
+}
+
     respuesta: mensajes::Respuesta<crate::modules::entrevista::ollama::Invocacion<Propuesta>>,
 ) -> Result<(Propuesta,Value)> {
     let r = &respuesta.resultado;

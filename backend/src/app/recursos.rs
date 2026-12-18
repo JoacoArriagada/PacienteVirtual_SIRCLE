@@ -17,6 +17,14 @@ pub(crate) struct Muestra {
     sin_intercambio_ni_oom: bool,
 }
 
+#[cfg(test)]
+impl Muestra {
+    pub(crate) fn sana(adquirida:Instant) -> Self {
+        Self { adquirida,disponible:3072*MIB,temperatura:60_000,psi:0.0,memoria_motor:4096*MIB,
+            cuota_motor:7168*MIB,energia:true,sin_intercambio_ni_oom:true }
+    }
+}
+
 pub(crate) struct Guardia {
     ultima: Option<Instant>,
     validas: u8,
@@ -158,10 +166,7 @@ fn leer(ruta:impl AsRef<Path>) -> io::Result<String> {
 mod pruebas {
     use super::*;
 
-    fn sana(adquirida:Instant) -> Muestra {
-        Muestra { adquirida,disponible:3072*MIB,temperatura:60_000,psi:0.0,memoria_motor:4096*MIB,
-            cuota_motor:7168*MIB,energia:true,sin_intercambio_ni_oom:true }
-    }
+    fn sana(adquirida:Instant) -> Muestra { Muestra::sana(adquirida) }
 
     #[test]
     fn exige_dos_muestras_nuevas_y_no_renueva_una_lectura_repetida() {
