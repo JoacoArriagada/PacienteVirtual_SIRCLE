@@ -33,6 +33,8 @@ case "$1" in
     /sys/fs/cgroup/memory.max)
         if [ "$CUOTA" = "correcta" ]; then echo 7516192768; else echo max; fi ;;
     /sys/fs/cgroup/memory.swap.max|/sys/fs/cgroup/memory.swap.current) echo 0 ;;
+    /run/sircle/recursos/temperatura) echo "$TEMPERATURA" ;;
+    /run/sircle/recursos/alimentacion) echo 1 ;;
     *) exec /bin/cat "$@" ;;
 esac
 "#);
@@ -43,6 +45,11 @@ case "$archivo" in
         printf 'oom 0\noom_kill 0\n' | /usr/bin/awk "$1" ;;
     /proc/meminfo)
         printf 'MemTotal: 16777216 kB\nMemAvailable: %s kB\n' "$DISPONIBLE" | /usr/bin/awk "$1" "$2" "$3" ;;
+    /proc/pressure/memory)
+        printf 'full avg10=0.00\n' | /usr/bin/awk "$1" ;;
+    /proc/self/mountinfo)
+        [ "$TEMPERATURA" != "ausente" ] || exit 1
+        printf '1 0 0:22 /devices/thermal/temp /run/sircle/recursos/temperatura ro - sysfs sysfs rw\n2 0 0:22 /devices/power/online /run/sircle/recursos/alimentacion ro - sysfs sysfs rw\n' | /usr/bin/awk "$1" "$2" "$3" "$4" "$5" ;;
     *) exec /usr/bin/awk "$@" ;;
 esac
 "#);
@@ -68,16 +75,18 @@ esac
 "#);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../inferencia/preparar.sh");
     let mut generaciones = Vec::new();
-    for (genera,cuota,disponible) in [("0","correcta","12000000"),("1","correcta","12000000"),
-        ("0","ignorada","12000000"),("0","correcta","10000000"),("0","correcta","12000000")] {
+    for (genera,cuota,disponible,temperatura) in [("0","correcta","12000000","60000"),("1","correcta","12000000","60000"),
+        ("0","ignorada","12000000","60000"),("0","correcta","10000000","60000"),
+        ("0","correcta","12000000","92000"),("0","correcta","12000000","ausente"),
+        ("0","correcta","12000000","60000")] {
         let salida = Command::new("/bin/sh").arg(&script).env_clear()
             .env("PATH",format!("{}:/usr/bin:/bin",bin.display()))
-            .env("GENERA",genera).env("CUOTA",cuota).env("DISPONIBLE",disponible)
+            .env("GENERA",genera).env("CUOTA",cuota).env("DISPONIBLE",disponible).env("TEMPERATURA",temperatura)
             .env("SIRCLE_MARCA_MOTOR_DIR",&marca).output().unwrap();
         assert!(salida.status.success());
         let stdout = String::from_utf8(salida.stdout).unwrap();
         let registro = stdout.lines().find_map(|l| serde_json::from_str::<serde_json::Value>(l).ok());
-        if genera == "0" && cuota == "correcta" && disponible == "12000000" {
+        if genera == "0" && cuota == "correcta" && disponible == "12000000" && temperatura=="60000" {
             let registro = registro.unwrap_or_else(|| panic!("{:?}", String::from_utf8_lossy(&salida.stderr)));
             assert_eq!(registro["carga_sin_generacion"],true);
             generaciones.push(registro["generacion"].as_str().unwrap().to_owned());

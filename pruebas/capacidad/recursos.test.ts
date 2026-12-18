@@ -1,9 +1,20 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { crearObservadorRecursos, leerContadores, observarRecursos } from "./recursos.ts";
+
+test("los siete perfiles declaran la cuota total junto al inicializador y permiten una cuota superior", async () => {
+  const otrosMiB = 256 + 512 + 256;
+  for (const total of [8, 10, 12, 14, 16, 18, 20]) {
+    const contenido = await readFile(new URL(`../../perfiles/${total}g.env`, import.meta.url), "utf8");
+    const variable = /^SIRCLE_INFERENCIA_MIB=(\d+)\n?$/.exec(contenido);
+    assert.ok(variable, `Perfil ${total} GiB`);
+    assert.equal(Number(variable[1]) + otrosMiB, total * 1024);
+  }
+  assert.equal(24 * 1024 - otrosMiB, 23552);
+});
 
 test("observa cgroups disjuntos sin sumar picos por servicio ni imputar cero", async () => {
   const carpeta = await mkdtemp(join(tmpdir(), "sircle-recursos-"));

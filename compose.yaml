@@ -34,6 +34,7 @@ services:
     environment:
       OLLAMA_URL: http://inferencia:11434
       SIRCLE_INFERENCIA_MIB: "${SIRCLE_INFERENCIA_MIB:-7168}"
+      SIRCLE_CATALOGO_ENSAYO: "${SIRCLE_CATALOGO_ENSAYO:-0}"
     volumes:
       - sircle-datos:/var/lib/sircle
     depends_on:

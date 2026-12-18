@@ -31,13 +31,33 @@ recursos_para_cargar() {
         $1=="MemTotal:" && $3=="kB" {total=$2}
         $1=="MemAvailable:" && $3=="kB" {disp=$2}
         END {exit !(disp>=minimo && total>=disp)}' /proc/meminfo || return 1
+    awk '$1=="full" {split($2,campo,"="); ok=(campo[1]=="avg10" && campo[2]<5)} END {exit !ok}' \
+        /proc/pressure/memory || return 1
+    temperatura=$(sensor_local temperatura temp) || return 1
+    case "$temperatura" in ''|*[!0-9]*) return 1;; esac
+    [ "$temperatura" -gt 0 ] && [ "$temperatura" -lt 92000 ] || return 1
+    if [ "${SIRCLE_REGIMEN:-ordinario}" = pausado ] && [ "$temperatura" -gt 65000 ]; then return 1; fi
+    red=$(sensor_local alimentacion online) || return 1
+    [ "$red" = 1 ] && return 0
+    [ "$red" = 0 ] && [ "${SIRCLE_ALIMENTACION:-red}" = bateria ] || return 1
+    carga_bateria=$(sensor_local bateria capacity) || return 1
+    case "$carga_bateria" in ''|*[!0-9]*) return 1;; esac
+    [ "$carga_bateria" -gt 15 ] && [ "$carga_bateria" -le 100 ]
+}
+
+sensor_local() {
+    archivo="/run/sircle/recursos/$1"
+    awk -v archivo="$archivo" -v tipo="$2" '
+        $5==archivo && $4 ~ ("/" tipo "$") && $6 ~ /(^|,)ro(,|$)/ && / - sysfs / {ok=1}
+        END {exit !ok}' /proc/self/mountinfo || return 1
+    cat "$archivo"
 }
 
 OLLAMA_HOST=$interno OLLAMA_NO_CLOUD=1 ollama serve &
 motor=$!
 
 preparar() {
-    causa='la cuota efectiva, el intercambio o el margen del anfitrión no se pueden verificar'
+    causa='la cuota, el margen o las protecciones del anfitrión no se pueden verificar'
     recursos_para_cargar || return 2
     causa='el servicio local no responde'
     inventario=$(curl -fsS --connect-timeout 4 --max-time 8 "$ollama_url/api/tags") || return 1

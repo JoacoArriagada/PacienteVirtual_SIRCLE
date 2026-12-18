@@ -111,12 +111,17 @@ pub(crate) fn adquirir(cuota_motor_mib: u64, red_requerida: bool) -> Option<Mues
 }
 
 fn cgroup(mounts:&str,ruta:&Path,cuota:u64,ligado:bool) -> Option<(u64,bool)> {
+    let raiz=if ligado {
+        let archivo=ruta.join("memory.max");
+        origen(mounts,&archivo,"cgroup2","memory.max")?.parent()
+    } else {
+        origen(mounts,ruta,"cgroup2","")?;
+        None
+    };
     let leer_campo=|nombre| {
         let archivo=ruta.join(nombre);
-        if ligado {
-            origen(mounts,&archivo,"cgroup2",nombre)?;
-        } else if archivo.starts_with("/sys/fs/cgroup") {
-            origen(mounts,ruta,"cgroup2","")?;
+        if ligado && origen(mounts,&archivo,"cgroup2",nombre)?.parent()!=raiz {
+            return None;
         }
         leer(archivo).ok()
     };
@@ -137,7 +142,7 @@ fn sensor(mounts:&str,ruta:&Path,fs:&str,archivo:&str) -> Option<u64> {
     entero(leer(ruta).ok()?.trim())
 }
 
-fn origen(mounts:&str,ruta:&Path,sistema:&str,archivo:&str) -> Option<()> {
+fn origen<'a>(mounts:&'a str,ruta:&Path,sistema:&str,archivo:&str) -> Option<&'a Path> {
     mounts.lines().rev().find_map(|linea| {
         let (montaje,origen)=linea.split_once(" - ")?;
         let mut campos=montaje.split_whitespace().skip(3);
@@ -145,7 +150,7 @@ fn origen(mounts:&str,ruta:&Path,sistema:&str,archivo:&str) -> Option<()> {
         let destino=Path::new(campos.next()?);
         let opciones=campos.next()?;
         (destino==ruta && (archivo.is_empty() || raiz.file_name()?.to_str()?==archivo)
-            && origen.split_whitespace().next()?==sistema && opciones.split(',').any(|opcion| opcion=="ro")).then_some(())
+            && origen.split_whitespace().next()?==sistema && opciones.split(',').any(|opcion| opcion=="ro")).then_some(raiz)
     })
 }
 

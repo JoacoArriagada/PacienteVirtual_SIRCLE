@@ -1,0 +1,67 @@
+services:
+  backend:
+    environment:
+      SIRCLE_ALIMENTACION: "${SIRCLE_ALIMENTACION:-red}"
+      SIRCLE_REGIMEN: "${SIRCLE_REGIMEN:-ordinario}"
+      SIRCLE_CALIBRACION: /run/sircle/recursos/calibracion.json
+      SIRCLE_CALIBRACION_SHA256: "${SIRCLE_CALIBRACION_SHA256:-}"
+      SIRCLE_ENTORNO_CALIBRADO: "${SIRCLE_ENTORNO_CALIBRADO:-}"
+    volumes:
+      - &lectura_restringida
+        type: bind
+        source: "${SIRCLE_SENSOR_TEMPERATURA:?Selecciona un sensor de CPU verificable}"
+        target: /run/sircle/recursos/temperatura
+        read_only: true
+        bind:
+          create_host_path: false
+      - <<: *lectura_restringida
+        source: "${SIRCLE_SENSOR_ALIMENTACION:?Selecciona el sensor de alimentación}"
+        target: /run/sircle/recursos/alimentacion
+      - <<: *lectura_restringida
+        source: "${SIRCLE_SENSOR_BATERIA:-/dev/null}"
+        target: /run/sircle/recursos/bateria
+      - <<: *lectura_restringida
+        source: "${SIRCLE_ARCHIVO_CALIBRACION:-/dev/null}"
+        target: /run/sircle/recursos/calibracion.json
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_FRONTEND:?Selecciona el cgroup v2 de frontend}/memory.current"
+        target: /run/sircle/recursos/frontend/memory.current
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_FRONTEND}/memory.max"
+        target: /run/sircle/recursos/frontend/memory.max
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_FRONTEND}/memory.events"
+        target: /run/sircle/recursos/frontend/memory.events
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_FRONTEND}/memory.swap.current"
+        target: /run/sircle/recursos/frontend/memory.swap.current
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_FRONTEND}/memory.swap.max"
+        target: /run/sircle/recursos/frontend/memory.swap.max
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_INFERENCIA:?Selecciona el cgroup v2 de inferencia}/memory.current"
+        target: /run/sircle/recursos/inferencia/memory.current
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_INFERENCIA}/memory.max"
+        target: /run/sircle/recursos/inferencia/memory.max
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_INFERENCIA}/memory.events"
+        target: /run/sircle/recursos/inferencia/memory.events
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_INFERENCIA}/memory.swap.current"
+        target: /run/sircle/recursos/inferencia/memory.swap.current
+      - <<: *lectura_restringida
+        source: "${SIRCLE_CGROUP_INFERENCIA}/memory.swap.max"
+        target: /run/sircle/recursos/inferencia/memory.swap.max
+  inferencia:
+    environment:
+      SIRCLE_ALIMENTACION: "${SIRCLE_ALIMENTACION:-red}"
+      SIRCLE_REGIMEN: "${SIRCLE_REGIMEN:-ordinario}"
+    volumes:
+      - *lectura_restringida
+      - <<: *lectura_restringida
+        source: "${SIRCLE_SENSOR_ALIMENTACION:?Selecciona el sensor de alimentación}"
+        target: /run/sircle/recursos/alimentacion
+      - <<: *lectura_restringida
+        source: "${SIRCLE_SENSOR_BATERIA:-/dev/null}"
+        target: /run/sircle/recursos/bateria
