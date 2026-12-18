@@ -223,6 +223,17 @@ pub fn entrevista(db: &Connection, intento: &Intento, agente: Agente, hablante: 
     Ok(formar(intento, agente, hablante, memoria, candidatos))
 }
 
+pub(crate) fn revalidar_candidato(
+    db: &Connection,intento: &Intento,agente: Agente,hablante: &str,hecho: &str,
+) -> Result<ContextoEntrevista,ErrorApi> {
+    autorizacion::entrevista_nueva(intento)?;
+    if !voz_autorizada(agente,&intento.caso,hablante) {
+        return Err(ErrorApi::nuevo(StatusCode::FORBIDDEN,"El agente o el hablante no está autorizado para el caso."));
+    }
+    let candidatos=hechos::candidatos_para(db,intento,hablante,Some(&[hecho.into()]))?;
+    Ok(formar(intento,agente,hablante,Vec::new(),candidatos))
+}
+
 fn formar(
     intento: &Intento, agente: Agente, hablante: &str, memoria: Vec<Intercambio>, candidatos: Vec<Hecho>,
 ) -> ContextoEntrevista {

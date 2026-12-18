@@ -37,7 +37,6 @@ fn confirmar_respuesta(
 ) -> Result<turnos::Turno, ErrorApi> {
     let operacion = &invocacion.operacion_id;
     let actual = validar_contexto(db, contexto, operacion)?;
-    let vigentes = hechos::candidatos_lr(db, &actual)?;
     let mut detalle = json!({ "invocacion": invocacion, "origen": "ollama" });
     if let Some(cabecera) = cabecera {
         detalle["mensaje"] = serde_json::to_value(cabecera).map_err(ErrorApi::interno)?;
@@ -51,7 +50,7 @@ fn confirmar_respuesta(
                 agente: perfil::AGENTE, hablante: perfil::HABLANTE, texto: "¿A qué te refieres con eso?", tipo: "aclaracion", hecho: None,
             }, texto, operacion, &detalle);
         }
-        if alusion || vigentes.iter().any(|hecho| pertinente(&hecho.id, texto)) {
+        if alusion || hechos::ids_lr(db, &actual)?.iter().any(|id| pertinente(id, texto)) {
             return Err(rechazar(operacion, StatusCode::SERVICE_UNAVAILABLE, "respuesta_sin_hecho_pertinente"));
         }
         let consulta = normalizar(texto);
@@ -67,7 +66,8 @@ fn confirmar_respuesta(
     }
     let elegido = candidatos.iter().find(|hecho| hecho.id == invocacion.seleccion.hecho_id)
         .ok_or_else(|| rechazar(operacion, StatusCode::SERVICE_UNAVAILABLE, "seleccion_fuera_del_contexto"))?;
-    if !vigentes.contains(elegido) {
+    let vigente=hechos::candidatos_para(db,&actual,perfil::HABLANTE,Some(std::slice::from_ref(&elegido.id)))?;
+    if !vigente.contains(elegido) {
         return Err(rechazar(operacion, StatusCode::SERVICE_UNAVAILABLE, "caso_fase_o_hablante_invalido"));
     }
     if !pertinente(&elegido.id, texto) {
@@ -82,8 +82,8 @@ pub fn confirmar_literal(
     db: &Transaction<'_>, contexto: &Intento, texto: &str, operacion: &str, sugerencia: Sugerencia,
 ) -> Result<turnos::Turno, ErrorApi> {
     let actual = validar_contexto(db, contexto, operacion)?;
-    let elegido = hechos::candidatos_lr(db, &actual)?.into_iter()
-        .find(|hecho| hecho.id == sugerencia.hecho_id)
+    let elegido = hechos::candidatos_para(db,&actual,perfil::HABLANTE,Some(&[sugerencia.hecho_id.into()]))?
+        .into_iter().next()
         .ok_or_else(|| rechazar(operacion, StatusCode::CONFLICT, "sugerencia_obsoleta"))?;
     let detalle = json!({ "hecho": elegido, "origen": "ficha", "sugerencia_id": sugerencia.id });
     turnos::guardar(db, &actual, Salida::hecho(perfil::AGENTE, &elegido), texto, operacion, &detalle)

@@ -17,10 +17,10 @@ pub fn elegir<'a>(contexto: &'a ContextoEntrevista, seleccion: &str) -> Result<&
     ).ok_or_else(|| ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "La selección no corresponde al relato autorizado de Dan."))
 }
 
-pub(crate) fn pertinente(hecho: &Hecho, pregunta: &str) -> bool {
+pub(crate) fn pertinente(id: &str, pregunta: &str) -> bool {
     let texto = pregunta.to_lowercase();
     let cronologia = ["cuándo", "cuando", "desde", "empez", "comenz", "inicio", "cuánto", "cuanto", "haciendo"];
     let referencia = ["aire", "respir", "ahog", "disnea", "síntom", "jardín", "jardin", "pasó", "paso"];
-    hecho.id == "p03-inicio" && cronologia.iter().any(|term| texto.contains(term))
+    id == "p03-inicio" && cronologia.iter().any(|term| texto.contains(term))
         && referencia.iter().any(|term| texto.contains(term))
 }

@@ -58,11 +58,12 @@ export function montarChat(
 ): (id: string) => void {
   contenedor.innerHTML = `
     <h2 class="visually-hidden">Entrevista</h2>
-    <div id="chat-log" class="chat-log" tabindex="0" role="log" aria-live="polite" aria-label="Conversación con LR"></div>
+    <div id="chat-log" class="chat-log" tabindex="0" role="log" aria-live="polite"></div>
     <div data-formulario></div>
     <p class="small-text" role="status" data-conciliacion hidden></p>
     <button type="button" class="text-button" data-consultar-entrevista hidden>Consultar estado de la pregunta</button>`;
   const lista = contenedor.querySelector<HTMLElement>("#chat-log")!;
+  lista.setAttribute("aria-label", "Conversación con " + inicio.paciente);
   const formulario = contenedor.querySelector<HTMLElement>("[data-formulario]")!;
   const aviso = contenedor.querySelector<HTMLElement>("[data-conciliacion]")!;
   const consultar = contenedor.querySelector<HTMLButtonElement>("[data-consultar-entrevista]")!;
@@ -86,7 +87,7 @@ export function montarChat(
     intercambio.dataset.tipoRespuesta = turno.tipo_respuesta;
     intercambio.append(
       burbuja("student", "Estudiante", turno.pregunta),
-      burbuja(turno.tipo_respuesta === "dato_ausente" ? "system" : "patient", turno.hablante, turno.respuesta),
+      burbuja(turno.hablante === "Sistema" ? "system" : "patient", turno.hablante, turno.respuesta),
     );
     const siguiente = Array.from(lista.querySelectorAll<HTMLElement>("[data-orden]"))
       .find(elemento => Number(elemento.dataset.orden) > turno.orden);

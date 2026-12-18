@@ -36,6 +36,7 @@ export function montarSugerencias(
   let enviando = false;
 
   function actualizar(): void {
+    formulario.setAttribute("aria-busy", String(enviando));
     boton.disabled = enviando || !texto.value.trim();
     texto.readOnly = enviando;
     for (const opcion of lista.querySelectorAll<HTMLButtonElement>("button")) {
@@ -50,6 +51,7 @@ export function montarSugerencias(
     opcion.type = "button";
     opcion.dataset.value = sugerencia.id;
     opcion.textContent = sugerencia.texto;
+    opcion.setAttribute("aria-controls", texto.id);
     opcion.setAttribute("aria-pressed", "false");
     opcion.addEventListener("click", () => {
       seleccion = sugerencia;

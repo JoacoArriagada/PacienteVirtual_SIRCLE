@@ -291,13 +291,8 @@ async fn ejecutar_planificada(
     let local = pendiente.clone();
     let mut proyeccion = app.consultar(move |db| {
         let actual = local.vigente(db)?;
-        let candidatos = hechos::candidatos(db,&actual,local.hablante)?;
-        let relevantes = candidatos.into_iter().filter(|hecho| match agente {
-            Agente::Lr => entrevista::pertinente(&hecho.id,&local.pregunta.texto),
-            Agente::Nannu => nannu::entrevista::pertinente(hecho,&local.pregunta.texto),
-            Agente::DanSparks => dan::entrevista::pertinente(hecho,&local.pregunta.texto),
-            Agente::Evaluador => false,
-        }).map(|hecho| hecho.id).collect::<Vec<_>>();
+        let relevantes = hechos::ids(db,&actual,local.hablante)?.into_iter()
+            .filter(|id| pertinente(agente,id,&local.pregunta.texto)).collect::<Vec<_>>();
         let referentes = match local.motivo {
             MotivoContextual::Alusion => vec![contexto::Referente::Alusion],
             MotivoContextual::Temporal => relevantes.iter().map(|id| contexto::Referente::ExtremosDe(id)).collect(),
@@ -614,23 +609,27 @@ fn hecho_de_actor<'a>(contexto: &'a ContextoEntrevista, seleccion: &str) -> Resu
     }
 }
 
+fn pertinente(agente:Agente,id:&str,pregunta:&str) -> bool {
+    match agente {
+        Agente::Lr => entrevista::pertinente(id,pregunta),
+        Agente::Nannu => nannu::entrevista::pertinente(id,pregunta),
+        Agente::DanSparks => dan::entrevista::pertinente(id,pregunta),
+        Agente::Evaluador => false,
+    }
+}
+
 fn confirmar_actor(
     db: &Transaction<'_>, previo: &intento::Intento, cabecera: &Cabecera, candidatos: &[hechos::Hecho],
     pregunta: &str, invocacion: &Invocacion,
 ) -> Result<Option<Turno>, ErrorApi> {
     let actual = contexto_vigente(db, previo)?;
-    let contexto = contexto::entrevista(db, &actual, cabecera.agente, &cabecera.hablante)?;
+    let contexto = contexto::revalidar_candidato(db,&actual,cabecera.agente,&cabecera.hablante,&invocacion.seleccion.hecho_id)?;
     let Ok(hecho) = hecho_de_actor(&contexto, &invocacion.seleccion.hecho_id) else {
         let motivo = if cabecera.agente == Agente::Nannu { "seleccion_fuera_de_hablante" } else { "seleccion_fuera_contexto_p03" };
         rechazo_inferencia(db, cabecera, motivo, invocacion, candidatos)?;
         return Ok(None);
     };
-    let pertinente = match cabecera.agente {
-        Agente::Nannu => nannu::entrevista::pertinente(hecho, pregunta),
-        Agente::DanSparks => dan::entrevista::pertinente(hecho, pregunta),
-        _ => false,
-    };
-    if !candidatos.contains(hecho) || !pertinente {
+    if !candidatos.contains(hecho) || !pertinente(cabecera.agente,&hecho.id,pregunta) {
         rechazo_inferencia(db, cabecera, "seleccion_no_pertinente", invocacion, candidatos)?;
         return Ok(None);
     }
@@ -655,7 +654,7 @@ fn confirmar_literal_actor(
     db: &Transaction<'_>, previo: &intento::Intento, cabecera: &Cabecera, pregunta: &str, sugerencia: Sugerencia,
 ) -> Result<Turno, ErrorApi> {
     let actual = contexto_vigente(db, previo)?;
-    let contexto = contexto::entrevista(db, &actual, cabecera.agente, &cabecera.hablante)?;
+    let contexto = contexto::revalidar_candidato(db,&actual,cabecera.agente,&cabecera.hablante,sugerencia.hecho_id)?;
     let hecho = hecho_de_actor(&contexto, sugerencia.hecho_id)?;
     let detalle = json!({"hecho": hecho, "origen": "ficha", "sugerencia_id": sugerencia.id, "mensaje": cabecera});
     guardar(db, &actual, Salida::hecho(cabecera.agente, hecho), pregunta, &cabecera.operacion_id, &detalle)
