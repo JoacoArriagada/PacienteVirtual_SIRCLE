@@ -126,6 +126,8 @@ fn acotar(clase:Clase,medida:&Limites,pedido:&serde_json::Value) -> Result<Presu
         let Some(mensajes)=pedido["messages"].as_array() else { return Err(incompatibilidad) };
         let [sistema,usuario]=mensajes.as_slice() else { return Err(incompatibilidad) };
         if pedido["think"].as_bool()!=Some(false) || pedido.get("tools").is_some()
+            || pedido["truncate"].as_bool()!=Some(false) || pedido["shift"].as_bool()!=Some(false)
+            || pedido.get("_debug_render_only").is_some()
             || pedido["model"].as_str()!=Some(crate::modules::entrevista::ollama::MODELO)
             || sistema.as_object().map_or(0,|m|m.len())!=2 || usuario.as_object().map_or(0,|m|m.len())!=2 {
             return Err(incompatibilidad);
@@ -175,7 +177,7 @@ mod pruebas {
             else { panic!("Se esperaba el régimen ordinario") };
         assert_eq!(regimen.coste(Agente::Lr),Duration::from_millis(2025));
         assert_eq!(regimen.coste(Agente::Evaluador),Duration::from_millis(5025));
-        let pedido=json!({"model":crate::modules::entrevista::ollama::MODELO,"think":false,"messages":[
+        let pedido=json!({"model":crate::modules::entrevista::ollama::MODELO,"think":false,"truncate":false,"shift":false,"messages":[
             {"role":"system","content":"ensayo sintético"},{"role":"user","content":"¿Cómo responde?"}]});
         assert!(regimen.presupuesto(Agente::Lr,&pedido).is_ok());
         let mut entrada_larga=pedido.clone();

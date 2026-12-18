@@ -108,6 +108,7 @@ fn invocacion(operacion: &str, hecho: &str) -> Invocacion {
         carga_modelo_ns: None,
         tokens_respuesta: None,
         tokens_entrada: None,
+        tokens_prefijo: None,
         motivo_fin: None,
         prefill_ns: None,
         generacion_ns: None,

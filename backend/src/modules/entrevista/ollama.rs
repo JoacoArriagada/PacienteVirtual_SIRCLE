@@ -65,6 +65,7 @@ struct Chat {
     load_duration: Option<u64>,
     eval_count: Option<u64>,
     prompt_eval_count: Option<u64>,
+    prompt_eval_cached_count: Option<u64>,
     prompt_eval_duration: Option<u64>,
     eval_duration: Option<u64>,
 }
@@ -97,6 +98,8 @@ pub struct Invocacion<T = Seleccion> {
     pub motivo_fin: Option<String>,
     #[serde(default)]
     pub tokens_entrada: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tokens_prefijo: Option<u64>,
     #[serde(default)]
     pub prefill_ns: Option<u64>,
     #[serde(default)]
@@ -121,6 +124,9 @@ impl<T> Invocacion<T> {
     pub(crate) fn cotejar_despacho(&self, control: &crate::app::planificacion::ControlDespacho) -> Result<(), ErrorPresupuesto> {
         if !control.acotada { return self.cotejar_presupuesto(&control.presupuesto, Some(control.entrada_total)); }
         let observado=self.tokens_entrada.and_then(|n|u32::try_from(n).ok()).ok_or(ErrorPresupuesto::EntradaDesconocida)?;
+        if self.tokens_prefijo.is_some_and(|n| n > u64::from(observado)) {
+            return Err(ErrorPresupuesto::MedicionFueraDePresupuesto);
+        }
         control.presupuesto.cotejar_motor(self.motivo_fin.as_deref()==Some("stop"),self.motivo_fin.as_deref()==Some("length"),
             EntradaMotor::PrefillAcotado { observado,cota_independiente:control.entrada_total },
             self.tokens_respuesta.and_then(|n|u32::try_from(n).ok()))
@@ -136,6 +142,8 @@ impl<T> Invocacion<T> {
                 "generacion_ns": self.generacion_ns,
                 "inventario_ns": self.inventario_ns,
                 "tokens_entrada": self.tokens_entrada,
+                "tokens_prefijo": self.tokens_prefijo,
+                "tokens_prefill": self.tokens_entrada.zip(self.tokens_prefijo).and_then(|(total, prefijo)| total.checked_sub(prefijo)),
                 "tokens_salida": self.tokens_respuesta,
             }));
         }
@@ -197,8 +205,6 @@ impl Ollama {
     }
 
     pub(crate) async fn generacion_calibrable(&self) -> Option<u64> {
-        use sha2::{Digest,Sha256};
-
         let generacion=self.generacion().await?;
         let version=self.cliente.get(self.direccion.join("/api/version").ok()?)
             .timeout(Duration::from_secs(2)).send().await.ok()?;
@@ -208,11 +214,7 @@ impl Ollama {
         let ficha=self.cliente.post(self.direccion.join("/api/show").ok()?)
             .json(&json!({"model":MODELO})).timeout(Duration::from_secs(3)).send().await.ok()?;
         let ficha=json_acotado::<Value>(ficha).await.ok()?;
-        let plantilla=ficha["model_info"]["tokenizer.chat_template"].as_str()?;
-        let sha=format!("{:x}",Sha256::digest(plantilla.as_bytes()));
-        (sha==crate::shared::presupuesto::PLANTILLA_GGUF_QWEN35_SHA256
-            && ficha["template"].as_str()==Some("{{ .Prompt }}")
-            && self.verificar_generacion(generacion).await).then_some(generacion)
+        (renderizador_compatible(&ficha) && self.verificar_generacion(generacion).await).then_some(generacion)
     }
 
     pub(crate) async fn invocar<T: serde::de::DeserializeOwned>(
@@ -278,6 +280,7 @@ impl Ollama {
             tokens_respuesta: chat.eval_count,
             motivo_fin: chat.done_reason,
             tokens_entrada: chat.prompt_eval_count,
+            tokens_prefijo: chat.prompt_eval_cached_count,
             prefill_ns: chat.prompt_eval_duration,
             generacion_ns: chat.eval_duration,
             inventario_ns: Some(inventario_ns),
@@ -295,6 +298,25 @@ impl Ollama {
         ensure!(modelo.digest == DIGEST_MODELO, "La huella del modelo local no coincide con la versión de ensayo");
         Ok(modelo)
     }
+}
+
+fn renderizador_compatible(ficha: &Value) -> bool {
+    // La huella del inventario fija las capas GGUF. La ficha no verbosa
+    // permite verificar el pretokenizador y el renderizador sin cargar pesos.
+    let Some(definicion) = ficha["modelfile"].as_str() else { return false };
+    let iguales = |clave: &str, valor: &str| {
+        let mut campos = definicion.lines().take_while(|linea| !linea.starts_with("LICENSE"))
+            .filter_map(|linea| linea.strip_prefix(clave).filter(|resto| resto.starts_with(char::is_whitespace)));
+        campos.next().is_some_and(|campo| campo.trim() == valor) && campos.next().is_none()
+    };
+    let meta = &ficha["model_info"];
+    ficha["template"].as_str() == Some("{{ .Prompt }}")
+        && ficha["details"]["runner"].as_str() == Some("llamacpp")
+        && ficha["details"]["quantization_level"].as_str() == Some("Q4_K_M")
+        && meta["tokenizer.ggml.model"].as_str() == Some("gpt2")
+        && meta["tokenizer.ggml.pre"].as_str() == Some("qwen35")
+        && meta["tokenizer.ggml.add_bos_token"].as_bool() == Some(false)
+        && iguales("RENDERER", "qwen3.5") && iguales("PARSER", "qwen3.5")
 }
 
 #[derive(serde::Deserialize)]
@@ -354,6 +376,29 @@ async fn json_acotado<T: serde::de::DeserializeOwned>(respuesta: Response) -> Re
 mod tests {
     use super::*;
     use tokio::{io::{AsyncReadExt, AsyncWriteExt}, net::TcpListener};
+
+    #[test]
+    fn valida_renderizador_y_vocabulario_aunque_show_omita_la_plantilla_gguf() {
+        let ficha = json!({
+            "template":"{{ .Prompt }}",
+            "modelfile":"FROM artefacto\nRENDERER qwen3.5\nPARSER qwen3.5\nLICENSE \"texto\"",
+            "details":{"runner":"llamacpp","quantization_level":"Q4_K_M"},
+            "model_info":{"tokenizer.ggml.model":"gpt2","tokenizer.ggml.pre":"qwen35","tokenizer.ggml.add_bos_token":false},
+        });
+        assert!(renderizador_compatible(&ficha));
+        for (ruta, valor) in [
+            ("/modelfile", json!("RENDERER qwen3.8\nPARSER qwen3.5")),
+            ("/modelfile", json!("RENDERER qwen3.5\nPARSER qwen3.5\nRENDERER qwen3.8")),
+            ("/modelfile", json!("RENDERER qwen3.5\nLICENSE \"texto\"\nPARSER qwen3.5")),
+            ("/model_info/tokenizer.ggml.pre", json!("otro")),
+            ("/model_info/tokenizer.ggml.add_bos_token", json!(true)),
+            ("/details/runner", json!("mlx")),
+        ] {
+            let mut cambiada = ficha.clone();
+            *cambiada.pointer_mut(ruta).unwrap() = valor;
+            assert!(!renderizador_compatible(&cambiada), "{ruta}");
+        }
+    }
 
     async fn respuesta_local(tamano: usize, chunked: bool) -> reqwest::Response {
         let receptor = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -419,6 +464,8 @@ pub(crate) fn solicitud(cabecera: &Cabecera, texto: &str, hechos: &[Candidato], 
         "model": MODELO,
         "stream": false,
         "think": false,
+        "truncate": false,
+        "shift": false,
         "keep_alive": "10m",
         "options": { "temperature": 0, "num_ctx": CONTEXTO, "num_predict": 72, "num_thread": 4 },
         "format": {

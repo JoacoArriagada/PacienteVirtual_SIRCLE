@@ -52,10 +52,10 @@ pub const PLANTILLA_GGUF_QWEN35_SHA256: &str =
     "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715";
 
 /// Cota para la rama de dos mensajes de texto, sin herramientas, imágenes ni
-/// pensamiento, de la plantilla GGUF auditada. El BPE parte de un token por
-/// byte y las fusiones no aumentan ese número. Contar literalmente los
-/// delimitadores especiales también acota sus tokens. No acredita que el
-/// motor esté usando esta plantilla ni una ventana determinada.
+/// pensamiento. La plantilla auditada y el renderizador qwen3.5 de Ollama
+/// 0.40.5 generan ese mismo marco. El recorte de espacios solo reduce bytes.
+/// El BPE parte de un token por byte y las fusiones no aumentan ese número.
+/// Contar literalmente los delimitadores especiales también acota sus tokens.
 pub fn cota_para_plantilla_qwen35(
     plantilla_sha256: &str, mensajes: &[(&str,&str)],
 ) -> Result<u32,ErrorPresupuesto> {
