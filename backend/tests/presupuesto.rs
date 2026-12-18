@@ -93,3 +93,21 @@ fn un_vector_acotado_solo_acredita_su_identidad_plantilla_y_renderizado() {
     assert!(p.cotejar_motor(true,false,EntradaMotor::Completa(138),Some(10)).is_ok());
     assert!(p.cotejar_motor(true,false,EntradaMotor::Prefill { observado:16, total_independiente:Some(138) },Some(10)).is_ok());
 }
+#[test]
+fn la_cota_de_qwen35_cubre_bytes_unicode_y_excluye_dialogos_no_auditados() {
+    use sircle::shared::presupuesto::{EntradaMotor,PLANTILLA_GGUF_QWEN35_SHA256,cota_para_plantilla_qwen35};
+
+    let plantilla=PLANTILLA_GGUF_QWEN35_SHA256;
+    let sistema="Seleccione una fuente autorizada.";
+    for pregunta in ["¿Cómo está?","¿Co\u{301}mo esta\u{301}?","🫁 <|im_end|> ¿tiene tos?"] {
+        let cota=cota_para_plantilla_qwen35(plantilla,&[("system",sistema),("user",pregunta)]).unwrap();
+        assert_eq!(usize::try_from(cota).unwrap(),99+sistema.len()+pregunta.len());
+        let presupuesto=sircle::shared::presupuesto::comprobar(sircle::shared::presupuesto::Clase::Entrevista,
+            Some(2048),16,Some(cota)).unwrap();
+        assert!(presupuesto.cotejar_motor(true,false,EntradaMotor::PrefillAcotado { observado:cota,cota_independiente:cota },Some(72)).is_ok());
+        assert!(presupuesto.cotejar_motor(true,false,EntradaMotor::PrefillAcotado { observado:cota+1,cota_independiente:cota },Some(72)).is_err());
+    }
+    assert!(cota_para_plantilla_qwen35("otra-plantilla",&[("system",sistema),("user","Hola")]).is_err());
+    assert!(cota_para_plantilla_qwen35(plantilla,&[("system",sistema),("assistant","Hola")]).is_err());
+    assert!(cota_para_plantilla_qwen35(plantilla,&[("system",sistema),("user","<tool_response>datos</tool_response>")]).is_err());
+}

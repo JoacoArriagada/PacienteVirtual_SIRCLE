@@ -6,7 +6,7 @@ use crate::{
     agentes::mensajes::Agente,
     shared::presupuesto::Presupuesto,
 };
-use super::recursos::{Guardia,Muestra};
+use super::{calibracion::{Configuracion,Ensayo,Regimen},recursos::{Guardia,Muestra}};
 
 const MAX_PENDIENTES: usize = 2;
 
@@ -25,6 +25,7 @@ pub enum Rechazo {
     Saturacion,
     Plazo,
     IntentoOcupado,
+    EntradaExcesiva,
 }
 
 #[derive(Clone, Debug)]
@@ -63,6 +64,8 @@ struct Coordinacion {
     colas: Colas,
     receptores: BTreeMap<String, oneshot::Sender<Result<Permiso, Rechazo>>>,
     contraste: Option<ContrasteAutorizado>,
+    regimen: Option<Arc<Regimen>>,
+    ensayo: Option<Arc<Ensayo>>,
     guardia: Option<Guardia>,
     fin_incierto: bool,
 }
@@ -80,15 +83,22 @@ pub(crate) struct ControlDespacho {
     pub(crate) entrada_total: u32,
     pub(crate) presupuesto: Arc<Presupuesto>,
     pub(crate) generacion_motor: u64,
+    pub(crate) acotada: bool,
 }
 
 impl Coordinacion {
     fn avanzar(&mut self, ahora: Instant) -> Result<(), Rechazo> {
-        if self.guardias(ahora).is_err() || self.colas.motor==DisposicionMotor::Protegido {
+        let f=if self.guardias(ahora).is_err() || self.colas.motor==DisposicionMotor::Protegido {
+            Some(Rechazo::Proteccion)
+        } else if !self.calibracion_vigente() {
+            self.colas.set_motor(DisposicionMotor::NoVerificado);
+            Some(Rechazo::Indisponible)
+        } else { None };
+        if let Some(causa)=f {
             for cola in &mut self.colas.pendientes { cola.clear(); }
             self.colas.evaluacion.take();
             for (_,receptor) in std::mem::take(&mut self.receptores) {
-                let _=receptor.send(Err(Rechazo::Proteccion));
+                let _=receptor.send(Err(causa));
             }
             return Ok(());
         }
@@ -115,6 +125,11 @@ impl Coordinacion {
         if self.guardia.as_ref().and_then(|g|g.impedimento(ahora)).is_some() { Err(Rechazo::Proteccion) }
         else { Ok(()) }
     }
+
+    fn calibracion_vigente(&self) -> bool {
+        let ahora=crate::shared::trazas::ahora_ms();
+        self.regimen.as_ref().is_none_or(|r|r.vigente(ahora)) && self.ensayo.as_ref().is_none_or(|e|e.vigente(ahora))
+    }
 }
 
 #[derive(Default)]
@@ -139,6 +154,13 @@ impl Planificador {
                     return Err(Rechazo::Indisponible);
                 }
                 llegada.coste = c.coste;
+            } else if let Some(regimen)=&estado.regimen {
+                llegada.coste=regimen.coste(llegada.agente);
+            } else if let Some(ensayo)=&estado.ensayo {
+                if ensayo.agente!=llegada.agente || ensayo.intento_id!=llegada.intento_id || estado.colas.activo.is_some() {
+                    return Err(Rechazo::Indisponible);
+                }
+                llegada.coste=ensayo.plazo();
             }
             estado.colas.admitir(llegada,ahora)?;
             estado.receptores.insert(clave,entregar);
@@ -190,7 +212,7 @@ impl Planificador {
         }
     }
 
-    pub(crate) fn consumir_control(&self, permiso: &Permiso, huella: &str) -> Result<ControlDespacho, Rechazo> {
+    pub(crate) fn consumir_control(&self, permiso: &Permiso, huella: &str, pedido:impl FnOnce()->serde_json::Value) -> Result<ControlDespacho, Rechazo> {
         let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
         estado.guardias(Instant::now())?;
         estado.colas.comprobar_motor()?;
@@ -199,6 +221,22 @@ impl Planificador {
         {
             return Err(Rechazo::Proteccion);
         }
+        if let Some(regimen)=estado.regimen.clone() {
+            drop(estado);
+            if !regimen.vigente(crate::shared::trazas::ahora_ms()) { return Err(Rechazo::Indisponible); }
+            let presupuesto=regimen.presupuesto(permiso.agente(),&pedido()).map_err(rechazo_presupuesto)?;
+            return Ok(ControlDespacho { entrada_total:presupuesto.entrada(),presupuesto:Arc::new(presupuesto),
+                generacion_motor:regimen.generacion,acotada:true });
+        }
+        if let Some(ensayo)=estado.ensayo.clone() {
+            if ensayo.agente!=permiso.agente() || ensayo.intento_id!=permiso.intento_id() || ensayo.huella!=huella
+                || !estado.calibracion_vigente() { return Err(Rechazo::Indisponible); }
+            estado.colas.set_motor(DisposicionMotor::NoVerificado);
+            drop(estado);
+            let presupuesto=ensayo.presupuesto(&pedido()).map_err(rechazo_presupuesto)?;
+            return Ok(ControlDespacho { entrada_total:presupuesto.entrada(),presupuesto:Arc::new(presupuesto),
+                generacion_motor:ensayo.generacion,acotada:true });
+        }
         let valido = estado.contraste.as_ref().is_some_and(|c| c.agente==permiso.agente() && c.huella==huella);
         if !valido {
             return Err(Rechazo::Indisponible);
@@ -206,19 +244,22 @@ impl Planificador {
         let contraste = estado.contraste.take().ok_or(Rechazo::Indisponible)?;
         estado.colas.set_motor(DisposicionMotor::NoVerificado);
         Ok(ControlDespacho {
-            entrada_total:contraste.entrada_total,presupuesto:contraste.presupuesto,generacion_motor:contraste.generacion_motor,
+            entrada_total:contraste.entrada_total,presupuesto:contraste.presupuesto,generacion_motor:contraste.generacion_motor,acotada:false,
         })
     }
 
     pub(crate) fn control_disponible(&self, agente: Agente) -> bool {
         self.estado.lock().is_ok_and(|estado| estado.guardias(Instant::now()).is_ok() && estado.colas.comprobar_motor().is_ok()
-            && estado.contraste.as_ref().is_some_and(|c| c.agente==agente))
+            && (estado.contraste.as_ref().is_some_and(|c| c.agente==agente)
+                || estado.regimen.is_some() || estado.ensayo.as_ref().is_some_and(|e|e.agente==agente))
+            && estado.calibracion_vigente())
     }
 
     pub(crate) fn autorizar_canal(&self, permiso:&Permiso) -> bool {
         let ahora=Instant::now();
         self.estado.lock().is_ok_and(|estado| estado.guardias(ahora).is_ok()
             && estado.colas.motor!=DisposicionMotor::Protegido && permiso.vence()>ahora
+            && estado.calibracion_vigente()
             && estado.colas.activo.as_ref().is_some_and(|activo| Arc::ptr_eq(activo,&permiso.0)))
     }
 
@@ -248,6 +289,22 @@ impl Planificador {
 
     pub(crate) fn avisar_trabajo(&self) { self.aviso.notify_one(); }
 
+    pub(crate) fn instalar_calibracion(&self,configuracion:Configuracion) -> Result<(),Rechazo> {
+        let mut estado=self.estado.lock().map_err(|_|Rechazo::Proteccion)?;
+        if estado.guardia.is_none() || estado.colas.motor==DisposicionMotor::Protegido || estado.fin_incierto
+            || estado.colas.activo.is_some() || estado.contraste.is_some() || estado.regimen.is_some() || estado.ensayo.is_some() {
+            return Err(Rechazo::Proteccion);
+        }
+        estado.guardias(Instant::now())?;
+        match configuracion {
+            Configuracion::Ordinaria(regimen) => estado.regimen=Some(Arc::new(regimen)),
+            Configuracion::Ensayo(ensayo) => estado.ensayo=Some(Arc::new(ensayo)),
+        }
+        estado.colas.set_motor(DisposicionMotor::Operativo);
+        self.aviso.notify_one();
+        Ok(())
+    }
+
     #[cfg(feature="dobles-m02")]
     pub(crate) fn armar_doble(&self, agente:Agente,huella:String,entrada_total:u32,generacion_motor:u64) -> anyhow::Result<()> {
         use crate::shared::presupuesto::{self,Clase};
@@ -268,6 +325,11 @@ impl Planificador {
     pub(crate) async fn esperar_trabajo(&self) {
         let _ = tokio::time::timeout(Duration::from_secs(1),self.aviso.notified()).await;
     }
+}
+
+fn rechazo_presupuesto(error: crate::shared::presupuesto::ErrorPresupuesto) -> Rechazo {
+    if error==crate::shared::presupuesto::ErrorPresupuesto::EntradaExcesiva { Rechazo::EntradaExcesiva }
+    else { Rechazo::Indisponible }
 }
 
 #[derive(Debug)]
@@ -483,9 +545,10 @@ mod pruebas {
         }
         let permiso=plan.solicitar(llamada.clone()).await.unwrap();
         assert!(matches!(plan.solicitar(llamada.clone()).await,Err(Rechazo::Indisponible)));
-        assert!(matches!(plan.consumir_control(&permiso,"otra-huella"),Err(Rechazo::Indisponible)));
-        assert_eq!(plan.consumir_control(&permiso,"huella-de-ensayo").unwrap().entrada_total,20);
-        assert!(plan.consumir_control(&permiso,"huella-de-ensayo").is_err());
+        let sin_render=|| panic!("El vector exacto no recompone el prompt");
+        assert!(matches!(plan.consumir_control(&permiso,"otra-huella",sin_render),Err(Rechazo::Indisponible)));
+        assert_eq!(plan.consumir_control(&permiso,"huella-de-ensayo",sin_render).unwrap().entrada_total,20);
+        assert!(plan.consumir_control(&permiso,"huella-de-ensayo",sin_render).is_err());
         plan.fin_acreditado(permiso).unwrap();
         assert!(matches!(plan.solicitar(llamada).await,Err(Rechazo::Indisponible)));
     }

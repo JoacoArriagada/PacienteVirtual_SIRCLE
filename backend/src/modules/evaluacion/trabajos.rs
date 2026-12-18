@@ -170,7 +170,7 @@ async fn ejecutar_controlada(
     } else {
         let contenido = contenido_evaluacion(&contexto,&aplicables);
         let huella = huella_solicitud(&contenido)?;
-        let control = app.planificador.consumir_control(permiso,&huella)
+        let control = app.planificador.consumir_control(permiso,&huella,||crate::agentes::evaluador::inferencia::solicitud(&contenido))
             .map_err(|causa| anyhow!("No hay presupuesto acreditado para la evaluación: {causa:?}"))?;
         let para_envio = toma.clone();
         let generacion_motor = control.generacion_motor;
@@ -226,7 +226,7 @@ async fn ejecutar_controlada(
             app.planificador.suspender();
             return Err(anyhow!("El motor cambió de generación durante la evaluación."));
         }
-        if respuesta.resultado.cotejar_presupuesto(&control.presupuesto,Some(control.entrada_total)).is_err() {
+        if respuesta.resultado.cotejar_despacho(&control).is_err() {
             app.planificador.suspender();
             return Err(anyhow!("La evaluación perdió su presupuesto acreditado."));
         }

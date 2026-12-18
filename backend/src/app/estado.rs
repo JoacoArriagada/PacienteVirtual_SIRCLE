@@ -189,23 +189,58 @@ impl Estado {
 
     pub fn vigilar_recursos(&self) -> tokio::task::JoinHandle<()> {
         let planificador=Arc::clone(&self.planificador);
+        let app=self.clone();
+        let motor=self.ollama.clone();
         let cuota=match std::env::var("SIRCLE_INFERENCIA_MIB") {
-            Ok(valor) => valor.parse::<u64>().ok().filter(|n| *n>=7168),
+            Ok(valor) => valor.parse::<u64>().ok().filter(|n| *n>=7168 && *n<=u64::MAX/1048576-1024),
             Err(std::env::VarError::NotPresent) => Some(7168),
             Err(_) => None,
         };
         let requiere_red=std::env::var("SIRCLE_ALIMENTACION").as_deref()!=Ok("bateria");
         let pausado=std::env::var("SIRCLE_REGIMEN").as_deref()==Ok("pausado");
+        let calibracion=std::env::var_os("SIRCLE_CALIBRACION").zip(std::env::var("SIRCLE_CALIBRACION_SHA256").ok()
+            .filter(|sha|sha.len()==64 && sha.bytes().all(|b|b.is_ascii_hexdigit())))
+            .zip(std::env::var("SIRCLE_ENTORNO_CALIBRADO").ok().filter(|perfil|!perfil.trim().is_empty()));
         planificador.iniciar_guardas(pausado);
         tokio::spawn(async move {
-            let mut reloj=tokio::time::interval(Duration::from_secs(1));
-            reloj.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-            loop {
-                reloj.tick().await;
-                let muestra=tokio::task::spawn_blocking(move || cuota.and_then(|n|super::recursos::adquirir(n,requiere_red)))
-                    .await.ok().flatten();
-                planificador.observar_recursos(muestra);
-            }
+            let observar=async {
+                let mut reloj=tokio::time::interval(Duration::from_secs(1));
+                reloj.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                loop {
+                    reloj.tick().await;
+                    let muestra=tokio::task::spawn_blocking(move || cuota.and_then(|n|super::recursos::adquirir(n,requiere_red)))
+                        .await.ok().flatten();
+                    planificador.observar_recursos(muestra);
+                }
+            };
+            let instalar=async {
+                let (Some(((ruta,huella),entorno)),Some(motor),Some(cuota))=(calibracion,motor,cuota) else { return };
+                let ruta=PathBuf::from(ruta);
+                let regimen=if pausado { "pausado" } else { "ordinario" };
+                let energia=if requiere_red { "red" } else { "bateria" };
+                let entorno=format!("{entorno}:{energia}:{regimen}");
+                loop {
+                    if planificador.impedimento()==Some("calibracion_pendiente") {
+                        if let Some(generacion)=motor.generacion_calibrable().await {
+                            let Ok(regimen)=super::calibracion::Configuracion::leer(&ruta,&huella,&entorno,cuota+1024,generacion,trazas::ahora_ms()) else {
+                                trazas::registro("La calibración local no acredita el perfil. El despacho sigue cerrado.");
+                                return;
+                            };
+                            if let super::calibracion::Configuracion::Ensayo(ensayo)=&regimen {
+                                let id=ensayo.intento_id.clone();
+                                let compatible=app.consultar(move |db| Ok(db.query_row(
+                                    "SELECT EXISTS(SELECT 1 FROM intentos i JOIN actividades a ON a.id=i.actividad_id
+                                     WHERE i.id=?1 AND a.tipo='ensayo' AND a.habilitada=1)",[id],|r|r.get::<_,bool>(0),
+                                )?)).await.unwrap_or(false);
+                                if !compatible { return; }
+                            }
+                            if planificador.instalar_calibracion(regimen).is_ok() { return; }
+                        }
+                    }
+                    tokio::time::sleep(Duration::from_secs(5)).await;
+                }
+            };
+            tokio::join!(observar,instalar);
         })
     }
 

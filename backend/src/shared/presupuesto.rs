@@ -45,6 +45,34 @@ impl ErrorPresupuesto {
 pub enum EntradaMotor {
     Completa(u32),
     Prefill { observado: u32, total_independiente: Option<u32> },
+    PrefillAcotado { observado: u32, cota_independiente: u32 },
+}
+
+pub const PLANTILLA_GGUF_QWEN35_SHA256: &str =
+    "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715";
+
+/// Cota para la rama de dos mensajes de texto, sin herramientas, imágenes ni
+/// pensamiento, de la plantilla GGUF auditada. El BPE parte de un token por
+/// byte y las fusiones no aumentan ese número. Contar literalmente los
+/// delimitadores especiales también acota sus tokens. No acredita que el
+/// motor esté usando esta plantilla ni una ventana determinada.
+pub fn cota_para_plantilla_qwen35(
+    plantilla_sha256: &str, mensajes: &[(&str,&str)],
+) -> Result<u32,ErrorPresupuesto> {
+    if plantilla_sha256!=PLANTILLA_GGUF_QWEN35_SHA256 {
+        return Err(ErrorPresupuesto::CalibracionIncompatible);
+    }
+    let [("system",sistema),("user",usuario)]=mensajes else {
+        return Err(ErrorPresupuesto::CalibracionIncompatible);
+    };
+    if usuario.trim().is_empty() || usuario.trim().starts_with("<tool_response>") && usuario.trim().ends_with("</tool_response>") {
+        return Err(ErrorPresupuesto::CalibracionIncompatible);
+    }
+    const MARCO: &str=concat!("<|im_start|>system\n<|im_end|>\n","<|im_start|>user\n<|im_end|>\n",
+        "<|im_start|>assistant\n<think>\n\n</think>\n\n");
+    let bytes=MARCO.len().checked_add(sistema.len()).and_then(|n|n.checked_add(usuario.len()))
+        .ok_or(ErrorPresupuesto::EntradaExcesiva)?;
+    u32::try_from(bytes).map_err(|_|ErrorPresupuesto::EntradaExcesiva)
 }
 
 pub struct EnsayoAcotado {
@@ -129,6 +157,12 @@ impl Presupuesto {
                     return Err(ErrorPresupuesto::MedicionFueraDePresupuesto);
                 }
                 total_independiente
+            }
+            EntradaMotor::PrefillAcotado { observado,cota_independiente } => {
+                if observado>cota_independiente || cota_independiente!=self.entrada {
+                    return Err(ErrorPresupuesto::MedicionFueraDePresupuesto);
+                }
+                Some(cota_independiente)
             }
         };
         self.comprobar_resultado(formato_completo, recorte, total, generados)

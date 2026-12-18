@@ -316,7 +316,9 @@ async fn ejecutar_planificada(
             .con_codigo("reformular_entrevista"));
     }
     let huella = huella_solicitud(&contenido).map_err(ErrorApi::interno)?;
-    let control = app.planificador.consumir_control(permiso,&huella).map_err(error_admision)?;
+    let control = app.planificador.consumir_control(permiso,&huella,|| super::ollama::solicitud(
+        &cabecera,&contenido.texto,&contenido.candidatos,&contenido.memoria,
+    )).map_err(error_admision)?;
     let para_despacho = pendiente.clone();
     let generacion_motor = control.generacion_motor;
     let envio = supervisor.enviar_autorizado(
@@ -362,7 +364,7 @@ async fn ejecutar_planificada(
         app.planificador.suspender();
         return Err(inferencia_indisponible());
     }
-    respuesta.resultado.cotejar_presupuesto(&control.presupuesto,Some(control.entrada_total))
+    respuesta.resultado.cotejar_despacho(&control)
         .map_err(|_| {
             app.planificador.suspender();
             ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "La respuesta excedió o perdió su presupuesto acreditado.")
@@ -408,12 +410,14 @@ fn error_admision(causa: Rechazo) -> ErrorApi {
             "No hay capacidad para atender la pregunta dentro del plazo."),
         Rechazo::IntentoOcupado => (StatusCode::CONFLICT,"intento_ocupado",
             "Consulta el estado de la pregunta en curso."),
+        Rechazo::EntradaExcesiva => (StatusCode::UNPROCESSABLE_ENTITY,"reformular_entrevista",
+            "La pregunta y sus antecedentes exceden el presupuesto verificado. Acota la consulta."),
     };
     let error = ErrorApi::nuevo(estado,mensaje).con_codigo(codigo);
     match causa {
         Rechazo::Saturacion => error.con_reintento(true,1),
         Rechazo::Plazo | Rechazo::Indisponible | Rechazo::Proteccion => error.con_reintento(false,1),
-        Rechazo::IntentoOcupado => error,
+        Rechazo::IntentoOcupado | Rechazo::EntradaExcesiva => error,
     }
 }
 
