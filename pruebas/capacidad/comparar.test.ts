@@ -132,7 +132,8 @@ test("los guiones L y M contabilizan lecturas, turnos útiles y entregas por sep
       esperar: async ms => { p += ms; },
       solicitar: async (_sesion, peticion) => {
         if (peticion.metodo === "GET") return { estado: 200, cuerpo: { intento_id: "i" } };
-        if (peticion.ruta.endsWith("/entrega")) return { estado: 201, cuerpo: { intento_id: "i2", entrega_id: "e2" } };
+        if (peticion.ruta.endsWith("/entrega")) return { estado: 201, cuerpo: { intento_id: "i2", entrega_id: "e2",
+          revision: (peticion.cuerpo as { revision_esperada: number }).revision_esperada } };
         return { estado: 201, cuerpo: { ...espera, intento_id: "i", turno_id: "t",
           operacion_id: "o", revision: 4, pregunta: "prueba" } };
       },
@@ -534,7 +535,8 @@ test("F con reflexión espera desde cada lectura y conserva los cortes de ciclo"
         return { estado: 200, cuerpo: { intento_id: intento, estudiante_id: intento === "nannu-1" ? "ajeno" : sesion,
           revision: intento === "dan2-2" ? 2 : 1 } };
       }
-      if (peticion.ruta.endsWith("/entrega")) return { estado: 201, cuerpo: { intento_id: intento, entrega_id: "e-" + intento } };
+      if (peticion.ruta.endsWith("/entrega")) return { estado: 201, cuerpo: { intento_id: intento, entrega_id: "e-" + intento,
+        revision: (peticion.cuerpo as { revision_esperada: number }).revision_esperada } };
       return { estado: 201, cuerpo: { intento_id: intento, operacion_id: "op-" + intento, turno_id: "t-" + intento,
         revision: 2, pregunta: "pregunta", hablante: sesion, tipo_respuesta: "hecho", respuesta: "respuesta de ensayo" } };
     },

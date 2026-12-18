@@ -123,23 +123,24 @@ export function consultaDocente(puerto: number, cookie: string,
   };
 }
 
-type OfertaFocal = {
+export type OfertaFocal = {
   referencia: string;
   identidad: string;
   intento: string;
   agente: "lr" | "nannu" | "dan_sparks" | "evaluador";
   sesion: string;
   revision: number;
-  accion: "entrevista" | "entrega" | "lectura";
+  accion: "entrevista" | "entrega" | "lectura" | "medicion";
   desdeMs: number;
   hastaMs: number;
   clave?: string;
   texto?: string;
   autorizaReintento?: boolean;
   rutaEsperada?: "rapida" | "contextual";
+  toma?: { instrumento: string; accion: string; ciclos?: number };
   esperado?: { hablante: string; tipo_respuesta: string; respuesta: string };
 };
-type Calendario = { serie: "L" | "S" | "M" | "P" | "F" | "R"; corteMs: number; ofertas: OfertaFocal[] };
+export type Calendario = { serie: "L" | "S" | "M" | "P" | "F" | "R" | "X"; corteMs: number; ofertas: OfertaFocal[] };
 type EntradaP = Omit<OfertaFocal,"referencia"|"clave"|"desdeMs"|"hastaMs"|"accion"|"autorizaReintento">;
 type PerfilP = { agente: Exclude<OfertaFocal["agente"],"evaluador">; rapidas: EntradaP[]; contextuales: EntradaP[] };
 type EntradaM = Omit<OfertaFocal,"referencia"|"clave"|"desdeMs"|"hastaMs"|"accion"|"autorizaReintento"|"rutaEsperada">;
@@ -298,7 +299,7 @@ type PeticionFocal = {
   cabeceras: Record<string, string>;
   cuerpo?: unknown;
 };
-type ClienteFocal = {
+export type ClienteFocal = {
   ahora(): number;
   esperar(ms: number): Promise<void>;
   solicitar(sesion: string, peticion: PeticionFocal): Promise<{ estado: number | null; cuerpo: unknown; esperaMs?: number }>;
@@ -312,7 +313,7 @@ type ClienteFocal = {
 };
 
 function validarCalendario(calendario: Calendario) {
-  if (!["L", "S", "M", "P", "F", "R"].includes(calendario.serie) || !Number.isSafeInteger(calendario.corteMs) ||
+  if (!["L", "S", "M", "P", "F", "R", "X"].includes(calendario.serie) || !Number.isSafeInteger(calendario.corteMs) ||
     calendario.corteMs <= 0 || !Array.isArray(calendario.ofertas) || calendario.ofertas.length === 0) {
     throw new Error("Calendario focal no válido");
   }
@@ -341,11 +342,12 @@ function validarCalendario(calendario: Calendario) {
   }
   for (const o of calendario.ofertas) {
     if (!o.referencia || ids.has(o.referencia) || !o.sesion || !o.intento || !o.identidad ||
-      !["entrevista", "entrega", "lectura"].includes(o.accion) ||
+      !["entrevista", "entrega", "lectura", "medicion"].includes(o.accion) ||
       !Number.isSafeInteger(o.revision) || o.revision < 0 ||
       !Number.isSafeInteger(o.desdeMs) || !Number.isSafeInteger(o.hastaMs) ||
       o.desdeMs < 0 || o.desdeMs >= o.hastaMs || o.hastaMs > calendario.corteMs ||
-      (o.accion === "entrevista" && !o.texto?.trim())) throw new Error("Oferta focal inválida o duplicada");
+      (o.accion === "entrevista" && !o.texto?.trim()) ||
+      (o.accion === "medicion" && (!o.toma?.instrumento || !o.toma.accion))) throw new Error("Oferta focal inválida o duplicada");
     ids.add(o.referencia);
     const ambitoRevision = JSON.stringify([o.identidad, o.intento]);
     const previa = revisionesIniciales.get(ambitoRevision);
@@ -404,8 +406,11 @@ export async function ejecutarCalendarioFocal(calendario: Calendario, cliente: C
     try {
       respuesta = await solicitar(o.accion === "lectura"
         ? { metodo, ruta, cabeceras: {} }
-        : { metodo, ruta: ruta + "/entrega", cabeceras: { "Idempotency-Key": o.clave! },
-          cuerpo: { revision_esperada: revision } });
+        : o.accion === "medicion"
+          ? { metodo, ruta: ruta + "/mediciones", cabeceras: { "Idempotency-Key": o.clave!, "X-Revision-Esperada": String(revision) },
+            cuerpo: o.toma }
+          : { metodo, ruta: ruta + "/entrega", cabeceras: { "Idempotency-Key": o.clave! },
+            cuerpo: { revision_esperada: revision } });
     } catch {
       respuesta = { estado: null, cuerpo: null };
     }
@@ -418,8 +423,11 @@ export async function ejecutarCalendarioFocal(calendario: Calendario, cliente: C
     if (lectura === "propia" && typeof cuerpo.revision === "number" && Number.isSafeInteger(cuerpo.revision) && cuerpo.revision >= 0) {
       revisiones.set(ambito, Math.max(revisiones.get(ambito) ?? revision, cuerpo.revision));
     }
-    const acuse = o.accion === "entrega" && [200, 201].includes(respuesta.estado ?? 0) &&
-      cuerpo.intento_id === o.intento && typeof cuerpo.entrega_id === "string" ? cuerpo.entrega_id : null;
+    const id = o.accion === "entrega" ? cuerpo.entrega_id : o.accion === "medicion" ? cuerpo.medicion_id : null;
+    const revisionAcuse = o.accion === "medicion" ? revision + 1 : revision;
+    const acuse = [200, 201].includes(respuesta.estado ?? 0) && cuerpo.intento_id === o.intento &&
+      typeof id === "string" && id.length > 0 && cuerpo.revision === revisionAcuse ? id : null;
+    if (acuse && o.accion === "medicion") revisiones.set(ambito, Math.max(revisiones.get(ambito) ?? revision, revisionAcuse));
     return { ...base, inicio, terminal: respuesta.estado === null ? null : terminal,
       confirmado: acuse === null ? null : terminal, acuse, util: null, lectura, finConciliado: false,
       envios: [{ metodo, estado: respuesta.estado, enviado: inicio, recibido: terminal }] };
@@ -449,7 +457,7 @@ export async function ejecutarCalendarioFocal(calendario: Calendario, cliente: C
     calidad: { etiquetadas: etiquetadas.length, utiles: etiquetadas.length ? utiles : null,
       llamadasPorUtil: llamadasEntrevista !== null && utiles > 0 ? llamadasEntrevista / utiles : null },
     confirmacion: { numerador: confirmaciones.length, denominador: requiereConfirmacion.length,
-      porClase: Object.fromEntries(["entrevista", "entrega"].map(clase => [clase, {
+      porClase: Object.fromEntries(["entrevista", "entrega", ...(calendario.serie === "X" ? ["medicion"] : [])].map(clase => [clase, {
         numerador: confirmaciones.filter(r => r.accion === clase).length,
         denominador: requiereConfirmacion.filter(r => r.accion === clase).length,
       }])) },
