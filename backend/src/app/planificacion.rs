@@ -9,6 +9,7 @@ use crate::{
 use super::{calibracion::{Configuracion,Ensayo,Regimen},recursos::{Guardia,Muestra}};
 
 const MAX_PENDIENTES: usize = 2;
+const PAUSA_ENTRE_DESPACHOS: Duration = Duration::from_secs(4);
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DisposicionMotor {
@@ -185,11 +186,22 @@ impl Planificador {
             }));
         }
         encolado?;
-        let resultado = tokio::select! {
-            r = &mut recibir => r.map_err(|_| Rechazo::Proteccion)?,
-            _ = tokio::time::sleep_until(vence.into()) => {
-                self.estado.lock().map_err(|_| Rechazo::Proteccion)?.avanzar(Instant::now())?;
-                recibir.await.map_err(|_| Rechazo::Proteccion)?
+        let resultado = loop {
+            let proximo = {
+                let estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
+                let ahora = Instant::now();
+                estado.colas.proximo_despacho.filter(|t| *t > ahora)
+                    .unwrap_or(ahora + Duration::from_secs(1)).min(vence)
+            };
+            tokio::select! {
+                r = &mut recibir => break r.map_err(|_| Rechazo::Proteccion)?,
+                _ = tokio::time::sleep_until(proximo.into()) => {
+                    self.estado.lock().map_err(|_| Rechazo::Proteccion)?.avanzar(Instant::now())?;
+                    if Instant::now() >= vence {
+                        break recibir.await.map_err(|_| Rechazo::Proteccion)?;
+                    }
+                }
+                _ = self.aviso.notified() => {}
             }
         };
         if let Some(o) = observacion {
@@ -300,6 +312,7 @@ impl Planificador {
     pub(crate) fn iniciar_guardas(&self, pausado: bool) {
         if let Ok(mut estado)=self.estado.lock() {
             estado.guardia=Some(Guardia::nueva(pausado));
+            estado.colas.pausa=if pausado { PAUSA_ENTRE_DESPACHOS } else { Duration::ZERO };
         }
     }
 
@@ -310,6 +323,12 @@ impl Planificador {
             let _=estado.avanzar(ahora);
             self.aviso.notify_one();
         }
+    }
+
+    pub(crate) fn generacion_requerida(&self) -> Option<u64> {
+        let estado = self.estado.lock().ok()?;
+        estado.regimen.as_ref().map(|r| r.generacion)
+            .or_else(|| estado.ensayo.as_ref().map(|e| e.generacion))
     }
 
     pub(crate) fn impedimento(&self) -> Option<&'static str> {
@@ -388,13 +407,15 @@ pub struct Colas {
     canales: [bool;3],
     motor: DisposicionMotor,
     clase_anterior: Option<Agente>,
+    pausa: Duration,
+    proximo_despacho: Option<Instant>,
 }
 
 impl Default for Colas {
     fn default() -> Self {
         Self {
             pendientes:Default::default(),evaluacion:None,activo:None,canales:[true;3],
-            motor:DisposicionMotor::NoVerificado,clase_anterior:None,
+            motor:DisposicionMotor::NoVerificado,clase_anterior:None,pausa:Duration::ZERO,proximo_despacho:None,
         }
     }
 }
@@ -414,9 +435,9 @@ impl Colas {
             Some(activa) => {
                 let ejecutado = ahora.saturating_duration_since(activa.inicio);
                 activa.llegada.coste.checked_sub(ejecutado).filter(|c| !c.is_zero())
-                    .ok_or(Rechazo::Proteccion)?
+                    .ok_or(Rechazo::Proteccion)?.saturating_add(self.pausa)
             }
-            None => Duration::ZERO,
+            None => self.proximo_despacho.map_or(Duration::ZERO, |fin| fin.saturating_duration_since(ahora)),
         };
         if self.activo.as_ref().is_some_and(|a| a.llegada.intento_id == llegada.intento_id) ||
             self.pendientes.iter().flatten().any(|p| p.intento_id == llegada.intento_id) ||
@@ -441,7 +462,8 @@ impl Colas {
         }
         let anteriores = self.pendientes.iter().zip(self.canales).filter(|(_,canal)| *canal)
             .flat_map(|(cola,_)| cola).filter(|p| p.secuencia < llegada.secuencia && p.vence > ahora);
-        let coste = anteriores.fold(restante.saturating_add(llegada.coste), |total,p| total.saturating_add(p.coste));
+        let coste = anteriores.fold(restante.saturating_add(llegada.coste),
+            |total,p| total.saturating_add(p.coste).saturating_add(self.pausa));
         if !alcanza(ahora,coste,llegada.vence) {
             return Err(Rechazo::Plazo);
         }
@@ -453,13 +475,13 @@ impl Colas {
         posteriores.sort_by_key(|p| p.secuencia);
         let mut fin = coste;
         for pendiente in posteriores {
-            fin=fin.saturating_add(pendiente.coste);
+            fin=fin.saturating_add(self.pausa).saturating_add(pendiente.coste);
             if !alcanza(ahora,fin,pendiente.vence) {
                 return Err(Rechazo::Plazo);
             }
         }
         if self.evaluacion.as_ref().is_some_and(|cabeza|
-            cabeza.vence>ahora && !alcanza(ahora,coste.saturating_add(cabeza.coste),cabeza.vence))
+            cabeza.vence>ahora && !alcanza(ahora,fin.saturating_add(self.pausa).saturating_add(cabeza.coste),cabeza.vence))
         {
             return Err(Rechazo::Plazo);
         }
@@ -498,7 +520,9 @@ impl Colas {
     }
 
     pub fn elegir(&mut self, ahora: Instant) -> Option<Permiso> {
-        if self.activo.is_some() || self.comprobar_motor().is_err() {
+        if self.activo.is_some() || self.comprobar_motor().is_err()
+            || self.proximo_despacho.is_some_and(|fin| ahora < fin)
+        {
             return None;
         }
         let entrevista = self.pendientes.iter().enumerate()
@@ -509,7 +533,7 @@ impl Colas {
         let elegir_evaluacion = match (self.evaluacion.as_ref(),entrevista) {
             (Some(_),None) => true,
             (Some(eval),Some((_,entrevista))) => {
-                let suma = eval.coste.saturating_add(entrevista.coste);
+                let suma = eval.coste.saturating_add(self.pausa).saturating_add(entrevista.coste);
                 let primero_entrevista = alcanza(ahora,suma,eval.vence);
                 let primero_evaluacion = alcanza(ahora,eval.coste,eval.vence) && alcanza(ahora,suma,entrevista.vence);
                 if primero_entrevista { false }
@@ -535,11 +559,16 @@ impl Colas {
     }
 
     pub fn liberar(&mut self, permiso: Permiso) -> Result<(), Rechazo> {
+        self.liberar_en(permiso, Instant::now())
+    }
+
+    fn liberar_en(&mut self, permiso: Permiso, ahora: Instant) -> Result<(), Rechazo> {
         if !self.activo.as_ref().is_some_and(|actual| Arc::ptr_eq(actual,&permiso.0)) {
             return Err(Rechazo::Proteccion);
         }
         self.clase_anterior=Some(permiso.agente());
         self.activo = None;
+        self.proximo_despacho = (!self.pausa.is_zero()).then(|| ahora + self.pausa);
         Ok(())
     }
 
@@ -568,6 +597,53 @@ fn alcanza(ahora: Instant, coste: Duration, plazo: Instant) -> bool {
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[tokio::test]
+    async fn la_cola_despierta_al_terminar_la_pausa_sin_nuevas_llegadas() {
+        let plan = Planificador::default();
+        let t = Instant::now();
+        let llegada = |n| LlegadaIa { secuencia:n, agente:Agente::Lr, intento_id:format!("i-{n}"),
+            ejecucion_id:format!("e-{n}"), recibido:t, vence:t+Duration::from_secs(5), coste:Duration::from_millis(10) };
+        {
+            let mut estado = plan.estado.lock().unwrap();
+            estado.colas.set_motor(DisposicionMotor::Operativo);
+            estado.colas.pausa = Duration::from_millis(50);
+        }
+        let primero = plan.solicitar(llegada(1)).await.unwrap();
+        let segundo = plan.solicitar(llegada(2));
+        tokio::pin!(segundo);
+        tokio::select! { _ = &mut segundo => panic!("Debe esperar"), _ = tokio::task::yield_now() => {} }
+        plan.fin_acreditado(primero).unwrap();
+        let permiso = tokio::time::timeout(Duration::from_millis(500), segundo).await.unwrap().unwrap();
+        assert_eq!(permiso.ejecucion_id(), "e-2");
+        plan.fin_acreditado(permiso).unwrap();
+    }
+
+    #[test]
+    fn el_regimen_pausado_reserva_cuatro_segundos_desde_el_fin() {
+        let t = Instant::now();
+        let segundos = |s| Duration::from_secs(s);
+        let llegada = |n, vence| LlegadaIa {
+            secuencia:n, agente:Agente::Lr, intento_id:format!("intento-{n}"),
+            ejecucion_id:format!("ejecucion-{n}"), recibido:t, vence:t+segundos(vence), coste:segundos(1),
+        };
+        for pausa in [Duration::ZERO, PAUSA_ENTRE_DESPACHOS] {
+            let mut colas = Colas { pausa, ..Colas::default() };
+            colas.set_motor(DisposicionMotor::Operativo);
+            colas.admitir(llegada(1, 10), t).unwrap();
+            let activa = colas.elegir(t).unwrap();
+            if !pausa.is_zero() {
+                assert_eq!(colas.admitir(llegada(2, 5), t), Err(Rechazo::Plazo));
+            }
+            colas.admitir(llegada(3, 12), t).unwrap();
+            let fin = t + segundos(1);
+            colas.liberar_en(activa, fin).unwrap();
+            if !pausa.is_zero() {
+                assert!(colas.elegir(fin + segundos(3)).is_none());
+            }
+            assert_eq!(colas.elegir(fin + pausa).unwrap().ejecucion_id(), "ejecucion-3");
+        }
+    }
 
     #[tokio::test]
     async fn la_proteccion_desaloja_pendientes_y_retiene_la_inferencia_activa() {

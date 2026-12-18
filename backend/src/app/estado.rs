@@ -203,13 +203,20 @@ impl Estado {
             .zip(std::env::var("SIRCLE_ENTORNO_CALIBRADO").ok().filter(|perfil|!perfil.trim().is_empty()));
         planificador.iniciar_guardas(pausado);
         tokio::spawn(async move {
+            let motor_observado = motor.clone();
             let observar=async {
                 let mut reloj=tokio::time::interval(Duration::from_secs(1));
                 reloj.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
                 loop {
                     reloj.tick().await;
-                    let muestra=tokio::task::spawn_blocking(move || cuota.and_then(|n|super::recursos::adquirir(n,requiere_red)))
+                    let mut muestra=tokio::task::spawn_blocking(move || cuota.and_then(|n|super::recursos::adquirir(n,requiere_red)))
                         .await.ok().flatten();
+                    if let (Some(_), Some(generacion), Some(motor)) =
+                        (&muestra, planificador.generacion_requerida(), &motor_observado)
+                        && !motor.verificar_generacion(generacion).await
+                    {
+                        muestra = None;
+                    }
                     planificador.observar_recursos(muestra);
                 }
             };

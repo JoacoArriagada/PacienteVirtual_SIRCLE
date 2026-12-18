@@ -279,7 +279,7 @@ function mostrarDisponibilidad(dialogo: HTMLDialogElement): void {
         const aviso = document.createElement("p");
         aviso.textContent = estado.despacho.motivo === "conciliacion_pendiente"
           ? "La inferencia anterior sigue en conciliación. Actualiza el estado antes de enviar otra pregunta contextual."
-          : estado.despacho.motivo === "calibracion_pendiente"
+          : ["calibracion_pendiente", "ensayo_restringido"].includes(estado.despacho.motivo)
             ? "La inferencia está pendiente de verificación. Puedes continuar con las actividades disponibles."
             : "La protección de recursos limita temporalmente la inferencia. Puedes continuar con las actividades disponibles.";
         informe.append(aviso);
