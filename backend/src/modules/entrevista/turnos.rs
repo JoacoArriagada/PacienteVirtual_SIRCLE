@@ -405,21 +405,21 @@ async fn ejecutar_planificada(
 }
 
 fn error_admision(causa: Rechazo) -> ErrorApi {
-    let (estado,codigo,mensaje) = match causa {
-        Rechazo::Indisponible => (StatusCode::SERVICE_UNAVAILABLE,"planificador_no_habilitado",
+    let (estado,mensaje) = match causa {
+        Rechazo::Indisponible => (StatusCode::SERVICE_UNAVAILABLE,
             "La inferencia contextual requiere una calibración vigente."),
-        Rechazo::Proteccion => (StatusCode::SERVICE_UNAVAILABLE,"proteccion_activa",
+        Rechazo::Proteccion => (StatusCode::SERVICE_UNAVAILABLE,
             "La inferencia contextual está suspendida por protección."),
-        Rechazo::Saturacion => (StatusCode::TOO_MANY_REQUESTS,"cola_saturada",
+        Rechazo::Saturacion => (StatusCode::TOO_MANY_REQUESTS,
             "La cola de inferencia está ocupada."),
-        Rechazo::Plazo => (StatusCode::TOO_MANY_REQUESTS,"plazo_inviable",
+        Rechazo::Plazo => (StatusCode::TOO_MANY_REQUESTS,
             "No hay capacidad para atender la pregunta dentro del plazo."),
-        Rechazo::IntentoOcupado => (StatusCode::CONFLICT,"intento_ocupado",
+        Rechazo::IntentoOcupado => (StatusCode::CONFLICT,
             "Consulta el estado de la pregunta en curso."),
-        Rechazo::EntradaExcesiva => (StatusCode::UNPROCESSABLE_ENTITY,"reformular_entrevista",
+        Rechazo::EntradaExcesiva => (StatusCode::UNPROCESSABLE_ENTITY,
             "La pregunta y sus antecedentes exceden el presupuesto verificado. Acota la consulta."),
     };
-    let error = ErrorApi::nuevo(estado,mensaje).con_codigo(codigo);
+    let error = ErrorApi::nuevo(estado,mensaje).con_codigo(causa.codigo());
     match causa {
         Rechazo::Saturacion => error.con_reintento(true,1),
         Rechazo::Plazo | Rechazo::Indisponible | Rechazo::Proteccion => error.con_reintento(false,1),

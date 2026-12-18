@@ -71,3 +71,26 @@ fn el_evaluador_usa_el_unico_permiso_sin_perder_la_entrevista_admitida() {
     cola.liberar(evaluacion).unwrap();
     assert_eq!(cola.elegir(t+Duration::from_secs(7)).unwrap().ejecucion_id(),"ejecucion-2");
 }
+
+#[test]
+fn tras_el_plazo_alternan_evaluaciones_y_entrevistas_elegibles() {
+    let t = Instant::now();
+    let mut cola = Colas::default();
+    cola.set_motor(DisposicionMotor::Operativo);
+    let evaluar = |n| {
+        let mut carga = llegada(t, n, Agente::Evaluador);
+        carga.vence = t;
+        carga.coste = Duration::from_secs(5);
+        carga
+    };
+    cola.admitir(llegada(t, 1, Agente::Lr), t).unwrap();
+    cola.admitir(evaluar(2), t).unwrap();
+    let primero = cola.elegir(t).unwrap();
+    assert_eq!(primero.ejecucion_id(), "ejecucion-2");
+    cola.liberar(primero).unwrap();
+    cola.admitir(evaluar(3), t).unwrap();
+    let segundo = cola.elegir(t+Duration::from_secs(5)).unwrap();
+    assert_eq!(segundo.ejecucion_id(), "ejecucion-1");
+    cola.liberar(segundo).unwrap();
+    assert_eq!(cola.elegir(t+Duration::from_secs(8)).unwrap().ejecucion_id(), "ejecucion-3");
+}

@@ -102,6 +102,14 @@ impl Coordinacion {
             }
             return Ok(());
         }
+        self.receptores.retain(|id, receptor| {
+            if receptor.is_closed() {
+                self.colas.retirar(id);
+                false
+            } else {
+                true
+            }
+        });
         for vencida in self.colas.retirar_vencidas(ahora) {
             if let Some(receptor) = self.receptores.remove(&vencida.ejecucion_id) {
                 let _ = receptor.send(Err(Rechazo::Plazo));
@@ -143,8 +151,10 @@ impl Planificador {
     pub(crate) async fn solicitar(&self, mut llegada: LlegadaIa) -> Result<Permiso, Rechazo> {
         let vence = llegada.vence;
         let clave = llegada.ejecucion_id.clone();
+        let agente = llegada.agente;
+        let inicio = Instant::now();
         let (entregar, mut recibir) = oneshot::channel();
-        {
+        let encolado = (|| {
             let ahora = Instant::now();
             let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
             estado.avanzar(ahora)?;
@@ -163,16 +173,33 @@ impl Planificador {
                 llegada.coste=ensayo.plazo();
             }
             estado.colas.admitir(llegada,ahora)?;
-            estado.receptores.insert(clave,entregar);
+            estado.receptores.insert(clave.clone(),entregar);
             estado.avanzar(ahora)?;
+            Ok(estado.colas.pendientes.iter().map(VecDeque::len).sum::<usize>())
+        })();
+        let observacion = crate::shared::trazas::observacion();
+        if let Some(o) = &observacion {
+            o.registrar("admision_planificador", serde_json::json!({
+                "ejecucion":clave, "agente":agente.id(), "pendientes_entrevista":encolado.as_ref().ok(),
+                "motivo":encolado.as_ref().err().map(Rechazo::codigo),
+            }));
         }
-        tokio::select! {
+        encolado?;
+        let resultado = tokio::select! {
             r = &mut recibir => r.map_err(|_| Rechazo::Proteccion)?,
             _ = tokio::time::sleep_until(vence.into()) => {
                 self.estado.lock().map_err(|_| Rechazo::Proteccion)?.avanzar(Instant::now())?;
                 recibir.await.map_err(|_| Rechazo::Proteccion)?
             }
+        };
+        if let Some(o) = observacion {
+            o.registrar("salida_cola", serde_json::json!({
+                "ejecucion":clave, "agente":agente.id(),
+                "espera_ns":crate::shared::trazas::nanos(inicio.elapsed()),
+                "motivo":resultado.as_ref().err().map(Rechazo::codigo),
+            }));
         }
+        resultado
     }
 
     pub(crate) fn fin_acreditado(&self, permiso: Permiso) -> Result<(), Rechazo> {
@@ -340,6 +367,19 @@ fn rechazo_presupuesto(error: crate::shared::presupuesto::ErrorPresupuesto) -> R
     else { Rechazo::Indisponible }
 }
 
+impl Rechazo {
+    pub(crate) fn codigo(&self) -> &'static str {
+        match self {
+            Self::Indisponible => "planificador_no_habilitado",
+            Self::Proteccion => "proteccion_activa",
+            Self::Saturacion => "cola_saturada",
+            Self::Plazo => "plazo_inviable",
+            Self::IntentoOcupado => "intento_ocupado",
+            Self::EntradaExcesiva => "reformular_entrevista",
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct Colas {
     pendientes: [VecDeque<LlegadaIa>;3],
@@ -419,17 +459,29 @@ impl Colas {
     pub fn retirar_vencidas(&mut self, ahora: Instant) -> Vec<LlegadaIa> {
         let mut vencidas = Vec::new();
         for cola in &mut self.pendientes {
-            let mut vigentes = VecDeque::with_capacity(cola.len());
-            for pendiente in cola.drain(..) {
-                if alcanza(ahora, pendiente.coste, pendiente.vence) {
-                    vigentes.push_back(pendiente);
-                } else {
+            for posicion in (0..cola.len()).rev() {
+                let pendiente = &cola[posicion];
+                if !alcanza(ahora, pendiente.coste, pendiente.vence)
+                    && let Some(pendiente) = cola.remove(posicion)
+                {
                     vencidas.push(pendiente);
                 }
             }
-            *cola = vigentes;
         }
         vencidas
+    }
+
+    fn retirar(&mut self, ejecucion: &str) {
+        if self.evaluacion.as_ref().is_some_and(|p| p.ejecucion_id == ejecucion) {
+            self.evaluacion.take();
+            return;
+        }
+        for cola in &mut self.pendientes {
+            if let Some(posicion) = cola.iter().position(|p| p.ejecucion_id == ejecucion) {
+                cola.remove(posicion);
+                return;
+            }
+        }
     }
 
     pub fn elegir(&mut self, ahora: Instant) -> Option<Permiso> {
@@ -534,6 +586,42 @@ mod pruebas {
         tokio::select! { _ = &mut drenaje => panic!("La toma sigue activa"), _=tokio::task::yield_now()=>{} }
         plan.fin_acreditado(permiso).unwrap();
         assert!(drenaje.await);
+        plan.observar_recursos(Some(Muestra::sana(Instant::now())));
+        assert!(matches!(plan.solicitar(entrada(4,Agente::Lr)).await,Err(Rechazo::Proteccion)));
+        tokio::task::yield_now().await;
+        plan.observar_recursos(Some(Muestra::sana(Instant::now())));
+        let permiso = plan.solicitar(entrada(4,Agente::Lr)).await.unwrap();
+        assert_eq!(permiso.ejecucion_id(), "ejecucion-4");
+        plan.fin_acreditado(permiso).unwrap();
+    }
+
+    #[tokio::test]
+    async fn una_espera_cancelada_devuelve_cupo_sin_liberar_al_activo() {
+        let plan = Planificador::default();
+        let t = Instant::now();
+        let entrada = |n, agente| LlegadaIa { secuencia:n, agente, intento_id:format!("i-{n}"),
+            ejecucion_id:format!("e-{n}"), recibido:t, vence:t+Duration::from_secs(40), coste:Duration::from_secs(5) };
+        plan.estado.lock().unwrap().colas.set_motor(DisposicionMotor::Operativo);
+        let activo = plan.solicitar(entrada(1, Agente::Lr)).await.unwrap();
+        let dan = plan.solicitar(entrada(2, Agente::DanSparks));
+        tokio::pin!(dan);
+        tokio::select! { _ = &mut dan => panic!("Dan debe esperar"), _ = tokio::task::yield_now() => {} }
+        {
+            let cancelada = plan.solicitar(entrada(3, Agente::Nannu));
+            tokio::pin!(cancelada);
+            tokio::select! { _ = &mut cancelada => panic!("Nannu debe esperar"), _ = tokio::task::yield_now() => {} }
+            assert!(matches!(plan.solicitar(entrada(4,Agente::Lr)).await, Err(Rechazo::Saturacion)));
+        }
+        let nueva = plan.solicitar(entrada(4,Agente::Lr));
+        tokio::pin!(nueva);
+        tokio::select! { _ = &mut nueva => panic!("Debe entrar en espera sin desplazar al activo"), _ = tokio::task::yield_now() => {} }
+        plan.fin_acreditado(activo).unwrap();
+        let anterior = dan.await.unwrap();
+        assert_eq!(anterior.ejecucion_id(), "e-2");
+        plan.fin_acreditado(anterior).unwrap();
+        let posterior = nueva.await.unwrap();
+        assert_eq!(posterior.ejecucion_id(), "e-4");
+        plan.fin_acreditado(posterior).unwrap();
     }
 
     #[tokio::test]
