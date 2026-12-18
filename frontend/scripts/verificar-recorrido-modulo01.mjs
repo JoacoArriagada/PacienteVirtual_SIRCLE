@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { setTimeout as esperar } from "node:timers/promises";
 import { chromium } from "playwright-core";
+import { comprobarTurnosM02, modoM02 } from "./controles-entrevista-m02.mjs";
 
 const [destino] = process.argv.slice(2);
 assert.ok(destino, "Indica el directorio de evidencia de un recorrido nuevo de ensayo.");
@@ -10,6 +11,7 @@ const url = new URL(process.env.SIRCLE_MODULO01_URL ?? "http://127.0.0.1:8080");
 assert.equal(url.protocol, "http:");
 assert.equal(url.hostname, "127.0.0.1");
 const sitio = url.origin;
+const modo = process.env.SIRCLE_MODULO === "02" ? modoM02() : null;
 await mkdir(destino, { recursive: true });
 const navegador = await chromium.launch({ executablePath: process.env.SIRCLE_CHROMIUM });
 const boton = (pagina, name) => pagina.getByRole("button", { name, exact: true });
@@ -44,7 +46,8 @@ try {
   const estudiante = await sesion("estudiante-lr");
   const estado = await api(estudiante, "/estado");
   assert.equal(estado.base.disponible, true);
-  assert.equal(estado.modelo.disponible, true, "Se requiere Ollama real preparado para este ensayo.");
+  if (modo === null) assert.equal(estado.modelo.disponible, true, "Se requiere Ollama real preparado para este ensayo.");
+  else assert.equal(estado.despacho?.disponible, modo !== "protegida");
   const actividades = await api(estudiante, "/actividades");
   assert.deepEqual(actividades.map(({ actividad_id, tipo, intento_id }) => ({ actividad_id, tipo, intento_id })),
     [{ actividad_id: "lr-ensayo", tipo: "ensayo", intento_id: null }], "Usa una base de ensayo con un intento nuevo.");
@@ -69,13 +72,21 @@ try {
   assert.equal(recuperado.version_caso, anterior.version_caso);
   assert.equal(recuperado.pre, "respondido");
 
-  const pregunta = "¿Cuándo empezaste a notar que te faltaba el aire?";
-  await estudiante.getByLabel("Pregunta al paciente").fill(pregunta);
-  const inicio = performance.now();
-  const respondida = await accion(estudiante, intento + "/turnos", "POST", () => boton(estudiante, "Enviar").click(), 200_000);
-  const latenciaTurnoMs = Math.round(performance.now() - inicio);
-  assert.deepEqual(respondida.request().postDataJSON(), { texto: pregunta });
-  const turno = await json(respondida, 201);
+  const docenteM02 = modo === null ? null : await sesion("docente-demo");
+  let turno, latenciaTurnoMs, rutasM02;
+  if (modo === null) {
+    const pregunta = "¿Cuándo empezaste a notar que te faltaba el aire?";
+    await estudiante.getByLabel("Pregunta al paciente").fill(pregunta);
+    const inicio = performance.now();
+    const respondida = await accion(estudiante, intento + "/turnos", "POST", () => boton(estudiante, "Enviar").click(), 200_000);
+    latenciaTurnoMs = Math.round(performance.now() - inicio);
+    assert.deepEqual(respondida.request().postDataJSON(), { texto: pregunta });
+    turno = await json(respondida, 201);
+  } else {
+    rutasM02 = await comprobarTurnosM02(estudiante, docenteM02, sitio, "/api" + intento, modo);
+    turno = rutasM02.contextual.turno ?? rutasM02.rapido;
+    latenciaTurnoMs = null;
+  }
   assert.equal(turno.hablante, "LR");
   assert.match(turno.respuesta, /hace dos días/i);
   await estudiante.locator(`[data-turno="${turno.turno_id}"]`).getByText(turno.respuesta, { exact: true }).waitFor();
@@ -142,9 +153,24 @@ try {
   assert.equal(await estudiante.locator("form.encuesta fieldset").count(), 7);
   console.log(JSON.stringify({ intento_id: alta.intento_id, entrega_id: entrega.entrega_id, latencia_turno_ms: latenciaTurnoMs }));
 
-  const docente = await sesion("docente-demo");
+  const docente = docenteM02 ?? await sesion("docente-demo");
   const traza = await api(docente, rutaTraza);
   assert.equal(traza.operacion_id, turno.operacion_id);
+  if (modo === "protegida") {
+    const filas = (await api(docente, "/actividades/lr-ensayo/entregas"))
+      .filter(fila => fila.entrega_id === entrega.entrega_id);
+    assert.equal(filas.length, 1);
+    assert.equal(filas[0].evaluacion_id, null);
+    assert.deepEqual(await api(estudiante, intento + "/devolucion"), { estado: "post_pendiente" });
+    const post = await json(await accion(estudiante, intento + "/encuestas/post", "PUT",
+      () => boton(estudiante, "Omitir encuesta").click()));
+    assert.equal(post.estado, "omitido");
+    assert.deepEqual(await api(estudiante, intento + "/devolucion"), { estado: "pendiente" });
+    const resumen = { modo, rapido: 201, contextual: rutasM02.contextual.http, entrega: 201, post: post.estado,
+      evaluacion: filas[0].estado_logico, trazas_docentes: true };
+    await writeFile(resolve(destino, "recorrido-m02-protegido.json"), JSON.stringify(resumen, null, 2) + "\n");
+    console.log(JSON.stringify(resumen));
+  } else {
   assert.equal(traza.invocacion.modelo, estado.modelo.nombre);
   assert.equal(traza.invocacion.digest, estado.modelo.digest_esperado);
   assert.equal(traza.invocacion.seleccion.hecho_id, "lr-inicio");
@@ -212,6 +238,7 @@ try {
   };
   await writeFile(resolve(destino, "recorrido.json"), JSON.stringify(prueba, null, 2) + "\n");
   console.log(JSON.stringify({ intento_id: alta.intento_id, evaluacion_id: evaluacionId, publicada: publicada.revision }));
+  }
 } finally {
   await navegador.close();
 }

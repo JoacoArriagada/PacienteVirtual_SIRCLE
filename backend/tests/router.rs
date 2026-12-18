@@ -48,3 +48,27 @@ async fn estado_detecta_la_perdida_y_recuperacion_de_sqlite_sin_inferencia() {
         assert_eq!(servidor.db.is_file(), esperado);
     }
 }
+
+#[tokio::test]
+async fn arranque_sin_observador_preserva_la_ruta_segura_con_despacho_protegido() {
+    let mut servidor=fixtures::Servidor::nuevo();
+    let estado=Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo().con_epoca_persistida().unwrap();
+    let vigilancia=estado.vigilar_recursos();
+    servidor.app=router(estado);
+    let (cookie,_)=servidor.entrar("estudiante-lr").await;
+    let alta=fixtures::intento_lr::alta(&servidor,&cookie).await;
+    let intento=alta.cuerpo["intento_id"].as_str().unwrap();
+    fixtures::intento_lr::resolver_pre(&servidor,intento);
+    let ruta=format!("/api/intentos/{intento}/turnos");
+    let contexto=servidor.peticion("POST",&ruta,Some(&cookie),Some("en-proteccion"),
+        Some(json!({"texto":"¿Está peor que antes?"}))).await;
+    assert_eq!(contexto.estado,StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(contexto.cuerpo["codigo"],"proteccion_activa");
+    let rapida=servidor.peticion("POST",&ruta,Some(&cookie),Some("sigue-disponible"),
+        Some(json!({"texto":"¿Cuándo empezó la disnea?"}))).await;
+    assert_eq!(rapida.estado,StatusCode::CREATED,"{:?}",rapida.cuerpo);
+    let salud=servidor.consultar("GET","/api/estado",None,None).await;
+    assert_eq!(salud.cuerpo["base"]["disponible"],true);
+    assert_eq!(salud.cuerpo["despacho"]["disponible"],false);
+    vigilancia.abort();
+}
