@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::{collections::{HashMap, HashSet}, sync::Arc};
 
 use anyhow::{Context as _, Result, ensure};
 use rusqlite::{Connection, OptionalExtension};
@@ -12,7 +12,7 @@ use crate::{
 use super::{entregas::Instantanea, integridad, rubricas::Rubrica};
 
 pub struct Contexto {
-    pub entrada: Entrada,
+    pub entrada: Arc<Entrada>,
     pub rubrica: Rubrica,
     pub acuses_sin_evento: Vec<AcuseSinEvento>,
 }
@@ -96,7 +96,7 @@ pub fn construir(db: &Connection, entrega_id: &str) -> Result<Option<Contexto>> 
     }
     let entrada = Entrada { entrega, rubrica: rubrica_fijada, evidencias, hipotesis };
     perfil::validar_entrada(&entrada)?;
-    Ok(Some(Contexto { entrada, rubrica, acuses_sin_evento }))
+    Ok(Some(Contexto { entrada: Arc::new(entrada), rubrica, acuses_sin_evento }))
 }
 
 fn texto(evidencia: &Evidencia) -> Result<String> {

@@ -500,7 +500,7 @@ fn cabecera_evaluacion(toma: &Toma, contexto: &Contexto) -> Cabecera {
 
 fn contenido_evaluacion(ctx: &Contexto, aplicables: &[String]) -> Evaluar {
     Evaluar {
-        entrada:ctx.entrada.clone(),aplicables:aplicables.to_vec(),
+        entrada:Arc::clone(&ctx.entrada),aplicables:aplicables.to_vec(),
         fuentes_permitidas:ctx.rubrica.criterios.iter().map(|c| (c.id.clone(),c.evidencias.clone())).collect(),
         posiciones:ctx.rubrica.criterios.iter().filter_map(|c| c.hipotesis_posicion.map(|n| (c.id.clone(),n))).collect(),
     }
@@ -613,7 +613,7 @@ pub async fn leer(
             .ok_or_else(|| ErrorApi::interno("Falta la entrega de la evaluación"))?;
         Ok(Json(Evaluacion { evaluacion_id: id, intento_id, entrega_id, operacion_id, rubrica_id, version_rubrica,
             rubrica_sha256, borrador: serde_json::from_str(&borrador).map_err(ErrorApi::interno)?,
-            revision_actual, evidencias: contexto.entrada.evidencias, publicacion }))
+            revision_actual, evidencias: Arc::unwrap_or_clone(contexto.entrada).evidencias, publicacion }))
     }).await
 }
 

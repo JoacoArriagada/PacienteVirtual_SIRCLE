@@ -1,0 +1,15 @@
+{
+  "clase": "funcional",
+  "motor_real": false,
+  "fecha_utc": "2026-12-18",
+  "m01": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "anterior": "9c22e2dcce596e30a62cff4fd3627af1fef697d8",
+  "candidato_backend": "94654b4ba219a9d8ce2874e8a16393638a61c05d",
+  "comandos": [
+    {"comando": "cargo test --offline --manifest-path backend/Cargo.toml --lib evaluacion::trabajos::pruebas", "pasaron": 2, "fallaron": 0},
+    {"comando": "cargo test --offline --manifest-path backend/Cargo.toml --test recuperacion_e22 --test preparacion --test restauracion", "pasaron": 13, "fallaron": 0},
+    {"comando": "npm test (directorio frontend, con cambios locales de I4)", "pasaron": 5, "fallaron": 0}
+  ],
+  "medicion_comparativa_m01_m02": null,
+  "motivo": "Pruebas funcionales y de migración. Campaña M con Qwen no ejecutada."
+}

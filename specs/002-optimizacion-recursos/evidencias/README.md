@@ -84,3 +84,5 @@ I4 · [Catálogo curado y enrutamiento probado en aislamiento](I4/catalogo-T057-
 I4 · [Revisión de reglas, inventario y cobertura del subconjunto](I4/revision-T057-T063/informe.md).
 
 I5 · [Ingreso, autorización IPC y recuperación del Evaluador](I5/barrera-y-canales/informe.md).
+
+I6 · [Orden durable, plazos y recuperación docente](I6/cola-y-recuperacion/informe.md).

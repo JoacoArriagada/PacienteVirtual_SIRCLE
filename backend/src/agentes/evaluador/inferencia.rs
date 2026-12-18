@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, sync::Arc};
 
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
@@ -14,7 +14,7 @@ use super::perfil::{self, Entrada, Propuesta, TipoEvidencia};
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Evaluar {
-    pub entrada: Entrada,
+    pub entrada: Arc<Entrada>,
     pub aplicables: Vec<String>,
     pub fuentes_permitidas: BTreeMap<String, Vec<TipoEvidencia>>,
     pub posiciones: BTreeMap<String, usize>,
@@ -47,9 +47,12 @@ fn solicitud(contenido: &Evaluar) -> Value {
             "tipos_para_citar":contenido.fuentes_permitidas[&c.id],"numero_hipotesis":contenido.posiciones.get(&c.id)}))
         .collect();
     let evidencias: Vec<_> = entrada.evidencias.iter()
+        .filter(|dato| contenido.aplicables.iter().any(|criterio| contenido.fuentes_permitidas[criterio].contains(&dato.tipo)))
         .map(|dato| json!({"id":dato.id,"tipo":dato.tipo,"resumen":dato.resumen})).collect();
-    let hipotesis: Vec<_> = entrada.hipotesis.iter().enumerate().map(|(n, h)|
-        json!({"numero":n+1,"rol":h.rol,"titulo":h.titulo,"explicacion":h.explicacion,"evidencias":h.evidencias})).collect();
+    let hipotesis: Vec<_> = entrada.hipotesis.iter().enumerate().filter(|(n,_)|
+        contenido.aplicables.iter().any(|criterio| contenido.posiciones.get(criterio)==Some(&(n+1))))
+        .map(|(n,h)| json!({"numero":n+1,"rol":h.rol,"titulo":h.titulo,"explicacion":h.explicacion,"evidencias":h.evidencias}))
+        .collect();
     let datos = json!({"criterios":criterios,"evidencias":evidencias,"hipotesis":hipotesis});
     let propiedades: BTreeMap<_, _> = contenido.aplicables.iter().map(|id| {
         let admisibles = &contenido.fuentes_permitidas[id];
