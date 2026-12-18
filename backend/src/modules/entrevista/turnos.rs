@@ -245,7 +245,10 @@ async fn procesar(
             evento_confirmado(&turno, StatusCode::CREATED);
             return Ok((StatusCode::CREATED, Json(turno)).into_response());
         }
-        Inicio::Pendiente(pendiente) => return intentar_planificar(&app,pendiente).await,
+        Inicio::Pendiente(pendiente) => {
+            evento_recibido(&pendiente.operacion_id,&pendiente.intento.intento_id,pendiente.llegada.agente.id(),recibido_ms);
+            return intentar_planificar(&app,pendiente).await;
+        }
         Inicio::EnCurso(operacion_id) => return Ok((
             StatusCode::ACCEPTED, [(header::RETRY_AFTER, "1")],
             Json(json!({"estado":"en_curso","operacion_id":operacion_id})),
@@ -360,6 +363,9 @@ async fn ejecutar_planificada(
             .con_codigo(EJECUCION_INCIERTA).con_reintento(false,1)),
         _ => return Err(inferencia_indisponible()),
     };
+    if discrepancia_seleccion(&cabecera,&respuesta).is_none() {
+        evento_inferencia(&respuesta.resultado);
+    }
     if !app.generacion_vigente(generacion_motor).await {
         app.planificador.suspender();
         return Err(inferencia_indisponible());
@@ -451,12 +457,7 @@ async fn confirmar_turno(
                 .con_codigo(EJECUCION_INCIERTA)),
             _ => return Err(inferencia_indisponible()),
         };
-        let invocacion = &respuesta.resultado;
-        invocacion.observar();
-        trazas::evento("SIRCLE_INFERENCIA", &json!({
-            "operacion_id": invocacion.operacion_id, "modelo": invocacion.modelo, "digest": invocacion.digest,
-            "inicio_unix_ms": invocacion.inicio_unix_ms, "fin_unix_ms": invocacion.fin_unix_ms,
-        }));
+        evento_inferencia(&respuesta.resultado);
         Some(respuesta)
     } else {
         None
@@ -509,6 +510,14 @@ async fn confirmar_turno(
 fn evento_recibido(operacion: &str, intento: &str, agente: &str, recibido_ms: u64) {
     trazas::evento("SIRCLE_TURNO_RECIBIDO", &json!({
         "operacion_id":operacion,"intento_id":intento,"agente":agente,"recibido_unix_ms":recibido_ms,
+    }));
+}
+
+fn evento_inferencia(invocacion:&Invocacion) {
+    invocacion.observar();
+    trazas::evento("SIRCLE_INFERENCIA", &json!({
+        "operacion_id": invocacion.operacion_id, "modelo": invocacion.modelo, "digest": invocacion.digest,
+        "inicio_unix_ms": invocacion.inicio_unix_ms, "fin_unix_ms": invocacion.fin_unix_ms,
     }));
 }
 

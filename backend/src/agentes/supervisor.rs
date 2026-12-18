@@ -18,6 +18,7 @@ use super::mensajes::{Agente, Pregunta, Respuesta, Solicitud};
 
 const LIMITE_MENSAJE: u64 = 1024 * 1024;
 const AGENTES: [Agente; 4] = [Agente::Lr, Agente::Nannu, Agente::DanSparks, Agente::Evaluador];
+pub(crate) const CANAL_DE_REGRESION: &str = "SIRCLE_CANAL_DE_REGRESION";
 
 pub(crate) enum Desenlace {
     SinEnvio,
@@ -84,6 +85,7 @@ impl Supervisor {
     pub(crate) fn es_controlado(&self) -> bool { self.controlado }
 
     pub async fn iniciar(ejecutable: &Path, ollama: &str) -> Result<Self> {
+        ensure!(cfg!(debug_assertions), "El canal heredado solo se usa en pruebas de regresión.");
         Self::iniciar_modo(ejecutable,ollama,false).await
     }
 
@@ -223,6 +225,8 @@ impl Proceso {
         let generacion = controlado.then(nonce).transpose()?;
         if let Some(generacion) = &generacion {
             comando.arg("--generacion-canal").arg(generacion);
+        } else if cfg!(debug_assertions) {
+            comando.env(CANAL_DE_REGRESION, "1");
         }
         #[cfg(windows)]
         if let Some(raiz) = std::env::var_os("SystemRoot") {

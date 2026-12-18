@@ -1,4 +1,4 @@
-use std::{net::SocketAddr, path::PathBuf};
+use std::{io::Read,net::SocketAddr, path::{Path,PathBuf}};
 
 use clap::{Parser, Subcommand};
 use sircle::{agentes::mensajes::Agente, app::{estado::Estado, router::router, trabajadores},
@@ -93,6 +93,17 @@ enum Comando {
         definicion: PathBuf,
         #[arg(long)]
         revisiones: PathBuf,
+    },
+    /// Conciliar una barrera tras verificar la parada registrada de Ollama y su nueva generación.
+    ConciliarMotor {
+        #[arg(long)]
+        db: PathBuf,
+        #[arg(long)]
+        marca_anterior: PathBuf,
+        #[arg(long)]
+        inspeccion_parada: PathBuf,
+        #[arg(long)]
+        ollama_url: String,
     },
     #[command(hide = true)]
     Trabajador {
@@ -189,7 +200,28 @@ async fn main() -> anyhow::Result<()> {
             tx.commit()?;
             println!("Catálogo de ensayo importado. La selección se aplica en el próximo arranque.");
         }
+        Comando::ConciliarMotor { db,marca_anterior,inspeccion_parada,ollama_url } => {
+            use sha2::{Digest,Sha256};
+
+            let anterior=leer_evidencia(&marca_anterior,4096)?;
+            let inspeccion=leer_evidencia(&inspeccion_parada,131072)?;
+            let (anterior_id,nueva_id,fin)=Ollama::nueva(&ollama_url)?.verificar_recuperacion(&anterior,&inspeccion).await?;
+            let afectadas=sircle::shared::operaciones::resolver_barrera_de_motor_parado(
+                &mut sqlite::abrir_existente(db)?,anterior_id,nueva_id,&fin,
+            )?;
+            println!("{}",serde_json::json!({"conciliadas":afectadas,"generacion_anterior":anterior_id,
+                "generacion_nueva":nueva_id,"fin_previo":fin,"inspeccion_sha256":format!("{:x}",Sha256::digest(inspeccion.as_bytes())),
+                "marca_sha256":format!("{:x}",Sha256::digest(anterior.as_bytes()))}));
+        }
         Comando::Trabajador { agente, ollama_url, generacion_canal } => trabajadores::ejecutar(agente,&ollama_url,generacion_canal).await?,
     }
     Ok(())
+}
+
+fn leer_evidencia(ruta:&Path,limite:u64) -> anyhow::Result<String> {
+    anyhow::ensure!(ruta.is_file(),"Se requiere un archivo local de evidencia.");
+    let mut texto=String::new();
+    std::fs::File::open(ruta)?.take(limite+1).read_to_string(&mut texto)?;
+    anyhow::ensure!(!texto.is_empty() && texto.len() as u64<=limite,"La evidencia está vacía o excede el límite.");
+    Ok(texto)
 }

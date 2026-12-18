@@ -249,6 +249,37 @@ pub(crate) fn id_opaco_valido(id: &str) -> bool {
     id.len() == 32 && id.bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
+pub fn resolver_barrera_de_motor_parado(
+    db:&mut Connection,anterior:u64,nueva:u64,fin_iso:&str,
+) -> anyhow::Result<usize> {
+    anyhow::ensure!(anterior!=nueva,"La generación nueva debe diferir de la anterior.");
+    let tx=db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let fecha=tx.query_row("SELECT CAST(unixepoch(?1,'subsec')*1000 AS INTEGER)",[fin_iso],|r|r.get::<_,Option<u64>>(0))?
+        .ok_or_else(||anyhow::anyhow!("El registro de parada carece de una fecha verificable."))?;
+    anyhow::ensure!(fecha<=crate::shared::trazas::ahora_ms(),"La fecha de parada está en el futuro.");
+    let barrera=tx.query_row(
+        "SELECT id,toma_id FROM ejecuciones WHERE generacion_motor=?1 AND llegada_ms<=?2
+         AND estado IN ('autorizada','enviando','incierta')",params![anterior,fecha],
+        |r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?)),
+    ).optional()?;
+    let Some((ejecucion,toma))=barrera else { return Ok(0) };
+    let vigente:bool=tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM reservas_operaciones WHERE toma_id=?1 AND vence>unixepoch())
+             OR EXISTS(SELECT 1 FROM trabajos_evaluacion WHERE toma_id=?1 AND vence>unixepoch())",[&toma],|r|r.get(0),
+    )?;
+    anyhow::ensure!(!vigente,"La toma sigue vigente. Detén el backend y espera su vencimiento antes de conciliar.");
+    tx.execute("UPDATE reservas_operaciones SET vence=0 WHERE toma_id=?1",[&toma])?;
+    tx.execute(
+        "UPDATE trabajos_evaluacion SET estado='pendiente',toma_id=NULL,vence=NULL,reintentar_desde=0,manual=1,ultimo_error='revision_tecnica'
+         WHERE toma_id=?1 AND estado='en_curso' AND NOT EXISTS(SELECT 1 FROM evaluaciones WHERE entrega_id=trabajos_evaluacion.entrega_id)",[toma],
+    )?;
+    let actualizadas=tx.execute("UPDATE ejecuciones SET estado='resuelta',fin_ms=?2,
+        motivo=CASE WHEN invalidada_ms IS NULL THEN 'fin_tras_incertidumbre' ELSE 'entrega_confirmada' END WHERE id=?1",
+        params![ejecucion,fecha])?;
+    tx.commit()?;
+    Ok(actualizadas)
+}
+
 pub(crate) fn verificar_revision(revision: i64, esperada: Option<i64>) -> Result<(), ErrorApi> {
     if esperada.is_some_and(|valor| valor != revision) {
         return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La revisión del intento cambió. Concilia antes de continuar.")

@@ -17,6 +17,11 @@ pub async fn iniciar(url: &str) -> Result<Supervisor> {
 }
 
 pub async fn ejecutar(agente: Agente, url: &str, generacion: Option<String>) -> Result<()> {
+    ensure!(
+        generacion.as_ref().is_some_and(|valor| !valor.is_empty())
+            || (cfg!(debug_assertions) && std::env::var_os(supervisor::CANAL_DE_REGRESION).as_deref() == Some("1".as_ref())),
+        "El trabajador requiere un canal autorizado.",
+    );
     let motor = Ollama::nueva(url)?;
     let pid = std::process::id();
     let mut entrada = BufReader::new(stdin());

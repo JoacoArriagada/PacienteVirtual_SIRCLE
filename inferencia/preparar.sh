@@ -99,8 +99,9 @@ preparar() {
         any(.models[]; .name == $modelo and .digest == $digest)
     ' >/dev/null || return 1
     identificador=$(cat /proc/sys/kernel/random/uuid) || return 1
-    jq -nc --arg generacion "$identificador" --arg modelo "$modelo" --arg digest "$digest" '
-        {generacion:$generacion,modelo:$modelo,digest:$digest,carga_sin_generacion:true}
+    instancia=$(cat /etc/hostname) || return 1
+    jq -nc --arg generacion "$identificador" --arg modelo "$modelo" --arg digest "$digest" --arg instancia "$instancia" '
+        {generacion:$generacion,modelo:$modelo,digest:$digest,instancia:$instancia,carga_sin_generacion:true}
     ' > "$marca.tmp" || return 1
     mv "$marca.tmp" "$marca"
 }

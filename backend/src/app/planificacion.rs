@@ -255,6 +255,13 @@ impl Planificador {
             && estado.calibracion_vigente())
     }
 
+    pub(crate) fn disponible_para_reactivar(&self) -> bool {
+        self.estado.lock().is_ok_and(|estado| estado.guardias(Instant::now()).is_ok() && estado.colas.comprobar_motor().is_ok()
+            && estado.ensayo.is_none() && estado.calibracion_vigente()
+            && (estado.regimen.is_some() || cfg!(feature="dobles-m02")
+                && estado.contraste.as_ref().is_some_and(|c|c.agente==Agente::Evaluador)))
+    }
+
     pub(crate) fn autorizar_canal(&self, permiso:&Permiso) -> bool {
         let ahora=Instant::now();
         self.estado.lock().is_ok_and(|estado| estado.guardias(ahora).is_ok()
@@ -281,6 +288,7 @@ impl Planificador {
     pub(crate) fn impedimento(&self) -> Option<&'static str> {
         let Ok(estado)=self.estado.lock() else { return Some("proteccion_activa") };
         estado.guardia.as_ref().and_then(|g|g.impedimento(Instant::now())).or(match estado.colas.motor {
+            DisposicionMotor::Operativo if estado.ensayo.is_some() => Some("ensayo_restringido"),
             DisposicionMotor::Operativo => None,
             DisposicionMotor::NoVerificado => Some("calibracion_pendiente"),
             DisposicionMotor::Protegido => Some("conciliacion_pendiente"),

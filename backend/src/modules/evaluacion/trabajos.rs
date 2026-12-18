@@ -52,7 +52,7 @@ struct Cabeza {
 }
 
 pub(super) fn motor_evaluacion(planificador: &Planificador) -> bool {
-    planificador.control_disponible(perfil::AGENTE)
+    planificador.disponible_para_reactivar()
 }
 
 pub(super) fn abrir_ciclo(db: &Connection, entrega: &str, ciclo: i64, ahora: u64, operativo: bool) -> Result<i64,ErrorApi> {
@@ -68,7 +68,7 @@ pub(super) fn abrir_ciclo(db: &Connection, entrega: &str, ciclo: i64, ahora: u64
 }
 
 async fn procesar_controlada(app: &Estado, supervisor: &Supervisor) -> Result<bool, ErrorApi> {
-    let operativo = motor_evaluacion(&app.planificador);
+    let operativo = app.planificador.control_disponible(perfil::AGENTE);
     if !operativo {
         return Ok(false);
     }

@@ -180,6 +180,22 @@ impl Ollama {
         json_acotado::<MarcaPreparacion>(respuesta).await.ok()?.generacion_local()
     }
 
+    pub async fn verificar_recuperacion(&self, anterior:&str, inspeccion:&str) -> Result<(u64,u64,String)> {
+        let anterior:MarcaPreparacion=serde_json::from_str(anterior)?;
+        let inspeccion:Vec<InspeccionParada>=serde_json::from_str(inspeccion)?;
+        let [registro]=inspeccion.as_slice() else { anyhow::bail!("Se requiere exactamente la inspección de la instancia anterior.") };
+        let instancia=anterior.instancia.as_deref().context("La marca anterior carece de instancia verificable.")?;
+        ensure!(instancia.len()==12 && instancia.bytes().all(|b|b.is_ascii_hexdigit())
+            && registro.id.len()==64 && registro.id.bytes().all(|b|b.is_ascii_hexdigit()) && registro.id.starts_with(instancia)
+            && !registro.state.running && !registro.state.restarting && registro.state.pid==0
+            && matches!(registro.state.status.as_str(),"dead"|"exited"),"La inspección no acredita la detención de la instancia anterior.");
+        let anterior=anterior.generacion_local().context("La generación anterior carece de huella válida.")?;
+        let nueva=self.generacion().await.context("El motor nuevo no acredita haber cargado el modelo fijado.")?;
+        self.modelo().await?;
+        ensure!(anterior!=nueva,"La marca nueva debe pertenecer a otra generación.");
+        Ok((anterior,nueva,registro.state.finished_at.clone()))
+    }
+
     pub(crate) async fn generacion_calibrable(&self) -> Option<u64> {
         use sha2::{Digest,Sha256};
 
@@ -214,6 +230,10 @@ impl Ollama {
     async fn llamar<T: serde::de::DeserializeOwned>(
         &self, cabecera: &Cabecera, solicitud: Value, permiso: Option<AutorizacionLocal>,
     ) -> Result<Invocacion<T>> {
+        ensure!(
+            permiso.is_some() || (cfg!(debug_assertions) && matches!(self.direccion.host_str(), Some("127.0.0.1" | "[::1]"))),
+            "La llamada al motor requiere autorización del planificador.",
+        );
         if let Some(permiso) = &permiso {
             permiso.verificar(cabecera)?;
         }
@@ -284,7 +304,16 @@ struct MarcaPreparacion {
     modelo: String,
     digest: String,
     carga_sin_generacion: bool,
+    instancia: Option<String>,
 }
+
+#[derive(Deserialize)]
+#[serde(rename_all="PascalCase")]
+struct InspeccionParada { id:String,state:EstadoParado }
+
+#[derive(Deserialize)]
+#[serde(rename_all="PascalCase")]
+struct EstadoParado { running:bool,restarting:bool,pid:u32,status:String,finished_at:String }
 
 impl MarcaPreparacion {
     fn generacion_local(&self) -> Option<u64> {

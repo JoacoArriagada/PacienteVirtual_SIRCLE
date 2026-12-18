@@ -9,6 +9,19 @@ use sircle::{
     modules::entrevista::ollama::{DIGEST_MODELO, MODELO},
 };
 
+#[test]
+fn el_trabajador_sin_canal_explicito_no_inicia() {
+    let resultado = std::process::Command::new(env!("CARGO_BIN_EXE_sircle"))
+        .args(["trabajador", "--agente", "lr", "--ollama-url", "http://127.0.0.1:1"])
+        .env_remove("SIRCLE_CANAL_DE_REGRESION")
+        .stdin(std::process::Stdio::null())
+        .output()
+        .unwrap();
+    assert!(!resultado.status.success());
+    assert!(resultado.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&resultado.stderr).contains("requiere un canal autorizado"));
+}
+
 #[tokio::test]
 async fn cuatro_identidades_envian_un_post_solo_despues_de_consumir_su_reto() {
     use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
