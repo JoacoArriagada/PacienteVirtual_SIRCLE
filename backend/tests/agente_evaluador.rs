@@ -429,6 +429,12 @@ async fn rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2() {
     let v2 = versiones_rubrica::cargar(&mut db, V2);
     rubricas::habilitar_ensayo(&db, v2.id).unwrap();
     let b = versiones_rubrica::abrir(&servidor, ESTUDIANTE_B, v2.clone()).await;
+    let ruta_b=format!("/api/intentos/{}",b.id);
+    let b_antes=servidor.consultar("GET",&ruta_b,Some(&b.cookie),None).await;
+    assert_eq!(b_antes.estado,StatusCode::OK);
+    let huellas_catalogo=|| db.prepare("SELECT huella FROM catalogos ORDER BY version").unwrap()
+        .query_map([],|r|r.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    let catalogos_antes=huellas_catalogo();
     let reproducida = servidor.consultar("GET", &ruta_base, Some(&docente), None).await;
     assert_eq!(reproducida.estado, StatusCode::OK);
     assert_eq!(reproducida.cuerpo, *primera);
@@ -479,6 +485,8 @@ async fn rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2() {
     let vigente = servidor.consultar("GET", &ruta, Some(&docente), None).await;
     assert_eq!(vigente.cuerpo["revision_actual"], corregida.cuerpo);
     assert_eq!(vigente.cuerpo["borrador"], inicial.cuerpo["borrador"]);
+    assert_eq!(huellas_catalogo(),catalogos_antes);
+    assert_eq!(servidor.consultar("GET",&ruta_b,Some(&b.cookie),None).await.cuerpo,b_antes.cuerpo);
     supervisor.apagar().await;
     tarea.abort();
     let copia = std::env::var("SIRCLE_T062_DB").ok();

@@ -74,7 +74,7 @@ pub async fn crear(
     cabeceras: HeaderMap,
     Json(alta): Json<AltaIntento>,
 ) -> Result<(StatusCode, Json<Intento>), ErrorApi> {
-    let catalogo_ensayo = app.catalogo_ensayo;
+    let catalogo_ensayo = app.catalogo_ensayo.clone();
     app.consultar(move |db| {
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let identidad = autorizacion::estudiante(&tx, &cabeceras)?;
@@ -126,7 +126,7 @@ pub async fn crear(
         ))?;
         let intento = recuperar(&tx, &id, &identidad.id)?;
         if nuevo == 1 {
-            crate::modules::entrevista::catalogo::fijar(&tx, &intento, catalogo_ensayo)?;
+            crate::modules::entrevista::catalogo::fijar(&tx,&intento,catalogo_ensayo.as_deref())?;
             formas::asignar(&tx, &id, &intento.actividad_id, &intento.version_instrumento)?;
         }
         operacion.confirmar(&tx, &id)?;

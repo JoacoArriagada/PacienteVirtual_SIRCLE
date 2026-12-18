@@ -2,7 +2,7 @@ use std::{net::SocketAddr, path::PathBuf};
 
 use clap::{Parser, Subcommand};
 use sircle::{agentes::mensajes::Agente, app::{estado::Estado, router::router, trabajadores},
-    modules::{entrevista::ollama::Ollama, escenarios::{formal, importacion}, evaluacion::{publicacion, rubricas, trabajos}, intentos::intento}, sqlite};
+    modules::{entrevista::{catalogo,ollama::Ollama}, escenarios::{formal, importacion}, evaluacion::{publicacion, rubricas, trabajos}, intentos::intento}, sqlite};
 use tokio::net::TcpListener;
 
 #[derive(Parser)]
@@ -85,6 +85,15 @@ enum Comando {
         #[arg(long)]
         rubrica_id: i64,
     },
+    /// Importar una definición y su revisión clínica para seleccionar en nuevos ensayos.
+    CargarCatalogoEnsayo {
+        #[arg(long)]
+        db: PathBuf,
+        #[arg(long)]
+        definicion: PathBuf,
+        #[arg(long)]
+        revisiones: PathBuf,
+    },
     #[command(hide = true)]
     Trabajador {
         #[arg(long)]
@@ -101,8 +110,9 @@ async fn main() -> anyhow::Result<()> {
     match Cli::parse().comando {
         Comando::Servir { direccion, db } => {
             let mut estado = db.map(Estado::con_base).transpose()?.unwrap_or_default().con_epoca_persistida()?;
-            if std::env::var("SIRCLE_CATALOGO_ENSAYO").as_deref() == Ok("1") {
-                estado = estado.con_catalogo_ensayo();
+            if let Ok(version)=std::env::var("SIRCLE_CATALOGO_ENSAYO") {
+                if version=="1" { estado=estado.con_version_catalogo_ensayo(catalogo::VERSION_ENSAYO)?; }
+                else if !version.is_empty() && version!="0" { estado=estado.con_version_catalogo_ensayo(&version)?; }
             }
             let url = std::env::var("OLLAMA_URL").unwrap_or_else(|_| "http://127.0.0.1:11434".into());
             let listener = TcpListener::bind(direccion).await?;
@@ -118,6 +128,8 @@ async fn main() -> anyhow::Result<()> {
             let cola = estado.clone();
             let cola = tokio::spawn(trabajos::cola(cola));
             let vigilar_recursos=estado.vigilar_recursos();
+            let cierre=estado.clone();
+            let aviso_cierre=cierre.clone();
             println!("SIRCLE API en http://{}", listener.local_addr()?);
             let resultado = axum::serve(listener, router(estado))
                 .with_graceful_shutdown(async move {
@@ -134,8 +146,6 @@ async fn main() -> anyhow::Result<()> {
         }
         Comando::Preparar { db, fuentes, rubrica_ensayo, actividad_formal } => {
             let archivo_local = fuentes.join("adaptaciones/lr/actividad-formal.local.json");
-            let cierre=estado.clone();
-            let aviso_cierre=cierre.clone();
             let actividad_formal = actividad_formal.or_else(|| archivo_local.is_file().then_some(archivo_local));
             let inventario = importacion::preparar_con_material(&db, &fuentes, rubrica_ensayo, actividad_formal.as_deref())?;
             println!("escenario\tfuente_id\trevision_id\tversion_id\tversion\trol\truta\tsha256");
@@ -169,6 +179,15 @@ async fn main() -> anyhow::Result<()> {
         Comando::HabilitarRubricaEnsayo { db, rubrica_id } => {
             rubricas::habilitar_ensayo(&sqlite::abrir_existente(db)?, rubrica_id)?;
             println!("Rúbrica {rubrica_id} habilitada para nuevos intentos de ensayo");
+        }
+        Comando::CargarCatalogoEnsayo { db, definicion, revisiones } => {
+            let definicion=std::fs::read_to_string(definicion)?;
+            let revisiones=std::fs::read_to_string(revisiones)?;
+            let mut db=sqlite::abrir_existente(db)?;
+            let tx=db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+            catalogo::preparar_definicion(&tx,&definicion,&revisiones)?;
+            tx.commit()?;
+            println!("Catálogo de ensayo importado. La selección se aplica en el próximo arranque.");
         }
         Comando::Trabajador { agente, ollama_url, generacion_canal } => trabajadores::ejecutar(agente,&ollama_url,generacion_canal).await?,
     }

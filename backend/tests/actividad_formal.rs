@@ -5,11 +5,11 @@ use std::{fs, path::Path};
 use axum::http::StatusCode;
 use fixtures::Servidor;
 use serde_json::json;
-use sircle::{modules::escenarios::{formal, importacion}, sqlite};
+use sircle::{app::{estado::Estado,router::router},modules::escenarios::{formal, importacion}, sqlite};
 
 #[tokio::test]
 async fn habilita_lr_solo_con_tres_constancias_y_material_coincidente() {
-    let inicial = Servidor::nuevo();
+    let mut inicial = Servidor::nuevo();
     let (cookie, _) = inicial.entrar("estudiante-lr").await;
     let alta = json!({"actividad_id":"lr-formal"});
     let sin_aprobacion = inicial.peticion("POST", "/api/intentos", Some(&cookie), Some("alta"), Some(alta.clone())).await;
@@ -49,12 +49,17 @@ async fn habilita_lr_solo_con_tres_constancias_y_material_coincidente() {
         importacion::preparar_con_material(&inicial.db, &fuentes, false, Some(&archivo)).unwrap();
     }
 
+    inicial.app=router(Estado::con_base(inicial.db.clone()).unwrap().con_catalogo_ensayo());
     let intento = inicial.peticion("POST", "/api/intentos", Some(&cookie), Some("alta"), Some(alta)).await;
     assert_eq!(intento.estado, StatusCode::CREATED, "{}", intento.cuerpo);
     assert_eq!(intento.cuerpo["tipo"], "formal");
     assert_eq!(intento.cuerpo["version_caso"], "lr-formal-prueba");
     assert_eq!(intento.cuerpo["rubrica_sha256"], huellas["rubrica"]["sha256"]);
     assert_eq!(intento.cuerpo["version_instrumento"], "instrumento-formal-prueba");
+    let db=sqlite::abrir_existente(&inicial.db).unwrap();
+    let version:String=db.query_row("SELECT catalogo_version FROM catalogo_intento WHERE intento_id=?1",
+        [intento.cuerpo["intento_id"].as_str().unwrap()],|r|r.get(0)).unwrap();
+    assert_eq!(version,sircle::modules::entrevista::catalogo::VERSION_LEGADA);
     let ruta = format!("/api/intentos/{}", intento.cuerpo["intento_id"].as_str().unwrap());
     let pre = inicial.peticion("PUT", &format!("{ruta}/encuestas/pre"), Some(&cookie), Some("omitir"),
         Some(json!({"estado":"omitido"}))).await;

@@ -51,7 +51,7 @@ pub struct Estado {
     pub(crate) trabajadores: Option<Supervisor>,
     pub(crate) ollama: Option<Ollama>,
     pub(crate) observador: Option<trazas::Observador>,
-    pub(crate) catalogo_ensayo: bool,
+    pub(crate) catalogo_ensayo: Option<Arc<str>>,
 }
 
 impl Estado {
@@ -222,8 +222,17 @@ impl Estado {
     }
 
     pub fn con_catalogo_ensayo(mut self) -> Self {
-        self.catalogo_ensayo = true;
+        self.catalogo_ensayo = Some(Arc::from(crate::modules::entrevista::catalogo::VERSION_ENSAYO));
         self
+    }
+
+    pub fn con_version_catalogo_ensayo(mut self,version:&str) -> Result<Self> {
+        let base=self.base.as_ref().context("Se requiere SQLite para seleccionar un catálogo de ensayo.")?;
+        let db=sqlite::abrir_existente(&base.ruta)?;
+        ensure!(crate::modules::entrevista::catalogo::version_seleccionable(&db,version)?,
+            "Selecciona una versión de ensayo compatible e importada.");
+        self.catalogo_ensayo=Some(Arc::from(version));
+        Ok(self)
     }
 
     pub async fn consultar<T, F>(&self, operacion: F) -> Result<T, ErrorApi>

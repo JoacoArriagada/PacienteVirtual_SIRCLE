@@ -136,14 +136,22 @@ pub fn preparar_definicion(db: &Connection, definicion: &str, revisiones: &str) 
     Ok(())
 }
 
-pub(crate) fn fijar(db: &Connection, intento: &Intento, seleccion_ensayo: bool) -> rusqlite::Result<()> {
+pub(crate) fn version_seleccionable(db:&Connection,version:&str) -> rusqlite::Result<bool> {
+    db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM catalogos c JOIN intenciones_hechos h ON h.catalogo_version=c.version
+            WHERE c.version=?1 AND json_extract(c.manifiesto,'$.ambito')='ensayo')",
+        [version],|r|r.get(0),
+    )
+}
+
+pub(crate) fn fijar(db: &Connection, intento: &Intento, seleccion_ensayo: Option<&str>) -> rusqlite::Result<()> {
     db.execute(
         "INSERT INTO catalogo_intento (intento_id,catalogo_version)
-         SELECT i.id, CASE WHEN ?2 AND a.tipo='ensayo' AND EXISTS(
-              SELECT 1 FROM intenciones_hechos h WHERE h.catalogo_version=?3 AND h.version_clinica_id=i.version_caso_id
-         ) THEN ?3 ELSE ?4 END
+         SELECT i.id, CASE WHEN a.tipo='ensayo' AND EXISTS(
+              SELECT 1 FROM intenciones_hechos h WHERE h.catalogo_version=?2 AND h.version_clinica_id=i.version_caso_id
+         ) THEN ?2 ELSE ?3 END
          FROM intentos i JOIN actividades a ON a.id=i.actividad_id WHERE i.id=?1",
-        params![intento.intento_id,seleccion_ensayo,VERSION_ENSAYO,VERSION_LEGADA],
+        params![intento.intento_id,seleccion_ensayo,VERSION_LEGADA],
     )?;
     Ok(())
 }
