@@ -47,7 +47,7 @@ try {
   const estado = await api(estudiante, "/estado");
   assert.equal(estado.base.disponible, true);
   if (modo === null) assert.equal(estado.modelo.disponible, true, "Se requiere Ollama real preparado para este ensayo.");
-  else assert.equal(estado.despacho?.disponible, modo !== "protegida");
+  else assert.equal(estado.despacho?.disponible, modo === "real");
   const actividades = await api(estudiante, "/actividades");
   assert.deepEqual(actividades.map(({ actividad_id, tipo, intento_id }) => ({ actividad_id, tipo, intento_id })),
     [{ actividad_id: "lr-ensayo", tipo: "ensayo", intento_id: null }], "Usa una base de ensayo con un intento nuevo.");
