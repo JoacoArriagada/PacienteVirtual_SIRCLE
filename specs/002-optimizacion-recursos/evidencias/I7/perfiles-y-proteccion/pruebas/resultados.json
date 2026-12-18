@@ -1,0 +1,15 @@
+{
+  "fecha_utc": "2026-12-18",
+  "tipo": "configuracion_estatica_y_dobles",
+  "perfil_inferencia_mib": {"8": 7168, "10": 9216, "12": 11264, "14": 13312, "16": 15360, "18": 17408, "20": 19456, "24": 23552},
+  "presupuesto_predeterminado_gib": 8,
+  "publicacion_red": "127.0.0.1:8080/frontend",
+  "comprobaciones": [
+    {"comando": "docker compose config --format json", "variantes_correctas": 9},
+    {"comando": "cargo test --offline --manifest-path backend/Cargo.toml --lib --test preparacion --test router --test recuperacion_e22", "pasaron": 20, "fallaron": 0},
+    {"comando": "npm test (directorio frontend)", "pasaron": 5, "fallaron": 0}
+  ],
+  "cuotas_efectivas_del_daemon": null,
+  "latencia_arranque_real": null,
+  "causa_sin_medicion": "Daemon de Docker y modelo local no disponibles"
+}

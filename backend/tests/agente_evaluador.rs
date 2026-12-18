@@ -432,6 +432,15 @@ async fn rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2() {
     let ruta_b=format!("/api/intentos/{}",b.id);
     let b_antes=servidor.consultar("GET",&ruta_b,Some(&b.cookie),None).await;
     assert_eq!(b_antes.estado,StatusCode::OK);
+    let actividad_nannu=sircle::agentes::nannu::perfil::ACTIVIDAD;
+    db.execute("UPDATE actividades SET habilitada=1 WHERE id=?1",[actividad_nannu]).unwrap();
+    db.execute("INSERT OR IGNORE INTO asignaciones VALUES(?1,?2,'docente-demo')",rusqlite::params![actividad_nannu,ESTUDIANTE_B]).unwrap();
+    let otro=servidor.peticion("POST","/api/intentos",Some(&b.cookie),Some("segunda-actividad-m02"),
+        Some(json!({"actividad_id":actividad_nannu}))).await;
+    assert_eq!(otro.estado,StatusCode::CREATED,"{:?}",otro.cuerpo);
+    let ruta_otro=format!("/api/intentos/{}",otro.cuerpo["intento_id"].as_str().unwrap());
+    let otro_antes=servidor.consultar("GET",&ruta_otro,Some(&b.cookie),None).await;
+    assert_eq!(otro_antes.estado,StatusCode::OK);
     let huellas_catalogo=|| db.prepare("SELECT huella FROM catalogos ORDER BY version").unwrap()
         .query_map([],|r|r.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
     let catalogos_antes=huellas_catalogo();
@@ -487,6 +496,7 @@ async fn rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2() {
     assert_eq!(vigente.cuerpo["borrador"], inicial.cuerpo["borrador"]);
     assert_eq!(huellas_catalogo(),catalogos_antes);
     assert_eq!(servidor.consultar("GET",&ruta_b,Some(&b.cookie),None).await.cuerpo,b_antes.cuerpo);
+    assert_eq!(servidor.consultar("GET",&ruta_otro,Some(&b.cookie),None).await.cuerpo,otro_antes.cuerpo);
     supervisor.apagar().await;
     tarea.abort();
     let copia = std::env::var("SIRCLE_T062_DB").ok();

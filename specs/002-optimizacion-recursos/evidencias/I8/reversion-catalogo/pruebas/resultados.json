@@ -1,0 +1,15 @@
+{
+  "tipo": "regresion_funcional",
+  "revision_cambio_version": "414344d1ce08e20d31d010c1c8b5f6c3e2ebeaf9",
+  "resultado": {
+    "versiones_diferenciadas": true,
+    "intento_anterior_y_entrega_conservados": true,
+    "actividad_formal_protegida": true,
+    "rectificacion_aislada_en_segunda_actividad": true
+  },
+  "comandos": [
+    "cargo test --offline --manifest-path backend/Cargo.toml --test actividad_formal --test catalogo_reversion --test agente_evaluador",
+    "cargo test --offline --manifest-path backend/Cargo.toml --test agente_evaluador rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2"
+  ],
+  "sc16_aceptacion": null
+}

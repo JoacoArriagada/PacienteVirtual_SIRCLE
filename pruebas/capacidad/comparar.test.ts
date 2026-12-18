@@ -216,3 +216,23 @@ test("una ejecución incierta requiere fin acreditado y consume la toma de recup
     assert.equal(resultado.acuse !== null, fin);
   }
 });
+test("P conserva las 36 ráfagas, el drenaje y la rotación contextual de los tres actores", async () => {
+  const { calendarioPrimarioP } = await import("./comparar.ts");
+  const perfiles = (["lr", "dan_sparks", "nannu"] as const).map(agente => {
+    const entrada = (clase: string, n: number) => ({ agente, identidad: agente, intento: `${agente}-${clase}-${n}`,
+      sesion: agente, revision: 1, texto: `${clase}-${n}`, esperado: { hablante: agente, tipo_respuesta: "hecho", respuesta: "oráculo" } });
+    return { agente, rapidas: Array.from({ length: 24 }, (_, n) => entrada("rápida", n)),
+      contextuales: Array.from({ length: 12 }, (_, n) => entrada("contextual", n)) };
+  });
+  const calendario = calendarioPrimarioP(1, perfiles);
+  assert.equal(calendario.corteMs, 915000);
+  assert.equal(calendario.ofertas.length, 108);
+  for (let ronda=0; ronda<36; ronda++) {
+    const rafaga=calendario.ofertas.slice(ronda*3,ronda*3+3);
+    assert.equal(rafaga.filter(o=>o.texto?.startsWith("contextual")).length,1);
+    assert.ok(rafaga.every(o=>o.desdeMs===ronda*25000 && o.hastaMs-o.desdeMs===40000));
+  }
+  assert.equal(new Set(calendario.ofertas.map(o=>o.clave)).size,108);
+  assert.notEqual(calendario.ofertas[0].texto,calendarioPrimarioP(2,perfiles).ofertas[0].texto);
+  assert.throws(()=>calendarioPrimarioP(0,perfiles));
+});

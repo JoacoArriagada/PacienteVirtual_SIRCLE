@@ -1,0 +1,17 @@
+{
+  "serie": "B-lectura-pura",
+  "inicio_utc": "2026-12-18T02:12:28.466000+00:00",
+  "candidato": "2f99fa77ead4f5a020c77625ad71885f1960c1ec",
+  "m01": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "perfil": "host directo, SQLite temporal, backend Debug, sin contenedores, motor ausente",
+  "ram_disponible_previa_kib": 12176208,
+  "replica_focal": 1,
+  "sesiones": 100,
+  "oferta_por_rafaga": 100,
+  "numero_rafagas": 2,
+  "referencia_historica_p95_ms": [
+    438,
+    384
+  ],
+  "comparacion_equivalente": false
+}

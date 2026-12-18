@@ -75,6 +75,8 @@ T050 · [Límites HTTP e IPC y control independiente de tokens](I3/transporte-T0
 
 T049 pendiente y T051 aislada · [Cotejo de presupuesto y motivo de calibración pendiente](I3/contraste-T049-T051/informe.md).
 
+T049 · [Inspección reproducible del vocabulario y la plantilla GGUF](I3/20261218-tokenizador/informe.md).
+
 T052 parcial, T053 y T054 · [Contexto prolongado, retención y atribución](I3/residencia-T052-T054/informe.md).
 
 T055 · [Puerta técnica de I3 y pendientes experimentales](I3/puerta-T055/informe.md).
@@ -85,4 +87,12 @@ I4 · [Revisión de reglas, inventario y cobertura del subconjunto](I4/revision-
 
 I5 · [Ingreso, autorización IPC y recuperación del Evaluador](I5/barrera-y-canales/informe.md).
 
+I5 · [Despacho controlado y recorridos de navegador protegidos](I5/despacho-y-navegador/informe.md).
+
 I6 · [Orden durable, plazos y recuperación docente](I6/cola-y-recuperacion/informe.md).
+
+I7 · [Presupuestos configurables y protección en pruebas focalizadas](I7/perfiles-y-proteccion/informe.md).
+
+I8 · [Ensayo focal de lectura autenticada con 100 sesiones](I8/20261218-b-lectura/informe.md).
+
+I8 · [Reversión de catálogo y aislamiento de rectificaciones](I8/reversion-catalogo/informe.md).

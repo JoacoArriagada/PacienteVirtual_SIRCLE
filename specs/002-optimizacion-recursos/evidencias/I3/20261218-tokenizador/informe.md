@@ -1,0 +1,7 @@
+# Cota preliminar del tokenizador de Qwen 3.5 4B
+
+El manifiesto obtenido del registro oficial coincide con la huella fijada de M01 y M02. Se descargaron por rango los primeros 33.554.432 bytes de la capa identificada como modelo. Los metadatos terminan en el byte 10.942.739. El verificador leyó GGUF v3, arquitectura `qwen35`, tokenizador `gpt2`, pretokenizador `qwen35`, 248.320 tokens, 247.587 fusiones y los 256 símbolos base de byte como tokens normales. [Resultados](pruebas/resultados.json) · [Custodia](archivos.csv)
+
+La plantilla GGUF tiene su propia huella. La rama auditada recibe dos mensajes de texto, `system` y `user`, con pensamiento, herramientas e imágenes desactivados. La cota suma los bytes de ambos contenidos y 99 bytes de marco. Cada byte tiene un token base y una fusión BPE reduce la cantidad de tokens. Contar literalmente los delimitadores especiales conserva una cota superior. El backend prueba esta regla con español, Unicode compuesto y descompuesto, y marcadores especiales. Las fronteras de IPC siguen comprobándose por separado.
+
+La capa de Ollama de 13 bytes declara `{{ .Prompt }}`. La huella del prefijo se comprobó sobre los bytes conservados. La ventana de 262.144 del GGUF es información declarada por el modelo. Quedan pendientes la coincidencia del renderer en Ollama 0.40.5, las ventanas efectivas por clase y los recuentos con ambas condiciones de prefijo. El valor de ventana efectiva permanece `null`. Este control usa metadatos y no realizó inferencias. [Huellas](SHA256SUMS)

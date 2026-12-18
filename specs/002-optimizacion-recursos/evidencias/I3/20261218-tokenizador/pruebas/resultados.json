@@ -1,0 +1,14 @@
+{
+  "manifiesto_sha256": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "prefijo_sha256": "1c0fb8742d5feef6cdd53dc6a60ca4895ba2f32940ab9e88a5dadc1634a5811f",
+  "capa_modelo": "sha256:a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50",
+  "plantilla_gguf_sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+  "metadatos_bytes": 10942739,
+  "modelo": "gpt2",
+  "pretokenizador": "qwen35",
+  "bytes_cubiertos": 256,
+  "tokens_vocabulario": 248320,
+  "fusiones": 247587,
+  "ventana_declarada": 262144,
+  "ventana_efectiva_motor": null
+}

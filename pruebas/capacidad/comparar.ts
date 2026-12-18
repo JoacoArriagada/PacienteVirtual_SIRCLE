@@ -136,9 +136,47 @@ type OfertaFocal = {
   clave?: string;
   texto?: string;
   autorizaReintento?: boolean;
+  rutaEsperada?: "rapida" | "contextual";
   esperado?: { hablante: string; tipo_respuesta: string; respuesta: string };
 };
-type Calendario = { serie: "L" | "S" | "M"; corteMs: number; ofertas: OfertaFocal[] };
+type Calendario = { serie: "L" | "S" | "M" | "P"; corteMs: number; ofertas: OfertaFocal[] };
+type EntradaP = Omit<OfertaFocal,"referencia"|"clave"|"desdeMs"|"hastaMs"|"accion"|"autorizaReintento">;
+type PerfilP = { agente: Exclude<OfertaFocal["agente"],"evaluador">; rapidas: EntradaP[]; contextuales: EntradaP[] };
+
+export function calendarioPrimarioP(semilla:number,perfiles:readonly PerfilP[]): Calendario {
+  const orden = ["lr","dan_sparks","nannu"] as const;
+  if (!Number.isInteger(semilla) || semilla<1 || semilla>6 || perfiles.length!==orden.length) {
+    throw new Error("P requiere una semilla 01–06 y los tres actores");
+  }
+  const insumos = orden.map(agente => {
+    const perfil=perfiles.find(p=>p.agente===agente);
+    if (!perfil || perfil.rapidas.length!==24 || perfil.contextuales.length!==12) {
+      throw new Error("P requiere 24 rápidas y 12 contextuales autorizadas por actor");
+    }
+    const entradas=[...perfil.rapidas,...perfil.contextuales];
+    if (entradas.some(o=>o.agente!==agente || o.identidad!==entradas[0].identidad || !o.esperado)) {
+      throw new Error("Cada perfil P debe ofrecer un único estudiante por actor con oráculo para cada consulta");
+    }
+    return perfil;
+  });
+  if (new Set(insumos.map(p=>p.rapidas[0].identidad)).size!==3) throw new Error("P requiere tres identidades distintas");
+  const indices=insumos.map(()=>({rapidas:0,contextuales:0}));
+  const ofertas:OfertaFocal[]=[];
+  for (let rafaga=0; rafaga<36; rafaga++) {
+    const contextual=(rafaga+semilla-1)%insumos.length;
+    for (const [i,perfil] of insumos.entries()) {
+      const clase=i===contextual ? "contextuales" : "rapidas";
+      const fase=`p-${String(semilla).padStart(2,"0")}-${String(rafaga+1).padStart(2,"0")}-${perfil.agente}`;
+      const desdeMs=rafaga*25000;
+      ofertas.push({...perfil[clase][indices[i][clase]++],referencia:fase,clave:fase,
+        rutaEsperada:clase==="rapidas" ? "rapida" : "contextual",
+        accion:"entrevista",desdeMs,hastaMs:desdeMs+40000});
+    }
+  }
+  const calendario:Calendario={serie:"P",corteMs:915000,ofertas};
+  validarCalendario(calendario);
+  return calendario;
+}
 type PeticionFocal = {
   metodo: "GET" | "POST";
   ruta: string;
@@ -158,7 +196,7 @@ type ClienteFocal = {
 };
 
 function validarCalendario(calendario: Calendario) {
-  if (!["L", "S", "M"].includes(calendario.serie) || !Number.isSafeInteger(calendario.corteMs) ||
+  if (!["L", "S", "M", "P"].includes(calendario.serie) || !Number.isSafeInteger(calendario.corteMs) ||
     calendario.corteMs <= 0 || !Array.isArray(calendario.ofertas) || calendario.ofertas.length === 0) {
     throw new Error("Calendario focal no válido");
   }
@@ -166,6 +204,23 @@ function validarCalendario(calendario: Calendario) {
   const claves = new Set<string>();
   if (calendario.serie === "S" && calendario.ofertas.filter(o => o.autorizaReintento).length > 1) {
     throw new Error("S admite una única oferta con reintento expreso");
+  }
+  if (calendario.serie==="P") {
+    if (calendario.corteMs!==915000 || calendario.ofertas.length!==108) throw new Error("P requiere 108 ofertas y su drenaje");
+    for (let ronda=0; ronda<36; ronda++) {
+      const rafaga=calendario.ofertas.filter(o=>o.desdeMs===ronda*25000);
+      if (rafaga.length!==3 || new Set(rafaga.map(o=>o.agente)).size!==3 || rafaga.some(o=>o.agente==="evaluador"
+        || o.accion!=="entrevista" || !o.esperado || o.autorizaReintento || o.hastaMs-o.desdeMs!==40000)
+        || rafaga.filter(o=>o.rutaEsperada==="contextual").length!==1 || rafaga.filter(o=>o.rutaEsperada==="rapida").length!==2) {
+        throw new Error("Ráfaga P fuera de calendario, mezcla u oráculo");
+      }
+    }
+    for (const agente of ["lr","dan_sparks","nannu"]) {
+      const ofertas=calendario.ofertas.filter(o=>o.agente===agente);
+      if (ofertas.filter(o=>o.rutaEsperada==="contextual").length!==12
+        || new Set(ofertas.map(o=>o.identidad)).size!==1) throw new Error("La rotación de P debe ser equivalente por actor");
+    }
+    if (new Set(calendario.ofertas.map(o=>o.identidad)).size!==3) throw new Error("P exige titulares distintos");
   }
   for (const o of calendario.ofertas) {
     if (!o.referencia || ids.has(o.referencia) || !o.sesion || !o.intento ||
@@ -253,6 +308,7 @@ export async function ejecutarCalendarioFocal(calendario: Calendario, cliente: C
   const llamadasEntrevista = resumirEventosComparativos([...idsEntrevistas],
     (telemetria?.eventos ?? []).filter(e => idsEntrevistas.has(e.operacion)), cobertura).llamadas;
   return { serie: calendario.serie, t0, corte, resultados, resumen, eventos,
+    ...(calendario.serie==="P" ? { finOferta:t0+900000,utilesPorMinuto:etiquetadas.length ? utiles/15 : null } : {}),
     calidad: { etiquetadas: etiquetadas.length, utiles: etiquetadas.length ? utiles : null,
       llamadasPorUtil: llamadasEntrevista !== null && utiles > 0 ? llamadasEntrevista / utiles : null },
     confirmacion: { numerador: confirmaciones.length, denominador: requiereConfirmacion.length,

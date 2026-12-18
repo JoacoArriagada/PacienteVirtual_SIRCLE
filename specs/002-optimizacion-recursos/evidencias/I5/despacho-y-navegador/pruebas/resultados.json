@@ -1,0 +1,45 @@
+{
+  "tipo": "funcional",
+  "motor_real": false,
+  "r01": [
+    {
+      "causa": "toma_perdida",
+      "controlado": true,
+      "evaluaciones": 0,
+      "invocaciones": 1,
+      "perdida_forzada": true,
+      "trabajo": "pendiente"
+    },
+    {
+      "causa": null,
+      "controlado": true,
+      "evaluaciones": 1,
+      "invocaciones": 1,
+      "perdida_forzada": false,
+      "trabajo": "terminado"
+    }
+  ],
+  "entrevista_contextual": {
+    "confirmadas": 1,
+    "invocaciones": 1,
+    "invocaciones_sin_vector": 0,
+    "reenvio_durable": true
+  },
+  "navegador_chat": {
+    "modo": "protegida",
+    "rapido": 201,
+    "contextual": 503,
+    "foco": true,
+    "turno_recuperado": true,
+    "traza_estudiante": 403
+  },
+  "navegador_recorrido": {
+    "modo": "protegida",
+    "rapido": 201,
+    "contextual": 503,
+    "entrega": 201,
+    "post": "omitido",
+    "evaluacion": "pendiente",
+    "trazas_docentes": true
+  }
+}

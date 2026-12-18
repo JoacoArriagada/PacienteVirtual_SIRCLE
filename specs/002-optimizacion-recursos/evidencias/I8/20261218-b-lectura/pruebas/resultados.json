@@ -1,0 +1,29 @@
+{
+  "propias": 200,
+  "cruces": 0,
+  "accesos_ajenos_denegados": 100,
+  "ejecuciones": 0,
+  "turnos": 0,
+  "entregas": 0,
+  "evaluaciones": 0,
+  "sqlite_ocupada": 0,
+  "p95_delta_historico_ms": [
+    29,
+    53
+  ],
+  "aceptacion_formal": null,
+  "rafagas": [
+    {
+      "ronda": 1,
+      "ofrecidas": 100,
+      "propias": 100,
+      "p95_ms": 467
+    },
+    {
+      "ronda": 2,
+      "ofrecidas": 100,
+      "propias": 100,
+      "p95_ms": 437
+    }
+  ]
+}
