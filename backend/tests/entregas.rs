@@ -63,6 +63,53 @@ fn recuentos(db: &Connection, intento: &str) -> Value {
 }
 
 #[tokio::test]
+async fn una_rapida_competida_con_entrega_conserva_un_solo_corte() {
+    let mut servidor = Servidor::nuevo();
+    let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica = versiones_rubrica::cargar(&mut db, V1);
+    rubricas::habilitar_ensayo(&db, rubrica.id).unwrap();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+    let revision: i64 = db.query_row("SELECT revision FROM intentos WHERE id=?1", [intento], |r| r.get(0)).unwrap();
+    let ruta = format!("/api/intentos/{intento}");
+    let turnos = format!("{ruta}/turnos");
+    let entrega = format!("{ruta}/entrega");
+    let rapida = servidor.peticion_con_revision("POST", &turnos, Some(&cookie), Some("t067-rapida"), Some(revision),
+        Some(json!({"texto":"¿Cuándo empezó la disnea?"})));
+    let cerrar = servidor.peticion("POST", &entrega, Some(&cookie), Some("t067-entrega"),
+        Some(json!({"revision_esperada":revision})));
+    let (rapida, cerrar) = tokio::join!(rapida, cerrar);
+    let esperados = match (rapida.estado, cerrar.estado) {
+        (StatusCode::CREATED, StatusCode::CONFLICT) => {
+            let entrega_final = servidor.peticion("POST", &entrega, Some(&cookie), Some("t067-entrega-final"),
+                Some(json!({"revision_esperada":rapida.cuerpo["revision"]}))).await;
+            assert_eq!(entrega_final.estado, StatusCode::CREATED);
+            1
+        }
+        (StatusCode::CONFLICT, StatusCode::CREATED) => 0,
+        estados => panic!("La revisión debe elegir un solo ganador: {estados:?}"),
+    };
+    let estado: (i64, i64, i64) = db.query_row(
+        "SELECT (SELECT count(*) FROM turnos WHERE intento_id=?1),
+                (SELECT count(*) FROM entregas WHERE intento_id=?1),
+                (SELECT count(*) FROM trabajos_evaluacion t JOIN entregas e ON e.id=t.entrega_id WHERE e.intento_id=?1)",
+        [intento], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    ).unwrap();
+    assert_eq!(estado, (esperados, 1, 1));
+    let instantanea: String = db.query_row("SELECT instantanea FROM entregas WHERE intento_id=?1", [intento], |r| r.get(0)).unwrap();
+    let instantanea: Value = serde_json::from_str(&instantanea).unwrap();
+    assert_eq!(instantanea["turnos"].as_array().unwrap().len(), esperados as usize);
+    let contextual = servidor.peticion("POST", &turnos, Some(&cookie), Some("t067-contextual"),
+        Some(json!({"texto":"¿Cuándo empezaste a notar que te faltaba el aire?"}))).await;
+    assert_eq!(contextual.estado, StatusCode::CONFLICT);
+    let envios: i64 = db.query_row("SELECT count(*) FROM ejecuciones WHERE generacion_canal IS NOT NULL", [], |r| r.get(0)).unwrap();
+    assert_eq!(envios, 0);
+}
+
+#[tokio::test]
 async fn congela_a_con_v1_revierte_un_fallo_y_descarta_respuesta_tardia() {
     let mut servidor = base_calibrada().await;
     let db = sqlite::abrir_existente(&servidor.db).unwrap();

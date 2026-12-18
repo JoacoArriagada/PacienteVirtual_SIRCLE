@@ -164,6 +164,19 @@ test("un 200 sin acuse válido permanece sin confirmar", async () => {
   assert.equal(resultado.resumen.total.censurados, 1);
 });
 
+test("un acuse con revisión sin avance o salto no acredita una escritura", async () => {
+  const { ejecutarOfertaComparativa } = await import("./perfiles.ts");
+  for (const revision of [7, 9]) {
+    const resultado = await ejecutarOfertaComparativa({ ruta: "/api/intentos/i/turnos", intento: "i",
+      clave: "clave", revision: 7, texto: "control", hasta: 3000 }, {
+      ahora: () => 0, esperar: async () => {},
+      solicitar: async () => ({ estado: 201, cuerpo: { intento_id: "i", operacion_id: "op", turno_id: "t",
+        pregunta: "control", revision } }),
+    });
+    assert.equal(resultado.acuse, null);
+  }
+});
+
 test("el calendario transmite las pruebas de conciliación antes de un reintento expreso", async () => {
   const { ejecutarCalendarioFocal } = await import("./comparar.ts");
   let tiempo = 0;
@@ -187,6 +200,81 @@ test("el calendario transmite las pruebas de conciliación antes de un reintento
   });
   assert.equal(posts, 2);
   assert.equal(resultado.confirmacion.numerador, 1);
+});
+
+test("las ofertas programadas usan la revisión confirmada sin retrasar una oferta competidora", async () => {
+  const { ejecutarCalendarioFocal } = await import("./comparar.ts");
+  let tiempo = 0;
+  const revisiones: string[] = [];
+  const base = { identidad: "actor", intento: "i", agente: "lr" as const, sesion: "s", revision: 1,
+    accion: "entrevista" as const, texto: "control" };
+  const resultado = await ejecutarCalendarioFocal({ serie: "M", corteMs: 5000, ofertas: [
+    { ...base, referencia: "primera", clave: "k1", desdeMs: 0, hastaMs: 4000 },
+    { ...base, referencia: "segunda", clave: "k2", desdeMs: 1000, hastaMs: 4000 },
+  ] }, {
+    ahora: () => tiempo,
+    esperar: async ms => { await new Promise<void>(resolve => setImmediate(resolve)); tiempo += ms; },
+    solicitar: async (_, peticion) => {
+      revisiones.push(peticion.cabeceras["X-Revision-Esperada"]);
+      return { estado: 201, cuerpo: { intento_id: "i", operacion_id: "op-" + revisiones.length,
+        turno_id: "t-" + revisiones.length, revision: 1 + revisiones.length, pregunta: "control" } };
+    },
+  });
+  assert.deepEqual(revisiones, ["1", "2"]);
+  assert.equal(resultado.confirmacion.numerador, 2);
+  assert.deepEqual(resultado.resultados.map(r => r.programada), [0, 1000]);
+  await assert.rejects(ejecutarCalendarioFocal({ serie: "M", corteMs: 5000, ofertas: [
+    { ...base, referencia: "c", clave: "c", desdeMs: 0, hastaMs: 4000 },
+    { ...base, referencia: "d", clave: "d", revision: 2, desdeMs: 1000, hastaMs: 4000 },
+  ] }, { ahora: () => 0, esperar: async () => {}, solicitar: async () => ({ estado: 422, cuerpo: null }) }),
+  /revisión inicial/);
+
+  const liberada = Promise.withResolvers<void>();
+  const simultaneas: string[] = [];
+  const competencia = await ejecutarCalendarioFocal({ serie: "M", corteMs: 5000, ofertas: [
+    { ...base, referencia: "a", clave: "a", desdeMs: 0, hastaMs: 500 },
+    { ...base, referencia: "b", clave: "b", desdeMs: 0, hastaMs: 500 },
+  ] }, {
+    ahora: () => 0, esperar: async () => {},
+    solicitar: async (_, peticion) => {
+      simultaneas.push(peticion.cabeceras["X-Revision-Esperada"]);
+      if (simultaneas.length === 1) {
+        await liberada.promise;
+        return { estado: 201, cuerpo: { intento_id: "i", operacion_id: "op-a", turno_id: "t-a", revision: 2, pregunta: "control" } };
+      }
+      liberada.resolve();
+      return { estado: 409, cuerpo: {} };
+    },
+  });
+  assert.deepEqual(simultaneas, ["1", "1"]);
+  assert.equal(competencia.confirmacion.numerador, 1);
+  assert.deepEqual(competencia.resultados.map(r => r.programada), [0, 0]);
+});
+
+test("una lectura ajena no acredita aislamiento ni modifica la revisión del intento propio", async () => {
+  const { ejecutarCalendarioFocal } = await import("./comparar.ts");
+  for (const propia of [false, true]) {
+    let tiempo = 0;
+    let revisionEnviada = "";
+    const base = { identidad: "actor", intento: "i", agente: "lr" as const, sesion: "s", revision: 1 };
+    const resultado = await ejecutarCalendarioFocal({ serie: "L", corteMs: 3000, ofertas: [
+      { ...base, referencia: "leer", accion: "lectura", desdeMs: 0, hastaMs: 2000 },
+      { ...base, referencia: "turno", accion: "entrevista", texto: "control", clave: "k", desdeMs: 1000, hastaMs: 2000 },
+    ] }, {
+      ahora: () => tiempo,
+      esperar: async ms => { await new Promise<void>(resolve => setImmediate(resolve)); tiempo += ms; },
+      solicitar: async (_, peticion) => {
+        if (peticion.metodo === "GET") return { estado: 200, cuerpo: {
+          intento_id: propia ? "i" : "ajeno", estudiante_id: propia ? "actor" : "otro", revision: 5,
+        } };
+        revisionEnviada = peticion.cabeceras["X-Revision-Esperada"];
+        return { estado: 409, cuerpo: {} };
+      },
+    });
+    assert.equal(revisionEnviada, propia ? "5" : "1");
+    assert.deepEqual(resultado.lecturas, { ofrecidas: 1, propias: propia ? 1 : 0,
+      cruzadas: propia ? 0 : 1, sinVerificar: 0 });
+  }
 });
 
 test("una ejecución incierta requiere fin acreditado y consume la toma de recuperación una sola vez", async () => {
@@ -235,4 +323,357 @@ test("P conserva las 36 ráfagas, el drenaje y la rotación contextual de los tr
   assert.equal(new Set(calendario.ofertas.map(o=>o.clave)).size,108);
   assert.notEqual(calendario.ofertas[0].texto,calendarioPrimarioP(2,perfiles).ofertas[0].texto);
   assert.throws(()=>calendarioPrimarioP(0,perfiles));
+});
+
+test("M programa tres ventanas con dos entrevistas y entregas independientes", async () => {
+  const { calendarioConvivenciaM } = await import("./comparar.ts");
+  const entrada = (agente: "lr" | "dan_sparks", intento: string) => ({
+    agente, identidad: agente, intento, sesion: agente, revision: 1, texto: "pregunta autorizada",
+    esperado: { hablante: agente, tipo_respuesta: "hecho", respuesta: "oráculo de ensayo" },
+  });
+  const ventanas = Array.from({ length: 3 }, (_, n) => ({
+    actores: (["lr", "dan_sparks"] as const).map(agente => ({
+      agente, rapidas: Array.from({ length: 10 }, () => entrada(agente, `entrevista-${agente}`)),
+      contextuales: Array.from({ length: 2 }, () => entrada(agente, `entrevista-${agente}`)),
+    })),
+    entrega: { ...entrada("lr", `entrega-${n}`), identidad: `entrega-${n}` },
+  }));
+  const calendario = calendarioConvivenciaM(ventanas);
+  assert.equal(calendario.serie, "M");
+  assert.equal(calendario.corteMs, 940000);
+  assert.equal(calendario.ofertas.length, 75);
+  assert.equal(new Set(calendario.ofertas.map(o => o.referencia)).size, 75);
+  for (let ventana = 0; ventana < 3; ventana++) {
+    const inicio = ventana * 300000;
+    const deVentana = calendario.ofertas.filter(o => o.desdeMs >= inicio && o.desdeMs < inicio + 300000);
+    const entregas = deVentana.filter(o => o.accion === "entrega");
+    assert.deepEqual(entregas.map(o => o.desdeMs - inicio), [45000]);
+    for (const agente of ["lr", "dan_sparks"]) {
+      const actor = deVentana.filter(o => o.accion === "entrevista" && o.agente === agente);
+      assert.deepEqual(actor.filter(o => o.rutaEsperada === "rapida").map(o => o.desdeMs - inicio),
+        Array.from({ length: 10 }, (_, n) => n * 30000));
+      assert.deepEqual(actor.filter(o => o.rutaEsperada === "contextual").map(o => o.desdeMs - inicio), [5000, 225000]);
+    }
+  }
+  ventanas[1].entrega.intento = "entrevista-lr";
+  assert.throws(() => calendarioConvivenciaM(ventanas), /independiente/);
+});
+
+test("R drena cada ráfaga antes de ofrecer la siguiente y mantiene revisiones propias", async () => {
+  const { ejecutarRafagasR } = await import("./comparar.ts");
+  const actores = ["lr", "dan_sparks", "nannu"] as const;
+  const rafagas = Array.from({ length: 10 }, () => actores.map(agente => ({
+    agente, identidad: agente, intento: `i-${agente}`, sesion: agente, revision: 1, texto: "pregunta breve",
+    esperado: { hablante: agente, tipo_respuesta: "hecho", respuesta: "respuesta" },
+  })));
+  const revisiones = new Map<string, number>();
+  let iniciadas = 0;
+  let terminadas = 0;
+  let barrera = Promise.withResolvers<void>();
+  const salida = await ejecutarRafagasR("mezcla", rafagas, {
+    ahora: () => 0, esperar: async () => {},
+    solicitar: async (sesion, peticion) => {
+      assert.equal(terminadas, Math.floor(iniciadas / 3) * 3);
+      const numero = ++iniciadas;
+      const propia = barrera;
+      if (numero % 3 === 0) { barrera = Promise.withResolvers<void>(); propia.resolve(); }
+      await propia.promise;
+      const revision = Number(peticion.cabeceras["X-Revision-Esperada"]);
+      assert.equal(revision, (revisiones.get(sesion) ?? 0) + 1);
+      revisiones.set(sesion, revision);
+      terminadas++;
+      return { estado: 201, cuerpo: { intento_id: `i-${sesion}`, operacion_id: `op-${numero}`,
+        turno_id: `t-${numero}`, revision: revision + 1, pregunta: "pregunta breve",
+        hablante: sesion, tipo_respuesta: "hecho", respuesta: "respuesta" } };
+    },
+  });
+  assert.equal(salida.rafagas.length, 10);
+  assert.equal(salida.omitidas, 0);
+  assert.equal(salida.detencion, null);
+  assert.equal(iniciadas, 30);
+  assert.ok(salida.rafagas.every(r => r.confirmacion.numerador === 3));
+  let tiempo = 0;
+  let envios = 0;
+  const incierta = await ejecutarRafagasR("mezcla", rafagas, {
+    ahora: () => tiempo, esperar: async ms => { tiempo += ms; },
+    solicitar: async (_, peticion) => {
+      if (peticion.metodo === "POST") envios++;
+      return { estado: null, cuerpo: null };
+    },
+  });
+  assert.equal(envios, 3);
+  assert.equal(incierta.rafagas.length, 1);
+  assert.equal(incierta.omitidas, 9);
+  assert.equal(incierta.detencion, "resultado_sin_conciliar");
+  await assert.rejects(ejecutarRafagasR("lr", rafagas, { ahora: () => 0, esperar: async () => {},
+    solicitar: async () => ({ estado: 422, cuerpo: null }) }), /configuración/);
+});
+
+test("S elige por secuencia el primer 429, sin sustituirlo, y drena cada ráfaga", async () => {
+  const { ejecutarRafagasS } = await import("./comparar.ts");
+  const { conciliarReintento } = await import("./perfiles.ts");
+  const crear = (indice: number) => ({ agente: "lr" as const, identidad: `actor-${indice}`,
+    intento: `intento-${indice}`, sesion: `sesion-${indice}`, revision: 1, texto: `pregunta-${indice}`,
+    esperado: { hablante: "LR", tipo_respuesta: "hecho", respuesta: "respuesta" } });
+  const rafagas = Array.from({ length: 10 }, () => ({ entrevistas: Array.from({ length: 5 }, (_, i) => crear(i)),
+    lectura: crear(5), rapida: crear(6) }));
+  for (const modo of ["resuelto", "sin_cupo", "proteccion"] as const) {
+    const envios = new Map<string, number>();
+    const reintentos: string[][] = Array.from({ length: 10 }, () => []);
+    const orden: string[] = [];
+    const revisiones: number[] = [];
+    const salida = await ejecutarRafagasS(rafagas, {
+      ahora: () => 0, esperar: async () => {},
+      recuperacionVerificada: async sesion => sesion !== "sesion-1" || modo !== "sin_cupo",
+      pruebaConciliacion: (sesion, respuesta) => conciliarReintento(`intento-${sesion.split("-")[1]}`, respuesta),
+      solicitar: async (sesion, peticion) => {
+        const indice = Number(sesion.split("-")[1]);
+        if (peticion.metodo === "GET" && !peticion.ruta.includes("/operacion")) {
+          orden.push("lectura");
+          return { estado: 200, cuerpo: { intento_id: `intento-${indice}`, estudiante_id: `actor-${indice}`, revision: 1 } };
+        }
+        if (peticion.metodo === "GET") return { estado: 200, cuerpo: { operacion_id: `op-${sesion}`,
+          estado: "resuelta", accion: "entrevista", motivo: "rechazo_sin_envio" } };
+        const clave = peticion.cabeceras["Idempotency-Key"];
+        const ronda = Number(clave.split("-")[1]) - 1;
+        const anterior = envios.get(clave) ?? 0;
+        envios.set(clave, anterior + 1);
+        if (indice < 5 && anterior === 0) orden.push(`inicial-${indice}`);
+        if (indice === 0 && anterior === 0) revisiones.push(Number(peticion.cabeceras["X-Revision-Esperada"]));
+        if (indice === 6) orden.push("rapida");
+        if (indice < 5 && anterior === 0 && (indice === 1 || indice === 2)) {
+          if (indice === 1) await new Promise(resolve => setTimeout(resolve, 5));
+          return { estado: indice === 1 && modo === "proteccion" ? 503 : 429, esperaMs: 1000,
+            cuerpo: { codigo: "cola_saturada", reintentable: true } };
+        }
+        if (anterior > 0) reintentos[ronda].push(sesion);
+        return { estado: 201, cuerpo: { intento_id: `intento-${indice}`, operacion_id: `op-${sesion}`,
+          turno_id: `turno-${clave}`, revision: Number(peticion.cabeceras["X-Revision-Esperada"]) + 1,
+          pregunta: (peticion.cuerpo as { texto: string }).texto } };
+      },
+    });
+    assert.equal(salida.rafagas.length, 10);
+    assert.equal(salida.omitidas, 0);
+    assert.deepEqual(reintentos, Array.from({ length: 10 }, () => modo === "sin_cupo" ? [] :
+      [modo === "proteccion" ? "sesion-2" : "sesion-1"]));
+    assert.deepEqual(revisiones, Array.from({ length: 10 }, (_, i) => i + 1));
+    assert.deepEqual(orden.slice(0, 7), ["inicial-0", "inicial-1", "inicial-2", "inicial-3", "inicial-4", "lectura", "rapida"]);
+    assert.equal(salida.rafagas[0].lecturas.propias, 1);
+    assert.deepEqual(salida.rafagas[0].controlesDuranteEspera, { lectura: true, rapida: true });
+  }
+  const invalida = structuredClone(rafagas);
+  invalida[0].lectura.intento = invalida[0].entrevistas[0].intento;
+  await assert.rejects(ejecutarRafagasS(invalida, { ahora: () => 0, esperar: async () => {},
+    solicitar: async () => ({ estado: 400, cuerpo: null }) }), /distintos/);
+  let tiempo = 0;
+  const incierta = await ejecutarRafagasS(rafagas, {
+    ahora: () => tiempo, esperar: async ms => { tiempo += ms; },
+    solicitar: async (sesion, peticion) => {
+      const indice = Number(sesion.split("-")[1]);
+      if (sesion === "sesion-0") return { estado: 202, cuerpo: { intento_id: "intento-0", operacion_id: "pendiente" } };
+      if (peticion.metodo === "GET") return { estado: 200, cuerpo: { intento_id: `intento-${indice}`,
+        estudiante_id: `actor-${indice}`, revision: 1 } };
+      return { estado: 201, cuerpo: { intento_id: `intento-${indice}`, operacion_id: `op-${sesion}`,
+        turno_id: `turno-${sesion}`, revision: 2, pregunta: (peticion.cuerpo as { texto: string }).texto } };
+    },
+  });
+  assert.equal(incierta.rafagas.length, 1);
+  assert.equal(incierta.omitidas, 9);
+  assert.equal(incierta.detencion, "resultado_sin_conciliar");
+});
+
+test("F conserva los cinco actores, la alternancia y las ofertas de cada ciclo", async () => {
+  const { calendarioPilotoF } = await import("./comparar.ts");
+  const papeles = ["lr1", "lr2", "dan1", "dan2", "nannu"] as const;
+  const ciclos = Array.from({ length: 3 }, (_, ciclo) => ({ actores: papeles.map((papel, indice) => ({
+    papel, agente: indice < 2 ? "lr" as const : indice < 4 ? "dan_sparks" as const : "nannu" as const,
+    identidad: papel, sesion: papel, intento: `${papel}-${ciclo}`, revision: 1, texto: "pregunta del piloto",
+    rutaEsperada: "contextual" as "rapida" | "contextual",
+    esperado: { hablante: papel, tipo_respuesta: "hecho", respuesta: "oráculo de ensayo" },
+  })) }));
+  for (const modalidad of ["rafaga", "programada"] as const) {
+    const calendario = calendarioPilotoF(modalidad, ciclos);
+    assert.equal(calendario.serie, "F");
+    assert.equal(calendario.corteMs, 900000);
+    assert.equal(calendario.ofertas.length, 15);
+    for (let ciclo = 0; ciclo < 3; ciclo++) {
+      const ofertas = calendario.ofertas.slice(ciclo * 5, ciclo * 5 + 5);
+      assert.deepEqual(ofertas.map(o => o.desdeMs - ciclo * 300000),
+        modalidad === "rafaga" ? [0, 0, 0, 0, 0] : [0, 15000, 30000, 45000, 60000]);
+      assert.deepEqual(ofertas.map(o => o.accion), ciclo === 1
+        ? ["entrevista", "entrega", "entrevista", "lectura", "entrevista"]
+        : ["entrega", "entrevista", "lectura", "entrevista", "entrevista"]);
+    }
+  }
+  ciclos[1].actores[4].rutaEsperada = "rapida";
+  assert.throws(() => calendarioPilotoF("rafaga", ciclos), /contextual/);
+  ciclos[1].actores[4].rutaEsperada = "contextual";
+  ciclos[1].actores[0].intento = ciclos[0].actores[0].intento;
+  assert.throws(() => calendarioPilotoF("rafaga", ciclos), /independiente/);
+});
+
+test("F con reflexión espera desde cada lectura y conserva los cortes de ciclo", async () => {
+  const { ejecutarReflexionF } = await import("./comparar.ts");
+  const papeles = ["lr1", "lr2", "dan1", "dan2", "nannu"] as const;
+  const ciclos = Array.from({ length: 3 }, (_, ciclo) => ({ actores: papeles.map((papel, indice) => ({
+    papel, agente: indice < 2 ? "lr" as const : indice < 4 ? "dan_sparks" as const : "nannu" as const,
+    identidad: papel, sesion: papel, intento: `${papel}-${ciclo}`, revision: 1, texto: "pregunta",
+    rutaEsperada: "contextual" as const,
+    esperado: { hablante: papel, tipo_respuesta: "hecho", respuesta: "respuesta de ensayo" },
+  })) }));
+  let tiempo = 0;
+  const esperas: { hasta: number; resolver: () => void }[] = [];
+  let finalizado = false;
+  const pendiente = ejecutarReflexionF(ciclos, {
+    ahora: () => tiempo,
+    esperar: ms => new Promise<void>(resolver => esperas.push({ hasta: tiempo + ms, resolver })),
+    solicitar: async (sesion, peticion) => {
+      const intento = decodeURIComponent(peticion.ruta.split("/")[3]);
+      if (peticion.metodo === "GET") {
+        if (intento === "lr1-0") await new Promise<void>(resolver => esperas.push({ hasta: 300000, resolver }));
+        return { estado: 200, cuerpo: { intento_id: intento, estudiante_id: intento === "nannu-1" ? "ajeno" : sesion,
+          revision: intento === "dan2-2" ? 2 : 1 } };
+      }
+      if (peticion.ruta.endsWith("/entrega")) return { estado: 201, cuerpo: { intento_id: intento, entrega_id: "e-" + intento } };
+      return { estado: 201, cuerpo: { intento_id: intento, operacion_id: "op-" + intento, turno_id: "t-" + intento,
+        revision: 2, pregunta: "pregunta", hablante: sesion, tipo_respuesta: "hecho", respuesta: "respuesta de ensayo" } };
+    },
+  }).finally(() => { finalizado = true; });
+  for (let iteracion = 0; iteracion < 100 && !finalizado; iteracion++) {
+    await new Promise<void>(resolve => setImmediate(resolve));
+    if (finalizado) break;
+    assert.ok(esperas.length, "El reloj debe tener un próximo corte o reflexión");
+    tiempo = Math.min(...esperas.map(e => e.hasta));
+    for (const espera of esperas.filter(e => e.hasta === tiempo)) espera.resolver();
+    for (let i = esperas.length - 1; i >= 0; i--) if (esperas[i].hasta === tiempo) esperas.splice(i, 1);
+  }
+  const resultado = await pendiente;
+  assert.equal(resultado.ofertas.length, 15);
+  assert.equal(resultado.auxiliares.programadas, 15);
+  assert.equal(resultado.auxiliares.ofrecidas, 15);
+  assert.equal(resultado.auxiliares.noEmitidas, 0);
+  assert.equal(resultado.auxiliares.propias, 14);
+  assert.equal(resultado.auxiliares.cruzadas, 1);
+  const tardia = resultado.ofertas.find(o => o.referencia.endsWith("1-lr1"));
+  assert.equal(tardia?.omision, "lectura_fuera_del_ciclo");
+  assert.equal(tardia?.resultado, null);
+  const segunda = resultado.ofertas.find(o => o.referencia.endsWith("2-lr1"));
+  assert.equal(segunda?.programada, 335000);
+  const dan = resultado.ofertas.find(o => o.referencia.endsWith("2-dan1"));
+  assert.equal(dan?.programada, 350000);
+  const ajena = resultado.ofertas.find(o => o.referencia.endsWith("2-nannu"));
+  assert.equal(ajena?.omision, "lectura_no_verificada");
+  const distinta = resultado.ofertas.find(o => o.referencia.endsWith("3-dan2"));
+  assert.equal(distinta?.omision, "revision_incompatible");
+  assert.equal(resultado.ofertas.filter(o => o.resultado !== null).length, 12);
+});
+
+test("SC-15 exige seis mejoras emparejadas y conserva por separado la serie independiente", async () => {
+  const { evaluarSC15 } = await import("./comparar.ts");
+  const brazo = (mejorado: boolean, esC: boolean) => ({
+    ofrecidas: esC ? 330 : 108, rechazadas: 0, utiles: esC ? 300 : mejorado ? 90 : 75,
+    memoriaMediaBytes: mejorado ? 80 : 100,
+    p95ConfirmadoMs: mejorado ? 20 : 30,
+    utilesPorMinuto: mejorado ? 6 : 5,
+    llamadasPorUtil: mejorado ? 0.2 : 0.5,
+    llamadasEntrevista: mejorado ? 60 : 150,
+    calidad: { correctas: 1, naturales: 1, precision: 1, cobertura: 1, abstencion: 1, falsosPositivos: 0 },
+  });
+  const par = (semilla: number, orden: "AA" | "AB" | "BA", mejorado: boolean, esC: boolean) => ({
+    semilla, orden, ofertaA: "a".repeat(64), ofertaB: "a".repeat(64), condicionesEquivalentes: true,
+    interrumpido: false, a: brazo(false, esC), b: brazo(mejorado, esC),
+  });
+  const serie = (esC: boolean) => ({ observacionControlada: true, sesgoExplicativo: false, controlesObligatorios: true,
+    referencia: Array.from({ length: 5 }, (_, i) => par(i + 1, "AA", false, esC)),
+    comparacion: (["AB", "BA", "BA", "AB", "AB", "BA"] as const).map((orden, i) => par(i + 1, orden, true, esC)),
+  });
+  const entrada = () => ({
+    reserva: { intencionesComunes: 50, integra: true, independiente: true, familiasIneditas: true, controlesCompletos: true },
+    p: serie(false), c: serie(true),
+    resolucion: { memoriaMediaBytes: 1, p95ConfirmadoMs: 1, utilesPorMinuto: 0.1, llamadasPorUtil: 0.01 },
+  });
+  const valido = evaluarSC15(entrada());
+  assert.equal(valido.estado, "cumple");
+  assert.equal(valido.p.estado, "cumple");
+  assert.equal(valido.c.estado, "cumple");
+
+  const insuficiente = entrada();
+  insuficiente.reserva.intencionesComunes = 49;
+  const sinReserva = evaluarSC15(insuficiente);
+  assert.equal(sinReserva.estado, "sin_demostrar");
+  assert.equal(sinReserva.p.estado, "cumple");
+  assert.equal(sinReserva.c.estado, "sin_demostrar");
+  const contaminada = entrada();
+  contaminada.reserva.familiasIneditas = false;
+  assert.equal(evaluarSC15(contaminada).estado, "sin_demostrar");
+  const cuentasIncompatibles = entrada();
+  cuentasIncompatibles.p.comparacion[0].a.rechazadas = 40;
+  cuentasIncompatibles.p.comparacion[0].b.rechazadas = 40;
+  assert.equal(evaluarSC15(cuentasIncompatibles).estado, "sin_demostrar");
+
+  for (const alterar of [
+    (e: ReturnType<typeof entrada>) => { e.p.comparacion[0].ofertaB = "otra-oferta"; },
+    (e: ReturnType<typeof entrada>) => { e.p.observacionControlada = false; },
+    (e: ReturnType<typeof entrada>) => { e.p.sesgoExplicativo = true; },
+    (e: ReturnType<typeof entrada>) => { e.p.controlesObligatorios = false; },
+    (e: ReturnType<typeof entrada>) => { e.p.comparacion[0].b.utiles = 0; },
+    (e: ReturnType<typeof entrada>) => { e.p.comparacion[0].b.utilesPorMinuto = 100; },
+    (e: ReturnType<typeof entrada>) => { e.c.comparacion[0].b.llamadasEntrevista = 2; },
+    (e: ReturnType<typeof entrada>) => { e.c.comparacion[0].b.ofrecidas = 329; },
+    (e: ReturnType<typeof entrada>) => { e.p.comparacion[0].b.rechazadas = 1; },
+    (e: ReturnType<typeof entrada>) => { e.p.comparacion[0].interrumpido = true; },
+    (e: ReturnType<typeof entrada>) => { e.p.comparacion[0].b.calidad.cobertura = 0.5; },
+    (e: ReturnType<typeof entrada>) => { e.p.comparacion[0].b.calidad.correctas = 0.94; },
+    (e: ReturnType<typeof entrada>) => { e.c.comparacion[0].b.calidad.falsosPositivos = 1; },
+    (e: ReturnType<typeof entrada>) => { e.p.comparacion.pop(); },
+  ]) {
+    const caso = entrada();
+    alterar(caso);
+    assert.notEqual(evaluarSC15(caso).estado, "cumple");
+  }
+  const desfavorable = entrada();
+  desfavorable.p.comparacion[0].b.memoriaMediaBytes = 101;
+  assert.equal(evaluarSC15(desfavorable).estado, "incumple");
+  const dentroDelRuido = entrada();
+  dentroDelRuido.p.referencia[0].b.memoriaMediaBytes = 80;
+  assert.equal(evaluarSC15(dentroDelRuido).estado, "incumple");
+  const ausente = entrada();
+  (ausente.c.comparacion[0].b as { llamadasPorUtil: number | null }).llamadasPorUtil = null;
+  assert.equal(evaluarSC15(ausente).estado, "sin_demostrar");
+  const cero = entrada();
+  cero.c.comparacion[0].b.llamadasPorUtil = 0;
+  cero.c.comparacion[0].b.llamadasEntrevista = 0;
+  assert.equal(evaluarSC15(cero).estado, "cumple");
+});
+
+test("el dictamen de consola conserva la huella de entrada y no acredita datos ausentes", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { createHash } = await import("node:crypto");
+  const { mkdtemp, readFile, rm, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const carpeta = await mkdtemp(join(tmpdir(), "sircle-sc15-"));
+  try {
+    const serie = { observacionControlada: false, sesgoExplicativo: false, controlesObligatorios: false,
+      referencia: [], comparacion: [] };
+    const entrada = JSON.stringify({ reserva: { intencionesComunes: 4, integra: true, independiente: true,
+      familiasIneditas: true, controlesCompletos: false }, p: serie, c: serie,
+      resolucion: { memoriaMediaBytes: 1, p95ConfirmadoMs: 1, utilesPorMinuto: 0.1, llamadasPorUtil: 0.01 } });
+    const archivo = join(carpeta, "entrada.json");
+    const salida = join(carpeta, "salida");
+    await writeFile(archivo, entrada);
+    const ejecutar = () => execFileSync(process.execPath,
+      [fileURLToPath(new URL("./comparar.ts", import.meta.url)), "--dictamen", archivo, "--salida", salida],
+      { encoding: "utf8", stdio: "pipe" });
+    ejecutar();
+    const resultado = JSON.parse(await readFile(join(salida, "dictamen-sc15.json"), "utf8"));
+    assert.equal(resultado.entrada_sha256, createHash("sha256").update(entrada).digest("hex"));
+    assert.equal(resultado.decision.estado, "sin_demostrar");
+    assert.equal(resultado.decision.p.estado, "sin_demostrar");
+    assert.equal(resultado.decision.c.estado, "sin_demostrar");
+    assert.throws(ejecutar);
+  } finally {
+    await rm(carpeta, { recursive: true, force: true });
+  }
 });

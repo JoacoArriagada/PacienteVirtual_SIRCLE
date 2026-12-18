@@ -1,0 +1,13 @@
+{
+  "campana": "20261218-avance-seguro",
+  "incremento": "I5",
+  "revision_m01": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "revision_base": "573ffec0a36a3cf22b3ad406223baf0f1850b96e",
+  "arbol_base": "e7998038d8c8bb950362eb6ff2f0edd741e45810",
+  "revision_candidato": null,
+  "estado_candidato": "cambios locales sin confirmar; fuentes identificadas por sha256 en resultados",
+  "modalidades": ["doble aislado", "despacho protegido"],
+  "datos": "bases temporales ficticias",
+  "red_externa_en_doble": false,
+  "imagen_playwright": "sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f"
+}

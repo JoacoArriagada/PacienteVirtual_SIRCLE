@@ -1,0 +1,22 @@
+{
+  "fecha_utc": "2026-12-18",
+  "revision_base": "573ffec0a36a3cf22b3ad406223baf0f1850b96e",
+  "candidato_confirmado": null,
+  "tipo": "pruebas_sinteticas_del_ejecutor",
+  "fuentes_sha256": {
+    "pruebas/capacidad/comparar.ts": "fda8b2498f8af5d49113dac1f0256482962d9c5299b89069f5aafd4f8ac423a7",
+    "pruebas/capacidad/comparar.test.ts": "f963e0f5637c4875076f187b0e0023ea4bae305c92076a508b5b1961a491a973",
+    "pruebas/capacidad/perfiles.ts": "85a8ff97293ed6272fe00873c34f22372bfa7a0a77b507ba1ab0e0f65195dbe0",
+    "pruebas/capacidad/perfiles.test.ts": "4f78d03a04893cf1dbb6311068b1e879d98676ee5cae08583f26e4edf4b9b973"
+  },
+  "pruebas_node": {"aprobadas": 41, "fallidas": 0, "omitidas": 0},
+  "typescript_sin_errores": true,
+  "calendario_m": {"ventanas": 3, "ofertas": 75, "entregas": 3, "caracter": "sintetico"},
+  "calendario_f": {"modalidades": ["rafaga", "programada", "reflexion"], "ciclos": 3, "ofertas_por_modalidad": 15, "caracter": "sintetico"},
+  "rafagas_r": {"maximo": 10, "actores_por_rafaga": 3, "detencion_ante_incertidumbre": true},
+  "rafagas_s": {"maximo": 10, "entrevistas_por_rafaga": 5, "controles": ["lectura", "rapida"], "reintento": "primer_429_por_secuencia", "detencion_ante_incertidumbre": true},
+  "pares_aa_reales": null,
+  "pares_ab_reales": null,
+  "sc05": null,
+  "sc15": null
+}

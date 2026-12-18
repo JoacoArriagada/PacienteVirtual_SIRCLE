@@ -445,6 +445,19 @@ impl Colas {
         if !alcanza(ahora,coste,llegada.vence) {
             return Err(Rechazo::Plazo);
         }
+        // Una recepción anterior puede terminar SQL después de otras ya
+        // admitidas. Insertarla delante no debe hacer inviables sus plazos.
+        let mut posteriores = self.pendientes.iter().zip(self.canales).filter(|(_,canal)| *canal)
+            .flat_map(|(cola,_)| cola).filter(|p| p.secuencia > llegada.secuencia && p.vence > ahora)
+            .collect::<Vec<_>>();
+        posteriores.sort_by_key(|p| p.secuencia);
+        let mut fin = coste;
+        for pendiente in posteriores {
+            fin=fin.saturating_add(pendiente.coste);
+            if !alcanza(ahora,fin,pendiente.vence) {
+                return Err(Rechazo::Plazo);
+            }
+        }
         if self.evaluacion.as_ref().is_some_and(|cabeza|
             cabeza.vence>ahora && !alcanza(ahora,coste.saturating_add(cabeza.coste),cabeza.vence))
         {

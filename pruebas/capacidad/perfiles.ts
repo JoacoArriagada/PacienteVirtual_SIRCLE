@@ -120,7 +120,7 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
         recuperacionVerificada: async (motivo) => {
           const restante = Math.floor(comienzo + limite - performance.now());
           if (restante <= 0) return false;
-          const actual = await peticion("/estado", "GET", undefined, undefined, Math.min(restante, 2000));
+          const actual = await peticion("/estado", "GET", undefined, undefined, undefined, Math.min(restante, 2000));
           return actual.http === 200 && actual.contenido?.despacho?.disponible === true && motivo !== "plazo_inviable";
         },
       });
@@ -705,7 +705,8 @@ export async function consultarOperacionPropia(
 export function conciliarReintento(intento: string, respuesta: ResultadoHttp): PruebaConciliacion | null {
   const cuerpo = registroComparativo(respuesta.cuerpo);
   if (respuesta.estado !== 200 || cuerpo.estado !== "resuelta" || cuerpo.accion !== "entrevista" ||
-      typeof cuerpo.operacion_id !== "string" || !cuerpo.operacion_id) return null;
+      typeof cuerpo.operacion_id !== "string" || !cuerpo.operacion_id ||
+      (cuerpo.intento_id !== undefined && cuerpo.intento_id !== intento)) return null;
   if (cuerpo.motivo === "rechazo_sin_envio") return { intento, fin: true, efecto: false, clase: "sin_envio" };
   if (cuerpo.motivo === "fin_tras_incertidumbre" && typeof cuerpo.recuperacion_id === "string" && cuerpo.recuperacion_id) {
     return { intento, fin: true, efecto: false, clase: "incierta", recuperarToma: cuerpo.recuperacion_id };
@@ -719,12 +720,14 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
   solicitar(peticion: PeticionComparativa): Promise<ResultadoHttp>;
   recuperacionVerificada?(motivo: string): Promise<boolean>;
   pruebaConciliacion?(respuesta: ResultadoHttp): PruebaConciliacion | null;
+  autorizarReintento?(estadoAnterior: number | null): Promise<boolean>;
 }) {
   const desde = control.ahora();
   const envios: { metodo: "GET" | "POST"; estado: number | null; enviado: number; recibido: number }[] = [];
   let idServidor: string | null = null;
   let reintentoConsumido = false;
   let cruce = false;
+  let finConciliado = false;
   const pedir = async (peticion: PeticionComparativa): Promise<ResultadoHttp> => {
     const enviado = control.ahora();
     let respuesta: ResultadoHttp;
@@ -745,12 +748,12 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
     if (acuse.intento_id !== oferta.intento || acuse.pregunta !== oferta.texto ||
       typeof acuse.operacion_id !== "string" || acuse.operacion_id.length === 0 ||
       typeof acuse.turno_id !== "string" || acuse.turno_id.length === 0 ||
-      typeof acuse.revision !== "number" || !Number.isSafeInteger(acuse.revision) || acuse.revision < oferta.revision ||
+      typeof acuse.revision !== "number" || !Number.isSafeInteger(acuse.revision) || acuse.revision !== oferta.revision + 1 ||
       (idServidor !== null && acuse.operacion_id !== idServidor)) return null;
     return acuse as AcuseComparativo;
   };
   const salida = (acuse: AcuseComparativo | null, estado: number | null) => ({
-    desde, envios, acuse, estado, idServidor: acuse?.operacion_id ?? idServidor, cruce,
+    desde, envios, acuse, estado, idServidor: acuse?.operacion_id ?? idServidor, cruce, finConciliado,
   });
   if (desde >= oferta.hasta) return salida(null, null);
   const consulta = "/api/intentos/" + encodeURIComponent(oferta.intento) + "/operacion";
@@ -765,7 +768,9 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
   const final = verificar(respuesta);
   if (final !== null) return salida(final, respuesta.estado);
 
-  while ([null, 202, 409, 429, 503].includes(respuesta.estado) && control.ahora() < oferta.hasta) {
+  const requiereConciliacion = (estado: number | null) => estado === null || estado === 202 || estado === 409 ||
+    estado === 429 || (estado >= 500 && estado <= 599);
+  while (requiereConciliacion(respuesta.estado) && control.ahora() < oferta.hasta) {
     const estadoAnterior = respuesta.estado;
     const cuerpo = registroComparativo(respuesta.cuerpo);
     if (respuesta.estado === 202 && typeof cuerpo.operacion_id === "string" && cuerpo.operacion_id.length > 0) {
@@ -787,20 +792,25 @@ export async function ejecutarOfertaComparativa(oferta: OfertaComparativa, contr
     const acuse = verificar(respuesta);
     if (acuse !== null) return salida(acuse, respuesta.estado);
     if (cruce) return salida(null,409);
+    const prueba = respuesta.estado === 200 ? control.pruebaConciliacion?.(respuesta) : null;
+    if (prueba?.intento === oferta.intento && prueba.fin === true && prueba.efecto === false) finConciliado = true;
     if (oferta.autorizaReintento && !reintentoConsumido && respuesta.estado === 200) {
-      const prueba = control.pruebaConciliacion?.(respuesta);
       const idConciliado = registroComparativo(respuesta.cuerpo).operacion_id;
       if (prueba && typeof idConciliado === "string" && idConciliado) idServidor ??= idConciliado;
       const motivo = typeof cuerpo.codigo === "string" ? cuerpo.codigo : typeof cuerpo.motivo === "string" ? cuerpo.motivo : "";
       const rechazoOperativo = (estadoAnterior === 429 || estadoAnterior === 503) && cuerpo.reintentable === true;
       const servicioVerificado = !rechazoOperativo
         ? estadoAnterior !== 429 && estadoAnterior !== 503
-        : motivo.length > 0 && await control.recuperacionVerificada?.(motivo) === true;
+        : motivo.length > 0 && control.recuperacionVerificada !== undefined &&
+          await control.recuperacionVerificada(motivo).catch(() => false) === true;
       const puedeRepetir = servicioVerificado && (prueba?.clase === "sin_envio" && rechazoOperativo ||
         prueba?.clase === "incierta" && prueba.recuperarToma.length > 0);
+      const autorizado = puedeRepetir && (!control.autorizarReintento ||
+        await control.autorizarReintento(estadoAnterior).catch(() => false));
       if (prueba?.intento === oferta.intento && prueba.fin === true && prueba.efecto === false &&
-        puedeRepetir && control.ahora() < oferta.hasta) {
+        autorizado && control.ahora() < oferta.hasta) {
         reintentoConsumido = true;
+        finConciliado = false;
         respuesta = await pedir(post(prueba.clase === "incierta" ? prueba.recuperarToma : undefined));
         const recuperado = verificar(respuesta);
         if (recuperado !== null) return salida(recuperado, respuesta.estado);
@@ -829,7 +839,7 @@ export function resumirEventosComparativos(
   const rechazadas = new Set<string>();
   const acuses = new Set<string>();
   const ejecuciones = new Map<string, string>();
-  let picoPendientes = 0;
+  let picoPendientes: number | null = null;
   let llamadasSinIdentidad = 0;
   for (const evento of eventos) {
     if (!propias.has(evento.operacion)) throw new Error("Evento sin oferta propia");
@@ -842,7 +852,7 @@ export function resumirEventosComparativos(
         if (typeof evento.pendientes !== "number" || !Number.isSafeInteger(evento.pendientes) || evento.pendientes < 0) {
           throw new Error("Ocupación de cola no válida");
         }
-        picoPendientes = Math.max(picoPendientes, evento.pendientes);
+        picoPendientes = Math.max(picoPendientes ?? 0, evento.pendientes);
         break;
       case "llamada":
         if (!evento.ejecucion) llamadasSinIdentidad++;

@@ -52,6 +52,26 @@ fn deniega_sin_calibracion_o_cuando_el_coste_impide_el_plazo() {
 }
 
 #[test]
+fn una_llegada_que_termina_sql_antes_no_desplaza_a_una_espera_ya_admitida_fuera_de_plazo() {
+    let t = Instant::now();
+    let mut colas = Colas::default();
+    colas.set_motor(DisposicionMotor::Operativo);
+    let mut activo = llegada(t, 1, Agente::Lr);
+    activo.coste = Duration::from_secs(5);
+    colas.admitir(activo, t).unwrap();
+    let permiso = colas.elegir(t).unwrap();
+    let mut admitida = llegada(t, 3, Agente::DanSparks);
+    admitida.coste = Duration::from_secs(20);
+    admitida.vence = t + Duration::from_secs(25);
+    colas.admitir(admitida, t).unwrap();
+    let mut atrasada_en_sql = llegada(t, 2, Agente::Nannu);
+    atrasada_en_sql.coste = Duration::from_secs(1);
+    assert_eq!(colas.admitir(atrasada_en_sql, t), Err(Rechazo::Plazo));
+    colas.liberar(permiso).unwrap();
+    assert_eq!(colas.elegir(t + Duration::from_secs(5)).unwrap().ejecucion_id(), "ejecucion-3");
+}
+
+#[test]
 fn el_evaluador_usa_el_unico_permiso_sin_perder_la_entrevista_admitida() {
     let t = Instant::now();
     let mut cola = Colas::default();

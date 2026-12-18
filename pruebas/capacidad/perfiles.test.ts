@@ -17,6 +17,7 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
   const salida = join(carpeta, "informe.json");
   const salidaSesiones = join(carpeta, "sesiones.json");
   const salidaM02 = join(carpeta, "m02.json");
+  const salidaReintento = join(carpeta, "m02-reintento.json");
   const log = join(carpeta, "backend.log");
   const db = new DatabaseSync(base);
   db.exec(`
@@ -33,6 +34,8 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
     medicion?: { intento_id: string; medicion_id: string }; entrega?: { intento_id: string; entrega_id: string } }>();
   let mezcla = false;
   let m02 = false;
+  let m02Reintento = false;
+  let estadosConClave = 0;
   let inferenciasActivas = 0;
   const simultaneas = Promise.withResolvers<void>();
   async function esperarInferencias() {
@@ -43,10 +46,13 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
   }
   const simulador = createServer(async (peticion, res) => {
     const ruta = peticion.url ?? "";
-    if (ruta === "/api/estado") return json(res, 200, {
-      base: { disponible: true },
-      modelo: { nombre: "qwen-prueba", digest_esperado: "huella-de-prueba", disponible: true },
-    });
+    if (ruta === "/api/estado") {
+      if (m02Reintento && peticion.headers["idempotency-key"]) estadosConClave++;
+      return json(res, 200, {
+        base: { disponible: true }, despacho: { disponible: true },
+        modelo: { nombre: "qwen-prueba", digest_esperado: "huella-de-prueba", disponible: true },
+      });
+    }
     if (ruta === "/api/tags") return json(res, 200, {
       models: [{ name: "qwen-prueba", digest: "huella-de-prueba", details: { quantization_level: "ensayo" } }],
     });
@@ -71,6 +77,8 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
     if (accion === "encuestas") return json(res, 200, {});
     if (m02 && accion === "operacion") {
       assert.equal(peticion.method, "GET");
+      if (m02Reintento && !intento.turno) return json(res, 200, { estado: "resuelta", accion: "entrevista",
+        motivo: "rechazo_sin_envio", operacion_id: `servidor/${intento.orden}` });
       assert.equal(direccion.searchParams.get("operacion_id"), intento.turno?.operacion_id);
       return json(res, 200, { ...intento.turno, revision: 8 });
     }
@@ -104,7 +112,12 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
     if (m02) {
       assert.equal(peticion.headers["x-revision-esperada"], "7");
       const operacion = `servidor/${intento.orden}`;
+      if (m02Reintento && intento.solicitudes.length === 1) {
+        res.setHeader("Retry-After", "1");
+        return json(res, 429, { codigo: "cola_saturada", reintentable: true });
+      }
       intento.turno = { intento_id: id, turno_id: `turno-${id}`, operacion_id: operacion, pregunta: texto };
+      if (m02Reintento) return json(res, 201, { ...intento.turno, revision: 8 });
       return json(res, 202, { operacion_id: operacion, estado: "en_curso" });
     }
     const huella = createHash("sha256").update("POST turnos\n" + JSON.stringify(texto)).digest("hex");
@@ -218,9 +231,20 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
     assert.equal(actuales.intercambios_entrevista.length, 8);
     assert.equal(actuales.intercambios_entrevista.filter((envio: { metodo: string }) => envio.metodo === "POST").length, 4);
     assert.deepEqual([...intentos.values()].map(i => i.solicitudes.length), [1, 1, 1, 1]);
+
+    intentos.clear();
+    m02Reintento = true;
+    await promisify(execFile)(process.execPath, [
+      fileURLToPath(new URL("preguntas_simultaneas.ts", import.meta.url)), "--modulo", "m02", "--autorizar-reintento",
+      "--base", base, "--salida", salidaReintento, "--url", url, "--usuarios", "1", "--espera-http", "4",
+    ], { windowsHide: true });
+    const recuperada = JSON.parse(readFileSync(salidaReintento, "utf8"));
+    assert.equal(recuperada.resultados.dialogo.completadas, 1);
+    assert.equal(intentos.get("intento-1")?.solicitudes.length, 2);
+    assert.equal(estadosConClave, 0);
   } finally {
     await new Promise<void>((resolve) => simulador.close(() => resolve()));
-    for (const ruta of [base, salida, salidaSesiones, salidaM02, log]) rmSync(ruta, { force: true });
+    for (const ruta of [base, salida, salidaSesiones, salidaM02, salidaReintento, log]) rmSync(ruta, { force: true });
     rmdirSync(carpeta);
   }
 });
@@ -272,7 +296,7 @@ test("percentiles y variaciones distinguen empates, ausencia y cero real", async
 
 test("una respuesta ambigua o de espera nunca dispara un POST automático", async () => {
   const { ejecutarOfertaComparativa } = await import("./perfiles.ts");
-  for (const estado of [202, 409, 429, 503, null]) {
+  for (const estado of [202, 409, 429, 500, 502, 503, 504, 599, null]) {
     const ruta = "/api/intentos/propio/turnos";
     const solicitudes: { metodo: string; ruta: string }[] = [];
     let tiempo = 0;
@@ -295,9 +319,31 @@ test("una respuesta ambigua o de espera nunca dispara un POST automático", asyn
   }
 });
 
+test("un fallo 5xx durante el sondeo conserva el ID y vuelve a conciliar solo por GET", async () => {
+  const { ejecutarOfertaComparativa } = await import("./perfiles.ts");
+  let tiempo = 0;
+  const envios: { metodo: string; ruta: string }[] = [];
+  const resultado = await ejecutarOfertaComparativa({ ruta: "/api/intentos/i/turnos", intento: "i",
+    clave: "clave", revision: 1, texto: "control", hasta: 4000 }, {
+    ahora: () => tiempo, esperar: async ms => { tiempo += ms; },
+    solicitar: async peticion => {
+      envios.push(peticion);
+      if (envios.length === 1) return { estado: 202, cuerpo: { operacion_id: "id-opaco" } };
+      if (envios.length === 2) return { estado: 502, cuerpo: null };
+      return { estado: 200, cuerpo: { intento_id: "i", operacion_id: "id-opaco", turno_id: "t",
+        revision: 2, pregunta: "control" } };
+    },
+  });
+  assert.deepEqual(envios.map(e => e.metodo), ["POST", "GET", "GET"]);
+  assert.ok(envios.slice(1).every(e => e.ruta.endsWith("operacion_id=id-opaco")));
+  assert.equal(resultado.acuse?.operacion_id, "id-opaco");
+});
+
 test("un reintento M02 explícito exige fin propio y recuperación de la causa", async () => {
   const { ejecutarOfertaComparativa, conciliarReintento } = await import("./perfiles.ts");
-  for (const operativo of [false, true]) {
+  assert.equal(conciliarReintento("propio", { estado: 200, cuerpo: { intento_id: "ajeno", operacion_id: "opaco",
+    estado: "resuelta", accion: "entrevista", motivo: "rechazo_sin_envio" } }), null);
+  for (const operativo of [false, true, "error"] as const) {
     const envios: string[] = [];
     let instante = 0;
     const respuesta = await ejecutarOfertaComparativa({ ruta: "/api/intentos/propio/turnos", intento: "propio",
@@ -315,10 +361,13 @@ test("un reintento M02 explícito exige fin propio y recuperación de la causa",
         return { estado: 201, cuerpo: { intento_id: "propio", turno_id: "turno", operacion_id: "opaco", revision: 8, pregunta: "pregunta" } };
       },
       pruebaConciliacion: resultado => conciliarReintento("propio", resultado),
-      recuperacionVerificada: async motivo => motivo === "cola_saturada" && operativo,
+      recuperacionVerificada: async motivo => {
+        if (operativo === "error") throw new Error("No se pudo verificar el servicio");
+        return motivo === "cola_saturada" && operativo;
+      },
     });
-    assert.deepEqual(envios, operativo ? ["POST", "GET", "POST"] : ["POST", "GET"]);
-    assert.equal(!!respuesta.acuse, operativo);
+    assert.deepEqual(envios, operativo === true ? ["POST", "GET", "POST"] : ["POST", "GET"]);
+    assert.equal(!!respuesta.acuse, operativo === true);
     assert.equal(respuesta.idServidor, "opaco");
   }
 });
@@ -334,4 +383,7 @@ test("la comparación atribuye llamadas y acuses una vez y mantiene etapas ausen
     [llamada, { ...llamada, operacion: "b" }], cobertura), /dos operaciones/);
   assert.throws(() => resumirEventosComparativos(["a"], [{ ...llamada, operacion: "otra" }], cobertura), /propia/);
   assert.equal(resumirEventosComparativos(["a"], [{ ...llamada, ejecucion: undefined }], cobertura).llamadas, null);
+  const conCola = { ...cobertura, cola: true };
+  assert.equal(resumirEventosComparativos(["a"], [], conCola).picoPendientes, null);
+  assert.equal(resumirEventosComparativos(["a"], [{ operacion: "a", etapa: "cola", pendientes: 0 }], conCola).picoPendientes, 0);
 });

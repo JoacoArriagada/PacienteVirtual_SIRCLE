@@ -96,3 +96,9 @@ I7 · [Presupuestos configurables y protección en pruebas focalizadas](I7/perfi
 I8 · [Ensayo focal de lectura autenticada con 100 sesiones](I8/20261218-b-lectura/informe.md).
 
 I8 · [Reversión de catálogo y aislamiento de rectificaciones](I8/reversion-catalogo/informe.md).
+
+I5 · [Admisión y recorridos integrados con doble](I5/20261218-avance-seguro/informe.md). Controles parciales de T067, T071 y T088.
+
+I7 · [Lecturas ambiguas en la protección de recursos](I7/20261218-sensores-incompletos/informe.md). Controles parciales de T106, T107 y T112.
+
+I8 · [Calendarios, ráfagas, conciliación y dictamen de SC-15 con datos sintéticos](I8/20261218-ejecutor-parcial/informe.md). T117–T119 continúan abiertas.

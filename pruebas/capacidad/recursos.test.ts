@@ -9,7 +9,7 @@ test("los siete perfiles declaran la cuota total junto al inicializador y permit
   const otrosMiB = 256 + 512 + 256;
   for (const total of [8, 10, 12, 14, 16, 18, 20]) {
     const contenido = await readFile(new URL(`../../perfiles/${total}g.env`, import.meta.url), "utf8");
-    const variable = /^SIRCLE_INFERENCIA_MIB=(\d+)\n?$/.exec(contenido);
+    const variable = /^SIRCLE_INFERENCIA_MIB=(\d+)(?:\r?\n)?$/.exec(contenido);
     assert.ok(variable, `Perfil ${total} GiB`);
     assert.equal(Number(variable[1]) + otrosMiB, total * 1024);
   }
@@ -42,7 +42,9 @@ test("observa cgroups disjuntos sin sumar picos por servicio ni imputar cero", a
     await assert.rejects(crearObservadorRecursos({ ...fuentes,
       servicios: [...fuentes.servicios, { nombre: "hijo", cgroup: anidado }] }), /disjuntos/);
     const serie = observarRecursos(muestra, 1);
-    assert.equal((await serie.next()).value?.secuencia, 0);
+    const primeraMuestra = await serie.next();
+    if (primeraMuestra.done === true) throw new Error("Falta la primera muestra");
+    assert.equal(primeraMuestra.value.secuencia, 0);
     await serie.return(undefined);
   } finally {
     await rm(carpeta, { recursive: true, force: true });

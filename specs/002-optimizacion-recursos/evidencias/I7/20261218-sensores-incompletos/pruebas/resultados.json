@@ -1,0 +1,19 @@
+{
+  "fecha_utc": "2026-12-18",
+  "revision_base": "573ffec0a36a3cf22b3ad406223baf0f1850b96e",
+  "candidato_confirmado": null,
+  "tipo": "pruebas_de_guardas_con_entradas_controladas",
+  "fuentes_sha256": {
+    "backend/src/app/recursos.rs": "6b2d2afbc4a2abac796851d87640380e8f62313cceb7a8fef45259d95a2c5900",
+    "pruebas/capacidad/recursos.ts": "40ffac2ab5dd10a3e439bf974980c5abcfd51e390f659f6e281a69dccbc0854d",
+    "pruebas/capacidad/recursos.test.ts": "84d64510bf60a61d4fec15397bce8a5a4560b9ba1c375b9232353f6f3eb49e02"
+  },
+  "controles_recursos": {"aprobados": 4, "fallidos": 0},
+  "memoria_docker_bytes": 4152561664,
+  "memoria_fisica_libre_kib": 2959624,
+  "presupuesto_aceptacion_gib": 8,
+  "margen_minimo_gib": 2,
+  "modelo_cargado": false,
+  "sc12": null,
+  "sc13": null
+}

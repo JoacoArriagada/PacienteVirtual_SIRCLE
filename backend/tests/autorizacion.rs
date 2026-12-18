@@ -28,6 +28,35 @@ async fn completar(State(invocaciones): State<Invocaciones>, cabeceras: HeaderMa
 }
 
 #[tokio::test]
+async fn una_actividad_deshabilitada_no_permite_reenviar_ni_iniciar_una_rapida() {
+    let mut servidor = Servidor::nuevo();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+    let ruta = format!("/api/intentos/{intento}/turnos");
+    let cuerpo = json!({"texto":"¿Cuándo empezó la disnea?"});
+    let enviar = |clave| servidor.peticion("POST", &ruta, Some(&cookie), Some(clave), Some(cuerpo.clone()));
+    let creado = enviar("t067-propia").await;
+    assert_eq!(creado.estado, StatusCode::CREATED);
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    db.execute("UPDATE actividades SET habilitada=0 WHERE id='lr-ensayo'", []).unwrap();
+    assert_eq!(enviar("t067-propia").await.estado, StatusCode::FORBIDDEN);
+    assert_eq!(enviar("t067-nueva").await.estado, StatusCode::FORBIDDEN);
+    let contextual = servidor.peticion("POST", &ruta, Some(&cookie), Some("t067-contextual"),
+        Some(json!({"texto":"¿Cuándo empezaste a notar que te faltaba el aire?"}))).await;
+    assert_eq!(contextual.estado, StatusCode::FORBIDDEN);
+    db.execute("UPDATE actividades SET habilitada=1 WHERE id='lr-ensayo'", []).unwrap();
+    let reenvio = enviar("t067-propia").await;
+    assert_eq!(reenvio.estado, StatusCode::OK);
+    assert_eq!(reenvio.cuerpo, creado.cuerpo);
+    let turnos: i64 = db.query_row("SELECT count(*) FROM turnos WHERE intento_id=?1", [intento], |r| r.get(0)).unwrap();
+    let envios: i64 = db.query_row("SELECT count(*) FROM ejecuciones WHERE generacion_canal IS NOT NULL", [], |r| r.get(0)).unwrap();
+    assert_eq!((turnos, envios), (1, 0));
+}
+
+#[tokio::test]
 async fn cinco_titulares_solo_pueden_conciliar_y_leer_sus_propios_turnos() {
     let mut servidor = Servidor::nuevo();
     let invocaciones = Invocaciones::default();

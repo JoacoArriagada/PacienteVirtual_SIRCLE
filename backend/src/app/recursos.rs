@@ -86,14 +86,8 @@ pub(crate) fn adquirir(cuota_motor_mib: u64, red_requerida: bool) -> Option<Mues
     let adquirida=Instant::now();
     let mounts=leer("/proc/self/mountinfo").ok()?;
     let ruta=Path::new(RUTA);
-    let memoria=leer("/proc/meminfo").ok()?;
-    let disponible=memoria.lines().find_map(|linea| match linea.split_whitespace().collect::<Vec<_>>().as_slice() {
-        ["MemAvailable:",numero,"kB"] => entero(numero)?.checked_mul(1024),
-        _ => None,
-    })?;
-    let presion=leer("/proc/pressure/memory").ok()?;
-    let psi=presion.lines().find_map(|linea| linea.strip_prefix("full avg10="))?
-        .split_whitespace().next()?.parse::<f64>().ok().filter(|n| (0.0..=100.0).contains(n))?;
+    let disponible=memoria_disponible(&leer("/proc/meminfo").ok()?)?;
+    let psi=presion_memoria(&leer("/proc/pressure/memory").ok()?)?;
     let temperatura=sensor(&mounts,&ruta.join("temperatura"),"sysfs","temp")?;
     if temperatura==0 || temperatura>150_000 { return None; }
     let red=sensor(&mounts,&ruta.join("alimentacion"),"sysfs","online")?;
@@ -131,9 +125,7 @@ fn cgroup(mounts:&str,ruta:&Path,cuota:u64,ligado:bool) -> Option<(u64,bool)> {
     let uso=leer_campo("memory.current")?;
     if entero(limite.trim())?!=cuota || entero(swap_max.trim())?!=0 { return None; }
     let eventos=leer_campo("memory.events")?;
-    let contador=|campo:&str| eventos.lines().filter_map(|linea| linea.split_once(' '))
-        .find_map(|(nombre,valor)| (nombre==campo).then(|| entero(valor)).flatten());
-    let estable=entero(swap.trim())?==0 && contador("oom")?==0 && contador("oom_kill")?==0;
+    let estable=entero(swap.trim())?==0 && eventos_sin_oom(&eventos)?;
     Some((entero(uso.trim())?,estable))
 }
 
@@ -156,6 +148,59 @@ fn origen<'a>(mounts:&'a str,ruta:&Path,sistema:&str,archivo:&str) -> Option<&'a
 
 fn entero(texto:&str) -> Option<u64> {
     (!texto.is_empty() && texto.bytes().all(|b| b.is_ascii_digit())).then(|| texto.parse().ok()).flatten()
+}
+
+fn memoria_disponible(texto:&str) -> Option<u64> {
+    let mut total=None;
+    let mut disponible=None;
+    for linea in texto.lines() {
+        let campos=linea.split_whitespace().collect::<Vec<_>>();
+        let destino=match campos.first().copied() {
+            Some("MemTotal:") => &mut total,
+            Some("MemAvailable:") => &mut disponible,
+            _ => continue,
+        };
+        let [_,numero,"kB"]=campos.as_slice() else { return None };
+        if destino.replace(entero(numero)?.checked_mul(1024)?).is_some() { return None; }
+    }
+    let total=total.filter(|n| *n>0)?;
+    disponible.filter(|n| *n<=total)
+}
+
+fn presion_memoria(texto:&str) -> Option<f64> {
+    let mut valor=None;
+    for linea in texto.lines().filter(|linea| linea.split_whitespace().next()==Some("full")) {
+        let mut nombres=std::collections::HashSet::new();
+        let mut promedio=None;
+        for campo in linea.split_whitespace().skip(1) {
+            let (nombre,dato)=campo.split_once('=')?;
+            if nombre.is_empty() || dato.is_empty() || !nombres.insert(nombre) { return None; }
+            if nombre=="avg10" {
+                promedio=Some(dato.parse::<f64>().ok().filter(|n| (0.0..=100.0).contains(n))?);
+            }
+        }
+        let nuevo=promedio?;
+        if valor.replace(nuevo).is_some() { return None; }
+    }
+    valor
+}
+
+fn eventos_sin_oom(texto:&str) -> Option<bool> {
+    let mut nombres=std::collections::HashSet::new();
+    let mut oom=None;
+    let mut oom_kill=None;
+    for linea in texto.lines() {
+        let campos=linea.split_whitespace().collect::<Vec<_>>();
+        let [nombre,valor]=campos.as_slice() else { return None };
+        if !nombres.insert(*nombre) { return None; }
+        let valor=entero(valor)?;
+        match *nombre {
+            "oom" => oom=Some(valor),
+            "oom_kill" => oom_kill=Some(valor),
+            _ => (),
+        }
+    }
+    Some(oom?==0 && oom_kill?==0)
 }
 
 fn leer(ruta:impl AsRef<Path>) -> io::Result<String> {
@@ -218,5 +263,24 @@ mod pruebas {
         assert!(origen(valido,ruta,"cgroup2","temp").is_none());
         assert!(origen(&valido.replace(" ro,"," rw,"),ruta,"sysfs","temp").is_none());
         assert!(origen(valido,ruta,"sysfs","capacity").is_none());
+    }
+
+    #[test]
+    fn rechaza_memoria_y_contadores_incompletos_o_ambiguos() {
+        assert_eq!(memoria_disponible("MemTotal: 1000 kB\nMemAvailable: 500 kB\n"),Some(512_000));
+        assert_eq!(memoria_disponible("MemTotal: 1000 kB\nMemAvailable: 1001 kB\n"),None);
+        assert_eq!(memoria_disponible("MemTotal: 1000 kB\nMemAvailable: 500 kB\nMemAvailable: 1 kB\n"),None);
+        assert_eq!(memoria_disponible("MemAvailable: 500 kB\n"),None);
+        assert_eq!(eventos_sin_oom("low 0\noom 0\noom_kill 0\n"),Some(true));
+        assert_eq!(eventos_sin_oom("oom 1\noom_kill 0\n"),Some(false));
+        assert_eq!(eventos_sin_oom("oom 0\noom 1\noom_kill 0\n"),None);
+        assert_eq!(eventos_sin_oom("oom 0\n"),None);
+        assert_eq!(eventos_sin_oom("oom 0\noom_kill invalido\n"),None);
+        assert_eq!(eventos_sin_oom("oom 0\noom_kill 0\nmax\n"),None);
+        assert_eq!(presion_memoria("some avg10=1.00 total=1\nfull avg10=5.00 total=2\n"),Some(5.0));
+        assert_eq!(presion_memoria("full avg10=0.00\nfull avg10=9.00\n"),None);
+        assert_eq!(presion_memoria("full avg10=0.00 avg10=9.00 total=2\n"),None);
+        assert_eq!(presion_memoria("full avg10=0.00 total=2 total=3\n"),None);
+        assert_eq!(presion_memoria("full avg10=NaN\n"),None);
     }
 }

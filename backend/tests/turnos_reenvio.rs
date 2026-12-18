@@ -141,6 +141,35 @@ async fn un_turno_en_curso_se_confirma_una_vez_y_la_clave_fallida_admite_reinten
 }
 
 #[tokio::test]
+async fn dos_reenvios_de_la_ruta_rapida_convergen_en_un_solo_turno_sin_motor() {
+    let mut servidor = Servidor::nuevo();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let revision: i64 = db.query_row("SELECT revision FROM intentos WHERE id=?1", [intento], |r| r.get(0)).unwrap();
+    let ruta = format!("/api/intentos/{intento}/turnos");
+    let cuerpo = json!({"texto":"¿Cuándo empezó la disnea?"});
+    let enviar = || servidor.peticion_con_revision("POST", &ruta, Some(&cookie), Some("t067-rapida"),
+        Some(revision), Some(cuerpo.clone()));
+    let (uno, dos) = tokio::join!(enviar(), enviar());
+    assert!(matches!(uno.estado, StatusCode::CREATED | StatusCode::OK | StatusCode::ACCEPTED));
+    assert!(matches!(dos.estado, StatusCode::CREATED | StatusCode::OK | StatusCode::ACCEPTED));
+    assert!(uno.estado == StatusCode::CREATED || dos.estado == StatusCode::CREATED);
+    let finalizado = enviar().await;
+    assert_eq!(finalizado.estado, StatusCode::OK);
+    assert!(finalizado.cuerpo["respuesta"].as_str().unwrap().contains("hace dos días"));
+    let contextual = servidor.peticion("POST", &ruta, Some(&cookie), Some("t067-contextual"),
+        Some(json!({"texto":"¿Cuándo empezaste a notar que te faltaba el aire?"}))).await;
+    assert_eq!(contextual.estado, StatusCode::SERVICE_UNAVAILABLE);
+    let turnos: i64 = db.query_row("SELECT count(*) FROM turnos WHERE intento_id=?1", [intento], |r| r.get(0)).unwrap();
+    let envios: i64 = db.query_row("SELECT count(*) FROM ejecuciones WHERE generacion_canal IS NOT NULL", [], |r| r.get(0)).unwrap();
+    assert_eq!((turnos, envios), (1, 0));
+}
+
+#[tokio::test]
 async fn una_clave_nueva_no_puede_reutilizar_una_revision_ya_confirmada() {
     let mut servidor = Servidor::nuevo();
     let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;

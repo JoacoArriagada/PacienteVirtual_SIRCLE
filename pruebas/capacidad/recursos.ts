@@ -1,5 +1,5 @@
 import { open, readFile, realpath } from "node:fs/promises";
-import { isAbsolute, join, relative } from "node:path";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { performance } from "node:perf_hooks";
 import { setTimeout as dormir } from "node:timers/promises";
 
@@ -40,7 +40,7 @@ function psi(texto: string) {
 
 function desciende(raiz: string, ruta: string) {
   const interior = relative(raiz, ruta);
-  return interior !== ".." && !interior.startsWith("../") && !isAbsolute(interior);
+  return interior !== ".." && !interior.startsWith(`..${sep}`) && !isAbsolute(interior);
 }
 
 async function lectura<T>(archivo: string, interpretar: (texto: string) => T) {

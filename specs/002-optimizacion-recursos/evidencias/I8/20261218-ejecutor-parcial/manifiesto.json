@@ -1,0 +1,12 @@
+{
+  "campana": "20261218-ejecutor-parcial",
+  "incremento": "I8",
+  "revision_m01": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "revision_base": "573ffec0a36a3cf22b3ad406223baf0f1850b96e",
+  "arbol_base": "e7998038d8c8bb950362eb6ff2f0edd741e45810",
+  "revision_candidato": null,
+  "estado_candidato": "cambios locales sin confirmar; fuentes identificadas por sha256 en resultados",
+  "modalidad": "pruebas sinteticas; no es una campaña A/A ni A/B",
+  "reserva_clinica_abierta": false,
+  "modelo_real_cargado": false
+}

@@ -1,0 +1,26 @@
+{
+  "fecha_utc": "2026-12-18",
+  "revision_base": "573ffec0a36a3cf22b3ad406223baf0f1850b96e",
+  "arbol_base": "e7998038d8c8bb950362eb6ff2f0edd741e45810",
+  "candidato_confirmado": null,
+  "tipo": "pruebas_focales_con_datos_ficticios",
+  "fuentes_sha256": {
+    "backend/src/app/planificacion.rs": "3bbe38266e2e7826a0df73ccfff8f25a9713c779832c46691315c0503c47d875",
+    "backend/src/app/recursos.rs": "6b2d2afbc4a2abac796851d87640380e8f62313cceb7a8fef45259d95a2c5900",
+    "backend/tests/planificacion.rs": "5f7a7747a589d482958635df95bff8b2288d6c8f284a4ff8817657a9c55b435a",
+    "backend/tests/entrevista_http.rs": "ac2f61d92e49b6ff8e3a092f230023372db94ff76291b8d134c87d8de3038c8c",
+    "backend/tests/entrevista_indisponible.rs": "4c0eb3b645380e9dc9583a153ea5864b05e8330da49e2c6848188df9f35dcf7a",
+    "backend/tests/navegador_m02.rs": "de0ca31ed001d48081f6897c86519294690e24c7d12dfa65dbd07429fbf1b0cc",
+    "frontend/scripts/verificar-chat-integrado.mjs": "1558797c67806f722f84fcc177a34be28fa43f97c56a99c13f973c24a82e0bf2",
+    "frontend/scripts/verificar-recorrido-modulo01.mjs": "4c5fd6e5cdcdea66a2c9c2639ca0dd4cd4fc4cb0fa4f8d95b7ac8fa80b2703c3",
+    "frontend/tests/paridad_semana5.test.ts": "c3b0f7fad60086394acbec7ec5586ad6523ea6549a7515e636a8104ac0155e6c",
+    "frontend/tests/reserva_publica.test.ts": "2ebda94845a62e2f1dd01760a491a2b87357071fd3121365f7c15939421f9d21",
+    "frontend/scripts/dev-integrado.mjs": "83fcbe174a4e8ccd52e474a4b9dd6af2326038718e81251cf87954fc36243842"
+  },
+  "rust": {"aprobadas": 143, "fallidas": 0, "omitidas": 9},
+  "navegador_doble": {"pruebas": 1, "aprobadas": 1, "chat_llamadas": 1, "recorrido_llamadas": 2},
+  "navegador_protegido": {"rapida_http": 201, "contextual_http": 503, "entrega_http": 201, "post": "omitido", "evaluacion": "pendiente"},
+  "frontend_integrado": {"paridad_aprobada": true, "pares_visuales": 9, "hitos_teclado": 8, "reserva_aprobada": true, "archivos_examinados": 84, "respuestas_examinadas": 117, "coincidencias_reserva": 0},
+  "motor_real": null,
+  "aceptacion_sc06": null
+}

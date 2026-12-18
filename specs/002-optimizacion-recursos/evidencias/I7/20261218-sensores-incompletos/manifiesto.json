@@ -1,0 +1,12 @@
+{
+  "campana": "20261218-sensores-incompletos",
+  "incremento": "I7",
+  "revision_m01": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "revision_base": "573ffec0a36a3cf22b3ad406223baf0f1850b96e",
+  "arbol_base": "e7998038d8c8bb950362eb6ff2f0edd741e45810",
+  "revision_candidato": null,
+  "estado_candidato": "cambios locales sin confirmar; fuentes identificadas por sha256 en resultados",
+  "modalidad": "entradas controladas y lectura puntual del anfitrion",
+  "imagen_rust": "sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85",
+  "modelo_real_cargado": false
+}

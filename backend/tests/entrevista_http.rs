@@ -1,5 +1,6 @@
 #[path = "fixtures/http_real.rs"]
 mod http_real;
+mod fixtures;
 
 use http_real::{PREGUNTA, preguntar, recuperar, sesion};
 use reqwest::StatusCode;
@@ -8,6 +9,54 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const CLAVE: &str = "t015-parafrasis-inicio";
 const SUGERENCIAS_LR: &str = include_str!("../../datos/adaptaciones/lr/entrevista-lr.json");
+
+#[tokio::test]
+async fn http_m02_confirma_una_rapida_y_concilia_sin_repetir_efectos() {
+    use sircle::{app::{estado::Estado, router::router}, sqlite};
+    use tokio::net::TcpListener;
+
+    let servidor = fixtures::Servidor::nuevo();
+    let app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let escucha = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origen = format!("http://{}", escucha.local_addr().unwrap());
+    let tarea = tokio::spawn(async move { axum::serve(escucha, app).await.unwrap() });
+    let cliente = reqwest::Client::new();
+    let sesion = cliente.post(format!("{origen}/api/sesiones")).json(&json!({"identidad":"estudiante-lr"}))
+        .send().await.unwrap();
+    assert_eq!(sesion.status(), StatusCode::CREATED);
+    let cookie = sesion.headers()[reqwest::header::SET_COOKIE].to_str().unwrap().split(';').next().unwrap().to_owned();
+    let alta = cliente.post(format!("{origen}/api/intentos")).header(reqwest::header::COOKIE, &cookie)
+        .header("Idempotency-Key", "alta-http-m02").json(&json!({"actividad_id":"lr-ensayo"}))
+        .send().await.unwrap();
+    assert_eq!(alta.status(), StatusCode::CREATED);
+    let alta: Value = alta.json().await.unwrap();
+    let intento = alta["intento_id"].as_str().unwrap();
+    fixtures::intento_lr::resolver_pre(&servidor, intento);
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let revision: i64 = db.query_row("SELECT revision FROM intentos WHERE id=?1", [intento], |r| r.get(0)).unwrap();
+    let turnos = format!("{origen}/api/intentos/{intento}/turnos");
+    let pregunta = json!({"texto":"¿Cuándo empezó la disnea?"});
+    let enviar = |clave: &'static str| cliente.post(&turnos).header(reqwest::header::COOKIE, &cookie)
+        .header("Idempotency-Key", clave).header("X-Revision-Esperada", revision.to_string()).json(&pregunta);
+    let primera = enviar("turno-http").send().await.unwrap();
+    assert_eq!(primera.status(), StatusCode::CREATED);
+    let acuse: Value = primera.json().await.unwrap();
+    let repetida = enviar("turno-http").send().await.unwrap();
+    assert_eq!(repetida.status(), StatusCode::OK);
+    assert_eq!(repetida.json::<Value>().await.unwrap(), acuse);
+    let obsoleta = enviar("otra-clave").send().await.unwrap();
+    assert_eq!(obsoleta.status(), StatusCode::CONFLICT);
+    let consulta = cliente.get(format!("{origen}/api/intentos/{intento}/operacion"))
+        .header(reqwest::header::COOKIE, &cookie).header("Idempotency-Key", "turno-http")
+        .send().await.unwrap();
+    assert_eq!(consulta.status(), StatusCode::OK);
+    assert_eq!(consulta.json::<Value>().await.unwrap(), acuse);
+    let efectos: i64 = db.query_row("SELECT count(*) FROM turnos WHERE intento_id=?1", [intento], |r| r.get(0)).unwrap();
+    assert_eq!(efectos, 1);
+    let envios: i64 = db.query_row("SELECT count(*) FROM ejecuciones WHERE generacion_canal IS NOT NULL", [], |r| r.get(0)).unwrap();
+    assert_eq!(envios, 0);
+    tarea.abort();
+}
 
 #[tokio::test]
 #[ignore = "requiere Axum y Ollama reales y el intento de ensayo de T008"]
