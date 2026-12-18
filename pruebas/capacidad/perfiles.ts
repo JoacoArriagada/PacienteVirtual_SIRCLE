@@ -34,6 +34,7 @@ type Muestra = {
   http: number; confirmada: boolean; cruce: boolean; en_curso: boolean; recuperacion: boolean;
   operacion?: string; registro?: string; reintentar_ms?: number; error?: Respuesta["error"];
   oferta?: string;
+  ronda?: number;
 };
 type TurnoEsperado = { cliente: Cliente; texto: string; clave: string; operacion: string; solicitudes: Muestra[] };
 
@@ -97,7 +98,7 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
   const esperadas = new Map<string, TurnoEsperado>();
   const fisicas: ({ oferta: string; operacion: string | null; metodo: "GET" | "POST"; estado: number | null;
     enviado: number; recibido: number })[] = [];
-  const usar = async (cliente: Cliente, accion: Accion, indice: number, reenvio?: TurnoEsperado, limite = esperaMs) => {
+  const usar = async (cliente: Cliente, accion: Accion, indice: number, reenvio?: TurnoEsperado, limite = esperaMs, ronda?: number) => {
     const ruta = "/intentos/" + cliente.intento;
     const clave = reenvio?.clave ?? randomUUID();
     const texto = reenvio?.texto ?? preguntas[indice % preguntas.length];
@@ -168,6 +169,7 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
       duracion_ms: Math.round(performance.now() - inicio), http: respuesta.http, confirmada, cruce,
       en_curso: respuesta.http === 202 && !cruce && operacion !== undefined && operacion_id === operacion && estado === "en_curso",
       reintentar_ms: respuesta.reintentar_ms, error: respuesta.error, operacion, registro, recuperacion: !!reenvio,
+      ronda,
     };
     muestras.push(muestra);
     turno?.solicitudes.push(muestra);
@@ -211,7 +213,7 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
       }));
     } else if (lecturaPura) {
       for (let ronda = 0; ronda < 2; ronda++) {
-        await Promise.all(clientes.map((cliente, i) => usar(cliente, "abrir", i)));
+        await Promise.all(clientes.map((cliente, i) => usar(cliente,"abrir",i,undefined,esperaMs,ronda+1)));
       }
     } else {
       const mezcla: Accion[] = ["abrir", "guardar", "dialogo", "entregar"];
@@ -375,6 +377,11 @@ export async function ejecutar(perfil: Perfil): Promise<void> {
       entregas_sin_intervalo_evaluacion: entregasConfirmadas.size - evaluaciones.size,
     },
     sesiones_abiertas: clientes.length, resultados,
+    ...(lecturaPura ? { lectura_por_ronda: [1,2].map(ronda => {
+      const lecturas=muestras.filter(muestra=>muestra.ronda===ronda);
+      return { ronda,ofrecidas:lecturas.length,propias:lecturas.filter(l=>l.confirmada).length,
+        p95_ms:percentil(lecturas.map(l=>l.duracion_ms),.95) };
+    }) } : {}),
     liberacion_rafaga_ms: perfil === "rafaga" ? inicio : null,
     referencia_rr01: perfil === "rr01" ? {
       muestra_suficiente: operacionesRr01.every((fila) => fila.muestra_suficiente), segundos,
