@@ -1,0 +1,134 @@
+{
+  "campana": "20261219-guardas-copia",
+  "candidato_sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+  "tipo": "preparacion_y_controles_funcionales_con_dobles",
+  "resultados": [
+    {
+      "dependencias": "T104",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "preparado; no cerrado",
+      "id": "T105",
+      "oraculo": "candidato 25e54999; 8 GiB por defecto; perfiles 8–20 GiB; cuota 23552 MiB; margen 2 GiB",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/informe.md;specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/manifiesto.json",
+      "estado": "preparacion",
+      "comando": "fijar revisión/protocolo; verificar quickstart y contrato",
+      "reanudar": "cerrar T104 y validar la referencia aprobada antes de cerrar T105"
+    },
+    {
+      "dependencias": "T105",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "9/9 aprobados",
+      "id": "T106",
+      "oraculo": "7 perfiles, opción superior, suma, swap, recursos y lecturas no válidas",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/node.txt",
+      "estado": "preparacion",
+      "comando": "node --test pruebas/capacidad/preflight-8g.test.ts pruebas/capacidad/recursos.test.ts",
+      "reanudar": "cerrar T105; ejecutar también host/VM/daemon cuando aplique"
+    },
+    {
+      "dependencias": "T105",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "29/29 incluidos en suite dirigida; 2 sensores repetidos 2/2 en main",
+      "id": "T107",
+      "oraculo": "sin observador, base ausente, digest y respuestas seguras; pérdida/revalidación de fuentes",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/rust.txt",
+      "estado": "preparacion",
+      "comando": "cargo test --offline --locked --lib --test preparacion --test router",
+      "reanudar": "cerrar T105 y completar escenarios aún no ejercitados con T088/T114"
+    },
+    {
+      "dependencias": "T106;T107",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "9/9 configuraciones aprobadas",
+      "id": "T108",
+      "oraculo": "8 GiB default, siete perfiles, cuota superior, inicializador, suma por servicio y puerto loopback",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/compose.txt",
+      "estado": "preparacion",
+      "comando": "docker compose config --format json y verificador de presupuesto",
+      "reanudar": "ratificar T106/T107 una vez T105 cerrada"
+    },
+    {
+      "dependencias": "T108;T083;T087",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "configuración y dobles dirigidos; perfil efectivo real pendiente",
+      "id": "T109",
+      "oraculo": "descarga/digest/preparación sin generación; servicios internos",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/rust.txt;specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/compose.txt",
+      "estado": "preparacion",
+      "comando": "inspección de scripts/config y pruebas de preparación",
+      "reanudar": "cerrar dependencias funcionales; medir solo si se activa perfil físico T115"
+    },
+    {
+      "dependencias": "T109",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "dobles y reglas de bloqueo aprobados; sin medición de anfitrión",
+      "id": "T110",
+      "oraculo": "preflight, cuota efectiva, límites y margen adicional 2 GiB",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/node.txt;specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/rust.txt",
+      "estado": "preparacion",
+      "comando": "node --test pruebas/capacidad/preflight-8g.test.ts pruebas/capacidad/recursos.test.ts; tests Rust de preparación",
+      "reanudar": "cerrar T109; confirmar recursos del host antes de cualquier carga real"
+    },
+    {
+      "dependencias": "T110",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "configuración/dobles aprobados; lectura física no ejecutada",
+      "id": "T111",
+      "oraculo": "fuentes mínimas, lectura interna de solo lectura, secuencia/origen y ausencia de publicación",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/compose.txt;specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/rust.txt",
+      "estado": "preparacion",
+      "comando": "docker compose config --format json; pruebas Rust de recursos",
+      "reanudar": "cerrar T110; cotejar sensores del contenedor en T115 si se activa"
+    },
+    {
+      "dependencias": "T111;T107",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "controles de dobles incluidos en suite; repetición sensores 2/2 reportada sobre main 25e54999",
+      "id": "T112",
+      "oraculo": "vigencia 0–2 s, 2 muestras, protección antes de saturación, barrera conservada y retorno",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/rust.txt",
+      "estado": "preparacion",
+      "comando": "cargo test --offline --locked --lib --test router",
+      "reanudar": "cerrar dependencias y completar los escenarios de saturación/retorno de T114",
+      "revision_posterior_no_reprobada": "96d6aeab7187ca5686a357fbe873c091213938f5",
+      "condicion_revision": "repetir los controles afectados por backend/src/app/planificacion.rs antes del cierre; C resources/router/Compose/restauracion no cambiaron"
+    },
+    {
+      "dependencias": "T112",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "rutas de backend con doble aprobadas; recorrido navegador no ejecutado",
+      "id": "T113",
+      "oraculo": "GET de estado no espera inferencia; estado público mínimo; ruta rápida/autorizada durante protección",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/rust.txt",
+      "estado": "preparacion",
+      "comando": "cargo test --offline --locked --test router; pruebas de vista no físicas",
+      "reanudar": "cerrar T112 y enlazar guiones adaptados T088"
+    },
+    {
+      "dependencias": "T113;T088",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "5 pruebas restauración, 3 router, 3 preparación y 9 configuraciones Compose aprobadas; sin docker compose up, Qwen ni fuentes 4/4/6",
+      "id": "T114",
+      "oraculo": "copia independiente, restauración SQLite íntegra, guardas y degradación segura",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/rust.txt;specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/compose.txt",
+      "estado": "preparacion_bloqueada",
+      "comando": "suite restauracion/router/preparacion + Compose estático con doble",
+      "reanudar": "cerrar T113 y T088; repetir los tres escenarios/recorridos en el candidato integrado",
+      "revision_posterior_no_reprobada": "96d6aeab7187ca5686a357fbe873c091213938f5",
+      "condicion_revision": "repetir los controles afectados por backend/src/app/planificacion.rs antes del cierre; C resources/router/Compose/restauracion no cambiaron"
+    },
+    {
+      "dependencias": "T114",
+      "sha": "25e54999201a15bc5ed3f5b3d1e4a45f16591aac",
+      "resultado": "lógica con dobles lista; puerta no cerrada",
+      "id": "T116",
+      "oraculo": "despliegue protegido, degradación/retorno, restauración y cuotas",
+      "artefacto": "specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/informe.md;specs\\002-optimizacion-recursos\\evidencias\\I7\\20261219-guardas-copia/pruebas/resultados.json",
+      "estado": "preparacion_bloqueada",
+      "comando": "revisión de EV13/EV15 y controles de T114",
+      "reanudar": "cerrar T114; mantener T115 física como opcional separada",
+      "revision_posterior_no_reprobada": "96d6aeab7187ca5686a357fbe873c091213938f5",
+      "condicion_revision": "repetir los controles afectados por backend/src/app/planificacion.rs antes del cierre; C resources/router/Compose/restauracion no cambiaron"
+    }
+  ]
+}

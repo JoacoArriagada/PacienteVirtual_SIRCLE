@@ -1,0 +1,100 @@
+   Compiling sircle v0.1.0 (/workspace/backend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.95s
+     Running unittests src/lib.rs (/target/debug/build/sircle/f8a1604dff80a1c1/out/sircle-f8a1604dff80a1c1)
+
+running 23 tests
+test app::planificacion::pruebas::el_regimen_pausado_reserva_cuatro_segundos_desde_el_fin ... ok
+test app::planificacion::pruebas::la_proteccion_precede_a_la_saturacion_con_dos_pendientes ... ok
+test agentes::evaluador::inferencia::pruebas::compacta_citas_y_verifica_su_criterio_antes_de_recuperar_ids ... ok
+test app::planificacion::pruebas::t070_reproduce_la_competencia_con_la_misma_oferta_costes_y_fallo ... ok
+test app::planificacion::pruebas::la_proteccion_desaloja_pendientes_y_retiene_la_inferencia_activa ... ok
+test app::planificacion::pruebas::una_espera_cancelada_devuelve_cupo_sin_liberar_al_activo ... ok
+test app::planificacion::pruebas::un_control_minimo_solo_se_consume_en_su_ejecucion_con_dato_exacto ... ok
+test app::calibracion::pruebas::el_regimen_exige_huella_entorno_vigencia_y_muestras_por_banda ... ok
+test app::recursos::pruebas::acepta_solo_el_seudoarchivo_con_montaje_de_solo_lectura ... ok
+test app::recursos::pruebas::perder_la_fuente_durante_la_actividad_exige_dos_lecturas_para_reabrir ... ok
+test app::recursos::pruebas::exige_dos_muestras_nuevas_y_no_renueva_una_lectura_repetida ... ok
+test app::recursos::pruebas::protege_por_presion_consecutiva_y_aplica_la_puerta_termica ... ok
+test app::recursos::pruebas::preflight_rechaza_contadores_de_otra_instancia_y_margen_insuficiente ... ok
+test app::recursos::pruebas::rechaza_memoria_y_contadores_incompletos_o_ambiguos ... ok
+test app::recursos::pruebas::una_fuente_ausente_futura_o_vencida_cierra_el_despacho ... ok
+test modules::entrevista::ollama::tests::valida_renderizador_y_vocabulario_aunque_show_omita_la_plantilla_gguf ... ok
+test modules::evaluacion::trabajos::pruebas::las_esperas_consumen_solo_dos_reintentos_y_no_reabren_incertidumbre ... ok
+test modules::evaluacion::trabajos::pruebas::los_plazos_conservan_la_barrera_y_no_reinician_la_llegada ... ok
+test app::planificacion::pruebas::la_cola_despierta_al_terminar_la_pausa_sin_nuevas_llegadas ... ok
+test modules::entrevista::ollama::tests::limita_cuerpos_http_con_y_sin_longitud_antes_de_deserializar ... ok
+test app::estado::tests::la_entrada_limita_sin_esperar_y_una_epoca_nueva_no_reutiliza_secuencia ... ok
+test app::estado::tests::la_cancelacion_retiene_el_carril_y_la_reserva_sigue_disponible ... ok
+test shared::contexto::tests::proyecta_referencias_lejanas_tras_concesion_y_alcance_vigentes ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+
+     Running tests/preparacion.rs (/target/debug/build/sircle/93497bcf2d0b6157/out/preparacion-93497bcf2d0b6157)
+
+running 3 tests
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6881fa1394377b6569ebe4cafc112dc0","operacion_id":"d1af2d173cd29160b3aa72d83429d145","recibido_unix_ms":1797687319981}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797687319993,"http":201,"intento_id":"6881fa1394377b6569ebe4cafc112dc0","operacion_id":"d1af2d173cd29160b3aa72d83429d145","turno_id":"7005c1df94cdd8378160ec5e29352066"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6881fa1394377b6569ebe4cafc112dc0","operacion_id":"8712145909b99b7f8bb9c2d3e210f32c","recibido_unix_ms":1797687319993}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797687320006,"http":201,"intento_id":"6881fa1394377b6569ebe4cafc112dc0","operacion_id":"8712145909b99b7f8bb9c2d3e210f32c","turno_id":"6f41cb0b15ba343b4bc0f35e7832f27d"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6881fa1394377b6569ebe4cafc112dc0","operacion_id":"3724410cf15a2d1553913801c22dbd1b","recibido_unix_ms":1797687320007}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797687320019,"http":201,"intento_id":"6881fa1394377b6569ebe4cafc112dc0","operacion_id":"3724410cf15a2d1553913801c22dbd1b","turno_id":"cd75bfb3e9c3e5e9c600127218118cb9"}
+test una_preparacion_invalida_conserva_el_catalogo_anterior ... ok
+test migra_contexto_desde_27_sin_inventar_procedencia_y_preserva_la_copia ... ok
+test preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.49s
+
+     Running tests/recuperacion_e22.rs (/target/debug/build/sircle/65754dfe46059608/out/recuperacion_e22-65754dfe46059608)
+
+running 8 tests
+test la_marca_y_la_parada_deben_corresponder_a_la_instancia_previa ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"338a201b1642f86c0c929ea73bd68e34","operacion_id":"2b8f93ad95c5a6c9ab1bd8a4ab456707","recibido_unix_ms":1797687322022}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"338a201b1642f86c0c929ea73bd68e34","operacion_id":"2b8f93ad95c5a6c9ab1bd8a4ab456707","recibido_unix_ms":1797687322066}
+SIRCLE_EVALUACION_TOMA {"entrega_id":"909fd481bc23691758554d2205098f2b","inicio_unix_ms":1797687322095,"toma_id":"30a95f8115050b73826112fd5caa39ae"}
+test reintentar_entrega_exige_docente_asignado_y_motor_y_no_duplica_trabajo ... ok
+SIRCLE_EVALUACION_TOMA {"entrega_id":"3ec5ce620d46f2f23d6848b40f3c56dd","inicio_unix_ms":1797687322116,"toma_id":"e796d1b077e5aa1b0a10a9db4593ff93"}
+test un_fin_persistido_sin_borrador_no_deja_una_toma_varada_al_reiniciar ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"338a201b1642f86c0c929ea73bd68e34","operacion_id":"2b8f93ad95c5a6c9ab1bd8a4ab456707","recibido_unix_ms":1797687322135}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"288c036ad6514cdbb79d3fd148cbbd1e","operacion_id":"f2ec7d4e6d88da15e7e8a5e1fe49df23","recibido_unix_ms":1797687322135}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"338a201b1642f86c0c929ea73bd68e34","operacion_id":"2b8f93ad95c5a6c9ab1bd8a4ab456707","recibido_unix_ms":1797687322152}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"288c036ad6514cdbb79d3fd148cbbd1e","operacion_id":"b1e94c8711d7ac9d2d8bffd4b42f4c12","recibido_unix_ms":1797687322153}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797687322162,"http":201,"intento_id":"288c036ad6514cdbb79d3fd148cbbd1e","operacion_id":"b1e94c8711d7ac9d2d8bffd4b42f4c12","turno_id":"9137fcf0bd45a4c1a5c9eea8e5da1e65"}
+test el_reenvio_conserva_la_llegada_y_la_ventana_de_recuperacion ... ok
+test reiniciar_conserva_barrera_y_resuelve_solo_la_espera_sin_envio ... ok
+test migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_recepcion ... ok
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"909fd481bc23691758554d2205098f2b","fin_unix_ms":1797687333142,"inicio_unix_ms":1797687322133,"operacion_id":"30a95f8115050b73826112fd5caa39ae"}
+test perder_la_renovacion_conserva_el_despacho_y_evitar_repetir ... ok
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"3ec5ce620d46f2f23d6848b40f3c56dd","fin_unix_ms":1797687353153,"inicio_unix_ms":1797687322142,"operacion_id":"e796d1b077e5aa1b0a10a9db4593ff93"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"3ec5ce620d46f2f23d6848b40f3c56dd","evaluacion_id":"7146a0f924b4b328b19d66c73f65f4c2","toma_id":"e796d1b077e5aa1b0a10a9db4593ff93"}
+test una_toma_renovada_confirma_una_evaluacion_mayor_que_treinta_segundos ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.78s
+
+     Running tests/restauracion.rs (/target/debug/build/sircle/1067efc327d6d6be/out/restauracion-1067efc327d6d6be)
+
+running 5 tests
+test el_estado_rechaza_una_base_ausente_y_no_la_crea ... ok
+test el_estado_rechaza_una_version_desconocida ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"1a0e5bf272edfb4c5977873a8bc67d55","operacion_id":"7ec6c1d4fd2781230306e5b42e0a6a81","recibido_unix_ms":1797687353417}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797687353435,"http":201,"intento_id":"1a0e5bf272edfb4c5977873a8bc67d55","operacion_id":"7ec6c1d4fd2781230306e5b42e0a6a81","turno_id":"8c5e26d693904f182828109d286d7b1f"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2eb13080032188f80a725e3c0162a3e7","operacion_id":"eb50a4effba8c2046766e840b1bba221","recibido_unix_ms":1797687353428}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797687353445,"http":201,"intento_id":"2eb13080032188f80a725e3c0162a3e7","operacion_id":"eb50a4effba8c2046766e840b1bba221","turno_id":"fea63fa225da6826cd53265d0c79be5c"}
+test respalda_y_reabre_el_mismo_intento_en_otra_base ... ok
+test la_migracion_exige_conciliar_las_tomas_heredadas_antes_de_hacerlas_exclusivas ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2eb13080032188f80a725e3c0162a3e7","operacion_id":"3ee06c3cf18a514a731575d8db2a2a76","recibido_unix_ms":1797687353769}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797687353779,"http":201,"intento_id":"2eb13080032188f80a725e3c0162a3e7","operacion_id":"3ee06c3cf18a514a731575d8db2a2a76","turno_id":"55493023945f5c6302925e6bc8250a18"}
+test migrar_desde_v26_conserva_huellas_y_acuses_al_repetir ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/router.rs (/target/debug/build/sircle/4a4a1414201a6706/out/router-4a4a1414201a6706)
+
+running 3 tests
+test el_router_responde_json_sin_frontend_ni_inferencia ... ok
+test estado_detecta_la_perdida_y_recuperacion_de_sqlite_sin_inferencia ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"0a1e39d624e48f6cc79576f8a169f245","operacion_id":"6c58633ce5df6db69e7ca96f037da9a3","recibido_unix_ms":1797687353923}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"0a1e39d624e48f6cc79576f8a169f245","operacion_id":"579abc815dffe1ba577a80c77337b366","recibido_unix_ms":1797687353934}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797687353941,"http":201,"intento_id":"0a1e39d624e48f6cc79576f8a169f245","operacion_id":"579abc815dffe1ba577a80c77337b366","turno_id":"142a959494f8448a1157db0f861f8efd"}
+test arranque_sin_observador_preserva_la_ruta_segura_con_despacho_protegido ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s

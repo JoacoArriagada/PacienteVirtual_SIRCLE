@@ -1,0 +1,17 @@
+✔ exige el reparto exacto, límites de swap iguales y volúmenes aislados (3.0147ms)
+✔ rechaza montajes compartidos, contenedores fijos y redes ajenas (2.4277ms)
+✔ comprueba el margen y la reserva adicional en cada muestra (2.3387ms)
+✔ rechaza energía, temperatura, presión sostenida, disco y límites de Docker (0.6622ms)
+✔ rechaza fuentes ausentes, duplicadas o fuera de rango (1.4374ms)
+✔ los siete perfiles declaran la cuota total junto al inicializador y permiten una cuota superior (16.3279ms)
+✔ observa cgroups disjuntos sin sumar picos por servicio ni imputar cero (53.1077ms)
+✔ los contadores conservan un cero observado y rechazan entradas ambiguas (0.7628ms)
+✔ distingue asignaciones de Ollama de los picos simultáneos de cgroup (1.3687ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 393.4858

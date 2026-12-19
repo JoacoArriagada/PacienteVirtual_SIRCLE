@@ -1,0 +1,9 @@
+PASS defecto inferencia=7168MiB total=8192MiB puerto=127.0.0.1:8080
+PASS 8g inferencia=7168MiB total=8192MiB puerto=127.0.0.1:8080
+PASS 10g inferencia=9216MiB total=10240MiB puerto=127.0.0.1:8080
+PASS 12g inferencia=11264MiB total=12288MiB puerto=127.0.0.1:8080
+PASS 14g inferencia=13312MiB total=14336MiB puerto=127.0.0.1:8080
+PASS 16g inferencia=15360MiB total=16384MiB puerto=127.0.0.1:8080
+PASS 18g inferencia=17408MiB total=18432MiB puerto=127.0.0.1:8080
+PASS 20g inferencia=19456MiB total=20480MiB puerto=127.0.0.1:8080
+PASS superior inferencia=23552MiB total=24576MiB puerto=127.0.0.1:8080
