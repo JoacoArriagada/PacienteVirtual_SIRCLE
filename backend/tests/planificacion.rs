@@ -114,3 +114,25 @@ fn tras_el_plazo_alternan_evaluaciones_y_entrevistas_elegibles() {
     cola.liberar(segundo).unwrap();
     assert_eq!(cola.elegir(t+Duration::from_secs(8)).unwrap().ejecucion_id(), "ejecucion-3");
 }
+
+#[test]
+fn retira_solo_la_espera_sin_holgura_y_reutiliza_su_cupo() {
+    let inicio = Instant::now();
+    let mut cola = Colas::default();
+    cola.set_motor(DisposicionMotor::Operativo);
+    let mut corta = llegada(inicio, 1, Agente::Lr);
+    corta.vence = inicio + Duration::from_secs(6);
+    cola.admitir(corta, inicio).unwrap();
+    cola.admitir(llegada(inicio, 2, Agente::Nannu), inicio).unwrap();
+
+    let limite = inicio + Duration::from_secs(3);
+    assert!(cola.retirar_vencidas(limite).is_empty());
+
+    let tarde = limite + Duration::from_millis(1);
+    let vencidas = cola.retirar_vencidas(tarde);
+    assert_eq!(vencidas.len(), 1);
+    assert_eq!(vencidas[0].ejecucion_id, "ejecucion-1");
+    assert!(cola.retirar_vencidas(tarde).is_empty());
+    cola.admitir(llegada(tarde, 3, Agente::DanSparks), tarde).unwrap();
+    assert_eq!(cola.elegir(tarde).unwrap().ejecucion_id(), "ejecucion-2");
+}
