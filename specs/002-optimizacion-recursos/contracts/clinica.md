@@ -1,5 +1,7 @@
 # Contrato clínico · enrutamiento y contexto
 
+Para la entrega funcional, T087 y T088 verifican con dobles las dos clases, límites, rechazo y preservación de evidencia. La calibración real y la verificación de Qwen se ejecutan para la aceptación técnica con motor. El despacho ordinario requiere la calibración efectiva de su combinación.
+
 ## Catálogo y decisión de ruta
 
 Entrada interna tras autorización, revisión e idempotencia. Recibe texto original, alcance autorizado (intento, caso, versión clínica y de reglas, fase, voz y revisión), tipo de acción y sugerencia opcional. Salida tipada con ruta, motivo, intención o alternativas, modificadores, necesidades de evidencia y versión. El cliente nunca elige agente, hecho ni ruta.

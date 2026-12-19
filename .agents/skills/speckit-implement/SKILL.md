@@ -151,11 +151,11 @@ You **MUST** consider the user input before proceeding (if not empty).
    - **Execution flow**: Order and dependency requirements
 
 6. Execute implementation following the task plan:
-   - **Phase-by-phase execution**: Complete each phase before moving to the next
+   - **Dependency-driven execution**: Use explicit task dependencies to determine eligible work. Where no graph is declared, follow the phase order and required checkpoints.
    - **Respect dependencies**: Run sequential tasks in order, parallel tasks [P] can run together
    - **Follow TDD approach**: Execute test tasks before their corresponding implementation tasks
    - **File-based coordination**: Tasks affecting the same files must run sequentially
-   - **Validation checkpoints**: Verify each phase completion before proceeding
+   - **Validation checkpoints**: Verify each required gate before closing tasks that consume its result. Independent work can continue.
 
 7. Implementation execution rules:
    - **Setup first**: Initialize project structure, dependencies, configuration
@@ -166,10 +166,11 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 8. Progress tracking and error handling:
    - Report progress after each completed task
-   - Halt execution if any non-parallel task fails
-   - For parallel tasks [P], continue with successful tasks, report failed ones
+   - If any task fails, pause only its dependent closures. Record the command, expected and observed results, cause, and exact resume condition. Diagnose, repair and retry the failed control and affected regressions while other eligible work continues.
+   - For partial coverage, enumerate and run the remaining eligible controls before closing the task. Recompute eligible work after every result, commit, or resumption. A commit is a checkpoint.
+   - For M02 use the 129 functional tasks ending at T146 as the completion scope. Use `python3 tools/flujo_m02.py estado` and the module quickstart to resume, preserve evidence and incorporate the required human records. The 17 optional physical tasks do not gate this scope.
    - Provide clear error messages with context for debugging
-   - Suggest next steps if implementation cannot proceed
+   - End the execution when the requested completion gate is verified, or when no eligible task or useful independent preparation remains and a concrete external blocker and resume condition are recorded.
    - **IMPORTANT** For completed tasks, make sure to mark the task off as [X] in the tasks file.
 
 9. Completion validation:
@@ -221,7 +222,7 @@ Report final status with summary of completed work.
 
 ## Done When
 
-- [ ] All tasks in tasks.md completed and marked `[X]`
+- [ ] All tasks in the agreed closure scope completed and marked `[X]` with valid evidence and satisfied dependencies
 - [ ] Implementation validated against specification, plan, and test coverage
 - [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
 - [ ] Completion reported to user with summary of completed work

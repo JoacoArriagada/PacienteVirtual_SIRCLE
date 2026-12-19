@@ -1,5 +1,7 @@
 # Contrato de despliegue y observabilidad
 
+Los presupuestos superiores a 8 GiB son opciones configurables de activación futura. En la entrega funcional se prueban distribución, suma y rechazo con configuración y entradas controladas. Al seleccionar un presupuesto para uso real se aplican las verificaciones físicas y guardas de este contrato, incluido el margen mínimo de 2 GiB.
+
 ## Presupuestos
 
 Conservar `compose.yaml`, `frontend` en 127.0.0.1:8080, `backend` y `inferencia` en red interna, `sqlite-init` temporal y volúmenes `sircle-datos` y `sircle-pesos`. El inicializador termina satisfactoriamente antes de servir. La salud de la base permite cargar el frontend aunque el motor aún no esté listo. Conservar `docker compose up --build` sin secretos con 8 GiB predeterminados. Seleccionar al desplegar el archivo no secreto `perfiles/<total>g.env` con `--env-file`. Una sola variable fija la cuota de inferencia. Para un total mayor de 20 GiB, usar la misma variable con el total en MiB menos 1024 MiB de los otros servicios. El presupuesto elegido se verifica o descarta antes de aplicar carga real. Los otros presupuestos se pueden comprobar en ensayos posteriores. Presupuestos propuestos en MiB, incluyendo el inicializador aunque no coincida con el backend.

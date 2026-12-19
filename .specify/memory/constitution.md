@@ -1,11 +1,9 @@
 <!--
 Sync Impact Report · Informe de impacto de la enmienda
-2.1.0 → 2.1.1 (PATCH). Se aclara el control de inferencias ya exigido por el principio XII.
-Solo se corrige «Arquitectura objetivo y restricciones arquitectónicas». El texto y el
-diagrama distinguen los datos de las autorizaciones y precisan el orden del despacho.
-Ningún principio se modifica ni cambia de nombre. No se añaden ni se retiran secciones.
-Se conservan los límites de concurrencia, la topología de despliegue y la gobernanza.
-No quedan marcadores ni tareas diferidas.
+2.1.1 → 2.2.0 (MINOR). Se añade el hito de entrega funcional del Módulo 02.
+Principios VI y VIII y sección Revisión en Spec Kit. Se explicita la diferencia
+entre pruebas de configuración, validación funcional y aceptación física.
+Sin secciones retiradas ni marcadores pendientes.
 Retirar este comentario tras la revisión humana y antes del commit.
 -->
 
@@ -180,7 +178,8 @@ duración, tamaño de muestra y réplicas. Debe distinguir sesiones conectadas, 
 activos, solicitudes en espera e inferencias efectivas. Antes de medir, Joaquín debe documentar
 los umbrales aplicables a cada perfil conforme a los objetivos de esta constitución. Solo puede
 anunciar un cupo si las réplicas en el equipo de destino acreditan su cumplimiento. El avance
-del desarrollo puede continuar con resultados exploratorios identificados como tales.
+del desarrollo puede continuar con resultados exploratorios identificados como tales. La
+validación funcional de un perfil configurable acredita solo su lógica y su configuración.
 
 **Evidencia de revisión.** Informar por separado la carga exploratoria de 20 usuarios, las
 100 sesiones abiertas con lectura, medición, chat y entrega, y las 100 preguntas simultáneas.
@@ -213,9 +212,9 @@ contrastando tokens previstos, efectivos y evidencia conservada.
 
 Docker Compose debe permitir configurar el presupuesto conjunto de los servicios, incluidos
 perfiles de **8, 10, 12, 16, 18 o 20 GiB**, con límites por contenedor que respeten el total.
-Cada perfil debe verificarse en el entorno efectivo y dejar margen para el sistema operativo,
-Docker, el navegador y otras cargas del anfitrión. Debe descartarse un perfil que exceda la
-memoria disponible con ese margen.
+Cada perfil seleccionado para uso real debe verificarse en el entorno efectivo y dejar margen
+para el sistema operativo, Docker, el navegador y otras cargas del anfitrión. Debe descartarse
+un perfil que exceda la memoria disponible con ese margen.
 
 El modelo residente, sus estados de inferencia y la caché de prefijos explicaron parte del
 consumo observado. La auditoría dejó sin determinar la causa exacta del pico de la reunión
@@ -628,8 +627,14 @@ el cambio sin perder datos. Toda revisión de cambios debe verificar el cumplimi
 constitución y conservar la trazabilidad de las ocho responsabilidades por agente del
 [contrato del Módulo 01](../../specs/001-simulacion-clinica/contracts/agentes.md).
 
-La aceptación técnica debe cubrir el recorrido de LR, la paridad visual y por teclado,
-pre/post, calibración, aislamiento, arranque y recuperación. La revisión, rectificación y
+La entrega funcional del Módulo 02 puede cerrarse desde un clon limpio mediante pruebas
+reproducibles de recorrido, fidelidad clínica, aislamiento, integridad, restauración, colas,
+degradación protegida y configuración de perfiles. Las pruebas controladas acreditan sus
+propios resultados. Los perfiles por encima de 8 GiB quedan configurables y su activación
+real es opcional. El cierre funcional no exige desplegarlos ni medirlos.
+
+La aceptación técnica con motor real es un hito distinto. Debe cubrir el recorrido de LR, la
+paridad visual y por teclado, pre/post, calibración, aislamiento, arranque y recuperación. La revisión, rectificación y
 publicación de devoluciones se verifican con una cuenta docente de ensayo. Se debe comprobar
 tanto la resolución sin inferencia como una pregunta contextual que requiera Qwen real.
 La revisión de aislamiento debe buscar marcadores ajenos en entradas al modelo, respuestas,
@@ -637,7 +642,7 @@ trazas y registros de SQLite, incluso con cambios de voz, reconexión y reinicio
 
 Las comparaciones deben usar datos ficticios, bases aisladas, casos y respuestas esperadas
 versionados, perfiles reproducibles y condiciones comparables. Separar arranque en frío,
-modelo residente, ráfagas, llegadas programadas y uso con pausas. La aceptación técnica
+modelo residente, ráfagas, llegadas programadas y uso con pausas. La aceptación técnica con motor real
 requiere instalación desde un clon limpio, restauración verificada y evidencia de estabilidad
 de memoria, colas y calidad bajo la carga declarada en el entorno identificado.
 
@@ -681,4 +686,4 @@ documentada.
    o redefinir una regla de forma incompatible, la menor al añadir o ampliar una regla y el
    parche al aclarar la redacción sin modificar su alcance.
 
-**Versión** 2.1.1 · **Ratificación inicial** 2026-11-25 · **Última enmienda** 2026-12-16
+**Versión** 2.2.0 · **Ratificación inicial** 2026-11-25 · **Última enmienda** 2026-12-18

@@ -1,5 +1,7 @@
 # Plan de evidencias experimentales · Módulo 02
 
+En la entrega funcional registra resultados reproducibles de código, configuración y dobles por ID y revisión. EV01, EV13, EV15 y EV16 conservan sus protocolos físicos como anexos del hito futuro. La matriz distingue la entrega funcional, los controles pendientes de aceptación con motor y las series opcionales. En informes de entrega, agrega cifras o dictámenes físicos únicamente cuando exista evidencia del perfil ejecutado.
+
 **Paciente Virtual SIRCLE** · `002-optimizacion-recursos` · Responsable técnico y custodio del expediente, Joaquín Arriagada.
 
 **Estado** Metodología prospectiva. Las mediciones y los dictámenes se registrarán durante la ejecución. El [índice de evidencias](evidencias/README.md) permitirá localizar cada comparación desde la revisión Git hasta los datos y el informe.
@@ -8,7 +10,7 @@
 
 Cada optimización relevante debe identificar el problema observado, el indicador que se espera cambiar, su dirección y las garantías que podrían degradarse. Registrar esos datos antes de intervenir. Para atribuir el efecto, comparar el incremento contra la revisión anterior reproducible y contrastarlo con M01 bajo condiciones equivalentes. La presencia de un componente solo prueba que existe. Una afirmación de mejora requiere mediciones emparejadas, controles de calidad y una explicación de las diferencias.
 
-Rigen la [Constitución 2.1.1](../../.specify/memory/constitution.md), la [especificación aclarada](spec.md#criterios-de-éxito) y los [ocho incrementos](plan.md#estrategia-incremental-de-implementación-posterior). El [contrato de validación](contracts/validacion.md) fija muestras, umbrales, variabilidad y aceptación. El [contrato de recursos](contracts/recursos.md) fija cuotas, guardas y contadores. Este documento determina qué conservar para poder reproducir el dictamen.
+Rigen la [Constitución 2.2.0](../../.specify/memory/constitution.md), la [especificación aclarada](spec.md#criterios-de-éxito) y los [ocho incrementos](plan.md#estrategia-incremental-de-implementación-posterior). El [contrato de validación](contracts/validacion.md) fija muestras, umbrales, variabilidad y aceptación. El [contrato de recursos](contracts/recursos.md) fija cuotas, guardas y contadores. Este documento determina qué conservar para poder reproducir el dictamen.
 
 ### Alcance proporcional
 
@@ -17,7 +19,8 @@ Rigen la [Constitución 2.1.1](../../.specify/memory/constitution.md), la [espec
 | Documentación o presentación sin efecto ejecutable | Diferencia Git, revisión de coherencia y vínculos afectados. Justificar por qué no hay indicador de ejecución aplicable. | Sin afirmaciones de rendimiento. |
 | Corrección localizada | Reproducir el caso anterior y el corregido, guardar prueba dirigida y regresión vecina. Si afecta al coste, medir el mismo trabajo antes y después. | Resultado local. Si faltan réplicas o la variación impide decidir, queda como indicio. |
 | Optimización relevante o cambio transversal | Seleccionar las filas de la matriz que correspondan, incluir dependencias y escenarios adversos, declarar muestras y réplicas antes de medir. Comparar con el incremento anterior y con la línea base equivalente de I1. | Dictamen del incremento y del perfil observado. Ampliar la revisión si aparecen regresiones, diferencias de entorno o efectos en otras rutas. |
-| Candidato de entrega I8 | Aplicar íntegramente las series, comparaciones A/A y A/B, controles clínicos y regresiones del contrato. | Única base para aceptar globalmente M02 y declarar capacidad. |
+| Candidato de entrega I8 | Ejecutar los controles funcionales de T142–T146. | Cierre funcional reproducible. |
+| Campaña opcional | Ejecutar las series, pares A/A y A/B y controles clínicos del contrato. | Dictamen comparativo y capacidad del perfil observado. |
 
 Agrupar cambios menores con el mismo riesgo y referencia, identificando sus commits. Si se modifican varias variables simultáneamente, atribuir el resultado al conjunto o aislarlas en comparaciones adicionales. Reutilizar evidencia identificada por huella cuando revisión, control y condiciones sigan siendo válidos. No repetir toda la campaña por cada modificación. Conservar siempre los fallos, interrupciones, resultados negativos y datos faltantes.
 
@@ -146,7 +149,7 @@ Usar identificadores de campaña únicos con fecha UTC, incremento y revisión c
 
 ## Informe final consolidado
 
-Joaquín prepara `evidencias/I8/consolidado/<candidato>/informe-final.md` para la demostración y entrega al profesor Andrés Santos. Incluir un resumen de la experiencia del estudiante, la comparación M01–M02 a 8 GiB con las cuatro métricas primarias, gráficas por perfil, calidad clínica, garantías de M01 y decisiones de I1–I8. Presentar SC-01–SC-16 con esperado, observado, evidencia y dictamen, los resultados de cada agente y del conjunto, el piloto 2–2–1, estrés, resistencia y perfiles descartados. Cerrar con limitaciones, regresiones justificadas o pendientes, cupo acreditado por modalidad y duración si procede, y enlaces a comparaciones reproducibles. Mostrar únicamente material apto para la presentación. La revisión académica final conserva la autonomía técnica definida en la Constitución. Mostrar también las campañas interrumpidas y los perfiles descartados con causa y efecto en el dictamen.
+Joaquín prepara `evidencias/I8/consolidado/<candidato>/informe-final.md` para la demostración y entrega al profesor Andrés Santos. Incluir la experiencia del estudiante y los resultados funcionales. Si se ejecutó la campaña, adjuntar la comparación M01–M02 a 8 GiB con las cuatro métricas primarias y gráficas por perfil, calidad clínica, garantías de M01 y decisiones de I1–I8. Presentar SC-01–SC-16 con esperado, observado, evidencia y dictamen, los resultados de cada agente y del conjunto, el piloto 2–2–1, estrés, resistencia y perfiles descartados. Cerrar con limitaciones, regresiones justificadas o pendientes, cupo acreditado por modalidad y duración si procede, y enlaces a comparaciones reproducibles. Mostrar únicamente material apto para la presentación. La revisión académica final conserva la autonomía técnica definida en la Constitución. Mostrar también las campañas interrumpidas y los perfiles descartados con causa y efecto en el dictamen.
 
 ## Criterios para atribuir mejoras secundarias
 

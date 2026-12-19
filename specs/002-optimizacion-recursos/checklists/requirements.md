@@ -2,7 +2,7 @@
 
 **Propósito.** Revisar la calidad y la cobertura de los requisitos de Optimización de recursos y arquitectura de agentes antes de la planificación.
 
-**Fecha** 2026-12-16 · **Especificación** [002-optimizacion-recursos](../spec.md) · **Referencia** [Constitución 2.1.1](../../../.specify/memory/constitution.md)
+**Fecha** 2026-12-16 · **Especificación** [002-optimizacion-recursos](../spec.md) · **Referencia** [Constitución 2.2.0](../../../.specify/memory/constitution.md)
 
 Cada marca acredita una revisión documental. Los resultados del producto y del piloto requieren evidencia posterior.
 
@@ -37,7 +37,7 @@ Cada marca acredita una revisión documental. Los resultados del producto y del 
 - En la segunda revisión se comprobó que A05 y SC-04 exigen una inferencia real trazable y que «Si alguna versión carece de turnos útiles, la comparación no acredita ahorro» resuelve la ambigüedad de SC-05. También se verificaron los enlaces y las nueve tablas.
 - **Tercera revisión · 2026-12-16.** Se contrastaron las [cinco aclaraciones](../spec.md#session-2026-12-16) sobre optimización frente a M01, memoria, contexto autorizado, enrutamiento por intención y capacidad compartida con la Constitución 2.1.1. La [escalabilidad horizontal futura](../spec.md#extensibilidad-y-escalabilidad-horizontal-futura) conserva las garantías de los principios IV, VI, IX y XII. Replicación, balanceo, múltiples motores y autoescalamiento quedan fuera de M02. Se reevaluaron en particular las siguientes casillas.
   - **CHK006.** FR-014–FR-019 y A08–A10, A14 permiten verificar admisión, orden, permiso previo al contexto y progreso del Evaluador mediante SC-06 y SC-10.
-  - **CHK007.** SC-05, SC-07, SC-12 y SC-15 exigen comparar M01 y M02 a 8 GiB en condiciones equivalentes. Deben disminuir la RAM, el p95 de entrevista y las inferencias por turno útil, y aumentar la capacidad funcional sin regresiones injustificadas.
+  - **CHK007.** El protocolo opcional de SC-05, SC-07, SC-12 y SC-15 compara M01 y M02 a 8 GiB en condiciones equivalentes. Deben disminuir la RAM, el p95 de entrevista y las inferencias por turno útil, y aumentar la capacidad funcional sin regresiones injustificadas.
   - **CHK012.** «Supuestos, dependencias y límites» y «Comparación reproducible» identifican al responsable técnico, las condiciones del anfitrión, el perfil de carga y los datos necesarios para acreditar una mejora.
   - **CHK015.** «Perfiles y alcance del dictamen» y SC-01–SC-16 distinguen la aceptación por perfil del piloto 2–2–1, el estrés y la exploración. La revisión confirma la cobertura documental. La mejora y el cupo de cinco siguen pendientes de evidencia.
 - **Resultado documental** 16 de 16 criterios satisfechos. Las ocho historias y 23 escenarios se relacionan con 30 requisitos funcionales, ocho no funcionales y 16 criterios de éxito. Sin aclaraciones pendientes. El piloto de cinco estudiantes y la comparación de rendimiento quedan por validar.

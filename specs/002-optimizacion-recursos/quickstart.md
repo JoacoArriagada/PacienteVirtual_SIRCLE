@@ -1,10 +1,81 @@
 # Guía de validación de M02
 
+Para cerrar la entrega funcional, ejecuta las pruebas independientes y recorre la aplicación con doble autorizado, incluyendo restauración en copia, aislamiento, colas y protección. Verifica perfiles con `docker compose --env-file perfiles/12g.env config` y repite para las demás opciones. Este comando resuelve cuotas sin arrancar servicios. Los pasos de Qwen real corresponden a la aceptación técnica. Ejecuta el preflight de 8 GiB y el protocolo A/A y A/B solo al activar la campaña futura, con host apto y guardas vigentes.
+
 Guía para la ejecución posterior. Los comandos de M01 existen en el repositorio. Los perfiles y el ejecutor comparativo marcados como propuestos se crearán durante la implementación. Plan no ejecuta las pruebas ni habilita actividades formales.
+
+## Ejecutar y reanudar la entrega funcional
+
+Desde la raíz del repositorio en `feature/prototipo`, consulta la cola e invoca directamente `$speckit-implement` para este módulo. El ciclo completo de Spec Kit se usa al regenerar la especificación o el plan.
+
+```sh
+python3 tools/flujo_m02.py estado
+```
+
+El estado muestra las tareas listas, las predecesoras abiertas, los bloqueos registrados y las cadenas de las seis puertas. Usa `--estado /ruta/privada/flujo-m02` **antes** del subcomando para compartir el mismo diario entre clones o sesiones. Sin esa opción se guarda bajo el directorio privado de Git. Conserva los expedientes por tarea como evidencia de cierre y las marcas de `tasks.md` como registro autorizado de avance.
+
+Para un control reproducible, indica ID, nombre, oráculo, archivos externos que influyen en el resultado y comando. Tras cada ejecución inspecciona la salida y recalcula la cola. El diario registra SHA, criterio, dependencias, comando, salida, código de retorno, huellas e intentos anteriores. Solo se reutiliza un resultado aprobado de un árbol limpio con firma y artefacto intactos. Los controles que dependan de un servicio o un entorno cambiante deben registrar ese insumo con `--entrada` o ejecutarse con `--repetir`. Si el proceso se interrumpe, vuelve a invocar el control desde el mismo candidato y directorio de estado. Un control que dejó de ejecutarse sin resultado se repite después de liberar sus recursos. Usa comandos que puedan repetirse en bases temporales y destinos aislados.
+
+```sh
+python3 tools/flujo_m02.py control T071 --control holgura \
+  --oraculo 'La espera vence al perder holgura y libera su cupo' --preparacion -- \
+  cargo test --offline --locked --manifest-path backend/Cargo.toml --test planificacion
+python3 tools/flujo_m02.py estado
+```
+
+`--preparacion` permite ejecutar controles aislados mientras el cierre depende de otra tarea. Guarda su alcance en el diario. Usa `bloquear Tnnn 'causa y condición para reanudar'` para registrar impedimentos persistentes. Al resolverlos, usa `reanudar Tnnn`, reintenta el control y recalcula la cola. Un fallo se registra para la tarea afectada y sus sucesoras. Continúa con el resto. Una salida de prueba satisfactoria aporta evidencia, y la marca solo se cambia al satisfacer todos los criterios y dependencias.
+
+### Insumos humanos
+
+Joaquín completa las siete valoraciones y el motivo para los 17 casos de `evidencias/I4/20261219-validacion-fuera-de-c/revision-ciega.csv`. Conserva los IDs y las columnas de entrada y salida tal como aparecen en la hoja ciega. Antes de consultar la correspondencia de brazos, valida y custodia sus bytes:
+
+```sh
+python3 tools/flujo_m02.py sellar-revision \
+  specs/002-optimizacion-recursos/evidencias/I4/20261219-validacion-fuera-de-c/revision-ciega.csv
+```
+
+El comando compara los datos fijos con la revisión Git que congeló la hoja y guarda una instantánea por SHA-256 en el directorio privado. Conservar esa revisión Git al crear el clon. Luego cotejar pasajes, resolver discrepancias y vincular la huella de la hoja al dictamen de T068. T069 consume ese dictamen. Mientras llega la revisión se pueden cerrar T117, T118 y T137 si sus controles pasan, y preparar pruebas aisladas de I5.
+
+En T145 reúne los resultados y desviaciones en el expediente funcional. Desde el clon limpio del candidato con sus predecesoras de T146 cerradas, crea un borrador con `python3 tools/flujo_m02.py preparar-dictamen`. Joaquín completa el responsable, decisión, ruta de evidencia y desviaciones, usando `ninguna` cuando corresponda. Registra el archivo con `python3 tools/flujo_m02.py registrar-dictamen /ruta/privada/dictamen.json`; el registro conserva la huella de la evidencia y el candidato. Esta validación comprueba la forma y la vinculación del dictamen. Joaquín aporta la decisión. Conservar su referencia al cerrar T146 en `tasks.md`.
+
+### Clon reproducible
+
+Identifica las rutas pertinentes con `git status --short`, revisa el diff y prepara únicamente esas rutas o fragmentos. Crea un commit local del candidato, sin incorporar entradas privadas ni trabajo ajeno. Si una prueba usa los oráculos locales, primero decide si forman parte de ese candidato y fija su contenido. Clona el commit en una ruta persistente e independiente que no contenga bases de trabajo.
+
+```sh
+CANDIDATO=$(git rev-parse HEAD)
+git clone --no-local --no-checkout . /ruta/persistente/m02-candidato
+git -C /ruta/persistente/m02-candidato checkout --detach "$CANDIDATO"
+git -C /ruta/persistente/m02-candidato status --porcelain
+```
+
+En el clon, activa Node 24 mediante el gestor local y exporta `SIRCLE_CHROMIUM` con la ruta absoluta a un Chromium compatible con Playwright. Ejecuta `python3 tools/flujo_m02.py entorno` para comprobar las versiones de las herramientas y de navegador sin arrancar servicios. Guarda esa salida en el expediente. Instala dependencias con los lockfiles (`npm --prefix frontend ci --no-audit --no-fund`, Cargo con `--locked`). Si usas `--offline`, verifica previamente que la caché contiene las dependencias. Usa perfiles Compose, bases, puertos y destinos de prueba independientes del entorno de trabajo. En una pasada funcional bastan la configuración de Compose y las pruebas con dobles para las guardas, el arranque y la recuperación.
+
+Para instalar el navegador correspondiente al lockfile en una caché que sobreviva a `npm ci`, usa una ruta privada persistente. Si reutilizas un navegador ya provisionado, basta con exportar su ruta absoluta y comprobarla.
+
+```sh
+# Con Node 24 activo y frontend/node_modules instalado.
+M02_NAVEGADOR="$(git rev-parse --absolute-git-dir)/flujo-m02/navegador"
+PLAYWRIGHT_BROWSERS_PATH="$M02_NAVEGADOR" \
+  node frontend/node_modules/playwright-core/cli.js install chromium --only-shell
+export SIRCLE_CHROMIUM="$(find "$M02_NAVEGADOR" -type f -name chrome-headless-shell -print -quit)"
+python3 tools/flujo_m02.py entorno
+```
+
+### Controles funcionales de las tareas mixtas
+
+Ejecuta desde el clon, con Node 24 y `SIRCLE_CHROMIUM` ya verificados. Mantén separados estos resultados de la campaña física.
+
+| Tarea | Comandos y evidencia |
+|---|---|
+| T087 | `cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test planificacion --test mensajes --test trabajadores --test recuperacion_e22`. Vincula autorización, concurrencia, renovación y barrera a los cuatro pasos de la tarea. Completa cualquier frontera que falte con el fixture autorizado. |
+| T114 | `cargo test --offline --locked --manifest-path backend/Cargo.toml --test preparacion --test recuperacion_e22 --test router` y `node --test pruebas/capacidad/preflight-8g.test.ts pruebas/capacidad/recursos.test.ts`. Ejecuta `docker compose --env-file perfiles/8g.env config` para la configuración y repite con los perfiles del criterio. Verifica el respaldo y restauración en copia, y documenta degradación y retorno con doble. |
+| T120 | Desde el candidato fijado, `npm --prefix frontend run build`, luego `cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test navegador_m02 navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso -- --ignored`. La prueba lanza ambos guiones con bases independientes y `SIRCLE_MODO_IA=doble`. Conserva aparte la regresión histórica de T037. |
+| T128 | `node --test pruebas/capacidad/perfiles.test.ts pruebas/capacidad/comparar.test.ts` y `cargo test --offline --locked --manifest-path backend/Cargo.toml --test autorizacion`. Ejecuta el perfil B de solo lectura contra el entorno aislado con identidades ficticias, verifica autorización, conciliación e inferencias cero. Los ensayos dirigidos aportan oráculos para la corrida funcional. |
 
 ## 1. Preparar el entorno
 
-Aplicar el [control de versiones de Tasks](tasks.md#control-de-versiones-y-commits-locales-incrementales) y verificar la Constitución 2.1.1 en la copia de trabajo de Spec Kit. El selector `.specify/feature.json` es local. En una copia nueva usar `SPECIFY_FEATURE_DIRECTORY=specs/002-optimizacion-recursos` al comprobar los prerrequisitos de Spec Kit. Verificar la versión constitucional antes de trabajar, pues el SHA original de M01 contiene la 1.0.0. Usar un clon de ensayo limpio por versión y un proyecto Compose distinto por brazo. Un solo despliegue activo en el puerto 8080. Preparar Docker con Compose, CPU y RAM con margen, espacio para imágenes, pesos y dos copias de SQLite, acceso a registros públicos en primera carga o artefactos verificados. Para las pruebas independientes usar Rust compatible con edición 2024 e imagen 1.100, Node 24, npm, Chromium, curl, jq y sqlite3. Ejecutar desde la raíz. Conservar el directorio de evidencias privado.
+Aplicar el [control de versiones de Tasks](tasks.md#control-de-versiones-y-commits-locales-incrementales) y verificar la Constitución 2.2.0 en la copia de trabajo de Spec Kit. El selector `.specify/feature.json` es local. En una copia nueva usar `SPECIFY_FEATURE_DIRECTORY=specs/002-optimizacion-recursos` al comprobar los prerrequisitos de Spec Kit. Verificar la versión constitucional antes de trabajar, pues el SHA original de M01 contiene la 1.0.0. Usar un clon de ensayo limpio por versión y un proyecto Compose distinto por brazo. Un solo despliegue activo en el puerto 8080. Preparar Docker con Compose, CPU y RAM con margen, espacio para imágenes, pesos y dos copias de SQLite, acceso a registros públicos en primera carga o artefactos verificados. Para las pruebas independientes usar Rust compatible con edición 2024 e imagen 1.100, Node 24, npm, Chromium, curl, jq y sqlite3. Ejecutar desde la raíz. Conservar el directorio de evidencias privado.
 
 ```sh
 umask 077

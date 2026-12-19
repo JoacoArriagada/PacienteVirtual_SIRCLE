@@ -24,7 +24,7 @@ Se conserva el prototipo y se modifica su recorrido crítico. Resolver reenvíos
 
 ## Comprobación constitucional
 
-**Entrada a fase 0.** [Constitución 2.1.1](../../.specify/memory/constitution.md) y especificación activa compatibles. El checklist acredita 16 revisiones documentales. El diseño parte de la topología local, roles, límites y medidas vigentes. Los resultados de M01 se usan como antecedentes. Ninguna ampliación ni excepción requerida.
+**Entrada a fase 0.** [Constitución 2.2.0](../../.specify/memory/constitution.md) y especificación activa compatibles. El checklist acredita 16 revisiones documentales. El diseño parte de la topología local, roles, límites y medidas vigentes. Los resultados de M01 se usan como antecedentes. Ninguna ampliación ni excepción requerida.
 
 **Revisión tras fase 1.** La tabla identifica el dueño de cada regla y la evidencia exigida en la ejecución. El resultado de esta revisión es conformidad del diseño. Las puertas de producto siguen abiertas hasta medirlas.
 
@@ -204,6 +204,8 @@ Los diagramas de [concurrencia](contracts/planificacion.md) y [recuperación](da
 
 ## Estrategia incremental de implementación posterior
 
+La puerta funcional T146 integra pruebas de clon limpio, recorrido, aislamiento, fidelidad, integridad, restauración, colas, degradación protegida y configuración. El ensayo contextual real y la estabilidad con carga se reservan para la aceptación técnica con motor. La comparación física se activa opcionalmente. Las opciones superiores a 8 GiB se validan mediante configuración y pruebas controladas en I7. Activar una opción en el futuro exige comprobar su anfitrión, cuotas y guardas.
+
 Los incrementos I1–I8 son decisiones de secuencia y puertas de validación. Cada uno parte del anterior con las regresiones aplicables satisfechas y conserva una revisión reproducible. Medir la diferencia respecto del anterior y de M01 cuando el equipo cumpla las guardas. Registrar por separado el cierre técnico y los contrastes diferidos por falta de hardware. Antes de activar rutas nuevas, ensayarlas con datos ficticios y contrato de fallos. No habilitar en la demostración una vía de inferencia que aún eluda el control común.
 
 | Incremento y dependencia | Objetivo y archivos principales | Riesgo y evidencia para avanzar | Reversión |
@@ -217,7 +219,7 @@ Los incrementos I1–I8 son decisiones de secuencia y puertas de validación. Ca
 | I7 · Presupuestos, tras I6 | `compose.yaml`, `perfiles/`, scripts de preparación y protección local. | Cuotas ignoradas, presión o falsa disponibilidad. Verificar [protección ordinaria](contracts/recursos.md#control-ordinario-y-observación-experimental) sin observador de campaña. A17–A19, SC-11–SC-13. Verificar el reparto configurable y comprobar o descartar cada presupuesto elegido para uso efectivo. Las mediciones de otras opciones son independientes. | Volver al último perfil verificado con margen y los mismos volúmenes, sin forzar 8 GiB si tampoco cabe. |
 | I8 · Validación y entrega, tras I1–I7 | Ejecutores, `backend/tests/`, `frontend/scripts/`, `pruebas/capacidad/`, informes de aceptación. | Verificar primero el [ejecutor](contracts/validacion.md#ejecutor-y-recuperación) y congelar el candidato. Repetir A01–A23, E01–E24, R4 T01–T15 y SC-01–SC-16. Publicar datos faltantes y cupo por modalidad. | No promover candidato que incumple. Conservar evidencias y última combinación compatible de lógica y datos. |
 
-**Dependencias adelantadas.** I1 prepara las cuotas externas de referencia para el Compose histórico de M01. La medición a 8 GiB se exige para la aceptación comparativa, y puede ejecutarse después desde los árboles fijados. I7 parametriza las opciones de FR-027 sin exigir desplegarlas todas. I2 conserva el commit de entrega ya existente. I3 e I4 preparan e inspeccionan lógica aislada. I5 incorpora también al Evaluador para no dejar una segunda vía activa, e I6 optimiza su carga y recuperación. No se presupone que cambios parciales acrediten el conjunto.
+**Dependencias adelantadas.** I1 prepara las cuotas externas de referencia para el Compose histórico de M01. La medición a 8 GiB pertenece exclusivamente al hito comparativo futuro y se ejecuta desde los árboles fijados cuando se active. I7 parametriza las opciones de FR-027 sin exigir desplegarlas todas. I2 conserva el commit de entrega ya existente. I3 e I4 preparan e inspeccionan lógica aislada. I5 incorpora también al Evaluador para no dejar una segunda vía activa, e I6 optimiza su carga y recuperación. No se presupone que cambios parciales acrediten el conjunto.
 
 **Regresiones que requieren adaptación deliberada.** En `backend/tests/{turnos_reenvio,autorizacion,entrevista_http,entrevista_indisponible,entregas,agente_lr,agente_nannu}.rs` conservar las preguntas simples como comprobaciones rápidas y usar un control inequívocamente contextual para esperar IPC o indisponibilidad. En `recuperacion_e22.rs` forzar caducidad sin permitir un segundo POST hasta fin comprobado. Conservar `hechos_lr.rs` y `contexto.rs` para la versión histórica, añadir controles del catálogo nuevo. En `agente_evaluador.rs` cotejar solicitud real y traza privada. No relajar las pruebas de resultado clínico, titularidad, cierre, reanudación ni publicaciones.
 

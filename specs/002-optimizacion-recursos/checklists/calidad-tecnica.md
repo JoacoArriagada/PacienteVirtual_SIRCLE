@@ -4,7 +4,7 @@
 
 **Creado** — 2026-12-16 con `$speckit-checklist`.
 
-**Funcionalidad** — [002-optimizacion-recursos](../spec.md) · Paciente Virtual SIRCLE · [Constitución 2.1.1](../../../.specify/memory/constitution.md).
+**Funcionalidad** — [002-optimizacion-recursos](../spec.md) · Paciente Virtual SIRCLE · [Constitución 2.2.0](../../../.specify/memory/constitution.md).
 
 **Responsabilidad de revisión.** Joaquín Arriagada decide el avance técnico. Quien revise cada pregunta marcará `[x]` solo tras justificar la suficiencia del requisito con su fuente y versión. La marca acredita exclusivamente calidad documental. El cumplimiento del software y las mejoras de rendimiento requieren evidencia independiente.
 
@@ -152,7 +152,7 @@
   - **Suficiente** · [Guía L60](../quickstart.md#L60) · El contrato fija los repartos de ejemplo y el cálculo de cuotas superiores. Un archivo de entorno permite elegir el presupuesto al desplegar.
 - [x] CHK058 ¿La verificación distingue límites pedidos, efectivos y consumo real por servicio, incluido intercambio nulo, eventos OOM y la decisión ante una cuota ignorada? [Medición] [SC-12](../spec.md#L222) · [Rec L17](../contracts/recursos.md#L17) · [Val L48](../contracts/validacion.md#L48) · [EV13](../evidence-plan.md#L42)
   - **Suficiente** · [Rec L17](../contracts/recursos.md#L17) · La inspección contrasta cuotas, intercambio y eventos. Cualquier límite inaplicado excluye el perfil.
-- [x] CHK059 ¿Está fijada la comparación obligatoria a 8 GiB con CPU, identidad del modelo, cuantización, hilos, ventana, prefijos y residencia equivalentes, distinguiendo configuración solicitada y observada? [Consistencia] [FR-029](../spec.md#L177) · [Rec L19](../contracts/recursos.md#L19) · [Val L9](../contracts/validacion.md#L9) · [EV L59](../evidence-plan.md#L59)
+- [x] CHK059 ¿Está fijada la comparación del hito futuro a 8 GiB con CPU, identidad del modelo, cuantización, hilos, ventana, prefijos y residencia equivalentes, distinguiendo configuración solicitada y observada? [Consistencia] [FR-029](../spec.md#L177) · [Rec L19](../contracts/recursos.md#L19) · [Val L9](../contracts/validacion.md#L9) · [EV L59](../evidence-plan.md#L59)
   - **Suficiente** · [Val L9](../contracts/validacion.md#L9) · Los dos brazos usan el mismo límite externo de 8 GiB y se contrastan parámetros pedidos y efectivos del motor.
 - [x] CHK060 ¿Queda inequívoco el descarte previo de perfiles inviables por recursos del anfitrión o de la máquina virtual, margen de 2 GiB, disco y consumos externos pendientes? [Claridad] [FR-027](../spec.md#L175) · [Rec L23](../contracts/recursos.md#L23) · [EV L94–99](../evidence-plan.md#L94-L99)
   - **Suficiente** · [Rec L23](../contracts/recursos.md#L23) · El cálculo previo incluye margen del sistema, otras cargas, disco, Docker y límites de la máquina virtual.
