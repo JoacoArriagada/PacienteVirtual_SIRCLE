@@ -320,6 +320,46 @@ mod pruebas {
     }
 
     #[test]
+    fn una_fuente_ausente_futura_o_vencida_cierra_el_despacho() {
+        let t=Instant::now();
+        let tiempo=|s| t+Duration::from_secs(s);
+        let mut guardia=Guardia::nueva(false);
+        assert_eq!(guardia.impedimento(t),Some("sensores_sin_verificar"));
+
+        // La marca de adquisición no puede estar después del instante de lectura.
+        guardia.observar(Some(sana(tiempo(1))),t);
+        assert_eq!(guardia.impedimento(t),Some("sensores_sin_verificar"));
+
+        // Una muestra con más de dos segundos de antigüedad tampoco abre la guarda.
+        guardia.observar(Some(sana(t)),tiempo(3));
+        assert_eq!(guardia.impedimento(tiempo(3)),Some("sensores_sin_verificar"));
+
+        // Tras recuperar el sensor se exigen dos muestras distintas y recientes.
+        guardia.observar(Some(sana(tiempo(4))),tiempo(4));
+        assert_eq!(guardia.impedimento(tiempo(4)),Some("sensores_sin_verificar"));
+        guardia.observar(Some(sana(tiempo(5))),tiempo(5));
+        assert_eq!(guardia.impedimento(tiempo(5)),None);
+        assert_eq!(guardia.impedimento(tiempo(8)),Some("sensores_sin_verificar"));
+    }
+
+    #[test]
+    fn perder_la_fuente_durante_la_actividad_exige_dos_lecturas_para_reabrir() {
+        let t=Instant::now();
+        let tiempo=|s| t+Duration::from_secs(s);
+        let mut guardia=Guardia::nueva(false);
+        guardia.observar(Some(sana(t)),t);
+        guardia.observar(Some(sana(tiempo(1))),tiempo(1));
+        assert_eq!(guardia.impedimento(tiempo(1)),None);
+
+        guardia.observar(None,tiempo(2));
+        assert_eq!(guardia.impedimento(tiempo(2)),Some("sensores_sin_verificar"));
+        guardia.observar(Some(sana(tiempo(3))),tiempo(3));
+        assert_eq!(guardia.impedimento(tiempo(3)),Some("sensores_sin_verificar"));
+        guardia.observar(Some(sana(tiempo(4))),tiempo(4));
+        assert_eq!(guardia.impedimento(tiempo(4)),None);
+    }
+
+    #[test]
     fn protege_por_presion_consecutiva_y_aplica_la_puerta_termica() {
         let t=Instant::now();
         let tiempo=|s| t+Duration::from_secs(s);
