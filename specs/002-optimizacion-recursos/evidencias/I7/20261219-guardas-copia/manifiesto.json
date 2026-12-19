@@ -82,5 +82,14 @@
     "specs/002-optimizacion-recursos/evidencias/I7/20261219-guardas-copia/pruebas/rust.txt": "d4d4d6bb96fe14fda29dfca0167bbd9096efc5ad13e656e260f5cfea5b7352c1",
     "specs/002-optimizacion-recursos/evidencias/I7/20261219-guardas-copia/pruebas/node.txt": "b4c1356f6fbc06bbcdcea162ca4c1a33972395b59e3f74d05cbe6abe6925c900",
     "specs/002-optimizacion-recursos/evidencias/I7/20261219-guardas-copia/pruebas/compose.txt": "14029cd816c8947459e793251e27aa6a0a5e6b69ad3377e52b20443f9b3ca534"
+  },
+  "revalidacion_coordinador": {
+    "revision": "c63dc50c3d1c85be58eb83abc21c08ba322b5597",
+    "ids": [
+      "T112",
+      "T113"
+    ],
+    "resultado": "2/2 sensores, 3/3 router",
+    "artefacto": "pruebas/revalidacion-main-c63.txt"
   }
 }

@@ -1,0 +1,8 @@
+Revalidación del candidato integrado c63dc50c3d1c85be58eb83abc21c08ba322b5597
+Comandos:
+- cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib fuente
+- cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test router
+Oráculos: las dos pruebas cubren fuente ausente/futura/vencida y retorno tras dos muestras nuevas; router cubre JSON sin frontend/inferencia, pérdida/restauración de SQLite y ruta segura con despacho protegido.
+Resultado: sensores 2/2; router 3/3; cero fallos.
+Entorno: Docker rust:1.100-bookworm, red aislada, CARGO_TARGET_DIR en volumen aislado, dependencias offline.
+Alcance: repetición de T112/T113 sobre la revisión integrada; T112/T113/T114/T116 no se marcan hasta cerrar dependencias y completar los escenarios de T114.

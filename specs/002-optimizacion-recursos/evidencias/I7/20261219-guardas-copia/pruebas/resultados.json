@@ -130,5 +130,18 @@
       "revision_posterior_no_reprobada": "96d6aeab7187ca5686a357fbe873c091213938f5",
       "condicion_revision": "repetir los controles afectados por backend/src/app/planificacion.rs antes del cierre; C resources/router/Compose/restauracion no cambiaron"
     }
+  ],
+  "revalidaciones": [
+    {
+      "id": "T112/T113",
+      "sha": "c63dc50c3d1c85be58eb83abc21c08ba322b5597",
+      "dependencias": "T107;T111 (T112), T088/T113 (T114)",
+      "estado": "preparacion_revalidada",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib fuente; cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test router",
+      "oraculo": "sensor ausente/futuro/vencido, dos muestras nuevas; pérdida/restauración de SQLite, lectura segura y despacho protegido",
+      "resultado": "2/2 sensores y 3/3 router aprobados",
+      "artefacto": "pruebas/revalidacion-main-c63.txt",
+      "reanudar": "T112/T113 al satisfacer dependencias; T114 requiere cerrar T088 y verificar los tres escenarios con doble"
+    }
   ]
 }

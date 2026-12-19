@@ -127,6 +127,8 @@ I5 · [Preparación de los controles de planificación y recuperación](I5/20261
 
 I5 · [T070 · competencia con doble, reloj y oferta fijada](I5/20261219-t070-planificador-doble/informe.md). La referencia real M01 queda separada para T121.
 
+I7 · [Guardas, recursos y restauración con dobles](I7/20261219-guardas-copia/informe.md). Preparación; T105–T116 siguen abiertas por dependencias y controles posteriores.
+
 I8 · [Controles aislados de T117, T118 y T137](I8/20261219-controles-aislados/informe.md).
 
 I8 · [Candidato limpio del ejecutor y oráculos T119](I8/20261219-ejecutor-oraculos/informe.md).
