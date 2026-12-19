@@ -802,6 +802,7 @@ mod pruebas {
     #[tokio::test]
     async fn la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo() {
         let plan=Planificador::default();
+        plan.estado.lock().unwrap().colas.set_motor(DisposicionMotor::Operativo);
         let entrada=|secuencia| {
             let recibido=Instant::now();
             LlegadaIa { secuencia,agente:Agente::Lr,intento_id:format!("guardia-{secuencia}"),
