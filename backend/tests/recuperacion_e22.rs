@@ -52,6 +52,18 @@ async fn migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_rec
         assert_eq!(filas,[(ids[0].clone(),estados_heredados[0].1.clone(),0,1),(ids[1].clone(),estados_heredados[1].1.clone(),0,2)]);
         assert_eq!(db.query_row("SELECT count(*) FROM pragma_foreign_key_check",[],|r|r.get::<_,i64>(0)).unwrap(),0);
         assert_eq!(db.query_row("PRAGMA integrity_check",[],|r|r.get::<_,String>(0)).unwrap(),"ok");
+        let indice_abiertas:String=db.query_row(
+            "SELECT sql FROM sqlite_master WHERE type='index' AND name='evaluacion_abiertas_fifo'",[],
+            |r|r.get(0),
+        ).unwrap();
+        let indice_abiertas=indice_abiertas.to_lowercase();
+        assert!(indice_abiertas.contains("on trabajos_evaluacion(llegada_ms,secuencia)"));
+        assert!(indice_abiertas.contains("where estado='pendiente' and manual=0"));
+        let secuencia_unica:i64=db.query_row(
+            "SELECT \"unique\" FROM pragma_index_list('trabajos_evaluacion') WHERE name='evaluacion_secuencia'",[],
+            |r|r.get(0),
+        ).unwrap();
+        assert_eq!(secuencia_unica,1,"la migración crea una secuencia única para desempatar FIFO");
     }
     let original=sqlite::abrir_existente(&copia).unwrap();
     assert_eq!(original.pragma_query_value(None,"user_version",|r|r.get::<_,i64>(0)).unwrap(),28);
