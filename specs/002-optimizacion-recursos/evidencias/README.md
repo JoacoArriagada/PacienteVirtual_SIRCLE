@@ -126,6 +126,7 @@ I4 · [Reconciliación de once marcas heredadas](I4/20261219-validacion-fuera-de
 I5 · [Preparación de los controles de planificación y recuperación](I5/20261219-preparacion-controles/informe.md).
 
 I5 · [T070 · competencia con doble, reloj y oferta fijada](I5/20261219-t070-planificador-doble/informe.md). La referencia real M01 queda separada para T121.
+I5 · [T071–T074 · admisión, IPC, protección y recuperación](I5/20261219-07630839-T071-T074/informe.md). Resultados dirigidos con dobles y SQLite aislado; sin tráfico real.
 
 I7 · [Guardas, recursos y restauración con dobles](I7/20261219-guardas-copia/informe.md). Preparación; T105–T116 siguen abiertas por dependencias y controles posteriores.
 

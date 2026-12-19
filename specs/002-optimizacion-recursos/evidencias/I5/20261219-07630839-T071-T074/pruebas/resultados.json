@@ -1,0 +1,66 @@
+{
+  "formato": "sircle-i5-resultados-v1",
+  "candidato": "0763083943e1607dfe6bb6352ae089577cf6fa9a",
+  "entorno": {
+    "runner": "Docker rust:1.100-bookworm; CARGO_TARGET_DIR=/cargo-target/m02-jq; dobles-m02; SQLite temporal",
+    "red_externa": false,
+    "corpus_C": "sellado; no utilizado"
+  },
+  "controles": [
+    {
+      "id": "T071",
+      "revision": "0763083943e1607dfe6bb6352ae089577cf6fa9a",
+      "dependencias": ["T070"],
+      "comandos": [
+        "cargo test --offline --locked --features dobles-m02 --test planificacion",
+        "cargo test --offline --locked --features dobles-m02 --lib deniega_presupuesto_desconocido_y_calibracion_caducada",
+        "cargo test --offline --locked --features dobles-m02 --test planificacion una_llegada_que_termina_sql_antes_no_desplaza_a_una_espera_ya_admitida_fuera_de_plazo -- --exact (20 repeticiones independientes)"
+      ],
+      "oraculo": "Orden por secuencia ante SQL inverso/empate legado; FIFO entre clases y canal caído; tope de dos; plazo, holgura, antigüedad, alternancia e inanición; denegación sin calibración/presupuesto, control exacto de ensayo y rechazo de calibración caducada.",
+      "resultado": "9/9 base; presupuesto/caducidad 1/1; intercalación tardía 20/20; 0 fallos.",
+      "artefacto": ["pruebas/T071-planificacion.log"]
+    },
+    {
+      "id": "T072",
+      "revision": "0763083943e1607dfe6bb6352ae089577cf6fa9a",
+      "dependencias": ["T070"],
+      "comandos": [
+        "cargo test --offline --locked --features dobles-m02 --test trabajadores --test mensajes",
+        "cargo test --offline --locked --features dobles-m02 --test trabajadores reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador -- --exact (20 repeticiones independientes)"
+      ],
+      "oraculo": "Cuatro identidades; autorización consumible única; rechazo de copia, repetición, expiración, destinatario, PID, generación, orden de canal, toma, revisión, digest y huella; EOF antes/después de autorización; cero POST duplicados o solapados.",
+      "resultado": "13/13 base; carrera de reto 20/20; 0 fallos.",
+      "artefacto": ["pruebas/T072-ipc.log"]
+    },
+    {
+      "id": "T073",
+      "revision": "0763083943e1607dfe6bb6352ae089577cf6fa9a",
+      "dependencias": ["T070"],
+      "comandos": [
+        "cargo test --offline --locked --features dobles-m02 --test entrevista_indisponible --test router",
+        "cargo test --offline --locked --features dobles-m02 --lib la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo -- --nocapture (20 repeticiones independientes)"
+      ],
+      "oraculo": "503 ante protección/indisponibilidad y precedencia sobre saturación (caso cola_llena_devuelve_429_operativo_y_503_si_se_activa_proteccion en el artefacto T071); la guarda retiene el activo, permite continuidad de lecturas y respuestas rápidas autorizadas y solo reabre con sensores sanos y cupo.",
+      "resultado": "5/5 dirigidas; guarda 20/20; 2 pruebas heredadas ignore por requerir Ollama real; 0 fallos.",
+      "artefacto": ["pruebas/T073-proteccion-router.log"],
+      "diferidos": ["una_pregunta_nueva_sin_motor_devuelve_503_y_preserva_el_historial", "la_clave_fallida_se_recupera_una_vez_y_reenvia_el_mismo_acuse"]
+    },
+    {
+      "id": "T074",
+      "revision": "0763083943e1607dfe6bb6352ae089577cf6fa9a",
+      "dependencias": ["T070"],
+      "comandos": [
+        "cargo test --offline --locked --features dobles-m02 --lib revalidacion_fallida_cancela_el_reto_antes_de_autorizar",
+        "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 reiniciar_conserva_barrera_y_resuelve_solo_la_espera_sin_envio -- --exact",
+        "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 una_entrevista_sin_fin_acreditado_conserva_la_barrera_tras_reiniciar -- --exact",
+        "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 sqlite_perdida_despues_de_autorizar_conserva_barrera_al_reiniciar -- --exact",
+        "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 perder_la_renovacion_conserva_el_despacho_y_evitar_repetir -- --exact",
+        "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 el_planificador_retiene_la_ejecucion_ante_perdida_de_toma -- --exact",
+        "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin -- --exact (20 repeticiones independientes)"
+      ],
+      "oraculo": "Cancelación antes de autorizar sin POST; tras posible envío, pérdida de SQLite/renovación/toma o reinicio con motor vivo, conservar la barrera hasta ausencia de envío o fin acreditado; no duplicar la llamada.",
+      "resultado": "7 escenarios base aprobados; reinicio del Evaluador con petición activa 20/20; 0 fallos.",
+      "artefacto": ["pruebas/T074-recuperacion.log"]
+    }
+  ]
+}

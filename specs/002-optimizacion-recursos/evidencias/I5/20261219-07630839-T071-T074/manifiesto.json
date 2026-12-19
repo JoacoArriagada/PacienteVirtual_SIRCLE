@@ -1,0 +1,28 @@
+{
+  "formato": "sircle-i5-manifiesto-v1",
+  "campana": "20261219-07630839-T071-T074",
+  "incremento": "I5",
+  "tareas": ["T071", "T072", "T073", "T074"],
+  "constitucion": "2.2.0",
+  "rama": "feature/prototipo",
+  "revision_candidato": "0763083943e1607dfe6bb6352ae089577cf6fa9a",
+  "corpus_C": "sellado; no se leyó ni modificó",
+  "modalidad": "dobles-m02; SQLite temporal; canales y respuestas controlados",
+  "resultado": "controles dirigidos y repeticiones de intercalación aprobados; ver pruebas/resultados.json",
+  "dependencia": "T070 cerrada en el corte",
+  "controles_externos_omitidos": [
+    {
+      "id": "T073",
+      "prueba": "una_pregunta_nueva_sin_motor_devuelve_503_y_preserva_el_historial",
+      "motivo": "prueba heredada marcada ignore; exige Ollama detenido y turno T015 real. El doble verifica la precedencia HTTP y la continuidad funcional en esta campaña."
+    },
+    {
+      "id": "T073",
+      "prueba": "la_clave_fallida_se_recupera_una_vez_y_reenvia_el_mismo_acuse",
+      "motivo": "prueba heredada marcada ignore; exige recuperar Ollama real tras T017."
+    }
+  ],
+  "datos": "fixtures y bases aisladas por prueba; sin sesiones, cookies ni bases persistidas en el repositorio",
+  "motor_real": false,
+  "red_externa": false
+}
