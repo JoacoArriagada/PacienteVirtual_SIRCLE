@@ -116,3 +116,5 @@ I4 · [Revalidación funcional y comprobación de perfiles](I4/20261219-revalida
 I4 · [Contraste local de variantes en catálogo legado y de ensayo](I4/20261219-variantes-legado/informe.md).
 
 I4 · [Cierre del literal legado y regresión funcional](I4/20261219-literal-doble/informe.md).
+
+I4 · [Validación focal fuera de C y hoja de revisión clínica](I4/20261219-validacion-fuera-de-c/informe.md).

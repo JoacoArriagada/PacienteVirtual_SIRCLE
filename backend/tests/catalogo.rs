@@ -180,3 +180,61 @@ async fn compara_variantes_de_desarrollo_con_el_catalogo_legado() {
         }
     }
 }
+
+#[tokio::test]
+async fn valida_fronteras_ineditas_por_voz_sin_abrir_la_reserva() {
+    use sircle::agentes::{dan_sparks::perfil as dan, nannu::perfil as nannu};
+
+    // Etiquetas fijadas por los pasajes de desarrollo antes de ejecutar el corpus.
+    // Las variantes rápidas prueban normalización superficial. Las demás prueban límites.
+    let controles = [
+        ("lr-ensayo", "LR", "CUÁNDO EMPEZÓ LA   DISNEA", Some("hace dos días")),
+        ("lr-ensayo", "LR", "¿Desde ayer volvió a faltarle el aire?", None),
+        ("lr-ensayo", "LR", "¿Conoce su grupo sanguíneo y el de sus padres?", None),
+        ("lr-ensayo", "LR", "QUÉ ANTECEDENTES MÉDICOS HAY EN SU   FAMILIA BIOLÓGICA.", Some("fui adoptada")),
+        (nannu::ACTIVIDAD, nannu::PACIENTE, "LE DUELE EL PECHO CUANDO RESPIRA.", Some("lado derecho")),
+        (nannu::ACTIVIDAD, nannu::PACIENTE, "¿Ahora respira sin dolor?", None),
+        (nannu::ACTIVIDAD, nannu::PACIENTE, "LA HA VISTO EXPULSAR FLEMA AL TOSER.", None),
+        (nannu::ACTIVIDAD, nannu::ACOMPANANTE, "LA HA VISTO EXPULSAR FLEMA AL TOSER.", Some("expulsado flema")),
+        (nannu::ACTIVIDAD, nannu::ACOMPANANTE, "¿Lo de la tos fue antes de ayer?", None),
+        (dan::ACTIVIDAD, dan::HABLANTE, "CUÁNDO EMPEZÓ LA   FALTA DE AIRE.", Some("hace cuatro horas")),
+        (dan::ACTIVIDAD, dan::HABLANTE, "¿Empezó hace dos días o hace cuatro horas?", None),
+        (dan::ACTIVIDAD, dan::HABLANTE, "¿Y lo anterior?", None),
+    ];
+    let declaradas = include_str!("../src/modules/entrevista/catalogo/intenciones.json");
+    let mut servidor = fixtures::Servidor::nuevo();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let (cookie, _) = servidor.entrar("estudiante-lr").await;
+    for actividad in ["lr-ensayo", nannu::ACTIVIDAD, dan::ACTIVIDAD] {
+        db.execute("UPDATE actividades SET habilitada=1 WHERE id=?1", [actividad]).unwrap();
+        db.execute("INSERT OR IGNORE INTO asignaciones VALUES (?1,'estudiante-lr','docente-demo')", [actividad]).unwrap();
+        let alta = servidor.peticion("POST", "/api/intentos", Some(&cookie), Some(actividad),
+            Some(json!({"actividad_id":actividad}))).await;
+        assert_eq!(alta.estado, StatusCode::CREATED);
+        let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+        fixtures::intento_lr::resolver_pre(&servidor, intento);
+        let ruta = format!("/api/intentos/{intento}/turnos");
+
+        for (indice, &(caso, voz, pregunta, pasaje)) in controles.iter().enumerate().filter(|(_, caso)| caso.0 == actividad) {
+            assert!(!declaradas.contains(pregunta), "control repetido: {indice}");
+            let mut cuerpo = json!({"texto":pregunta, "destinatario":voz});
+            if pregunta.contains("FAMILIA BIOLÓGICA") {
+                cuerpo["sugerencia_id"] = json!("inicio");
+            }
+            let turno = servidor.peticion("POST", &ruta, Some(&cookie), Some(&format!("t068-{indice}")),
+                Some(cuerpo)).await;
+            let observada = turno.cuerpo.get("respuesta").and_then(|v| v.as_str());
+            println!("T068 {}", json!({"id":indice,"actividad":caso,"voz":voz,"pregunta":pregunta,
+                "estado":turno.estado.as_u16(),"hablante":turno.cuerpo.get("hablante"),"respuesta":observada}));
+            if let Some(pasaje) = pasaje {
+                assert_eq!(turno.estado, StatusCode::CREATED, "{pregunta}");
+                assert_eq!(turno.cuerpo["hablante"], voz);
+                assert!(observada.unwrap().contains(pasaje), "{pregunta}: {observada:?}");
+            } else {
+                assert_eq!(turno.estado, StatusCode::SERVICE_UNAVAILABLE, "{pregunta}");
+                assert!(observada.is_none(), "{pregunta}");
+            }
+        }
+    }
+}

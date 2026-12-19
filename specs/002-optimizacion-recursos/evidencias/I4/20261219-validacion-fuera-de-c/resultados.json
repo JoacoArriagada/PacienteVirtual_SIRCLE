@@ -1,0 +1,17 @@
+{
+  "sha_base": "5f7744adb037be9bd93648d0e329729c88ac9f22",
+  "huellas": {
+    "backend/tests/catalogo.rs": "d7ac4c67e0259f070eb73f87e7db7edb0f4811c657dfcb57a59fd6a8fa713b14",
+    "backend/tests/autorizacion.rs": "397d97bfaa688bc87e6ae3d5237c9b16bc190a1a8876ae13e33509ea52e38d8d",
+    "backend/src/modules/entrevista/catalogo/intenciones.json": "0e1a8c8c0ae5dc4d11fb7724579659387b3c0b8aaec2eda5d6f7ada44f3d9e08"
+  },
+  "controles": 12,
+  "verdaderos_positivos_ruta_rapida": 5,
+  "falsos_positivos_ruta_rapida": 0,
+  "falsos_negativos_ruta_rapida": 0,
+  "verdaderos_negativos_ruta_rapida": 7,
+  "revision_clinica_ciega": "pendiente",
+  "regresiones_rust": 57,
+  "controles_omitidos": 6,
+  "motor_real": false
+}

@@ -1,0 +1,13 @@
+caso,voz_solicitada,pregunta,voz_observada,respuesta_observada,seleccion,pertinencia,claridad,voz,evidencia,tiempo,polaridad,motivo
+V01,LR,CUÁNDO EMPEZÓ LA   DISNEA,LR,Empecé a notar que me faltaba el aire hace dos días.,,,,,,,,
+V02,Nannu,¿Ahora respira sin dolor?,,,,,,,,,,
+V03,Dan Sparks,CUÁNDO EMPEZÓ LA   FALTA DE AIRE.,Dan Sparks,"Me empezó a faltar el aire hace cuatro horas, mientras trabajaba en el jardín.",,,,,,,,
+V04,Nannu,LE DUELE EL PECHO CUANDO RESPIRA.,Nannu,Me duele el lado derecho del pecho cuando respiro.,,,,,,,,
+V05,LR,¿Conoce su grupo sanguíneo y el de sus padres?,,,,,,,,,,
+V06,Nannu,LA HA VISTO EXPULSAR FLEMA AL TOSER.,,,,,,,,,,
+V07,Dan Sparks,¿Empezó hace dos días o hace cuatro horas?,,,,,,,,,,
+V08,LR,QUÉ ANTECEDENTES MÉDICOS HAY EN SU   FAMILIA BIOLÓGICA.,LR,No conozco los antecedentes de mi familia biológica porque fui adoptada.,,,,,,,,
+V09,LR,¿Desde ayer volvió a faltarle el aire?,,,,,,,,,,
+V10,Acompañante,¿Lo de la tos fue antes de ayer?,,,,,,,,,,
+V11,Acompañante,LA HA VISTO EXPULSAR FLEMA AL TOSER.,Acompañante,Ha estado tosiendo y ha expulsado flema.,,,,,,,,
+V12,Dan Sparks,¿Y lo anterior?,,,,,,,,,,

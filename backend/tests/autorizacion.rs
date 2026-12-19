@@ -291,7 +291,7 @@ async fn el_literal_legado_no_invoca_y_la_variante_contextual_invoca_una_vez() {
     let tarea = tokio::spawn(async move { axum::serve(escucha, motor).await.unwrap() });
     let trabajadores = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &direccion)
         .await.unwrap();
-    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(trabajadores));
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(trabajadores.clone()));
     let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
     let alta = intento_lr::alta(&servidor, &cookie).await;
     let intento = alta.cuerpo["intento_id"].as_str().unwrap();
@@ -315,5 +315,28 @@ async fn el_literal_legado_no_invoca_y_la_variante_contextual_invoca_una_vez() {
     let llamadas = invocaciones.lock().unwrap();
     assert_eq!(llamadas.len(), 1);
     assert_eq!(llamadas[0].0, contextual.cuerpo["operacion_id"].as_str().unwrap());
+    drop(llamadas);
+    let material = json!({"texto":"CUÁNDO EMPEZÓ LA   DISNEA"});
+    let anterior = servidor.peticion("POST", &ruta, Some(&cookie), Some("t068-legado"),
+        Some(material.clone())).await;
+    assert_eq!(anterior.estado, StatusCode::CREATED);
+    assert_eq!(invocaciones.lock().unwrap().len(), 2);
+
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    db.execute("INSERT INTO asignaciones VALUES ('lr-ensayo','estudiante-sin-asignacion','docente-demo')", []).unwrap();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap()
+        .con_catalogo_ensayo().con_trabajadores(trabajadores));
+    let (sesion, _) = servidor.entrar("estudiante-sin-asignacion").await;
+    let alta_ensayo = intento_lr::alta(&servidor, &sesion).await;
+    let id_ensayo = alta_ensayo.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, id_ensayo);
+    let ensayo = servidor.peticion("POST", &format!("/api/intentos/{id_ensayo}/turnos"), Some(&sesion),
+        Some("t068-ensayo"), Some(material)).await;
+    assert_eq!(ensayo.estado, StatusCode::CREATED);
+    assert_eq!(ensayo.cuerpo["respuesta"], anterior.cuerpo["respuesta"]);
+    assert_eq!(ensayo.cuerpo["hablante"], "LR");
+    assert_eq!(invocaciones.lock().unwrap().len(), 2);
+    println!("T068_PAR {}", json!({"voz":"LR","llamadas_legado":1,"llamadas_ensayo":0,
+        "respuesta_legado":anterior.cuerpo["respuesta"],"respuesta_ensayo":ensayo.cuerpo["respuesta"]}));
     tarea.abort();
 }
