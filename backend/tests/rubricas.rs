@@ -70,3 +70,33 @@ fn rechaza_constancia_desvinculada_o_de_docente_ajeno() {
         assert_eq!(db.query_row("SELECT count(*) FROM rubricas", [], |fila| fila.get::<_, i64>(0)).unwrap(), 0);
     }
 }
+
+#[test]
+fn la_autorizacion_de_rubrica_no_se_transfiere_a_otra_actividad() {
+    let servidor = Servidor::nuevo();
+    let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
+    db.execute("INSERT INTO actividades VALUES ('lr-ensayo-segundo','P01','Segundo ensayo LR','ensayo',1)", []).unwrap();
+    db.execute("INSERT INTO identidades VALUES ('docente-segundo','docente')", []).unwrap();
+    db.execute("INSERT INTO asignaciones VALUES ('lr-ensayo-segundo','estudiante-lr','docente-segundo')", []).unwrap();
+
+    let mut archivo: Archivo = serde_json::from_str(ARCHIVO).unwrap();
+    archivo.contenido.actividad = "lr-ensayo-segundo".into();
+    let sha256 = rubricas::huella(&archivo.contenido).unwrap();
+    archivo.aprobacion = Some(Constancia {
+        tipo: "ensayo".into(), docente_id: "docente-demo".into(), fecha: "2026-11-26T00:00:00Z".into(),
+        motivo: "Esta aprobación pertenece a lr-ensayo, no a la actividad nueva".into(),
+        codigo: archivo.contenido.codigo.clone(), version: archivo.contenido.version.clone(), sha256: sha256.clone(),
+    });
+    assert!(rubricas::cargar_ensayo(&mut db, &archivo).is_err());
+    assert_eq!(db.query_row("SELECT count(*) FROM rubricas", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+
+    archivo.aprobacion = Some(Constancia {
+        tipo: "ensayo".into(), docente_id: "docente-segundo".into(), fecha: "2026-11-26T00:00:00Z".into(),
+        motivo: "Aprobación específica de la segunda actividad".into(),
+        codigo: archivo.contenido.codigo.clone(), version: archivo.contenido.version.clone(), sha256,
+    });
+    let aprobada = rubricas::cargar_ensayo(&mut db, &archivo).unwrap();
+    assert_eq!(aprobada.estado, "aprobada");
+    assert_eq!(aprobada.id, db.query_row("SELECT id FROM rubricas WHERE codigo=?1 AND version=?2",
+        [&aprobada.codigo, &aprobada.version], |r| r.get::<_, i64>(0)).unwrap());
+}

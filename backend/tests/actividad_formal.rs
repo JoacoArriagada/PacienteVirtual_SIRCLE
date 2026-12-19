@@ -72,3 +72,38 @@ async fn habilita_lr_solo_con_tres_constancias_y_material_coincidente() {
     assert_eq!(pulso.estado, StatusCode::CREATED);
     assert_eq!(pulso.cuerpo["valor"]["frecuencia"], 102);
 }
+
+#[tokio::test]
+async fn la_segunda_actividad_responde_por_catalogo_sin_modelo_ni_aprendizaje() {
+    let mut servidor = Servidor::nuevo();
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    db.execute("UPDATE actividades SET habilitada=1 WHERE id='nannu-ensayo'", []).unwrap();
+    db.execute("INSERT INTO asignaciones VALUES ('nannu-ensayo','estudiante-lr','docente-demo')", []).unwrap();
+    drop(db);
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+
+    let (estudiante, _) = servidor.entrar("estudiante-lr").await;
+    let alta = servidor.peticion("POST", "/api/intentos", Some(&estudiante), Some("alta-nannu-segundo"),
+        Some(json!({"actividad_id":"nannu-ensayo"}))).await;
+    assert_eq!(alta.estado, StatusCode::CREATED, "{}", alta.cuerpo);
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    crate::fixtures::intento_lr::resolver_pre(&servidor, intento);
+
+    // El router no tiene Ollama ni trabajadores configurados. Que Nannu responda
+    // demuestra que esta salida usa el catálogo versionado y su hecho de P02.
+    let ruta = format!("/api/intentos/{intento}/turnos");
+    let turno = servidor.peticion("POST", &ruta, Some(&estudiante), Some("pregunta-p02-determinista"),
+        Some(json!({"texto":"¿Te duele el pecho al respirar?","destinatario":"Nannu"}))).await;
+    assert_eq!(turno.estado, StatusCode::CREATED, "{}", turno.cuerpo);
+    assert_eq!(turno.cuerpo["agente"], "nannu");
+    assert_eq!(turno.cuerpo["hablante"], "Nannu");
+
+    let (docente, _) = servidor.entrar("docente-demo").await;
+    let traza = servidor.consultar("GET", &format!("{ruta}/{}/traza", turno.cuerpo["turno_id"].as_str().unwrap()),
+        Some(&docente), None).await;
+    assert_eq!(traza.estado, StatusCode::OK);
+    assert_eq!(traza.cuerpo["origen"], "catalogo");
+    assert_eq!(traza.cuerpo["catalogo"]["intencion_id"], "dolor-pleuritico");
+    assert_eq!(traza.cuerpo["hecho"]["id"], "p02-dolor");
+    assert!(traza.cuerpo["invocacion"].is_null());
+}
