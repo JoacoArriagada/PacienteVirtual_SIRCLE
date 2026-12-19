@@ -1,0 +1,21 @@
+{
+  "revision_base": "fd41f4e6696ed06884312d950cb4e247775e704f",
+  "modo": "preparacion",
+  "comando": [
+    "cargo",
+    "test",
+    "--offline",
+    "--locked",
+    "--manifest-path",
+    "backend/Cargo.toml",
+    "--features",
+    "dobles-m02",
+    "--test",
+    "navegador_m02",
+    "navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso",
+    "--",
+    "--ignored"
+  ],
+  "resultado": 0,
+  "sha256_salida": "fb4351d6b5c7a7188edea3184b6dbce11d4256e775f86800352c40578e5afc6a"
+}

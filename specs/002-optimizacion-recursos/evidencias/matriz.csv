@@ -77,3 +77,4 @@ EV14,I8,P05,FR-029,SC-14,T117,20261219-controles-aislados,local,calendarios y B 
 EV16,I8,P05,FR-029,SC-15,T118,20261219-controles-aislados,local,dictamen con datos sintéticos,I8/20261219-controles-aislados/informe.md,I8/20261219-controles-aislados/resultados.json,2026-12-19
 EV08,I8,P05,FR-030,SC-16,T137,20261219-controles-aislados,local,reversión y preservación histórica,I8/20261219-controles-aislados/informe.md,I8/20261219-controles-aislados/resultados.json,2026-12-19
 EV14,I8,P01;P05,FR-029,SC-03;SC-14,T119,20261219-ejecutor-oraculos,local,38 pruebas en clon limpio e integración L C con datos controlados,I8/20261219-ejecutor-oraculos/informe.md,I8/20261219-ejecutor-oraculos/resultados.json,2026-12-19
+EV14,I8,P03;P04,FR-029,SC-08;SC-10,T120,20261219-preparacion-navegador,local,recorridos con doble y dependencia T089 pendiente,I8/20261219-preparacion-navegador/informe.md,I8/20261219-preparacion-navegador/resultados.json,2026-12-19

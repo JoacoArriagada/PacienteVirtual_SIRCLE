@@ -126,3 +126,5 @@ I5 · [Preparación de los controles de planificación y recuperación](I5/20261
 I8 · [Controles aislados de T117, T118 y T137](I8/20261219-controles-aislados/informe.md).
 
 I8 · [Candidato limpio del ejecutor y oráculos T119](I8/20261219-ejecutor-oraculos/informe.md).
+
+I8 · [Preparación de navegador con doble para T120](I8/20261219-preparacion-navegador/informe.md).
