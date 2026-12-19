@@ -127,6 +127,7 @@ I5 · [Preparación de los controles de planificación y recuperación](I5/20261
 
 I5 · [T070 · competencia con doble, reloj y oferta fijada](I5/20261219-t070-planificador-doble/informe.md). La referencia real M01 queda separada para T121.
 I5 · [T071–T074 · admisión, IPC, protección y recuperación](I5/20261219-07630839-T071-T074/informe.md). Resultados dirigidos con dobles y SQLite aislado; sin tráfico real.
+I5 · [T075 · llegada, época y primera recepción durable](I5/20261219-e99af798-T075/informe.md). Cota no bloqueante, reloj regresivo y conservación de llegada tras reenvío/reinicio.
 
 I7 · [Guardas, recursos y restauración con dobles](I7/20261219-guardas-copia/informe.md). Preparación; T105–T116 siguen abiertas por dependencias y controles posteriores.
 

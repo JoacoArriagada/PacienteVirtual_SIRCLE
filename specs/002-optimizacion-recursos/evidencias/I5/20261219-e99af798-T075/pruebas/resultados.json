@@ -1,0 +1,20 @@
+{
+  "formato": "sircle-i5-resultados-v1",
+  "candidato": "e99af7982aac3714f205f05c0318be6d1a3f2cf8",
+  "entorno": "Docker rust:1.100-bookworm; dobles-m02; CARGO_TARGET_DIR compartido; SQLite temporal",
+  "controles": [
+    {
+      "id": "T075",
+      "revision": "e99af7982aac3714f205f05c0318be6d1a3f2cf8",
+      "comandos": [
+        "cargo test --offline --locked --features dobles-m02 --lib la_entrada_limita_sin_esperar_y_una_epoca_nueva_no_reutiliza_secuencia",
+        "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 la_entrega_conserva_primera_llegada_y_secuencia_verificadas_al_reenviar_y_reiniciar -- --exact"
+      ],
+      "oraculo": "El middleware recibe y fija instante/secuencia antes de ejecutar la ruta. La entrada admite como máximo 128 sin esperar; la siguiente se rechaza, al liberar vuelve a admitir, el orden es creciente, una época posterior no reutiliza secuencia y una marca horaria menor se declara no confiable. En la ruta durable, el primer instante y secuencia permanecen tras reenvío y reinicio.",
+      "resultado": "Ambos controles dirigidos 1/1; 0 fallos.",
+      "dependencias": ["T071", "T072", "T073", "T074"],
+      "artefacto": ["pruebas/T075-ingreso-recuperacion.log"],
+      "rutas": ["backend/src/app/router.rs", "backend/src/app/estado.rs", "backend/src/shared/operaciones.rs", "backend/src/modules/evaluacion/trabajos.rs"]
+    }
+  ]
+}

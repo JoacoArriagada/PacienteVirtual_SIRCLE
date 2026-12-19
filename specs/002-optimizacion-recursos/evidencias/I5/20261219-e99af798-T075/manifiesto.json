@@ -1,0 +1,15 @@
+{
+  "formato": "sircle-i5-manifiesto-v1",
+  "campana": "20261219-e99af798-T075",
+  "incremento": "I5",
+  "tareas": ["T075"],
+  "constitucion": "2.2.0",
+  "rama": "feature/prototipo",
+  "revision_candidato": "e99af7982aac3714f205f05c0318be6d1a3f2cf8",
+  "dependencias": ["T071", "T072", "T073", "T074"],
+  "alcance": "Entrada HTTP acotada y no bloqueante, época persistida, secuencia común, reloj regresivo y conservación de primera llegada al recuperar.",
+  "corpus_C": "sellado; no se leyó ni modificó",
+  "datos": "SQLite y fuentes de importación temporales bajo fixture; sin sesiones persistidas en el repositorio",
+  "motor_real": false,
+  "red_externa": false
+}
