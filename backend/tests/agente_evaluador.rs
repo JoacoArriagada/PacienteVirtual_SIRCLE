@@ -153,6 +153,60 @@ async fn evaluar_doble(State(llamadas): State<Llamadas>, cabeceras: HeaderMap, J
     Json(json!({"model":MODELO,"done":true,"message":{"content":json!({"resultados":propuestas}).to_string()}}))
 }
 
+#[derive(Clone)]
+struct DobleE12 {
+    esperado: Arc<Value>,
+    llamadas: Llamadas,
+}
+
+async fn evaluar_e12_doble(State(control): State<DobleE12>, cabeceras: HeaderMap, Json(pedido): Json<Value>) -> Json<Value> {
+    let operacion = cabeceras["x-sircle-operacion"].to_str().unwrap().to_owned();
+    let datos: Value = serde_json::from_str(pedido["messages"][1]["content"].as_str().unwrap()).unwrap();
+    let refs = datos["evidencias"].as_array().unwrap();
+    let id_de = |tipo: &str| refs.iter().find(|e| e["tipo"] == tipo).map(|e| e["id"].clone());
+    let clave = control.esperado["clave"].as_array().unwrap();
+    let propuestas: serde_json::Map<String, Value> = datos["criterios"].as_array().unwrap().iter().map(|criterio| {
+        let id = criterio["id"].as_str().unwrap();
+        let esperada = clave.iter().find(|item| item["criterio"] == id);
+        let (actuacion, citas, juicio, explicacion, mejora) = if let Some(esperada) = esperada {
+            let registro = esperada["registro"].as_str().unwrap();
+            let tipo = match registro { "inicio" => "turno", "ecg" => "informe", "presion" => "medicion", _ => "" };
+            let cita = refs.iter().find(|e| e["tipo"] == tipo).map(|e| e["id"].clone())
+                .expect("el fixture E12 debe citar una evidencia entregada de su tipo");
+            let explicacion = if id == "hipotesis-2" && esperada["juicio"] == "error" {
+                "El informe ECG registra taquicardia sinusal y contradice la hipótesis de fibrilación auricular."
+            } else {
+                esperada["contenido"].as_str().unwrap()
+            };
+            let mejora = if esperada["juicio"] == "error" {
+                "Revisa el registro citado y corrige la afirmación clínica que contradice el informe."
+            } else {
+                "Contrasta esta afirmación con el registro propio citado y conserva su alcance."
+            };
+            (esperada["contenido"].as_str().unwrap().to_owned(), vec![cita],
+                esperada["juicio"].as_str().unwrap().to_owned(), explicacion.to_owned(), mejora.to_owned())
+        } else {
+            let (tipo, accion, detalle) = match id {
+                "entrevista" => ("turno", "Preguntó por el inicio de la disnea.", "El relato documenta la cronología."),
+                "valoracion" => ("medicion", "Registró la presión arterial.", "La medición pertenece al intento."),
+                "decisiones" => ("informe", "Consultó el informe de ECG.", "La decisión cita el informe propio."),
+                "evidencias" => ("medicion", "Vinculó una medición a su razonamiento.", "La cita distingue medición de relato."),
+                _ => ("", "No se registró esta actuación.", "La entrega no contiene esa oportunidad."),
+            };
+            let citas = id_de(tipo).into_iter().collect::<Vec<_>>();
+            (accion.to_owned(), citas, "acierto".to_owned(), detalle.to_owned(),
+                "Mantén la referencia y explica su alcance clínico.".to_owned())
+        };
+        (id.to_owned(), json!({"a":actuacion,"e":citas,"j":juicio,"x":explicacion,"m":mejora}))
+    }).collect();
+    control.llamadas.lock().unwrap().push((operacion, pedido));
+    Json(json!({"model":MODELO,"done":true,"message":{"content":json!({"resultados":propuestas}).to_string()}}))
+}
+
+async fn estado_doble_e12() -> Json<Value> {
+    Json(json!({"models":[{"name":MODELO,"digest":DIGEST_MODELO,"size_vram":0}]}))
+}
+
 async fn servicio_de_ensayo(servidor: &mut Servidor) -> (Estado, Supervisor, Llamadas, JoinHandle<()>) {
     let llamadas = Llamadas::default();
     let adaptador = Router::new().route("/api/tags", get(inventario_doble)).route("/api/chat", post(evaluar_doble))
@@ -704,7 +758,7 @@ async fn bloquea_publicacion_de_la_incidencia_t061() {
 
 const RUBRICA_E12: &str = include_str!("fixtures/rubricas/lr-e12-v1.json");
 
-async fn calibrar_e12(fixture: &str) -> Value {
+async fn calibrar_e12(fixture: &str, usar_doble: bool) -> Value {
     let datos: Value = serde_json::from_str(fixture).unwrap();
     let mut servidor = Servidor::nuevo();
     let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
@@ -749,7 +803,21 @@ async fn calibrar_e12(fixture: &str) -> Value {
     assert_eq!(acuse.estado, StatusCode::CREATED);
     assert_eq!(acuse.cuerpo["rubrica_sha256"], intento.rubrica.sha256);
 
-    let url = std::env::var("SIRCLE_OLLAMA_URL").unwrap_or_else(|_| "http://127.0.0.1:11434".into());
+    let (url, tarea_doble, llamadas_dobles) = if usar_doble {
+        let llamadas = Llamadas::default();
+        let control = DobleE12 { esperado: Arc::new(datos.clone()), llamadas: llamadas.clone() };
+        let adaptador = Router::new()
+            .route("/api/tags", get(inventario_doble))
+            .route("/api/ps", get(estado_doble_e12))
+            .route("/api/chat", post(evaluar_e12_doble))
+            .with_state(control);
+        let escucha = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", escucha.local_addr().unwrap());
+        let tarea = tokio::spawn(async move { axum::serve(escucha, adaptador).await.unwrap() });
+        (url, Some(tarea), Some(llamadas))
+    } else {
+        (std::env::var("SIRCLE_OLLAMA_URL").unwrap_or_else(|_| "http://127.0.0.1:11434".into()), None, None)
+    };
     let supervisor = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &url).await.unwrap();
     let app = Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(supervisor.clone());
     servidor.app = router(app.clone());
@@ -791,15 +859,21 @@ async fn calibrar_e12(fixture: &str) -> Value {
             "cita_coincide":cita_coincide,"observacion":guardada})
     }).collect();
     supervisor.apagar().await;
+    if let Some(tarea) = tarea_doble {
+        tarea.abort();
+    }
+    if let Some(llamadas) = llamadas_dobles {
+        assert_eq!(llamadas.lock().unwrap().len(), 1, "el Evaluador debe recibir un único POST autorizado");
+    }
     json!({"resultado":resultado.cuerpo,"acuse":acuse.cuerpo,"cotejo":cotejo,
         "traza":traza.cuerpo,"entradas_clinicas":{"turno":inicio.cuerpo,"medicion":medicion.cuerpo,"informe":informe.cuerpo},
-        "ollama_ps":motor})
+        "ollama_ps":motor,"motor_real":!usar_doble})
 }
 
 #[tokio::test]
 #[ignore = "requiere Ollama local y qwen3.5:4b en CPU"]
 async fn calibra_tres_de_cuatro_con_qwen() {
-    let evidencia = calibrar_e12(include_str!("fixtures/evaluacion/tres_de_cuatro.json")).await;
+    let evidencia = calibrar_e12(include_str!("fixtures/evaluacion/tres_de_cuatro.json"), false).await;
     println!("EVIDENCIA {}", evidencia);
     for cotejo in evidencia["cotejo"].as_array().unwrap() {
         assert_eq!(cotejo["juicio_coincide"], true, "{cotejo}");
@@ -812,7 +886,7 @@ async fn calibra_tres_de_cuatro_con_qwen() {
 #[tokio::test]
 #[ignore = "requiere Ollama local y qwen3.5:4b en CPU"]
 async fn calibra_uno_de_cuatro_y_prioriza_ecg_con_qwen() {
-    let evidencia = calibrar_e12(include_str!("fixtures/evaluacion/uno_de_cuatro.json")).await;
+    let evidencia = calibrar_e12(include_str!("fixtures/evaluacion/uno_de_cuatro.json"), false).await;
     println!("EVIDENCIA {}", evidencia);
     for cotejo in evidencia["cotejo"].as_array().unwrap() {
         assert_eq!(cotejo["juicio_coincide"], true, "{cotejo}");
@@ -830,6 +904,33 @@ async fn calibra_uno_de_cuatro_y_prioriza_ecg_con_qwen() {
     assert_eq!(prioridad["evidencia_id"], evidencia["entradas_clinicas"]["informe"]["informe_id"]);
     assert!(prioridad["motivo"].as_str().unwrap().contains("taquicardia sinusal"));
     assert!(prioridad["accion"].as_str().unwrap().contains("Relee el informe"));
+}
+
+#[tokio::test]
+async fn coteja_e12_a_y_b_con_doble_sin_activar_qwen() {
+    for (fixture, aciertos_esperados, errores_esperados) in [
+        (include_str!("fixtures/evaluacion/tres_de_cuatro.json"), 3, 0),
+        (include_str!("fixtures/evaluacion/uno_de_cuatro.json"), 1, 2),
+    ] {
+        let evidencia = calibrar_e12(fixture, true).await;
+        let cotejo = evidencia["cotejo"].as_array().unwrap();
+        assert_eq!(cotejo.len(), 4);
+        assert!(cotejo.iter().all(|item| item["juicio_coincide"] == true && item["cita_coincide"] == true),
+            "cada decisión debe conservar el juicio del oráculo y citar la fuente propia: {cotejo:?}");
+        let aciertos = cotejo.iter().filter(|item| item["observacion"]["juicio"] == "acierto").count();
+        let errores = cotejo.iter().filter(|item| item["observacion"]["juicio"] == "error").count();
+        assert_eq!(aciertos, aciertos_esperados, "{cotejo:?}");
+        assert_eq!(errores, errores_esperados, "{cotejo:?}");
+        assert_eq!(evidencia["motor_real"], false);
+        assert_eq!(evidencia["acuse"]["estado_evaluacion"], "pendiente");
+        assert_eq!(evidencia["resultado"]["evaluacion_id"], evidencia["traza"]["evaluacion_id"]);
+        if errores_esperados > 0 {
+            let prioridad = &evidencia["resultado"]["borrador"]["prioridad"];
+            assert_eq!(prioridad["criterio_id"], "hipotesis-2");
+            assert_eq!(prioridad["evidencia_id"], evidencia["entradas_clinicas"]["informe"]["informe_id"]);
+            assert!(prioridad["motivo"].as_str().unwrap().contains("contradice"));
+        }
+    }
 }
 
 fn ensayo() -> (Entrada, Borrador) {

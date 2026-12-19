@@ -31,21 +31,71 @@ async fn migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_rec
     db.execute("UPDATE trabajos_evaluacion SET creado_en='2026-01-01T01:00:00.000Z'",[]).unwrap();
     let ids=db.prepare("SELECT entrega_id FROM trabajos_evaluacion ORDER BY creado_en,entrega_id").unwrap()
         .query_map([],|r| r.get::<_,String>(0)).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    db.execute("UPDATE trabajos_evaluacion SET estado='terminado' WHERE entrega_id=?1",[&ids[1]]).unwrap();
+    let estados_heredados=db.prepare("SELECT entrega_id,estado FROM trabajos_evaluacion ORDER BY creado_en,entrega_id").unwrap()
+        .query_map([],|r| Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?)))
+        .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
     let copia=servidor.db.with_extension("v28.sqlite");
     sqlite::respaldar(&servidor.db,&copia).unwrap();
     for _ in 0..2 {
         sqlite::migrar(&mut db).unwrap();
         assert_eq!(db.pragma_query_value(None,"user_version",|r|r.get::<_,i64>(0)).unwrap(),29);
-        let mut lista=db.prepare("SELECT entrega_id,llegada_verificada,secuencia FROM trabajos_evaluacion ORDER BY llegada_ms,secuencia").unwrap();
-        let filas=lista.query_map([],|r| Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?,r.get::<_,i64>(2)?)))
+        let mut lista=db.prepare("SELECT entrega_id,estado,llegada_verificada,secuencia FROM trabajos_evaluacion ORDER BY llegada_ms,secuencia").unwrap();
+        let filas=lista.query_map([],|r| Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?,r.get::<_,i64>(2)?,r.get::<_,i64>(3)?)))
             .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
-        assert_eq!(filas,[(ids[0].clone(),0,1),(ids[1].clone(),0,2)]);
+        assert_eq!(filas,[(ids[0].clone(),estados_heredados[0].1.clone(),0,1),(ids[1].clone(),estados_heredados[1].1.clone(),0,2)]);
         assert_eq!(db.query_row("SELECT count(*) FROM pragma_foreign_key_check",[],|r|r.get::<_,i64>(0)).unwrap(),0);
+        assert_eq!(db.query_row("PRAGMA integrity_check",[],|r|r.get::<_,String>(0)).unwrap(),"ok");
     }
     let original=sqlite::abrir_existente(&copia).unwrap();
     assert_eq!(original.pragma_query_value(None,"user_version",|r|r.get::<_,i64>(0)).unwrap(),28);
     assert_eq!(original.query_row("SELECT count(*) FROM entregas",[],|r|r.get::<_,i64>(0)).unwrap(),2);
+    let estados_restaurados=original.prepare("SELECT entrega_id,estado FROM trabajos_evaluacion ORDER BY creado_en,entrega_id").unwrap()
+        .query_map([],|r| Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?)))
+        .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(estados_restaurados,estados_heredados);
     assert!(original.prepare("SELECT llegada_verificada FROM trabajos_evaluacion").is_err());
+}
+
+#[tokio::test]
+async fn la_entrega_conserva_primera_llegada_y_secuencia_verificadas_al_reenviar_y_reiniciar() {
+    let servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    let (alumno,_)=servidor.entrar("estudiante-lr").await;
+    let alta=intento_lr::alta(&servidor,&alumno).await;
+    let intento=alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor,intento);
+    let ruta=format!("/api/intentos/{intento}/entrega");
+    let cuerpo=json!({"revision_esperada":1});
+    let acuse=servidor.peticion("POST",&ruta,Some(&alumno),Some("llegada-original"),Some(cuerpo.clone())).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+    let original:(i64,bool,i64,i64)=db.query_row(
+        "SELECT llegada_ms,llegada_verificada,secuencia,inicio_ciclo_ms FROM trabajos_evaluacion WHERE entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
+    ).unwrap();
+    assert!(original.0>0 && original.1 && original.2>0);
+    assert_eq!(original.0,original.3);
+    let reenvio=servidor.peticion("POST",&ruta,Some(&alumno),Some("llegada-original"),Some(cuerpo)).await;
+    assert_eq!(reenvio.estado,StatusCode::OK);
+    assert_eq!(reenvio.cuerpo["entrega_id"],entrega);
+    let tras_reenvio:(i64,bool,i64,i64)=db.query_row(
+        "SELECT llegada_ms,llegada_verificada,secuencia,inicio_ciclo_ms FROM trabajos_evaluacion WHERE entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
+    ).unwrap();
+    assert_eq!(tras_reenvio,original);
+
+    let copia=servidor.db.with_extension("llegada.sqlite");
+    sqlite::respaldar(&servidor.db,&copia).unwrap();
+    let reiniciado=Servidor::copiar(&copia);
+    let db_reiniciada=sqlite::abrir_existente(&reiniciado.db).unwrap();
+    let tras_reinicio:(i64,bool,i64,i64)=db_reiniciada.query_row(
+        "SELECT llegada_ms,llegada_verificada,secuencia,inicio_ciclo_ms FROM trabajos_evaluacion WHERE entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
+    ).unwrap();
+    assert_eq!(tras_reinicio,original);
 }
 
 #[tokio::test]
