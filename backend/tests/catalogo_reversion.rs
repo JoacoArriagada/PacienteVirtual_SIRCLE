@@ -31,6 +31,11 @@ async fn cambiar_y_revertir_el_catalogo_solo_afecta_altas_nuevas() {
     let ruta_traza=format!("/api/intentos/{intento_entregado}/turnos/{}/traza",turno["turno_id"].as_str().unwrap());
     let original=servidor.consultar("GET",&ruta_traza,Some(&docente),None).await;
     assert_eq!(original.estado,StatusCode::OK);
+    assert_eq!(original.cuerpo["catalogo"]["version"], catalogo::VERSION_ENSAYO);
+    assert_eq!(original.cuerpo["catalogo"]["huella"], huella(&db, &intento_entregado));
+    assert_eq!(original.cuerpo["catalogo"]["intencion_id"], "inicio-disnea");
+    assert_eq!(servidor.consultar("GET", &ruta_traza, Some(&cookie_entregado), None).await.estado,
+        StatusCode::FORBIDDEN);
     let estado_original=datos_congelados(&db,&intento_entregado);
     let mut v2:Value=serde_json::from_str(V1).unwrap();
     v2["version"]=json!(V2);
