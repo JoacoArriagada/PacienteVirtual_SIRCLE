@@ -1,0 +1,17 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":23,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:37729","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"807a5d5c149eee08e34cbdcb5cdf41b1","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":27,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:37729","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"9fbd88196515d7b544150e7a939116f4","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":31,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:37729","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"cfdef060491952f246303eed5d7b0779","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":35,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:37729","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"4078bfbd4b6dea5b88d18a9eb2c93488","protocolo":2}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"bf0e791a55fa6c0f1ad4a11a04f1f0aa","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"bf0e791a55fa6c0f1ad4a11a04f1f0aa","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"bf0e791a55fa6c0f1ad4a11a04f1f0aa","espera_ns":164000,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"bf0e791a55fa6c0f1ad4a11a04f1f0aa","secuencia":1},"etapa":"liberacion_permiso"}
+EVIDENCIA_R01 {"causa":"toma_perdida","controlado":true,"evaluaciones":0,"invocaciones":1,"perdida_forzada":true,"trabajo":"pendiente"}
+test el_planificador_retiene_la_ejecucion_ante_perdida_de_toma ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 11.18s
+

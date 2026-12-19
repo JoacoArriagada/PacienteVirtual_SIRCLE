@@ -1,0 +1,15 @@
+{
+  "formato": "sircle-i5-cierre-v1",
+  "campana": "20261219-T080",
+  "incremento": "I5",
+  "constitucion": "2.2.0",
+  "rama": "feature/prototipo",
+  "revision_candidato": "67702cfab83210cc4c744054d4b28f9f650c5448",
+  "revision_codigo_proyeccion": "f955bfc346d7da9b34f290ef4ba020faca7d9f08",
+  "tareas": ["T080"],
+  "dependencias": ["T079"],
+  "modo": "dobles controlados; pruebas de integración con SQLite temporal; sin motor real",
+  "resultado": "La secuencia de Evaluador se aclaró para conceder permiso global antes de toma condicional, vínculo durable e inicio del contexto; permiso no válido, revalidación fallida o revisión obsoleta no producen POST adicional.",
+  "corpus_C": "sellado; no leído ni modificado",
+  "motor_real": false
+}

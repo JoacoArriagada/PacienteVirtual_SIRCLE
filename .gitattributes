@@ -15,5 +15,6 @@ inferencia/*.sh text eol=lf
 specs/002-optimizacion-recursos/evidencias/I5/20261219-T078/**/*.log text eol=lf
 specs/002-optimizacion-recursos/evidencias/I5/20261219-T079/** text eol=lf
 specs/002-optimizacion-recursos/evidencias/I5/20261219-T080-preparacion/** text eol=lf
+specs/002-optimizacion-recursos/evidencias/I5/20261219-T080/** text eol=lf
 specs/002-optimizacion-recursos/evidencias/I6/20261219-preparacion-T097-T098/** text eol=lf
 specs/002-optimizacion-recursos/evidencias/I7/20261219-guardas-c0400289/** text eol=lf

@@ -1,0 +1,42 @@
+{
+  "formato": "sircle-i5-resultados-v1",
+  "candidato": "67702cfab83210cc4c744054d4b28f9f650c5448",
+  "controles": [
+    {
+      "id": "T080;T074",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas::revalidacion_fallida_cancela_el_reto_antes_de_autorizar -- --exact --nocapture",
+      "oraculo": "La revalidación que falla convierte la autorización en Cancelar antes del POST; el doble no recibe llamada y el canal sigue operativo.",
+      "resultado": "1/1 pasó; 0 POST.",
+      "artefacto": "pruebas/revalidacion-no-envia.log"
+    },
+    {
+      "id": "T080;T072",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test trabajadores canal_controlado_rechaza_ipc_heredado_sin_permiso_del_planificador -- --exact --nocapture",
+      "oraculo": "La concesión de prueba de I3 sin permiso del planificador no autoriza Entrevistar; el sondeo autorizado no llama al modelo.",
+      "resultado": "1/1 pasó; el IPC heredado fue rechazado.",
+      "artefacto": "pruebas/concesion-i3-no-autoriza-ipc.log"
+    },
+    {
+      "id": "T080;T073",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test turnos_reenvio una_clave_nueva_no_puede_reutilizar_una_revision_ya_confirmada -- --exact --nocapture",
+      "oraculo": "Una segunda clave con revisión obsoleta devuelve 409 sin segundo turno ni llamada al doble.",
+      "resultado": "1/1 pasó; 1 invocación y 1 turno.",
+      "artefacto": "pruebas/revision-obsoleta-no-proyecta.log"
+    },
+    {
+      "id": "T080",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 una_entrevista_contextual_controlada_confirma_solo_una_invocacion -- --exact --nocapture",
+      "oraculo": "No se proyecta sin permiso auténtico; se proyecta una sola vez tras permiso, se confirma un turno y los reenvíos no repiten contexto ni IPC.",
+      "resultado": "1/1 pasó; conteo de proyección 0 antes y 1 después del permiso.",
+      "artefacto": "pruebas/proyeccion-autentica-unica.log"
+    },
+    {
+      "id": "T080;T074",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 el_planificador_retiene_la_ejecucion_ante_perdida_de_toma -- --exact --nocapture",
+      "oraculo": "La toma perdida después del despacho no crea evaluación ni libera el activo por timeout; queda trabajo pendiente, barrera y una sola invocación.",
+      "resultado": "1/1 pasó; 0 evaluaciones, 1 invocación, causa toma_perdida.",
+      "artefacto": "pruebas/toma-perdida-retiene-barrera.log"
+    }
+  ],
+  "revision_codigo": "c04002898d418ef4343785f75f33efb787f2ab72; f955bfc346d7da9b34f290ef4ba020faca7d9f08"
+}

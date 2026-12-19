@@ -1,0 +1,18 @@
+   Compiling sircle v0.1.0 (/workspace/backend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.61s
+     Running tests/turnos_reenvio.rs (/cargo-target/m02-jq/debug/build/sircle/df865f2a525c7017/out/turnos_reenvio-df865f2a525c7017)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":254,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:46359","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":258,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:46359","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":262,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:46359","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":266,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:46359","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"da0b670e9764f1c61039660e42bfc52c","operacion_id":"767ec78cd145566f456284a92e1bc14d","recibido_unix_ms":1797723657156}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797723657164,"intento_id":"da0b670e9764f1c61039660e42bfc52c","operacion_id":"767ec78cd145566f456284a92e1bc14d","pid":254}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797723657172,"inicio_unix_ms":1797723657170,"modelo":"qwen3.5:4b","operacion_id":"767ec78cd145566f456284a92e1bc14d"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797723657182,"http":201,"intento_id":"da0b670e9764f1c61039660e42bfc52c","operacion_id":"767ec78cd145566f456284a92e1bc14d","turno_id":"2d93388ca03f7f031ab1263ebf4d2fe0"}
+EVIDENCIA_REVISION {"inicial":201,"llamadas_doble":1,"reenvio":200,"segunda_clave":409,"turnos":1}
+test una_clave_nueva_no_puede_reutilizar_una_revision_ya_confirmada ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.23s
+

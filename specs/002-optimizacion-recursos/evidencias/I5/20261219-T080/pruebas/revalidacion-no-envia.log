@@ -1,0 +1,13 @@
+   Compiling sircle v0.1.0 (/workspace/backend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.58s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":301,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:43027","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"4f8aee2fddcef4d5315fb98bf37f8ba4","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":305,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:43027","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"5847d2b8fe632773bd31a7d93761e71c","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":309,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:43027","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"704f03967c2bc8f8564342654c009c38","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":313,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:43027","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"7a8e17ee75f4d4c6de5b5075c289c9ec","protocolo":2}
+test app::planificacion::pruebas::revalidacion_fallida_cancela_el_reto_antes_de_autorizar ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.05s
+
