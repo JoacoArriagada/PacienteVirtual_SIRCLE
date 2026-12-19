@@ -13,7 +13,7 @@ use sircle::{
         supervisor::Supervisor,
     },
     app::{estado::Estado, router::router},
-    modules::{entrevista::ollama::{DIGEST_MODELO, MODELO}, evaluacion::{evidencia, publicacion, rubricas, trabajos}},
+    modules::{entrevista::ollama::{DIGEST_MODELO, MODELO, Ollama}, evaluacion::{evidencia, publicacion, rubricas, trabajos}},
     shared::autorizacion,
     sqlite,
 };
@@ -200,11 +200,18 @@ async fn evaluar_e12_doble(State(control): State<DobleE12>, cabeceras: HeaderMap
         (id.to_owned(), json!({"a":actuacion,"e":citas,"j":juicio,"x":explicacion,"m":mejora}))
     }).collect();
     control.llamadas.lock().unwrap().push((operacion, pedido));
-    Json(json!({"model":MODELO,"done":true,"message":{"content":json!({"resultados":propuestas}).to_string()}}))
+    Json(json!({"model":MODELO,"done":true,"done_reason":"stop","prompt_eval_count":80,"eval_count":12,
+        "prompt_eval_cached_count":0,"prompt_eval_duration":1,"eval_duration":1,
+        "message":{"content":json!({"resultados":propuestas}).to_string()}}))
 }
 
 async fn estado_doble_e12() -> Json<Value> {
     Json(json!({"models":[{"name":MODELO,"digest":DIGEST_MODELO,"size_vram":0}]}))
+}
+
+async fn marca_e12() -> Json<Value> {
+    Json(json!({"modelo":MODELO,"digest":DIGEST_MODELO,
+        "generacion":"97bae062-17d1-44c5-90ba-ff31262edb99","carga_sin_generacion":true}))
 }
 
 async fn servicio_de_ensayo(servidor: &mut Servidor) -> (Estado, Supervisor, Llamadas, JoinHandle<()>) {
@@ -232,6 +239,15 @@ async fn rastrear_criterio_a_evidencia_y_regresion() {
         [], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
     ).unwrap();
     assert_eq!(estado, "terminado");
+    let confirmadas:i64=db.query_row(
+        "SELECT count(*) FROM evaluaciones v
+         JOIN revisiones_evaluacion r ON r.evaluacion_id=v.id AND r.revision=1
+         JOIN trazas_evaluacion t ON t.evaluacion_id=v.id
+         JOIN trabajos_evaluacion w ON w.entrega_id=v.entrega_id AND w.estado='terminado'
+         WHERE v.id=?1 AND v.operacion_id=?2",
+        rusqlite::params![id,operacion],|r|r.get(0),
+    ).unwrap();
+    assert_eq!(confirmadas,1,"borrador, revisión inicial y traza deben enlazarse al trabajo terminado");
     let ruta = format!("/api/evaluaciones/{id}");
     let ruta_traza = format!("{ruta}/traza");
     let ruta_criterio = format!("{ruta}/criterios/valoracion/traza?revision=1");
@@ -809,6 +825,7 @@ async fn calibrar_e12(fixture: &str, usar_doble: bool) -> Value {
         let adaptador = Router::new()
             .route("/api/tags", get(inventario_doble))
             .route("/api/ps", get(estado_doble_e12))
+            .route("/sircle/motor/preparado", get(marca_e12))
             .route("/api/chat", post(evaluar_e12_doble))
             .with_state(control);
         let escucha = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -818,8 +835,24 @@ async fn calibrar_e12(fixture: &str, usar_doble: bool) -> Value {
     } else {
         (std::env::var("SIRCLE_OLLAMA_URL").unwrap_or_else(|_| "http://127.0.0.1:11434".into()), None, None)
     };
+    #[cfg(feature = "dobles-m02")]
+    let supervisor = if usar_doble {
+        Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")), &url).await.unwrap()
+    } else {
+        Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &url).await.unwrap()
+    };
+    #[cfg(not(feature = "dobles-m02"))]
     let supervisor = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &url).await.unwrap();
-    let app = Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(supervisor.clone());
+    let app = Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    #[cfg(feature = "dobles-m02")]
+    if usar_doble {
+        let vector = {
+            let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
+            trabajos::vector_de_doble(&mut db, acuse.cuerpo["entrega_id"].as_str().unwrap()).unwrap()
+        };
+        app.autorizar_vector_de_doble(Agente::Evaluador, &vector, 80).await.unwrap();
+    }
     servidor.app = router(app.clone());
     let consulta = trabajos::procesar_siguiente(&app);
     assert!(timeout(Duration::from_secs(540), consulta).await.unwrap().unwrap());
@@ -827,6 +860,20 @@ async fn calibrar_e12(fixture: &str, usar_doble: bool) -> Value {
         "SELECT id,operacion_id FROM evaluaciones WHERE entrega_id=?1",
         [acuse.cuerpo["entrega_id"].as_str().unwrap()], |r| Ok((r.get(0)?,r.get(1)?)),
     ).unwrap();
+    #[cfg(feature = "dobles-m02")]
+    if usar_doble {
+        let confirmadas:i64=db.query_row(
+            "SELECT count(*) FROM evaluaciones v
+             JOIN revisiones_evaluacion r ON r.evaluacion_id=v.id AND r.revision=1
+             JOIN trazas_evaluacion t ON t.evaluacion_id=v.id
+             JOIN trabajos_evaluacion w ON w.entrega_id=v.entrega_id AND w.estado='terminado'
+             JOIN ejecuciones x ON x.entrega_id=v.entrega_id AND x.toma_id=v.operacion_id
+                 AND x.clase='evaluacion' AND x.estado='confirmada'
+             WHERE v.id=?1 AND v.operacion_id=?2",
+            rusqlite::params![evaluacion,operacion],|r|r.get(0),
+        ).unwrap();
+        assert_eq!(confirmadas,1,"borrador, revisión inicial, traza y fin controlado deben quedar enlazados al commit");
+    }
     let (docente, _) = servidor.entrar("docente-demo").await;
     let ruta_evaluacion = format!("/api/evaluaciones/{evaluacion}");
     let resultado = servidor.consultar("GET", &ruta_evaluacion, Some(&docente), None).await;
