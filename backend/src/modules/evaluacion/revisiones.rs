@@ -146,7 +146,7 @@ pub async fn entregas(
             let sin_motor=estado=="pendiente" && !manual && !barrera && !operativo;
             let motivo=match ultimo_error.as_deref() {
                 Some("ejecucion_incierta" | "motor_indisponible" | "plazo_de_espera" | "toma_perdida"
-                    | "envio_no_realizado" | "reintentos_agotados" | "revision_tecnica") => ultimo_error,
+                    | "envio_no_realizado" | "reintentos_agotados" | "revision_tecnica" | "resultado_no_recuperado") => ultimo_error,
                 _ if sin_motor => Some("motor_indisponible".into()),
                 _ => None,
             };

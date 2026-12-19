@@ -1,4 +1,4 @@
-use axum::{Json, Router, extract::{Request, State}, http::{HeaderValue, header}, middleware, response::Response, routing::{get, post, put}};
+use axum::{Json, Router, extract::{Request, State}, http::{HeaderMap, HeaderValue, StatusCode, header}, middleware, response::Response, routing::{get, post, put}};
 use serde_json::{Value, json};
 
 use crate::modules::{acceso::{actividades, sesiones}, entrevista::{traza, turnos}, intentos::{intento, vista}, valoracion::{ficha, hallazgos, mediciones}};
@@ -13,6 +13,7 @@ pub fn router(app: Estado) -> Router {
     let observador = app.observador.clone();
     let rutas = Router::new()
         .route("/api/estado", get(estado))
+        .route("/_sircle/preflight-inferencia", get(preflight_inferencia))
         .route("/api/sesiones", post(sesiones::crear).get(sesiones::leer).delete(sesiones::cerrar))
         .route("/api/actividades", get(actividades::listar))
         .route("/api/actividades/{id}", get(actividades::leer))
@@ -64,6 +65,17 @@ pub fn router(app: Estado) -> Router {
     }
 }
 
+async fn preflight_inferencia(State(app): State<Estado>, cabeceras: HeaderMap) -> StatusCode {
+    let Some(instancia) = cabeceras.get("x-sircle-instancia").and_then(|h| h.to_str().ok()) else {
+        return StatusCode::SERVICE_UNAVAILABLE;
+    };
+    if app.preflight_inferencia(instancia.to_owned()).await {
+        StatusCode::NO_CONTENT
+    } else {
+        StatusCode::SERVICE_UNAVAILABLE
+    }
+}
+
 async fn recibir(
     State(app): State<Estado>, mut req: Request, siguiente: middleware::Next,
 ) -> Result<Response, ErrorApi> {
@@ -105,7 +117,7 @@ async fn estado(State(app): State<Estado>) -> Json<Value> {
         "despacho": {
             "disponible": base_disponible && disponible && impedimento.is_none(),
             "motivo": if !base_disponible { Some("base_no_disponible") }
-                else if !disponible { Some("motor_no_verificado") } else { impedimento },
+                else { impedimento.or((!disponible).then_some("motor_no_verificado")) },
         },
     }))
 }

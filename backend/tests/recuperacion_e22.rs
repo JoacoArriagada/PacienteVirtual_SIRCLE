@@ -83,6 +83,75 @@ async fn reintentar_entrega_exige_docente_asignado_y_motor_y_no_duplica_trabajo(
 }
 
 #[tokio::test]
+async fn el_reenvio_conserva_la_llegada_y_la_ventana_de_recuperacion() {
+    let mut servidor = Servidor::nuevo();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo().con_epoca_persistida().unwrap());
+    let (alumno, _) = servidor.entrar("estudiante-lr").await;
+    let alta = intento_lr::alta(&servidor, &alumno).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+    let ruta = format!("/api/intentos/{intento}/turnos");
+    let enviar = || servidor.peticion("POST", &ruta, Some(&alumno), Some("preserva-plazo"),
+        Some(json!({"texto":"¿Está peor que antes?"})));
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    for fase in 0..4 {
+        if fase == 2 {
+            db.execute("UPDATE reservas_operaciones SET llegada_ms=llegada_ms-40000 WHERE ambito=?1", [intento]).unwrap();
+            db.execute("UPDATE ejecuciones SET llegada_ms=llegada_ms-40000,limite_ms=limite_ms-40000 WHERE intento_id=?1", [intento]).unwrap();
+        }
+        assert_eq!(enviar().await.estado, StatusCode::SERVICE_UNAVAILABLE);
+    }
+    let mut consulta = db.prepare("SELECT llegada_ms,limite_ms FROM ejecuciones WHERE intento_id=?1 ORDER BY secuencia").unwrap();
+    let filas = consulta.query_map([intento], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))
+        .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(filas.len(), 4);
+    assert!(filas.iter().all(|fila| fila.0 == filas[0].0));
+    assert_eq!(filas[0], filas[1]);
+    assert_eq!(filas[2], filas[3]);
+    assert!(filas[2].1 > filas[0].1);
+}
+
+#[tokio::test]
+async fn un_fin_persistido_sin_borrador_no_deja_una_toma_varada_al_reiniciar() {
+    let mut servidor = Servidor::nuevo();
+    let mut db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica = versiones_rubrica::cargar(&mut db, V1);
+    rubricas::habilitar_ensayo(&db, rubrica.id).unwrap();
+    let (alumno, _) = servidor.entrar("estudiante-lr").await;
+    let (docente, _) = servidor.entrar("docente-demo").await;
+    let alta = intento_lr::alta(&servidor, &alumno).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+    let ruta = format!("/api/intentos/{intento}/entrega");
+    let acuse = servidor.peticion("POST", &ruta, Some(&alumno), Some("entrega-varada"),
+        Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado, StatusCode::CREATED);
+    let entrega = acuse.cuerpo["entrega_id"].as_str().unwrap();
+    let toma = "1234567890abcdef1234567890abcdef";
+    db.execute(
+        "UPDATE trabajos_evaluacion SET estado='en_curso',toma_id=?1,vence=unixepoch()+30,ultimo_error='despacho_en_curso'
+         WHERE entrega_id=?2", [toma, entrega],
+    ).unwrap();
+    db.execute(
+        "INSERT INTO ejecuciones (id,operacion_id,toma_id,intento_id,entrega_id,revision,agente,clase,
+            secuencia,llegada_ms,limite_ms,estado,fin_ms,generacion_canal,generacion_motor,ruta)
+         SELECT 'a123567890abcdef1234567890abcdef',?1,?1,e.intento_id,e.id,e.revision,'evaluador','evaluacion',
+                w.secuencia,w.llegada_ms,w.llegada_ms+240000,'resuelta',w.llegada_ms,1,1,'evaluacion'
+         FROM trabajos_evaluacion w JOIN entregas e ON e.id=w.entrega_id WHERE e.id=?2", [toma, entrega],
+    ).unwrap();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap());
+    let listado = servidor.consultar("GET", "/api/actividades/lr-ensayo/entregas", Some(&docente), None).await;
+    assert_eq!(listado.estado, StatusCode::OK);
+    assert_eq!(listado.cuerpo[0]["estado_logico"], "manual");
+    assert_eq!(listado.cuerpo[0]["motivo"], "resultado_no_recuperado");
+    let original = servidor.peticion("POST", &ruta, Some(&alumno), Some("entrega-varada"),
+        Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(original.estado, StatusCode::OK);
+    assert_eq!(original.cuerpo, acuse.cuerpo);
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+}
+
+#[tokio::test]
 async fn reiniciar_conserva_barrera_y_resuelve_solo_la_espera_sin_envio() {
     let mut servidor = Servidor::nuevo();
     servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());

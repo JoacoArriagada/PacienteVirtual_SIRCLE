@@ -140,17 +140,21 @@ impl<'a> Operacion<'a> {
     }
 
     pub(crate) fn registrar_ejecucion(
-        db: &Transaction<'_>, toma: &str, agente: &str, secuencia: Option<i64>, en_cola: bool,
-    ) -> Result<(String,i64), ErrorApi> {
+        db: &Transaction<'_>, toma: &str, agente: &str, secuencia: Option<i64>, en_cola: bool, recibida_ms: u64,
+    ) -> Result<(String,i64,u64), ErrorApi> {
         let ejecucion = db.query_row(
             "INSERT INTO ejecuciones
              (id,operacion_id,toma_id,intento_id,revision,agente,clase,secuencia,llegada_ms,limite_ms,estado)
-             SELECT lower(hex(randomblob(16))),operacion_id,toma_id,ambito,revision,?2,'entrevista',
-                    coalesce(?4,(SELECT coalesce(max(secuencia),0)+1 FROM ejecuciones)),llegada_ms,llegada_ms+?3,
+             SELECT lower(hex(randomblob(16))),r.operacion_id,r.toma_id,r.ambito,r.revision,?2,'entrevista',
+                    coalesce(?4,(SELECT coalesce(max(secuencia),0)+1 FROM ejecuciones)),r.llegada_ms,
+                    CASE WHEN ?5 AND ?6>=r.llegada_ms+?3 THEN coalesce(
+                        (SELECT min(e.limite_ms) FROM ejecuciones e
+                         WHERE e.intento_id=r.ambito AND e.operacion_id=r.operacion_id AND e.limite_ms>r.llegada_ms+?3),
+                        ?6+?3) ELSE r.llegada_ms+?3 END,
                     CASE WHEN ?5 THEN 'pendiente' ELSE 'reservada' END
-             FROM reservas_operaciones WHERE toma_id=?1 RETURNING id,secuencia",
-            params![toma, agente, PLAZO_ENTREVISTA_MS,secuencia,en_cola],
-            |fila| Ok((fila.get(0)?,fila.get(1)?)),
+             FROM reservas_operaciones r WHERE r.toma_id=?1 RETURNING id,secuencia,limite_ms",
+            params![toma, agente, PLAZO_ENTREVISTA_MS,secuencia,en_cola,recibida_ms],
+            |fila| Ok((fila.get(0)?,fila.get(1)?,fila.get(2)?)),
         ).optional()?;
         ejecucion.ok_or_else(|| ErrorApi::interno("No hay una reserva que vincular a la ejecución."))
     }
@@ -165,6 +169,11 @@ impl<'a> Operacion<'a> {
 
     fn resolver_reserva_con_motivo(db: &mut Connection, toma: &str, fin_verificado: bool, rechazo_admision: bool) -> rusqlite::Result<()> {
         let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::resolver_reserva_en(&tx, toma, fin_verificado, rechazo_admision)?;
+        tx.commit()
+    }
+
+    pub(crate) fn resolver_reserva_en(tx: &Transaction<'_>, toma: &str, fin_verificado: bool, rechazo_admision: bool) -> rusqlite::Result<()> {
         tx.execute(
             "UPDATE ejecuciones
              SET estado=CASE WHEN ?2 THEN 'resuelta' ELSE 'incierta' END,
@@ -183,7 +192,7 @@ impl<'a> Operacion<'a> {
             "UPDATE reservas_operaciones SET vence=CASE WHEN ?2 THEN 0 ELSE min(vence,unixepoch()) END
              WHERE toma_id=?1 AND vence>0", params![toma, fin_verificado],
         )?;
-        tx.commit()
+        Ok(())
     }
 
     pub(crate) fn registrar_fin(

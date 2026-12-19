@@ -20,7 +20,7 @@ services:
       dockerfile: backend/Dockerfile
     mem_limit: 256m
     memswap_limit: 256m
-    command: ["preparar", "--db", "/var/lib/sircle/sircle.sqlite", "--fuentes", "/datos", "--rubrica-ensayo"]
+    command: ["preparar", "--db", "/var/lib/sircle/sircle.sqlite", "--fuentes", "/datos", "--rubrica-ensayo", "--preflight-compose"]
     volumes:
       - sircle-datos:/var/lib/sircle
 

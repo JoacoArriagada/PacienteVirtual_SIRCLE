@@ -53,12 +53,31 @@ sensor_local() {
     cat "$archivo"
 }
 
+verificar_presupuesto_con_backend() {
+    curl -fsS --connect-timeout 1 --max-time 2 -o /dev/null \
+        -H "X-Sircle-Instancia: $instancia" http://backend:8081/_sircle/preflight-inferencia
+}
+
+degradar() {
+    printf 'inferencia %s · no disponible. %s\n' "$modelo" "$1" >&2
+    exit 0
+}
+
+recursos_para_cargar || degradar 'La cuota, el margen o los sensores del anfitrión no se pueden verificar.'
+instancia=$(cat /etc/hostname) || degradar 'La instancia del motor no se puede verificar.'
+esperas=0
+until verificar_presupuesto_con_backend; do
+    esperas=$((esperas + 1))
+    [ "$esperas" -lt 60 ] || degradar 'El backend no pudo verificar el reparto completo. Revisa los sensores y reinicia inferencia.'
+    sleep 2
+done
+
 OLLAMA_HOST=$interno OLLAMA_NO_CLOUD=1 ollama serve &
 motor=$!
 
 preparar() {
     causa='la cuota, el margen o las protecciones del anfitrión no se pueden verificar'
-    recursos_para_cargar || return 2
+    recursos_para_cargar && verificar_presupuesto_con_backend || return 2
     causa='el servicio local no responde'
     inventario=$(curl -fsS --connect-timeout 4 --max-time 8 "$ollama_url/api/tags") || return 1
     causa='el inventario de modelos es inválido'
@@ -83,7 +102,7 @@ preparar() {
     [ "$local_digest" = "$digest" ] || return 2
 
     causa='cambió la protección de recursos antes de cargar el modelo'
-    recursos_para_cargar || return 2
+    recursos_para_cargar && verificar_presupuesto_con_backend || return 2
     causa='no se pudo verificar la carga sin generación del modelo'
     carga=$(curl -sS --fail-with-body --connect-timeout 4 --max-time 150 -H 'Content-Type: application/json' \
         -d "{\"model\":\"$modelo\",\"prompt\":\"\",\"stream\":false,\"keep_alive\":\"10m\",\"options\":{\"num_ctx\":2048,\"num_thread\":4}}" \
@@ -99,7 +118,6 @@ preparar() {
         any(.models[]; .name == $modelo and .digest == $digest)
     ' >/dev/null || return 1
     identificador=$(cat /proc/sys/kernel/random/uuid) || return 1
-    instancia=$(cat /etc/hostname) || return 1
     jq -nc --arg generacion "$identificador" --arg modelo "$modelo" --arg digest "$digest" --arg instancia "$instancia" '
         {generacion:$generacion,modelo:$modelo,digest:$digest,instancia:$instancia,carga_sin_generacion:true}
     ' > "$marca.tmp" || return 1

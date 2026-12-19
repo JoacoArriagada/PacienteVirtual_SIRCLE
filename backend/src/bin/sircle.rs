@@ -31,6 +31,8 @@ enum Comando {
         rubrica_ensayo: bool,
         #[arg(long)]
         actividad_formal: Option<PathBuf>,
+        #[arg(long)]
+        preflight_compose: bool,
     },
     /// Exportar para revisión el material clínico, educativo y la rúbrica de LR.
     MaterialFormal {
@@ -136,9 +138,9 @@ async fn main() -> anyhow::Result<()> {
             } else {
                 estado
             };
-            let cola = estado.clone();
-            let cola = tokio::spawn(trabajos::cola(cola));
             let vigilar_recursos=estado.vigilar_recursos();
+            let vigilar_trabajadores = estado.vigilar_trabajadores();
+            let cola = tokio::spawn(trabajos::cola(estado.clone()));
             let cierre=estado.clone();
             let aviso_cierre=cierre.clone();
             println!("SIRCLE API en http://{}", listener.local_addr()?);
@@ -152,13 +154,15 @@ async fn main() -> anyhow::Result<()> {
             }
             cola.abort();
             vigilar_recursos.abort();
+            if let Some(vigilancia) = vigilar_trabajadores { vigilancia.abort(); }
             supervisor.apagar().await;
             resultado?;
         }
-        Comando::Preparar { db, fuentes, rubrica_ensayo, actividad_formal } => {
+        Comando::Preparar { db, fuentes, rubrica_ensayo, actividad_formal, preflight_compose } => {
             let archivo_local = fuentes.join("adaptaciones/lr/actividad-formal.local.json");
             let actividad_formal = actividad_formal.or_else(|| archivo_local.is_file().then_some(archivo_local));
             let inventario = importacion::preparar_con_material(&db, &fuentes, rubrica_ensayo, actividad_formal.as_deref())?;
+            if preflight_compose { Estado::registrar_preflight_inicializador(&db); }
             println!("escenario\tfuente_id\trevision_id\tversion_id\tversion\trol\truta\tsha256");
             for fila in inventario {
                 println!("{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",

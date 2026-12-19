@@ -22,6 +22,7 @@ pub(crate) const CANAL_DE_REGRESION: &str = "SIRCLE_CANAL_DE_REGRESION";
 
 pub(crate) enum Desenlace {
     SinEnvio,
+    Cancelado,
     Fin(Acuse),
     Incierto,
 }
@@ -96,10 +97,44 @@ impl Supervisor {
     async fn iniciar_modo(ejecutable: &Path, ollama: &str, controlado: bool) -> Result<Self> {
         let mut procesos = HashMap::new();
         for agente in AGENTES {
-            let proceso = Proceso::iniciar(ejecutable, agente, ollama, controlado).await?;
-            procesos.insert(agente, Mutex::new(Some(proceso)));
+            let proceso = match Proceso::iniciar(ejecutable, agente, ollama, controlado).await {
+                Ok(proceso) => Some(proceso),
+                Err(error) if controlado => {
+                    trazas::registro(&format!("Canal {} no disponible al iniciar: {error}", agente.id()));
+                    None
+                }
+                Err(error) => return Err(error),
+            };
+            procesos.insert(agente, Mutex::new(proceso));
         }
         Ok(Self { procesos:Arc::new(procesos),ejecutable:Arc::new(ejecutable.into()),ollama:Arc::new(ollama.into()),controlado })
+    }
+
+    pub(crate) async fn vigilar(&self, informar: impl Fn(Agente, bool)) {
+        async fn vigilar_agente(supervisor: &Supervisor, agente: Agente, informar: &impl Fn(Agente, bool)) {
+            loop {
+                if let Ok(mut puesto) = supervisor.procesos[&agente].try_lock() {
+                    let vivo = puesto.as_mut().is_some_and(|proceso| matches!(proceso.hijo.try_wait(), Ok(None)));
+                    if !vivo {
+                        informar(agente, false);
+                        if let Some(anterior) = puesto.take() {
+                            anterior.cerrar().await;
+                        }
+                        *puesto = Proceso::iniciar(&supervisor.ejecutable, agente, &supervisor.ollama, true).await.ok();
+                    }
+                    let disponible = puesto.is_some();
+                    drop(puesto);
+                    informar(agente, disponible);
+                }
+                tokio::time::sleep(Duration::from_secs(1)).await;
+            }
+        }
+        tokio::join!(
+            vigilar_agente(self, Agente::Lr, &informar),
+            vigilar_agente(self, Agente::Nannu, &informar),
+            vigilar_agente(self, Agente::DanSparks, &informar),
+            vigilar_agente(self, Agente::Evaluador, &informar),
+        );
     }
 
     pub async fn inventario(&self) -> Vec<ProcesoActivo> {
@@ -159,7 +194,7 @@ impl Supervisor {
         Fut: Future<Output = bool>,
     {
         if !self.controlado || permiso.vence() <= Instant::now() {
-            return Desenlace::SinEnvio;
+            return Desenlace::Cancelado;
         }
         let agente = permiso.agente();
         let cabecera = match &solicitud {
@@ -171,8 +206,9 @@ impl Supervisor {
             return Desenlace::SinEnvio;
         }
         let Ok(huella) = huella_solicitud(&solicitud) else { return Desenlace::SinEnvio };
-        let mut puesto = self.procesos[&agente].lock().await;
-        let Ok(proceso) = self.proceso(agente,&mut puesto).await else { return Desenlace::SinEnvio };
+        let Ok(mut puesto) = self.procesos[&agente].try_lock() else { return Desenlace::SinEnvio };
+        let Some(proceso) = puesto.as_mut() else { return Desenlace::SinEnvio };
+        if !matches!(proceso.hijo.try_wait(), Ok(None)) { return Desenlace::SinEnvio; }
         let Some(generacion) = proceso.ficha.generacion.clone() else { return Desenlace::SinEnvio };
         let Some(orden_canal) = proceso.orden.checked_add(1) else { return Desenlace::SinEnvio };
         proceso.orden = orden_canal;
@@ -191,9 +227,15 @@ impl Supervisor {
             }
             return Desenlace::SinEnvio;
         };
-        if reto.datos != datos || Instant::now() >= permiso.vence() || !comprobar(datos.clone()).await {
-            let _ = timeout(Duration::from_secs(5),proceso.intercambiar(&Peticion::Cancelar(reto))).await;
-            return Desenlace::SinEnvio;
+        let correlacion_valida = reto.datos == datos;
+        if !correlacion_valida || Instant::now() >= permiso.vence() || !comprobar(datos.clone()).await {
+            let cancelada = timeout(Duration::from_secs(5), proceso.intercambiar(&Peticion::Cancelar(reto))).await;
+            if !matches!(cancelada, Ok(Ok(Acuse::SinEnvio(ref recibida))) if *recibida == datos)
+                && let Some(anterior) = puesto.take()
+            {
+                anterior.cerrar().await;
+            }
+            return if correlacion_valida { Desenlace::Cancelado } else { Desenlace::SinEnvio };
         }
         let limite_ipc = if agente == Agente::Evaluador { TIEMPO_EVALUADOR+Duration::from_secs(12) } else { Duration::from_secs(192) };
         let respuesta = timeout(limite_ipc,proceso.intercambiar(&Peticion::Autorizar(reto))).await;

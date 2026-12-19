@@ -4,6 +4,9 @@ const MIB: u64 = 1024 * 1024;
 const MAX_LECTURA: u64 = 65_536;
 const RUTA: &str = "/run/sircle/recursos";
 const FRESCURA: Duration = Duration::from_secs(2);
+const GRUPO_PROPIO: &str = "/sys/fs/cgroup";
+const MARCA_INIT: &str = ".sircle-cuota-init";
+const BOOT_ID: &str = "/proc/sys/kernel/random/boot_id";
 
 #[derive(Clone, Copy)]
 pub(crate) struct Muestra {
@@ -25,6 +28,63 @@ impl Muestra {
     }
 }
 
+impl Muestra {
+    pub(crate) fn permite_preparar(&self, pausado: bool) -> bool {
+        let minimo = self.cuota_motor.saturating_add((1024 + 2048) * MIB);
+        self.adquirida.elapsed() <= FRESCURA && self.disponible >= minimo
+            && self.temperatura < 92_000 && (!pausado || self.temperatura <= 65_000)
+            && self.psi < 5.0 && self.energia && self.sin_intercambio_ni_oom
+            && u128::from(self.memoria_motor) * 100 <= u128::from(self.cuota_motor) * 95
+    }
+}
+
+pub(crate) fn registrar_cuota_init(db: &Path) -> io::Result<bool> {
+    let ruta = db.with_file_name(MARCA_INIT);
+    match std::fs::remove_file(&ruta) {
+        Ok(()) => (),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => (),
+        Err(e) => return Err(e),
+    }
+    if !cgroup(&leer("/proc/self/mountinfo")?, Path::new(GRUPO_PROPIO), 256 * MIB, false)
+        .is_some_and(|(_, estable)| estable)
+    {
+        return Ok(false);
+    }
+    let temporal = ruta.with_extension("tmp");
+    std::fs::write(&temporal, leer(BOOT_ID)?)?;
+    std::fs::rename(temporal, ruta)?;
+    Ok(true)
+}
+
+pub(crate) fn cuota_init_verificada(db: &Path) -> bool {
+    leer(db.with_file_name(MARCA_INIT)).ok().zip(leer(BOOT_ID).ok())
+        .is_some_and(|(marca, vigente)| marca == vigente)
+}
+
+pub(crate) fn espacio_sqlite(db: &Path) -> bool {
+    let Ok(base) = std::fs::metadata(db) else { return false };
+    let mut wal = db.as_os_str().to_os_string();
+    wal.push("-wal");
+    let wal = match std::fs::metadata(wal) {
+        Ok(archivo) => archivo.len(),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => 0,
+        Err(_) => return false,
+    };
+    let Ok(salida) = std::process::Command::new("df").arg("-Pk").arg("--").arg(db).output() else {
+        return false;
+    };
+    if !salida.status.success() { return false; }
+    // Espacio para otra copia de base y WAL, más 64 MiB de crecimiento.
+    let minimo = base.len().saturating_add(wal).saturating_add(64 * MIB);
+    std::str::from_utf8(&salida.stdout).ok().and_then(|texto| {
+        let mut lineas = texto.lines();
+        lineas.next()?;
+        let linea = lineas.next()?;
+        if lineas.next().is_some() { return None; }
+        entero(linea.split_whitespace().nth(3)?)?.checked_mul(1024)
+    }).is_some_and(|disponible| disponible >= minimo)
+}
+
 pub(crate) struct Guardia {
     ultima: Option<Instant>,
     validas: u8,
@@ -32,12 +92,11 @@ pub(crate) struct Guardia {
     ocupacion: u8,
     motivo: &'static str,
     pausado: bool,
-    puerta_termica: bool,
 }
 
 impl Guardia {
     pub(crate) fn nueva(pausado: bool) -> Self {
-        Self { ultima:None,validas:0,presion:0,ocupacion:0,motivo:"sensores_sin_verificar",pausado,puerta_termica:false }
+        Self { ultima:None,validas:0,presion:0,ocupacion:0,motivo:"sensores_sin_verificar",pausado }
     }
 
     pub(crate) fn observar(&mut self, lectura: Option<Muestra>, ahora: Instant) {
@@ -55,17 +114,20 @@ impl Guardia {
             self.ocupacion=0;
         }
         self.ultima=Some(muestra.adquirida);
-        self.presion=consecutivas(self.presion,muestra.psi>=5.0);
-        self.ocupacion=consecutivas(self.ocupacion,u128::from(muestra.memoria_motor)*100>u128::from(muestra.cuota_motor)*95);
-        self.puerta_termica=self.pausado && muestra.temperatura>65_000;
+        let presion_alta = muestra.psi >= 5.0;
+        let motor_saturado = u128::from(muestra.memoria_motor) * 100 > u128::from(muestra.cuota_motor) * 95;
+        self.presion = consecutivas(self.presion, presion_alta);
+        self.ocupacion = consecutivas(self.ocupacion, motor_saturado);
         let causa=if muestra.disponible<2048*MIB { Some("margen_ram") }
             else if muestra.temperatura>=92_000 { Some("temperatura") }
             else if !muestra.energia { Some("alimentacion") }
             else if !muestra.sin_intercambio_ni_oom { Some("intercambio_u_oom") }
             else if self.presion==2 { Some("presion_memoria") }
             else if self.ocupacion==2 { Some("cuota_inferencia") }
+            else if self.pausado && muestra.temperatura > 65_000 { Some("espera_termica") }
             else { None };
-        self.validas=consecutivas(self.validas,causa.is_none());
+        let recuperada = self.validas == 2 || (!presion_alta && !motor_saturado);
+        self.validas = consecutivas(self.validas, causa.is_none() && recuperada);
         if let Some(causa)=causa { self.motivo=causa; }
     }
 
@@ -73,7 +135,6 @@ impl Guardia {
         let vigente=self.ultima.and_then(|anterior| ahora.checked_duration_since(anterior)).is_some_and(|edad| edad<=FRESCURA);
         if !vigente { Some("sensores_sin_verificar") }
         else if self.validas<2 { Some(self.motivo) }
-        else if self.puerta_termica { Some("espera_termica") }
         else { None }
     }
 }
@@ -82,7 +143,7 @@ fn consecutivas(anterior: u8, cumple: bool) -> u8 {
     if cumple { (anterior+1).min(2) } else { 0 }
 }
 
-pub(crate) fn adquirir(cuota_motor_mib: u64, red_requerida: bool) -> Option<Muestra> {
+pub(crate) fn adquirir(cuota_motor_mib: u64, red_requerida: bool, frontend_id: &str, motor_id: &str) -> Option<Muestra> {
     let adquirida=Instant::now();
     let mounts=leer("/proc/self/mountinfo").ok()?;
     let ruta=Path::new(RUTA);
@@ -97,11 +158,31 @@ pub(crate) fn adquirir(cuota_motor_mib: u64, red_requerida: bool) -> Option<Mues
         (16..=100).contains(&carga)
     };
     let cuota_motor=cuota_motor_mib.checked_mul(MIB)?;
-    let backend=cgroup(&mounts,Path::new("/sys/fs/cgroup"),512*MIB,false)?;
-    let frontend=cgroup(&mounts,&ruta.join("frontend"),256*MIB,true)?;
-    let motor=cgroup(&mounts,&ruta.join("inferencia"),cuota_motor,true)?;
+    let backend=cgroup(&mounts,Path::new(GRUPO_PROPIO),512*MIB,false)?;
+    let frontend_ruta = ruta.join("frontend");
+    let motor_ruta = ruta.join("inferencia");
+    if !grupo_de_instancia(&mounts, &frontend_ruta, frontend_id)
+        || !grupo_de_instancia(&mounts, &motor_ruta, motor_id) {
+        return None;
+    }
+    let frontend=cgroup(&mounts,&frontend_ruta,256*MIB,true)?;
+    let motor=cgroup(&mounts,&motor_ruta,cuota_motor,true)?;
     Some(Muestra { adquirida,disponible,temperatura,psi,memoria_motor:motor.0,cuota_motor,energia,
         sin_intercambio_ni_oom:backend.1 && frontend.1 && motor.1 })
+}
+
+pub(crate) fn id_instancia(id: &str) -> bool {
+    id.len() == 12 && id.bytes().all(|c| c.is_ascii_hexdigit())
+}
+
+fn grupo_de_instancia(mounts: &str, destino: &Path, instancia: &str) -> bool {
+    id_instancia(instancia)
+        && origen(mounts, &destino.join("memory.max"), "cgroup2", "memory.max")
+            .and_then(Path::parent).and_then(Path::file_name).and_then(|s| s.to_str())
+            .is_some_and(|nombre| {
+                let id = nombre.strip_prefix("docker-").and_then(|s| s.strip_suffix(".scope")).unwrap_or(nombre);
+                id.len() == 64 && id.starts_with(instancia) && id.bytes().all(|b| b.is_ascii_hexdigit())
+            })
 }
 
 fn cgroup(mounts:&str,ruta:&Path,cuota:u64,ligado:bool) -> Option<(u64,bool)> {
@@ -253,6 +334,10 @@ mod pruebas {
         assert_eq!(guardia.impedimento(tiempo(5)),Some("espera_termica"));
         guardia.observar(Some(Muestra { temperatura:92_000,..sana(tiempo(6)) }),tiempo(6));
         assert_eq!(guardia.impedimento(tiempo(6)),Some("temperatura"));
+        guardia.observar(Some(sana(tiempo(7))),tiempo(7));
+        assert_eq!(guardia.impedimento(tiempo(7)),Some("temperatura"));
+        guardia.observar(Some(sana(tiempo(8))),tiempo(8));
+        assert_eq!(guardia.impedimento(tiempo(8)),None);
     }
 
     #[test]
@@ -263,6 +348,22 @@ mod pruebas {
         assert!(origen(valido,ruta,"cgroup2","temp").is_none());
         assert!(origen(&valido.replace(" ro,"," rw,"),ruta,"sysfs","temp").is_none());
         assert!(origen(valido,ruta,"sysfs","capacity").is_none());
+    }
+
+    #[test]
+    fn preflight_rechaza_contadores_de_otra_instancia_y_margen_insuficiente() {
+        let id = "0123456789ab";
+        let destino = Path::new("/run/sircle/recursos/inferencia");
+        let mounts = format!(
+            "41 40 0:23 /system.slice/docker-{id}{}.scope/memory.max {}/memory.max ro - cgroup2 cgroup rw",
+            "0".repeat(52), destino.display(),
+        );
+        assert!(grupo_de_instancia(&mounts, destino, id));
+        assert!(!grupo_de_instancia(&mounts, destino, "1123456789ab"));
+        assert!(!Muestra::sana(Instant::now()).permite_preparar(false));
+        let apta = Muestra { disponible: 10240 * MIB, ..Muestra::sana(Instant::now()) };
+        assert!(apta.permite_preparar(false));
+        assert!(!Muestra { disponible: apta.disponible - 1, ..apta }.permite_preparar(false));
     }
 
     #[test]

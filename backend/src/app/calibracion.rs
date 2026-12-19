@@ -144,6 +144,8 @@ fn validar(medida:ClaseMedida,clase:Clase) -> Result<Limites> {
         "Cada banda necesita al menos diez servicios completos por régimen térmico de carga del modelo.");
     let ms=medida.frio_ms.iter().chain(&medida.residente_ms).max().copied().and_then(|ms|ms.checked_add(medida.incertidumbre_ms))
         .context("No se puede acotar el servicio de esta clase.")?;
+    let plazo_ms = if clase == Clase::Evaluacion { 240_000 } else { 40_000 };
+    ensure!(ms < plazo_ms, "El coste medido no deja margen para el plazo de la clase.");
     ensure!(medida.margen>0 && presupuesto::comprobar(clase,Some(medida.ventana_efectiva),medida.margen,Some(100)).is_ok(),
         "Ventana o margen incompatible con la clase.");
     Ok(Limites { ventana:medida.ventana_efectiva,margen:medida.margen,coste:Duration::from_millis(ms) })

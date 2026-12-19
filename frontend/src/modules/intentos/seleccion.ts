@@ -271,17 +271,21 @@ function mostrarDisponibilidad(dialogo: HTMLDialogElement): void {
         lista.append(linea);
       }
       informe.replaceChildren(lista);
-      if (estado.modelo.aviso && !estado.modelo.disponible) {
+      if (practica && !inferencia && estado.despacho?.motivo) {
         const aviso = document.createElement("p");
-        aviso.textContent = estado.modelo.aviso;
-        informe.append(aviso);
-      } else if (practica && !inferencia && estado.despacho?.motivo) {
-        const aviso = document.createElement("p");
-        aviso.textContent = estado.despacho.motivo === "conciliacion_pendiente"
-          ? "La inferencia anterior sigue en conciliación. Actualiza el estado antes de enviar otra pregunta contextual."
-          : ["calibracion_pendiente", "ensayo_restringido"].includes(estado.despacho.motivo)
-            ? "La inferencia está pendiente de verificación. Puedes continuar con las actividades disponibles."
-            : "La protección de recursos limita temporalmente la inferencia. Puedes continuar con las actividades disponibles.";
+        const acciones: Record<string, string> = {
+          conciliacion_pendiente: "La inferencia anterior sigue en conciliación. Consulta el estado antes de volver a enviar la pregunta.",
+          calibracion_pendiente: "Falta verificar la calibración de inferencia.",
+          recalibracion_requerida: "El servicio excedió su tiempo previsto y requiere una nueva calibración.",
+          ensayo_restringido: "El motor está reservado para un ensayo autorizado.",
+          sensores_sin_verificar: "El servicio no puede comprobar los recursos del equipo. Revisa la configuración de los sensores.",
+          margen_ram: "El equipo no dispone del margen de memoria requerido.",
+          alimentacion: "La alimentación del equipo quedó fuera del perfil autorizado.",
+          espera_termica: "El despacho se reanudará cuando el equipo vuelva a la temperatura del perfil.",
+          motor_no_verificado: estado.modelo.aviso ?? "El motor sigue en preparación.",
+        };
+        aviso.textContent = (acciones[estado.despacho.motivo] ?? "La protección de recursos ha suspendido la inferencia.")
+          + " Puedes continuar con las actividades disponibles.";
         informe.append(aviso);
       }
     } catch (error) {

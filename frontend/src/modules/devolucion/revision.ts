@@ -59,6 +59,7 @@ const motivos: Record<string, string> = {
   envio_no_realizado: "El envío anterior no llegó al motor.",
   reintentos_agotados: "Se agotaron los reintentos automáticos.",
   revision_tecnica: "La evaluación requiere revisión técnica.",
+  resultado_no_recuperado: "El despacho terminó sin un borrador recuperable.",
 };
 
 export async function mostrarSupervision(main: HTMLElement, vigente: () => boolean): Promise<void> {

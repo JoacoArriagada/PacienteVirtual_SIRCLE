@@ -61,6 +61,7 @@ while [ "$#" -gt 1 ]; do
     shift
 done
 case "$1" in
+    */_sircle/preflight-inferencia) [ "$PREFLIGHT" = "correcto" ] ;;
     */api/version) printf '{}' ;;
     */api/tags) printf '{"models":[{"name":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}]}' ;;
     */api/generate)
@@ -75,18 +76,21 @@ esac
 "#);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../inferencia/preparar.sh");
     let mut generaciones = Vec::new();
-    for (genera,cuota,disponible,temperatura) in [("0","correcta","12000000","60000"),("1","correcta","12000000","60000"),
-        ("0","ignorada","12000000","60000"),("0","correcta","10000000","60000"),
-        ("0","correcta","12000000","92000"),("0","correcta","12000000","ausente"),
-        ("0","correcta","12000000","60000")] {
+    for (genera,cuota,disponible,temperatura,preflight) in [
+        ("0","correcta","12000000","60000","correcto"),("1","correcta","12000000","60000","correcto"),
+        ("0","ignorada","12000000","60000","correcto"),("0","correcta","10000000","60000","correcto"),
+        ("0","correcta","12000000","92000","correcto"),("0","correcta","12000000","ausente","correcto"),
+        ("0","correcta","12000000","60000","rechazado"),("0","correcta","12000000","60000","correcto")
+    ] {
         let salida = Command::new("/bin/sh").arg(&script).env_clear()
             .env("PATH",format!("{}:/usr/bin:/bin",bin.display()))
             .env("GENERA",genera).env("CUOTA",cuota).env("DISPONIBLE",disponible).env("TEMPERATURA",temperatura)
+            .env("PREFLIGHT",preflight)
             .env("SIRCLE_MARCA_MOTOR_DIR",&marca).output().unwrap();
         assert!(salida.status.success());
         let stdout = String::from_utf8(salida.stdout).unwrap();
         let registro = stdout.lines().find_map(|l| serde_json::from_str::<serde_json::Value>(l).ok());
-        if genera == "0" && cuota == "correcta" && disponible == "12000000" && temperatura=="60000" {
+        if genera == "0" && cuota == "correcta" && disponible == "12000000" && temperatura=="60000" && preflight=="correcto" {
             let registro = registro.unwrap_or_else(|| panic!("{:?}", String::from_utf8_lossy(&salida.stderr)));
             assert_eq!(registro["carga_sin_generacion"],true);
             generaciones.push(registro["generacion"].as_str().unwrap().to_owned());

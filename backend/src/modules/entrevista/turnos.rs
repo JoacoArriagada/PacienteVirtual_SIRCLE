@@ -123,11 +123,21 @@ pub(crate) async fn crear(
     Json(pregunta): Json<Pregunta>,
 ) -> Result<Response, ErrorApi> {
     let limite = tokio::time::Instant::from_std(llegada.instante + Duration::from_secs(40));
+    let (acotar, plazo) = tokio::sync::oneshot::channel();
     // Conserva la reserva y el acuse aunque el cliente cierre la conexión.
-    let tarea = tokio::spawn(trazas::observar(trazas::observacion(), procesar(app,id,cabeceras,pregunta,llegada)));
-    match tokio::time::timeout_at(limite,tarea).await {
-        Ok(resultado) => resultado.map_err(ErrorApi::interno)?,
-        Err(_) => Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
+    let mut tarea = tokio::spawn(trazas::observar(trazas::observacion(), procesar(app,id,cabeceras,pregunta,llegada,acotar)));
+    let resultado = tokio::time::timeout_at(limite, async {
+        tokio::select! {
+            resultado = &mut tarea => Some(resultado),
+            plazo = plazo => {
+                let tope = plazo.ok().map_or(limite, |instante| limite.min(instante));
+                tokio::time::timeout_at(tope, &mut tarea).await.ok()
+            }
+        }
+    }).await.ok().flatten();
+    match resultado {
+        Some(resultado) => resultado.map_err(ErrorApi::interno)?,
+        None => Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
             "La pregunta sigue sin confirmar. Consulta su estado antes de reenviarla.")
             .con_codigo(EJECUCION_INCIERTA).con_reintento(false,1)),
     }
@@ -135,6 +145,7 @@ pub(crate) async fn crear(
 
 async fn procesar(
     app: Estado, id: String, cabeceras: HeaderMap, pregunta: Pregunta, llegada: Llegada,
+    acotar: tokio::sync::oneshot::Sender<tokio::time::Instant>,
 ) -> Result<Response, ErrorApi> {
     let recibido_ms = llegada.unix_ms;
     let secuencia = llegada.secuencia;
@@ -192,7 +203,7 @@ async fn procesar(
                     Salida { agente, hablante:voz, texto, tipo, hecho:None },
                     |dato| Salida::hecho(agente, dato),
                 );
-                Operacion::registrar_ejecucion(&tx, &toma_id, agente.id(), secuencia,false)?;
+                Operacion::registrar_ejecucion(&tx, &toma_id, agente.id(), secuencia,false,recibido_ms)?;
                 operacion.registrar_fin(&tx, &toma_id, contexto.revision, "determinista")?;
                 let turno = guardar(&tx, &contexto, salida, texto_inicial, &operacion_id, &detalle)?;
                 operacion.confirmar_reserva(&tx, &toma_id, &turno)?;
@@ -215,14 +226,16 @@ async fn procesar(
                 return Err(ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE,
                     "No se pudo comprobar el reloj de recepción.").con_codigo("reloj_no_verificado"));
             }
-            let (ejecucion_id,secuencia) = Operacion::registrar_ejecucion(&tx,&toma_id,agente.id(),secuencia,true)?;
+            let (ejecucion_id,secuencia,limite_ms) =
+                Operacion::registrar_ejecucion(&tx,&toma_id,agente.id(),secuencia,true,recibido_ms)?;
+            let restante = Duration::from_millis(limite_ms.saturating_sub(recibido_ms).min(40_000));
             let sesion = sesiones::huella_sesion(&cabeceras)?;
             let clave = crate::shared::operaciones::clave(&cabeceras)?.to_owned();
             crate::sqlite::commit(tx, observacion.as_ref())?;
             return Ok(Inicio::Pendiente(EntrevistaPendiente {
                 llegada:LlegadaIa {
                     secuencia,agente,intento_id:contexto.intento_id.clone(),ejecucion_id,
-                    recibido:instante, vence:instante+Duration::from_secs(40), coste:Duration::ZERO,
+                    recibido:instante, vence:instante+restante, coste:Duration::ZERO,
                 },
                 intento:contexto,toma_id,operacion_id,sesion,clave,hablante,pregunta,
                 motivo:motivo_contextual.unwrap_or(MotivoContextual::SinRegla),
@@ -232,7 +245,7 @@ async fn procesar(
         if entorno.candidatos.is_empty() {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "La ficha de la fase actual todavía no permite entrevistar."));
         }
-        Operacion::registrar_ejecucion(&tx, &toma_id, agente.id(), secuencia,false)?;
+        Operacion::registrar_ejecucion(&tx, &toma_id, agente.id(), secuencia,false,recibido_ms)?;
         crate::sqlite::commit(tx, observacion.as_ref())?;
         Ok(Inicio::Nueva(EntrevistaPreparada {
             intento:contexto, contexto:entorno, operacion_id,toma_id,cabeceras,pregunta,motivo_contextual,
@@ -246,6 +259,9 @@ async fn procesar(
             return Ok((StatusCode::CREATED, Json(turno)).into_response());
         }
         Inicio::Pendiente(pendiente) => {
+            if pendiente.llegada.vence > std::time::Instant::now() {
+                let _ = acotar.send(pendiente.llegada.vence.into());
+            }
             evento_recibido(&pendiente.operacion_id,&pendiente.intento.intento_id,pendiente.llegada.agente.id(),recibido_ms);
             return intentar_planificar(&app,pendiente).await;
         }
@@ -376,11 +392,15 @@ async fn ejecutar_planificada(
             ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "La respuesta excedió o perdió su presupuesto acreditado.")
                 .con_codigo("presupuesto_no_verificado").con_reintento(false,1)
         })?;
-    if perdida || permiso.vence() < std::time::Instant::now() {
+    let vence = permiso.vence();
+    if perdida || vence <= std::time::Instant::now() {
         return Err(ErrorApi::nuevo(StatusCode::CONFLICT,"La operación perdió vigencia antes de confirmar."));
     }
     let registrado = app.consultar_reservada(move |db| {
         let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        if vence <= std::time::Instant::now() {
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "Se agotó el plazo antes de confirmar."));
+        }
         let actual = pendiente.vigente(&tx)?;
         let operacion = pendiente.operacion()?;
         operacion.registrar_fin(&tx,&pendiente.toma_id,actual.revision,"inferencia")?;
@@ -397,6 +417,9 @@ async fn ejecutar_planificada(
         };
         proyeccion.guardar_antecedentes(&tx,&turno)?;
         operacion.confirmar_reserva(&tx,&pendiente.toma_id,&turno)?;
+        if vence <= std::time::Instant::now() {
+            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "Se agotó el plazo antes de confirmar."));
+        }
         tx.commit()?;
         Ok(turno)
     }).await?;

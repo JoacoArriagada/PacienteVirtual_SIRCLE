@@ -38,6 +38,7 @@ pub fn construir(db: &Connection, entrega_id: &str) -> Result<Option<Contexto>> 
     };
     ensure!(format!("{:x}", Sha256::digest(&bytes_rubrica)) == sha256, "La huella de la rúbrica congelada no coincide");
     let rubrica: Rubrica = serde_json::from_slice(&bytes_rubrica).context("Rúbrica congelada inválida")?;
+    super::rubricas::validar(&rubrica).context("La rúbrica congelada incumple sus invariantes")?;
     ensure!(rubrica.version == version && rubrica.caso == entrega.caso, "La rúbrica no corresponde a la entrega");
     let mut instantanea: Instantanea = serde_json::from_str(&instantanea).context("Instantánea confirmada inválida")?;
     let acuses_sin_evento = match instantanea.acuses_sin_evento.take() {

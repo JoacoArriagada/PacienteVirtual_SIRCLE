@@ -183,9 +183,18 @@ impl Ollama {
     }
 
     pub(crate) async fn generacion(&self) -> Option<u64> {
+        self.marca_preparacion().await?.generacion_local()
+    }
+
+    async fn marca_preparacion(&self) -> Option<MarcaPreparacion> {
         let ruta=self.direccion.join("/sircle/motor/preparado").ok()?;
         let respuesta=self.cliente.get(ruta).timeout(Duration::from_secs(1)).send().await.ok()?;
-        json_acotado::<MarcaPreparacion>(respuesta).await.ok()?.generacion_local()
+        json_acotado::<MarcaPreparacion>(respuesta).await.ok()
+    }
+
+    pub(crate) async fn instancia_preparada(&self) -> Option<(u64, String)> {
+        let marca = self.marca_preparacion().await?;
+        Some((marca.generacion_local()?, marca.instancia?))
     }
 
     pub async fn verificar_recuperacion(&self, anterior:&str, inspeccion:&str) -> Result<(u64,u64,String)> {

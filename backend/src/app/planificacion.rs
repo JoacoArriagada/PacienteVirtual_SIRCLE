@@ -69,6 +69,7 @@ struct Coordinacion {
     ensayo: Option<Arc<Ensayo>>,
     guardia: Option<Guardia>,
     fin_incierto: bool,
+    coste_excedido: bool,
 }
 
 pub(crate) struct ContrasteAutorizado {
@@ -89,6 +90,7 @@ pub(crate) struct ControlDespacho {
 
 impl Coordinacion {
     fn avanzar(&mut self, ahora: Instant) -> Result<(), Rechazo> {
+        self.comprobar_cota_activa(ahora);
         let f=if self.guardias(ahora).is_err() || self.colas.motor==DisposicionMotor::Protegido {
             Some(Rechazo::Proteccion)
         } else if !self.calibracion_vigente() {
@@ -130,6 +132,15 @@ impl Coordinacion {
         Ok(())
     }
 
+    fn comprobar_cota_activa(&mut self, ahora: Instant) {
+        if self.regimen.is_some() && self.colas.activo.as_ref().is_some_and(|activo| {
+            ahora.saturating_duration_since(activo.inicio) > activo.llegada.coste
+        }) {
+            self.coste_excedido = true;
+            self.colas.set_motor(DisposicionMotor::Protegido);
+        }
+    }
+
     fn guardias(&self, ahora: Instant) -> Result<(),Rechazo> {
         if self.guardia.as_ref().and_then(|g|g.impedimento(ahora)).is_some() { Err(Rechazo::Proteccion) }
         else { Ok(()) }
@@ -146,6 +157,7 @@ pub(crate) struct Planificador {
     estado: Mutex<Coordinacion>,
     aviso: Notify,
     fin: Notify,
+    trabajo: Notify,
 }
 
 impl Planificador {
@@ -190,14 +202,15 @@ impl Planificador {
             let proximo = {
                 let estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
                 let ahora = Instant::now();
-                estado.colas.proximo_despacho.filter(|t| *t > ahora)
-                    .unwrap_or(ahora + Duration::from_secs(1)).min(vence)
+                let siguiente = estado.colas.proximo_despacho.filter(|t| *t > ahora)
+                    .unwrap_or(ahora + Duration::from_secs(1));
+                if agente == Agente::Evaluador { siguiente } else { siguiente.min(vence) }
             };
             tokio::select! {
                 r = &mut recibir => break r.map_err(|_| Rechazo::Proteccion)?,
                 _ = tokio::time::sleep_until(proximo.into()) => {
                     self.estado.lock().map_err(|_| Rechazo::Proteccion)?.avanzar(Instant::now())?;
-                    if Instant::now() >= vence {
+                    if agente != Agente::Evaluador && Instant::now() >= vence {
                         break recibir.await.map_err(|_| Rechazo::Proteccion)?;
                     }
                 }
@@ -216,9 +229,11 @@ impl Planificador {
 
     pub(crate) fn fin_acreditado(&self, permiso: Permiso) -> Result<(), Rechazo> {
         let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
+        estado.comprobar_cota_activa(Instant::now());
         estado.colas.liberar(permiso)?;
         estado.avanzar(Instant::now())?;
         self.aviso.notify_one();
+        self.trabajo.notify_one();
         self.fin.notify_one();
         Ok(())
     }
@@ -289,6 +304,7 @@ impl Planificador {
 
     pub(crate) fn control_disponible(&self, agente: Agente) -> bool {
         self.estado.lock().is_ok_and(|estado| estado.guardias(Instant::now()).is_ok() && estado.colas.comprobar_motor().is_ok()
+            && (agente != Agente::Evaluador || estado.colas.evaluador_disponible)
             && (estado.contraste.as_ref().is_some_and(|c| c.agente==agente)
                 || estado.regimen.is_some() || estado.ensayo.as_ref().is_some_and(|e|e.agente==agente))
             && estado.calibracion_vigente())
@@ -296,7 +312,7 @@ impl Planificador {
 
     pub(crate) fn disponible_para_reactivar(&self) -> bool {
         self.estado.lock().is_ok_and(|estado| estado.guardias(Instant::now()).is_ok() && estado.colas.comprobar_motor().is_ok()
-            && estado.ensayo.is_none() && estado.calibracion_vigente()
+            && estado.colas.evaluador_disponible && estado.ensayo.is_none() && estado.calibracion_vigente()
             && (estado.regimen.is_some() || cfg!(feature="dobles-m02")
                 && estado.contraste.as_ref().is_some_and(|c|c.agente==Agente::Evaluador)))
     }
@@ -337,11 +353,24 @@ impl Planificador {
             DisposicionMotor::Operativo if estado.ensayo.is_some() => Some("ensayo_restringido"),
             DisposicionMotor::Operativo => None,
             DisposicionMotor::NoVerificado => Some("calibracion_pendiente"),
+            DisposicionMotor::Protegido if estado.coste_excedido && !estado.fin_incierto => Some("recalibracion_requerida"),
             DisposicionMotor::Protegido => Some("conciliacion_pendiente"),
         })
     }
 
-    pub(crate) fn avisar_trabajo(&self) { self.aviso.notify_one(); }
+    pub(crate) fn avisar_trabajo(&self) { self.trabajo.notify_one(); }
+
+    pub(crate) fn observar_canal(&self, agente: Agente, disponible: bool) {
+        if let Ok(mut estado) = self.estado.lock() {
+            estado.colas.canal(agente, disponible);
+            let _ = estado.avanzar(Instant::now());
+        }
+    }
+
+    pub(crate) fn intento_evaluacion_ensayo(&self) -> Option<String> {
+        let estado = self.estado.lock().ok()?;
+        estado.ensayo.as_ref().map(|ensayo| ensayo.intento_id.clone())
+    }
 
     pub(crate) fn instalar_calibracion(&self,configuracion:Configuracion) -> Result<(),Rechazo> {
         let mut estado=self.estado.lock().map_err(|_|Rechazo::Proteccion)?;
@@ -356,6 +385,7 @@ impl Planificador {
         }
         estado.colas.set_motor(DisposicionMotor::Operativo);
         self.aviso.notify_one();
+        self.trabajo.notify_one();
         Ok(())
     }
 
@@ -373,11 +403,12 @@ impl Planificador {
             coste:Duration::from_secs(35),generacion_motor });
         estado.colas.set_motor(DisposicionMotor::Operativo);
         self.aviso.notify_one();
+        self.trabajo.notify_one();
         Ok(())
     }
 
     pub(crate) async fn esperar_trabajo(&self) {
-        let _ = tokio::time::timeout(Duration::from_secs(1),self.aviso.notified()).await;
+        let _ = tokio::time::timeout(Duration::from_secs(1),self.trabajo.notified()).await;
     }
 }
 
@@ -405,6 +436,7 @@ pub struct Colas {
     evaluacion: Option<LlegadaIa>,
     activo: Option<Arc<Autorizada>>,
     canales: [bool;3],
+    evaluador_disponible: bool,
     motor: DisposicionMotor,
     clase_anterior: Option<Agente>,
     pausa: Duration,
@@ -414,7 +446,7 @@ pub struct Colas {
 impl Default for Colas {
     fn default() -> Self {
         Self {
-            pendientes:Default::default(),evaluacion:None,activo:None,canales:[true;3],
+            pendientes:Default::default(),evaluacion:None,activo:None,canales:[true;3],evaluador_disponible:true,
             motor:DisposicionMotor::NoVerificado,clase_anterior:None,pausa:Duration::ZERO,proximo_despacho:None,
         }
     }
@@ -426,6 +458,8 @@ impl Colas {
     pub fn canal(&mut self, agente: Agente, operativo: bool) {
         if let Some(posicion) = posicion(agente) {
             self.canales[posicion] = operativo;
+        } else {
+            self.evaluador_disponible = operativo;
         }
     }
 
@@ -449,6 +483,9 @@ impl Colas {
             return Err(Rechazo::Plazo);
         }
         if llegada.agente==Agente::Evaluador {
+            if !self.evaluador_disponible {
+                return Err(Rechazo::Indisponible);
+            }
             if self.evaluacion.is_some() {
                 return Err(Rechazo::Saturacion);
             }
@@ -530,7 +567,8 @@ impl Colas {
             .filter_map(|(puesto,cola)| cola.front().map(|p| (puesto,p)))
             .filter(|(_,p)| alcanza(ahora,p.coste,p.vence))
             .min_by_key(|(_,p)| p.secuencia);
-        let elegir_evaluacion = match (self.evaluacion.as_ref(),entrevista) {
+        let evaluacion = self.evaluacion.as_ref().filter(|_| self.evaluador_disponible);
+        let elegir_evaluacion = match (evaluacion,entrevista) {
             (Some(_),None) => true,
             (Some(eval),Some((_,entrevista))) => {
                 let suma = eval.coste.saturating_add(self.pausa).saturating_add(entrevista.coste);

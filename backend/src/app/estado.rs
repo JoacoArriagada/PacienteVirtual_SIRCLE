@@ -14,6 +14,35 @@ const CONEXIONES_ORDINARIAS: usize = 7;
 const ESPERA_CONEXION: Duration = Duration::from_millis(500);
 const MAX_ENTRADAS_HTTP: usize = 128;
 
+fn cuota_inferencia() -> Option<u64> {
+    match std::env::var("SIRCLE_INFERENCIA_MIB") {
+        Ok(valor) => valor.parse().ok().filter(|n| (7168..=99_999_999).contains(n)),
+        Err(std::env::VarError::NotPresent) => Some(7168),
+        Err(_) => None,
+    }
+}
+
+fn requiere_red() -> bool {
+    std::env::var("SIRCLE_ALIMENTACION").as_deref() != Ok("bateria")
+}
+
+fn regimen_pausado() -> bool {
+    std::env::var("SIRCLE_REGIMEN").as_deref() == Ok("pausado")
+}
+
+async fn instancia_frontend() -> Option<String> {
+    static CLIENTE: std::sync::OnceLock<Option<reqwest::Client>> = std::sync::OnceLock::new();
+    let cliente = CLIENTE.get_or_init(|| {
+        reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none())
+            .timeout(Duration::from_millis(500)).build().ok()
+    }).as_ref()?;
+    let respuesta = cliente.get("http://frontend:8082/_sircle/instancia").send().await.ok()?;
+    if !respuesta.status().is_success() || respuesta.content_length() != Some(13) { return None; }
+    let contenido = respuesta.text().await.ok()?;
+    let id = contenido.strip_suffix('\n')?;
+    super::recursos::id_instancia(id).then(|| id.to_owned())
+}
+
 struct EntradaHttp {
     cupos: Arc<Semaphore>,
     secuencia: AtomicU32,
@@ -112,6 +141,17 @@ impl Estado {
                  WHERE estado='pendiente' AND generacion_canal IS NULL",
                 [trazas::ahora_ms()],
             )?;
+            // Versiones anteriores podían persistir el fin y caer antes de
+            // cerrar la toma. Si no quedó borrador, el docente decide el siguiente ciclo.
+            tx.execute(
+                "UPDATE trabajos_evaluacion SET estado='pendiente',toma_id=NULL,vence=NULL,
+                     reintentar_desde=0,manual=1,ultimo_error='resultado_no_recuperado'
+                 WHERE estado='en_curso'
+                   AND EXISTS(SELECT 1 FROM ejecuciones e WHERE e.toma_id=trabajos_evaluacion.toma_id
+                              AND e.clase='evaluacion' AND e.estado='resuelta' AND e.fin_ms IS NOT NULL)
+                   AND NOT EXISTS(SELECT 1 FROM evaluaciones v WHERE v.entrega_id=trabajos_evaluacion.entrega_id)",
+                [],
+            )?;
             let hay_barrera: bool = tx.query_row(
                 "SELECT EXISTS(SELECT 1 FROM ejecuciones WHERE estado IN ('autorizada','enviando','incierta')
                      OR (estado='reservada' AND ruta IS NULL))
@@ -187,17 +227,41 @@ impl Estado {
         self
     }
 
+    pub fn vigilar_trabajadores(&self) -> Option<tokio::task::JoinHandle<()>> {
+        let supervisor = self.trabajadores.clone().filter(Supervisor::es_controlado)?;
+        let planificador = self.planificador.clone();
+        Some(tokio::spawn(async move {
+            supervisor.vigilar(|agente, disponible| planificador.observar_canal(agente, disponible)).await;
+        }))
+    }
+
+    pub fn registrar_preflight_inicializador(db: &std::path::Path) {
+        if !matches!(super::recursos::registrar_cuota_init(db), Ok(true)) {
+            trazas::registro("No se acreditó la cuota del inicializador. El motor conserva la protección.");
+        }
+    }
+
+    pub(crate) async fn preflight_inferencia(&self, instancia: String) -> bool {
+        if !super::recursos::id_instancia(&instancia) { return false; }
+        let (Some(cuota), Some(base), Some(frontend)) = (cuota_inferencia(), &self.base, instancia_frontend().await)
+        else { return false; };
+        let ruta = base.ruta.clone();
+        tokio::task::spawn_blocking(move || {
+            super::recursos::cuota_init_verificada(&ruta)
+                && super::recursos::espacio_sqlite(&ruta)
+                && super::recursos::adquirir(cuota, requiere_red(), &frontend, &instancia)
+                    .is_some_and(|muestra| muestra.permite_preparar(regimen_pausado()))
+        }).await.unwrap_or(false)
+    }
+
     pub fn vigilar_recursos(&self) -> tokio::task::JoinHandle<()> {
         let planificador=Arc::clone(&self.planificador);
         let app=self.clone();
         let motor=self.ollama.clone();
-        let cuota=match std::env::var("SIRCLE_INFERENCIA_MIB") {
-            Ok(valor) => valor.parse::<u64>().ok().filter(|n| *n>=7168 && *n<=u64::MAX/1048576-1024),
-            Err(std::env::VarError::NotPresent) => Some(7168),
-            Err(_) => None,
-        };
-        let requiere_red=std::env::var("SIRCLE_ALIMENTACION").as_deref()!=Ok("bateria");
-        let pausado=std::env::var("SIRCLE_REGIMEN").as_deref()==Ok("pausado");
+        let cuota = cuota_inferencia();
+        let requiere_red = requiere_red();
+        let pausado = regimen_pausado();
+        let ruta_base = self.base.as_ref().map(|base| base.ruta.clone());
         let calibracion=std::env::var_os("SIRCLE_CALIBRACION").zip(std::env::var("SIRCLE_CALIBRACION_SHA256").ok()
             .filter(|sha|sha.len()==64 && sha.bytes().all(|b|b.is_ascii_hexdigit())))
             .zip(std::env::var("SIRCLE_ENTORNO_CALIBRADO").ok().filter(|perfil|!perfil.trim().is_empty()));
@@ -209,14 +273,21 @@ impl Estado {
                 reloj.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
                 loop {
                     reloj.tick().await;
-                    let mut muestra=tokio::task::spawn_blocking(move || cuota.and_then(|n|super::recursos::adquirir(n,requiere_red)))
-                        .await.ok().flatten();
-                    if let (Some(_), Some(generacion), Some(motor)) =
-                        (&muestra, planificador.generacion_requerida(), &motor_observado)
-                        && !motor.verificar_generacion(generacion).await
+                    let instancia = async {
+                        let (generacion, id) = motor_observado.as_ref()?.instancia_preparada().await?;
+                        planificador.generacion_requerida().is_none_or(|esperada| esperada == generacion)
+                            .then_some(id)
+                    };
+                    let (frontend, instancia) = tokio::join!(instancia_frontend(), instancia);
+                    let muestra = if let (Some(cuota), Some(ruta), Some(frontend), Some(instancia)) =
+                        (cuota, ruta_base.clone(), frontend, instancia)
                     {
-                        muestra = None;
-                    }
+                        tokio::task::spawn_blocking(move || {
+                            super::recursos::cuota_init_verificada(&ruta).then(|| {
+                                super::recursos::adquirir(cuota, requiere_red, &frontend, &instancia)
+                            }).flatten()
+                        }).await.ok().flatten()
+                    } else { None };
                     planificador.observar_recursos(muestra);
                 }
             };
