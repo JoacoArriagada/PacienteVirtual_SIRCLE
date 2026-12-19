@@ -114,3 +114,5 @@ I3 · [T052 y revalidación de la puerta funcional T055](I3/20261219T013000Z-I3-
 I4 · [Revalidación funcional y comprobación de perfiles](I4/20261219-revalidacion-funcional/informe.md).
 
 I4 · [Contraste local de variantes en catálogo legado y de ensayo](I4/20261219-variantes-legado/informe.md).
+
+I4 · [Cierre del literal legado y regresión funcional](I4/20261219-literal-doble/informe.md).

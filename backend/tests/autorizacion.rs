@@ -277,3 +277,43 @@ async fn impide_lectura_reenvio_e_inferencia_ajenos_antes_de_enrutar() {
         "denegaciones": denegaciones, "marcadores_protegidos": marcadores.len(),
     }));
 }
+
+#[tokio::test]
+async fn el_literal_legado_no_invoca_y_la_variante_contextual_invoca_una_vez() {
+    let mut servidor = Servidor::nuevo();
+    let invocaciones = Invocaciones::default();
+    let escucha = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let direccion = format!("http://{}", escucha.local_addr().unwrap());
+    let motor = Router::new()
+        .route("/api/tags", get(inventario))
+        .route("/api/chat", post(completar))
+        .with_state(invocaciones.clone());
+    let tarea = tokio::spawn(async move { axum::serve(escucha, motor).await.unwrap() });
+    let trabajadores = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &direccion)
+        .await.unwrap();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(trabajadores));
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+    let ruta = format!("/api/intentos/{intento}/turnos");
+
+    let literal = servidor.peticion("POST", &ruta, Some(&cookie), Some("t056-literal"),
+        Some(json!({"sugerencia_id":"inicio","texto":"¿Desde cuándo comenzó?"}))).await;
+    assert_eq!(literal.estado, StatusCode::CREATED);
+    assert_eq!(literal.cuerpo["hablante"], "LR");
+    assert!(invocaciones.lock().unwrap().is_empty());
+
+    let enviar = || servidor.peticion("POST", &ruta, Some(&cookie), Some("t056-contextual"),
+        Some(json!({"texto":PREGUNTA})));
+    let contextual = enviar().await;
+    assert_eq!(contextual.estado, StatusCode::CREATED);
+    assert_eq!(contextual.cuerpo["respuesta"], literal.cuerpo["respuesta"]);
+    let reenvio = enviar().await;
+    assert_eq!(reenvio.estado, StatusCode::OK);
+    assert_eq!(reenvio.cuerpo, contextual.cuerpo);
+    let llamadas = invocaciones.lock().unwrap();
+    assert_eq!(llamadas.len(), 1);
+    assert_eq!(llamadas[0].0, contextual.cuerpo["operacion_id"].as_str().unwrap());
+    tarea.abort();
+}
