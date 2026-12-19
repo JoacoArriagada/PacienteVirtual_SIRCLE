@@ -679,3 +679,45 @@ test("el dictamen de consola conserva la huella de entrada y no acredita datos a
     await rm(carpeta, { recursive: true, force: true });
   }
 });
+
+test("el ejecutor coteja L por brazo y mantiene la serie aunque C no sea apto", async () => {
+  const fragmento = { origen: "turno-antiguo", version: "1", voz: "LR", fase: "inicio",
+    polaridad: "negativa", momento: "anterior", proposito: "negación histórica" };
+  const esperados = [{ id: "negacion", indispensable: true, alternativas: [fragmento] }];
+  const brazo = (id: string, observados: typeof fragmento[]) => ({
+    id, revision: "a".repeat(40), puerto: 18792, sesiones: {},
+    contextoL: { esperados, observados, recortes: [] },
+  });
+  const entrada = {
+    modalidad: "doble" as const,
+    calendario: { serie: "L" as const, corteMs: 100, ofertas: [{
+      referencia: "control", desdeMs: 0, hastaMs: 100, identidad: "estudiante",
+      intento: "i", agente: "lr" as const, sesion: "sesion", revision: 1, accion: "lectura" as const,
+    }] },
+    reservaC: { intencionesComunes: [], controles: [], familiasExpuestas: [], huellasExpuestas: [] },
+    brazos: [brazo("A", []), brazo("B", [fragmento])],
+  };
+  const visitas: string[] = [];
+  const fuentes = {
+    restaurar: async (b: { id: string }) => { visitas.push(b.id); },
+    cliente: async () => {
+      let reloj = 0;
+      return {
+        ahora: () => reloj,
+        esperar: async (ms: number) => { reloj += ms; },
+        solicitar: async () => ({
+          estado: 200, cuerpo: { intento_id: "i", estudiante_id: "estudiante", revision: 1 },
+        }),
+      };
+    },
+  };
+  const salida = await ejecutarComparacionFocal(entrada, fuentes);
+  assert.deepEqual(visitas, ["A", "B"]);
+  assert.equal(salida.reservaC?.apta, false);
+  assert.deepEqual(salida.miembros.map(m => m.oraculoL?.estado), ["incumple", "cumple"]);
+  assert.deepEqual(salida.miembros[0].oraculoL?.ausentes, ["negacion"]);
+  assert.ok(salida.miembros.every(m => m.resultado.lecturas.propias === 1));
+  await assert.rejects(ejecutarComparacionFocal({
+    ...entrada, calendario: { ...entrada.calendario, serie: "M" },
+  }, fuentes), /serie L/);
+});

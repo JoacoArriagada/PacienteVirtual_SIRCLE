@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { EventoComparativo, PruebaConciliacion } from "./perfiles.ts";
+import { cotejarContextoL, verificarReservaC } from "./oraculos.ts";
 
 type PoliticaVisibilidad = { actividad: string; entrega: string; t0: number; hasta: number };
 type RespuestaVisibilidad = { estado: number; cuerpo: unknown };
@@ -676,9 +677,12 @@ export async function ejecutarRafagasS(
   return { serie: "S" as const, rafagas: resultados, omitidas: rafagas.length - resultados.length, detencion };
 }
 
+type EntradaL = Parameters<typeof cotejarContextoL>;
+
 type ManifiestoFocal = {
   modalidad: "doble";
   calendario: Calendario;
+  reservaC?: Parameters<typeof verificarReservaC>[0];
   brazos: {
     id: string;
     revision: string;
@@ -686,6 +690,7 @@ type ManifiestoFocal = {
     sesiones: Record<string, string>;
     docente?: string;
     observaciones?: (PoliticaVisibilidad & { commitMs?: number })[];
+    contextoL?: { esperados: EntradaL[0]; observados: EntradaL[1]; recortes: EntradaL[2] };
   }[];
 };
 
@@ -698,6 +703,12 @@ export async function ejecutarComparacionFocal(manifiesto: ManifiestoFocal, fuen
   if (manifiesto.modalidad !== "doble") throw new Error("El ejecutor inicial solo admite dobles autorizados");
   if (manifiesto.brazos.length !== 2 || new Set(manifiesto.brazos.map(b => b.id)).size !== 2) {
     throw new Error("Se requieren dos miembros distintos");
+  }
+  // C se coteja por metadatos congelados. Un déficit no invalida una serie independiente.
+  const reservaC = manifiesto.reservaC ? verificarReservaC(manifiesto.reservaC) : null;
+  if (manifiesto.brazos.some(b => b.contextoL) &&
+      (manifiesto.calendario.serie !== "L" || !manifiesto.brazos.every(b => b.contextoL))) {
+    throw new Error("El cotejo L requiere evidencia de contexto en ambos brazos de la serie L");
   }
   const miembros = [];
   for (const brazo of manifiesto.brazos) {
@@ -716,14 +727,16 @@ export async function ejecutarComparacionFocal(manifiesto: ManifiestoFocal, fuen
         ...docente, commitMs: id => docente.commitMs?.(id) ?? o.commitMs ?? null,
       }))) : [],
     ]);
-    miembros.push({ id: brazo.id, revision: brazo.revision, resultado, visibilidad });
+    const contexto = brazo.contextoL;
+    const oraculoL = contexto ? cotejarContextoL(contexto.esperados, contexto.observados, contexto.recortes) : null;
+    miembros.push({ id: brazo.id, revision: brazo.revision, resultado, visibilidad, oraculoL });
   }
   const [a, b] = miembros;
   const { variacion } = await import("./perfiles.ts");
   const a95 = a.resultado.resumen.confirmadas.p95;
   const b95 = b.resultado.resumen.confirmadas.p95;
   const p95 = a95[0] === a95[1] && b95[0] === b95[1] ? variacion(a95[1], b95[1]) : variacion(null, null);
-  return { modalidad: "doble" as const, miembros, diferencias: {
+  return { modalidad: "doble" as const, miembros, reservaC, diferencias: {
     p95Confirmadas: p95,
     turnosUtiles: variacion(a.resultado.calidad.utiles, b.resultado.calidad.utiles),
     llamadasPorUtil: variacion(a.resultado.calidad.llamadasPorUtil, b.resultado.calidad.llamadasPorUtil),
