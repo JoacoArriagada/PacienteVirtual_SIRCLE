@@ -1,0 +1,36 @@
+{
+  "formato": "sircle-i5-resultados-v1",
+  "candidato": "1d3b1fdeb15ce13207cd9a448c5b957dfd121eab",
+  "controles": [
+    {
+      "id": "T077",
+      "revision": "1d3b1fdeb15ce13207cd9a448c5b957dfd121eab",
+      "comando": "cargo test --offline --locked --features dobles-m02 --lib planificacion::pruebas:: -- --nocapture",
+      "oraculo": "Sin calibración no hay control disponible. Con el vector de prueba individual autorizado, solo su agente queda elegible antes de solicitarlo; no hay permiso activo ni espera encolada. Una desviación sobre el coste congelado protege el motor, conserva la cota original y rechaza otra admisión sin liberar el activo.",
+      "resultado": "12 pruebas dirigidas pasaron; 0 fallos.",
+      "dependencias": ["T076"],
+      "artefacto": ["pruebas/T077-unit.log"],
+      "rutas": ["backend/src/app/planificacion.rs"]
+    },
+    {
+      "id": "T077",
+      "revision": "1d3b1fdeb15ce13207cd9a448c5b957dfd121eab",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test planificacion -- --nocapture",
+      "oraculo": "Cuando el orden entrevista-evaluación haría incumplir la evaluación, pero evaluación-entrevista cumple ambos plazos, la admisión se conserva y el evaluador recibe el próximo permiso. Se mantienen FIFO, cupo, límites y protecciones existentes.",
+      "resultado": "10/10 pruebas de planificación pasaron; 0 fallos.",
+      "dependencias": ["T071", "T076"],
+      "artefacto": ["pruebas/T077-planificacion.log"],
+      "rutas": ["backend/src/app/planificacion.rs", "backend/tests/planificacion.rs"]
+    },
+    {
+      "id": "T077",
+      "revision": "1d3b1fdeb15ce13207cd9a448c5b957dfd121eab",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test turnos_reenvio -- --nocapture",
+      "oraculo": "La acción expresa con clave y huella puede reintentar sin token dentro de 40 s. Tras el vencimiento el GET propio entrega el ID de la última ejecución cerrada; sin token hay 409, con token se abre una sola toma nueva con máximo 40 s, se conserva la primera llegada y reutilizar el token da 409.",
+      "resultado": "5/5 pruebas de reenvío y recuperación pasaron; 0 fallos.",
+      "dependencias": ["T076"],
+      "artefacto": ["pruebas/T077-turnos-reenvio.log"],
+      "rutas": ["backend/src/shared/operaciones.rs", "backend/src/modules/intentos/vista.rs", "backend/tests/turnos_reenvio.rs"]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "formato": "sircle-i5-manifiesto-v1",
+  "campana": "20261219-1d3b1fde-T077",
+  "incremento": "I5",
+  "tareas": ["T077"],
+  "constitucion": "2.2.0",
+  "rama": "feature/prototipo",
+  "revision_candidato": "1d3b1fdeb15ce13207cd9a448c5b957dfd121eab",
+  "dependencias": ["T071", "T076"],
+  "corpus_C": "sellado; no se leyó ni modificó",
+  "modalidad": "dobles-m02; reloj monotónico; configuraciones y SQLite temporales",
+  "resultado": "Admisión compara ambos órdenes con evaluación urgente; elegibilidad de control acotado no emite permiso; sobrepasar la cota protege y conserva la referencia; recuperación posterior a 40 s exige token de un solo uso.",
+  "red_externa": false,
+  "motor_real": false
+}
