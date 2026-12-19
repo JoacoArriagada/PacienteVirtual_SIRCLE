@@ -676,7 +676,9 @@ mod pruebas {
         assert_eq!(evaluador.ejecucion_id(), "t070-ejecucion-4");
         colas.liberar_en(evaluador, t + Duration::from_millis(1_900)).unwrap();
         colas.canal(Agente::Nannu, true);
-        let recuperada = entrada(6, Agente::Nannu, 500, 40);
+        let mut recuperada = entrada(6, Agente::Nannu, 500, 40);
+        recuperada.recibido = t + Duration::from_millis(1_900);
+        recuperada.vence = t + Duration::from_millis(41_900);
         colas.admitir(recuperada.clone(), t + Duration::from_millis(1_900)).unwrap();
         assert_eq!(colas.elegir(t + Duration::from_millis(1_900)).unwrap().ejecucion_id(), "t070-ejecucion-6");
 
