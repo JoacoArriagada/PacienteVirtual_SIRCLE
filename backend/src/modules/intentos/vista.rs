@@ -110,14 +110,17 @@ fn reservas_propias(
     let mut consulta = db.prepare(
         "SELECT r.operacion_id,r.vence,r.vence>unixepoch(),e.motivo,
                 CASE WHEN r.revision=?5 AND r.vence=0 AND e.estado='resuelta'
-                       AND e.motivo='fin_tras_incertidumbre' AND e.fin_ms IS NOT NULL AND e.invalidada_ms IS NULL
+                       AND (e.motivo='fin_tras_incertidumbre' OR
+                            (e.motivo='rechazo_sin_envio' AND ?6>=r.llegada_ms+40000))
+                       AND e.fin_ms IS NOT NULL AND e.invalidada_ms IS NULL
                      THEN e.id END
          FROM reservas_operaciones r LEFT JOIN ejecuciones e ON e.toma_id=r.toma_id
          WHERE r.identidad_id=?1 AND r.ambito=?2 AND (?3 IS NULL OR r.clave=?3)
            AND (?4 IS NULL OR r.operacion_id=?4)
          ORDER BY (r.vence>0) DESC, r.llegada_ms DESC, r.clave LIMIT 25",
     )?;
-    consulta.query_map(params![identidad, id, clave, identificador, revision_recuperable], |fila| {
+    consulta.query_map(params![identidad, id, clave, identificador, revision_recuperable,
+        crate::shared::trazas::ahora_ms() as i64], |fila| {
         let vence: i64 = fila.get(1)?;
         let vigente: bool = fila.get(2)?;
         Ok(OperacionVista {

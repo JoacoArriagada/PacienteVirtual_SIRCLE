@@ -574,8 +574,9 @@ impl Colas {
         }
         let anteriores = self.pendientes.iter().zip(self.canales).filter(|(_,canal)| *canal)
             .flat_map(|(cola,_)| cola).filter(|p| p.secuencia < llegada.secuencia && p.vence > ahora);
-        let coste = anteriores.fold(restante.saturating_add(llegada.coste),
+        let precedente = anteriores.fold(restante,
             |total,p| total.saturating_add(p.coste).saturating_add(self.pausa));
+        let coste = precedente.saturating_add(llegada.coste);
         if !alcanza(ahora,coste,llegada.vence) {
             return Err(Rechazo::Plazo);
         }
@@ -592,10 +593,15 @@ impl Colas {
                 return Err(Rechazo::Plazo);
             }
         }
-        if self.evaluacion.as_ref().is_some_and(|cabeza|
-            cabeza.vence>ahora && !alcanza(ahora,fin.saturating_add(self.pausa).saturating_add(cabeza.coste),cabeza.vence))
-        {
-            return Err(Rechazo::Plazo);
+        if let Some(cabeza)=self.evaluacion.as_ref().filter(|cabeza| cabeza.vence>ahora) {
+            let entrevista_antes=alcanza(ahora,
+                fin.saturating_add(self.pausa).saturating_add(cabeza.coste),cabeza.vence);
+            let fin_evaluacion=cabeza.coste.saturating_add(precedente);
+            let evaluacion_antes=alcanza(ahora,fin_evaluacion,cabeza.vence)
+                && alcanza(ahora,fin_evaluacion.saturating_add(self.pausa).saturating_add(llegada.coste),llegada.vence);
+            if !entrevista_antes && !evaluacion_antes {
+                return Err(Rechazo::Plazo);
+            }
         }
         let cola = &mut self.pendientes[puesto];
         let insercion = cola.partition_point(|p| p.secuencia < llegada.secuencia);
@@ -975,6 +981,7 @@ mod pruebas {
         let llamada = LlegadaIa { secuencia:1,agente:Agente::Lr,intento_id:"propio".into(),
             ejecucion_id:"prueba".into(),recibido:ahora,vence:ahora+Duration::from_secs(30),coste:Duration::ZERO };
         assert!(matches!(plan.solicitar(llamada.clone()).await,Err(Rechazo::Indisponible)));
+        assert!(!plan.control_disponible(Agente::Lr));
         {
             let mut estado=plan.estado.lock().unwrap();
             estado.colas.set_motor(DisposicionMotor::Operativo);
@@ -982,6 +989,13 @@ mod pruebas {
                 entrada_total:20,presupuesto:Arc::new(crate::shared::presupuesto::comprobar(
                     crate::shared::presupuesto::Clase::Entrevista,Some(2048),64,Some(20),
                 ).unwrap()),coste:Duration::from_secs(1),generacion_motor:1 });
+        }
+        assert!(plan.control_disponible(Agente::Lr));
+        assert!(!plan.control_disponible(Agente::DanSparks));
+        {
+            let estado=plan.estado.lock().unwrap();
+            assert!(estado.colas.activo.is_none(),"la elegibilidad previa no emite permiso");
+            assert!(estado.receptores.is_empty(),"la elegibilidad previa no encola la operación");
         }
         let permiso=plan.solicitar(llamada.clone()).await.unwrap();
         assert!(matches!(plan.solicitar(llamada.clone()).await,Err(Rechazo::Indisponible)));
@@ -1034,6 +1048,54 @@ mod pruebas {
             coste:Duration::from_secs(1) };
         assert!(matches!(plan.solicitar(llegada).await,Err(Rechazo::Indisponible)));
         assert!(!plan.control_disponible(Agente::Lr));
+    }
+
+    #[test]
+    fn una_cota_activa_superada_protege_sin_recalibrar_el_regimen_en_curso() {
+        use crate::app::calibracion::Configuracion;
+        use sha2::{Digest,Sha256};
+        use serde_json::json;
+
+        let ahora_ms=crate::shared::trazas::ahora_ms();
+        let carpeta=tempfile::tempdir().unwrap();
+        let ruta=carpeta.path().join("calibracion-vigente.json");
+        let banda=|ventana| json!({"ventana_efectiva":ventana,"margen":24,"frio_ms":vec![100;10],
+            "residente_ms":vec![100;10],"incertidumbre_ms":25});
+        let datos=json!({"digest":crate::modules::entrevista::ollama::DIGEST_MODELO,
+            "plantilla_gguf_sha256":crate::shared::presupuesto::PLANTILLA_GGUF_QWEN35_SHA256,
+            "entorno":"fixture:red:pausado","presupuesto_mib":8192,"vigente_hasta_ms":ahora_ms+60_000,
+            "evidencia_sha256":"b".repeat(64),"control":{"modo":"ordinario",
+                "entrevista_corta":banda(2048),"entrevista_completa":banda(2048),"evaluacion":banda(4096)}});
+        let bytes=serde_json::to_vec(&datos).unwrap();
+        std::fs::write(&ruta,&bytes).unwrap();
+        let huella=format!("{:x}",Sha256::digest(&bytes));
+        let Configuracion::Ordinaria(regimen)=Configuracion::leer(
+            &ruta,&huella,"fixture:red:pausado",8192,7,ahora_ms).unwrap() else { panic!("Régimen esperado") };
+        let coste=regimen.coste(Agente::Lr);
+        assert_eq!(coste,Duration::from_millis(125));
+
+        let plan=Planificador::default();
+        let inicio=Instant::now();
+        {
+            let mut estado=plan.estado.lock().unwrap();
+            estado.colas.set_motor(DisposicionMotor::Operativo);
+            estado.colas.admitir(LlegadaIa { secuencia:1,agente:Agente::Lr,intento_id:"control".into(),
+                ejecucion_id:"control-activo".into(),recibido:inicio,vence:inicio+Duration::from_secs(40),coste },inicio).unwrap();
+            assert!(estado.colas.elegir(inicio).is_some());
+            estado.regimen=Some(Arc::new(regimen));
+        }
+
+        let mut estado=plan.estado.lock().unwrap();
+        estado.comprobar_cota_activa(inicio+coste+Duration::from_millis(1));
+        assert_eq!(estado.colas.motor,DisposicionMotor::Protegido);
+        assert!(estado.coste_excedido);
+        assert!(estado.colas.activo.is_some(),"el desvío no libera la ejecución en curso");
+        assert_eq!(estado.regimen.as_ref().unwrap().coste(Agente::Lr),coste,
+            "la réplica en curso conserva su referencia y no se recalibra en caliente");
+        let siguiente=LlegadaIa { secuencia:2,agente:Agente::DanSparks,intento_id:"siguiente".into(),
+            ejecucion_id:"control-siguiente".into(),recibido:inicio+coste+Duration::from_millis(1),
+            vence:inicio+Duration::from_secs(40),coste };
+        assert_eq!(estado.colas.admitir(siguiente,inicio+coste+Duration::from_millis(1)),Err(Rechazo::Proteccion));
     }
 
     #[tokio::test]

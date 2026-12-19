@@ -302,3 +302,79 @@ async fn la_toma_vencida_sigue_incierta_hasta_el_fin_y_su_respuesta_no_se_confir
     supervisor.apagar().await;
     http.abort();
 }
+
+#[tokio::test]
+async fn un_rechazo_sin_envio_vencido_exige_recuperacion_expresa_y_conserva_la_llegada() {
+    let mut servidor = Servidor::nuevo();
+    servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, intento);
+
+    let clave = "recuperacion-explicita-vencida";
+    let ruta = format!("/api/intentos/{intento}/turnos");
+    let operacion = format!("/api/intentos/{intento}/operacion");
+    let cuerpo = json!({"texto":"¿Desde cuándo te cuesta respirar?"});
+    let primera = servidor.peticion("POST", &ruta, Some(&cookie), Some(clave), Some(cuerpo.clone())).await;
+    assert_eq!(primera.estado, StatusCode::SERVICE_UNAVAILABLE);
+
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let (llegada_original, motivo): (i64, String) = db.query_row(
+        "SELECT r.llegada_ms,e.motivo FROM reservas_operaciones r
+         JOIN ejecuciones e ON e.toma_id=r.toma_id WHERE r.ambito=?1 AND r.clave=?2",
+        rusqlite::params![intento, clave], |fila| Ok((fila.get(0)?, fila.get(1)?)),
+    ).unwrap();
+    assert_eq!(motivo, "rechazo_sin_envio");
+
+    let reintento_expreso_en_ventana = servidor.peticion(
+        "POST", &ruta, Some(&cookie), Some(clave), Some(cuerpo.clone()),
+    ).await;
+    assert_eq!(reintento_expreso_en_ventana.estado, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones WHERE intento_id=?1 AND operacion_id=(
+        SELECT operacion_id FROM reservas_operaciones WHERE ambito=?1 AND clave=?2)",
+        rusqlite::params![intento, clave], |fila| fila.get::<_, i64>(0)).unwrap(), 2,
+        "el reintento expreso dentro de 40 s conserva el comportamiento existente");
+
+    let dentro_del_plazo = servidor.peticion("GET", &operacion, Some(&cookie), Some(clave), None).await;
+    assert_eq!(dentro_del_plazo.estado, StatusCode::OK);
+    assert!(dentro_del_plazo.cuerpo["recuperacion_id"].is_null());
+
+    db.execute("UPDATE reservas_operaciones SET llegada_ms=llegada_ms-40000 WHERE ambito=?1 AND clave=?2",
+        rusqlite::params![intento, clave]).unwrap();
+    db.execute("UPDATE ejecuciones SET llegada_ms=llegada_ms-40000,limite_ms=limite_ms-40000 WHERE intento_id=?1 AND operacion_id=(
+        SELECT operacion_id FROM reservas_operaciones WHERE ambito=?1 AND clave=?2)",
+        rusqlite::params![intento, clave]).unwrap();
+
+    let vencida = servidor.peticion("GET", &operacion, Some(&cookie), Some(clave), None).await;
+    assert_eq!(vencida.estado, StatusCode::OK);
+    assert_eq!(vencida.cuerpo["motivo"], "rechazo_sin_envio");
+    let recuperacion = vencida.cuerpo["recuperacion_id"].as_str().unwrap().to_owned();
+    assert_eq!(recuperacion.len(), 32);
+
+    let sin_token = servidor.app.clone().oneshot(Request::post(&ruta)
+        .header(header::COOKIE, &cookie).header(header::CONTENT_TYPE, "application/json")
+        .header("idempotency-key", clave).body(Body::from(cuerpo.to_string())).unwrap()).await.unwrap();
+    assert_eq!(sin_token.status(), StatusCode::CONFLICT);
+
+    let revision: i64 = db.query_row("SELECT revision FROM intentos WHERE id=?1", [intento], |fila| fila.get(0)).unwrap();
+    let recuperar = servidor.app.clone().oneshot(Request::post(&ruta)
+        .header(header::COOKIE, &cookie).header(header::CONTENT_TYPE, "application/json")
+        .header("idempotency-key", clave).header("x-revision-esperada", revision.to_string())
+        .header("x-recuperar-toma", &recuperacion).body(Body::from(cuerpo.to_string())).unwrap()).await.unwrap();
+    assert_eq!(recuperar.status(), StatusCode::SERVICE_UNAVAILABLE);
+    let reuso = servidor.app.clone().oneshot(Request::post(&ruta)
+        .header(header::COOKIE, &cookie).header(header::CONTENT_TYPE, "application/json")
+        .header("idempotency-key", clave).header("x-revision-esperada", revision.to_string())
+        .header("x-recuperar-toma", recuperacion).body(Body::from(cuerpo.to_string())).unwrap()).await.unwrap();
+    assert_eq!(reuso.status(), StatusCode::CONFLICT, "la autorización solo vale para una toma");
+
+    let (llegada_nueva, limite_nuevo): (i64, i64) = db.query_row(
+        "SELECT e.llegada_ms,e.limite_ms FROM ejecuciones e JOIN reservas_operaciones r ON r.toma_id=e.toma_id
+         WHERE r.ambito=?1 AND r.clave=?2", rusqlite::params![intento, clave],
+        |fila| Ok((fila.get(0)?, fila.get(1)?)),
+    ).unwrap();
+    assert_eq!(llegada_nueva, llegada_original - 40_000);
+    assert!(limite_nuevo - sircle::shared::trazas::ahora_ms() as i64 > 39_000);
+    assert!(limite_nuevo - sircle::shared::trazas::ahora_ms() as i64 <= 40_000);
+}

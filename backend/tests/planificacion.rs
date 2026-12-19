@@ -99,6 +99,28 @@ fn deniega_sin_calibracion_o_cuando_el_coste_impide_el_plazo() {
 }
 
 #[test]
+fn la_evaluacion_urgente_puede_ir_antes_si_ambos_plazos_siguen_siendoviables() {
+    let t = Instant::now();
+    let mut colas = Colas::default();
+    colas.set_motor(DisposicionMotor::Operativo);
+    let mut evaluacion = llegada(t, 1, Agente::Evaluador);
+    evaluacion.coste = Duration::from_secs(2);
+    evaluacion.vence = t + Duration::from_secs(3);
+    colas.admitir(evaluacion, t).unwrap();
+
+    let mut entrevista = llegada(t, 2, Agente::Lr);
+    entrevista.coste = Duration::from_secs(5);
+    entrevista.vence = t + Duration::from_secs(40);
+    colas.admitir(entrevista, t).unwrap();
+
+    let primera = colas.elegir(t).unwrap();
+    assert_eq!(primera.ejecucion_id(), "ejecucion-1");
+    colas.liberar(primera).unwrap();
+    let segunda = colas.elegir(t + Duration::from_secs(2)).unwrap();
+    assert_eq!(segunda.ejecucion_id(), "ejecucion-2");
+}
+
+#[test]
 fn una_llegada_que_termina_sql_antes_no_desplaza_a_una_espera_ya_admitida_fuera_de_plazo() {
     let t = Instant::now();
     let mut colas = Colas::default();

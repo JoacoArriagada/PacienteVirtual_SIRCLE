@@ -81,9 +81,11 @@ impl<'a> Operacion<'a> {
         let permiso = db.query_row(
             "SELECT e.id FROM reservas_operaciones r JOIN ejecuciones e ON r.toma_id=e.toma_id
              WHERE r.identidad_id=?1 AND r.ambito=?2 AND r.clave=?3 AND r.huella=?4 AND r.revision=?5
-               AND r.vence=0 AND e.estado='resuelta' AND e.motivo='fin_tras_incertidumbre'
+               AND r.vence=0 AND e.estado='resuelta'
+               AND (e.motivo='fin_tras_incertidumbre' OR
+                    (e.motivo='rechazo_sin_envio' AND ?6>=r.llegada_ms+?7))
                AND e.fin_ms IS NOT NULL AND e.invalidada_ms IS NULL",
-            params![self.identidad, self.ambito, self.clave, self.huella, revision],
+            params![self.identidad, self.ambito, self.clave, self.huella, revision, llegada_ms, PLAZO_ENTREVISTA_MS],
             |fila| fila.get::<_, String>(0),
         ).optional()?;
         if recuperacion != permiso.as_deref() || (permiso.is_some() && esperada != Some(revision)) {
