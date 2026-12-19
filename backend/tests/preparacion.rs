@@ -74,6 +74,53 @@ case "$1" in
     *) exit 1 ;;
 esac
 "#);
+    // El doble de jq cubre solo las consultas que prepara.sh usa en este
+    // escenario. Así la prueba de la lógica de carga no depende del paquete jq
+    // instalado en la imagen de Rust.
+    instalar("jq", r#"#!/bin/sh
+set -eu
+consulta="$*"
+case "$consulta" in
+    *'.prompt == "" and .stream == false'*)
+        entrada=$(cat)
+        printf '%s' "$entrada" | /usr/bin/grep -Fq '"prompt":""' &&
+            printf '%s' "$entrada" | /usr/bin/grep -Fq '"stream":false' ;;
+    *'.models[] | select(.name==$modelo) | .digest'*)
+        entrada=$(cat)
+        if printf '%s' "$entrada" | /usr/bin/grep -Fq '"name":"qwen3.5:4b"'; then
+            printf '%s\n' 'd8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04'
+        fi ;;
+    *'.done == true and .model == $modelo'*)
+        entrada=$(cat)
+        printf '%s' "$entrada" | /usr/bin/grep -Fq '"done":true' &&
+            printf '%s' "$entrada" | /usr/bin/grep -Fq '"model":"qwen3.5:4b"' &&
+            printf '%s' "$entrada" | /usr/bin/grep -Fq '"done_reason":"load"' &&
+            printf '%s' "$entrada" | /usr/bin/grep -Fq '"response":""' &&
+            printf '%s' "$entrada" | /usr/bin/grep -Fq '"eval_count":0' ;;
+    *'any(.models[]; .name == $modelo and .digest == $digest)'*)
+        entrada=$(cat)
+        printf '%s' "$entrada" | /usr/bin/grep -Fq '"name":"qwen3.5:4b"' &&
+            printf '%s' "$entrada" | /usr/bin/grep -Fq '"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"' ;;
+    *'{generacion:$generacion,modelo:$modelo,digest:$digest,instancia:$instancia,carga_sin_generacion:true}'*)
+        generacion= modelo= digest= instancia=
+        while [ "$#" -gt 0 ]; do
+            if [ "$1" = "--arg" ] && [ "$#" -ge 3 ]; then
+                case "$2" in
+                    generacion) generacion=$3 ;;
+                    modelo) modelo=$3 ;;
+                    digest) digest=$3 ;;
+                    instancia) instancia=$3 ;;
+                esac
+                shift 3
+            else
+                shift
+            fi
+        done
+        printf '{"generacion":"%s","modelo":"%s","digest":"%s","instancia":"%s","carga_sin_generacion":true}\n' \
+            "$generacion" "$modelo" "$digest" "$instancia" ;;
+    *) printf 'Consulta jq no cubierta por el doble: %s\n' "$consulta" >&2; exit 2 ;;
+esac
+"#);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../inferencia/preparar.sh");
     let mut generaciones = Vec::new();
     for (genera,cuota,disponible,temperatura,preflight) in [
