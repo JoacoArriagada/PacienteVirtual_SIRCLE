@@ -106,6 +106,8 @@ async fn reintentar_entrega_exige_docente_asignado_y_motor_y_no_duplica_trabajo(
     rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
     let (alumno,_)=servidor.entrar("estudiante-lr").await;
     let (docente,_)=servidor.entrar("docente-demo").await;
+    db.execute("INSERT INTO identidades VALUES ('docente-ajeno-b','docente')",[]).unwrap();
+    let (docente_ajeno,_)=servidor.entrar("docente-ajeno-b").await;
     let alta=intento_lr::alta(&servidor,&alumno).await;
     let id=alta.cuerpo["intento_id"].as_str().unwrap();
     intento_lr::resolver_pre(&servidor,id);
@@ -120,11 +122,24 @@ async fn reintentar_entrega_exige_docente_asignado_y_motor_y_no_duplica_trabajo(
         let respuesta=servidor.peticion("POST",&ruta,Some(cookie),Some("estable"),Some(accion.clone())).await;
         assert_eq!(respuesta.estado,estado,"{:?}",respuesta.cuerpo);
     }
+    let actividades=servidor.consultar("GET","/api/docente/actividades",Some(&docente),None).await;
+    assert_eq!(actividades.estado,StatusCode::OK);
+    assert_eq!(actividades.cuerpo.as_array().unwrap().len(),1);
+    assert_eq!(actividades.cuerpo[0]["actividad_id"],"lr-ensayo");
+    assert_eq!(servidor.consultar("GET","/api/docente/actividades",Some(&docente_ajeno),None).await.cuerpo,json!([]));
+    assert_eq!(servidor.consultar("GET","/api/actividades/lr-ensayo/entregas",Some(&docente_ajeno),None).await.estado,
+        StatusCode::FORBIDDEN);
+    assert_eq!(servidor.peticion("POST",&ruta,Some(&docente_ajeno),Some("ajeno"),Some(accion.clone())).await.estado,
+        StatusCode::FORBIDDEN);
     let vista=servidor.consultar("GET","/api/actividades/lr-ensayo/entregas",Some(&docente),None).await;
     assert_eq!(vista.estado,StatusCode::OK);
+    assert_eq!(vista.cuerpo.as_array().unwrap().len(),1);
     let datos=&vista.cuerpo[0];
     assert_eq!(datos["entrega_id"],id);
     assert_eq!(datos["estado_logico"],"manual");
+    assert_eq!(datos["motivo"],"motor_indisponible");
+    assert_eq!(datos["llegada_verificada"],true);
+    assert!(datos["antiguedad_ms"].as_u64().unwrap()>0);
     assert_eq!(datos["recuperacion_disponible"],false);
     for tabla in ["ciclos_evaluacion","ejecuciones","evaluaciones"] {
         let total:i64=db.query_row(&format!("SELECT count(*) FROM {tabla}"),[],|r|r.get(0)).unwrap();
