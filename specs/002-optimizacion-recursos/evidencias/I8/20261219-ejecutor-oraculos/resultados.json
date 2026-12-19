@@ -1,0 +1,10 @@
+{
+  "revision_candidato": "fd41f4e6696ed06884312d950cb4e247775e704f",
+  "arbol_limpio": true,
+  "comando": "node --test pruebas/capacidad/{oraculos,comparar,perfiles,exploracion,sostenida}.test.ts",
+  "node": "24.18.0",
+  "aprobadas": 38,
+  "fallidas": 0,
+  "salida": "pruebas.txt",
+  "sha256_salida": "b456834e4b56506ff4dff1f35356588d2f232060c36591ca30bd73d99f999871"
+}

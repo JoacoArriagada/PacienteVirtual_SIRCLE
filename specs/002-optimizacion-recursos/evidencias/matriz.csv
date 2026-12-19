@@ -76,3 +76,4 @@ EV07,I4,P01;P03;P04,FR-006;FR-008;FR-012,SC-01;SC-04,T068,20261219-validacion-fu
 EV14,I8,P05,FR-029,SC-14,T117,20261219-controles-aislados,local,calendarios y B de lectura con doble,I8/20261219-controles-aislados/informe.md,I8/20261219-controles-aislados/resultados.json,2026-12-19
 EV16,I8,P05,FR-029,SC-15,T118,20261219-controles-aislados,local,dictamen con datos sintéticos,I8/20261219-controles-aislados/informe.md,I8/20261219-controles-aislados/resultados.json,2026-12-19
 EV08,I8,P05,FR-030,SC-16,T137,20261219-controles-aislados,local,reversión y preservación histórica,I8/20261219-controles-aislados/informe.md,I8/20261219-controles-aislados/resultados.json,2026-12-19
+EV14,I8,P01;P05,FR-029,SC-03;SC-14,T119,20261219-ejecutor-oraculos,local,38 pruebas en clon limpio e integración L C con datos controlados,I8/20261219-ejecutor-oraculos/informe.md,I8/20261219-ejecutor-oraculos/resultados.json,2026-12-19

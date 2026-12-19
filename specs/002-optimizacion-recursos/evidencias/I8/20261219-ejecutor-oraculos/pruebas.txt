@@ -1,0 +1,46 @@
+✔ restaura por brazo y conserva la hora de oferta aun cuando otra respuesta sigue pendiente (26.614987ms)
+✔ solo reenvía un 429 expreso tras revisar la causa y acreditar ausencia de envío (1.098657ms)
+✔ restaura SQLite en un destino nuevo sin alterar ni reemplazar el original (14.707206ms)
+✔ sin clave restringe la recuperación al ID opaco y no envía una mutación (0.629231ms)
+✔ una pareja incompleta deja banda indeterminada y no mezcla percentiles (0.475189ms)
+✔ los guiones L y M contabilizan lecturas, turnos útiles y entregas por separado (1.289833ms)
+✔ un 200 sin acuse válido permanece sin confirmar (0.524881ms)
+✔ un acuse con revisión sin avance o salto no acredita una escritura (0.314396ms)
+✔ el calendario transmite las pruebas de conciliación antes de un reintento expreso (0.786021ms)
+✔ las ofertas programadas usan la revisión confirmada sin retrasar una oferta competidora (2.849158ms)
+✔ una lectura ajena no acredita aislamiento ni modifica la revisión del intento propio (1.40014ms)
+✔ una ejecución incierta requiere fin acreditado y consume la toma de recuperación una sola vez (0.592482ms)
+✔ P conserva las 36 ráfagas, el drenaje y la rotación contextual de los tres actores (2.434205ms)
+✔ M programa tres ventanas con dos entrevistas y entregas independientes (1.578058ms)
+✔ R drena cada ráfaga antes de ofrecer la siguiente y mantiene revisiones propias (3.960633ms)
+✔ S elige por secuencia el primer 429, sin sustituirlo, y drena cada ráfaga (167.108747ms)
+✔ F conserva los cinco actores, la alternancia y las ofertas de cada ciclo (1.740154ms)
+✔ F con reflexión espera desde cada lectura y conserva los cortes de ciclo (6.835461ms)
+✔ SC-15 exige seis mejoras emparejadas y conserva por separado la serie independiente (5.658029ms)
+✔ el dictamen de consola conserva la huella de entrada y no acredita datos ausentes (321.778064ms)
+✔ el ejecutor coteja L por brazo y mantiene la serie aunque C no sea apto (2.032449ms)
+✔ X conserva cuatro poblaciones, medición, revisión y restauraciones independientes (57.330904ms)
+✔ X detiene escalones posteriores si queda una ejecución incierta (1.364729ms)
+✔ X rechaza mezclas incompletas y frena antes de restaurar si hay una guarda activa (2.644604ms)
+✔ L distingue alternativas equivalentes, negaciones, duplicados y apoyos (3.874862ms)
+✔ C exige 5N + 80, las cuatro voces y familias de paráfrasis inéditas (16.757529ms)
+✔ C rechaza repeticiones ocultas por otra voz o intención ajena al inventario (4.704866ms)
+✔ los perfiles concilian la ráfaga y observan las sesiones separadas (4463.220417ms)
+✔ la comparación cuenta cada oferta una vez y conserva cada intercambio (37.246851ms)
+✔ percentiles y variaciones distinguen empates, ausencia y cero real (0.998953ms)
+✔ una respuesta ambigua o de espera nunca dispara un POST automático (2.691148ms)
+✔ un fallo 5xx durante el sondeo conserva el ID y vuelve a conciliar solo por GET (1.143393ms)
+✔ un reintento M02 explícito exige fin propio y recuperación de la causa (1.572282ms)
+✔ la comparación atribuye llamadas y acuses una vez y mantiene etapas ausentes de M01 (1.061544ms)
+✔ D conserva los 35 y 50 segundos después de cada respuesta y la revisión confirmada (34.599362ms)
+✔ U rota a los 20 y 40 minutos en orden fijo y conserva los cortes (3.2012ms)
+✔ U no pasa al paciente siguiente si no se acredita el fin de la operación (1.31571ms)
+✔ D deja sin emitir el resto del guion al llegar al corte de oferta (6.109816ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4779.714757
