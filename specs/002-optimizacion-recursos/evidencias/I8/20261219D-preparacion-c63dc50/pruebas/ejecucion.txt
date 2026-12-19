@@ -1,0 +1,13 @@
+Node host: v24.18.0; npm 11.16.0
+npm --prefix frontend run build => exit 0
+node --test pruebas/capacidad/perfiles.test.ts pruebas/capacidad/comparar.test.ts => 28 passed, 0 failed
+Rust image rust:1.100-bookworm; CARGO_TARGET_DIR=/cargo-target, Cargo cache m02-d-cargo
+cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test navegador_m02 --no-run => PASS
+Playwright image mcr.microsoft.com/playwright:v1.64.1-noble, Node 24.24.0, Chromium 156.0.8078.80
+SIRCLE_CHROMIUM=/ms-playwright/chromium-1248/chrome-linux64/chrome
+/cargo-target/debug/build/sircle/ed50aee3496c0de1/out/navegador_m02-ed50aee3496c0de1 --ignored --exact navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso --nocapture
+=> 1 passed; chat: 1 Lr call; full recorrido: 1 Lr + 1 Evaluador; fast route: no call
+cargo test --offline --locked --manifest-path backend/Cargo.toml --test autorizacion => 5 passed, 0 failed
+B: /opt/node24/node sesiones_abiertas.ts --modulo m02 --lectura-pura --usuarios 100 --url http://127.0.0.1:18088 --base /d-data/lectura.sqlite --salida resultado.json --log axum.log --espera-http 5
+=> two rounds: 100/100, p95 472 ms / 444 ms; inference intervals 0; final SQLite table counts 0
+T120/T128 remain preparation; dependencies not yet met.

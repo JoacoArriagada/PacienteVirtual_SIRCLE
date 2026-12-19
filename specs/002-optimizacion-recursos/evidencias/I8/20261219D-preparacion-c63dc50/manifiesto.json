@@ -1,0 +1,53 @@
+{
+  "campana": "I8-T120-T128-preparacion-D",
+  "fecha_utc": "2026-12-19T14:18:23.217Z",
+  "rama": "feature/prototipo",
+  "candidato_sha": "c63dc50c3d1c85be58eb83abc21c08ba322b5597",
+  "modo": "preparacion",
+  "cierres": {
+    "T120": "abierta",
+    "T128": "abierta"
+  },
+  "dependencias": {
+    "T128": "depende de T120",
+    "T089": "abierta",
+    "T119": "marcada en candidato",
+    "T120": "depende de T089"
+  },
+  "node_host": "v24.18.0",
+  "node_linux": "v24.24.0 (binario oficial node:24-bookworm, sha256:4263982f73a031278ff65ad6b3ddcc9d1c636d841d09cc827b291030995dec3b)",
+  "npm_host": "11.16.0",
+  "rust": "rustc/cargo 1.100.1",
+  "playwright_image": "mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f",
+  "chromium": "156.0.8078.80; /ms-playwright/chromium-1248/chrome-linux64/chrome",
+  "entorno": {
+    "target": "volumen m02-d-target",
+    "docker": "Linux AMD Ryzen 7 3700X; contenedor aislado",
+    "base": "volumen Docker m02-d-data",
+    "cargo_cache": "copia aislada m02-d-cargo",
+    "puerto": "127.0.0.1:18088 interno al contenedor, sin publicación al host"
+  },
+  "T037_A0": {
+    "hashes": {
+      "pruebas/resultados.json": "293485c425f528e232b5d50c43abb419eb4e3c5c05b89390c5dfab70d8080a7b",
+      "manifiesto.json": "c47238bad582fc0f8e7dd75964d1e2a40f5859f6ff3bf6a70fb91c63da1399f2",
+      "informe.md": "5abd34b3110da05e7cbfecff18d657ae0b5e86fc04d02c62e5702ef70518a8f7"
+    },
+    "evidencia": "specs/002-optimizacion-recursos/evidencias/I2/20261217T154228Z-I2-T037",
+    "control": "reutilizado; SHA256SUMS coincide con los blobs Git de informe.md, manifiesto.json y pruebas/resultados.json",
+    "sha": "ee733de7a03083c3c1492aba041c21ed16ab37de"
+  },
+  "comandos": [
+    "npm --prefix frontend run build — Node v24.18.0 — PASS",
+    "node --test pruebas/capacidad/perfiles.test.ts pruebas/capacidad/comparar.test.ts — Node v24.18.0 — 28/28 PASS",
+    "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test navegador_m02 --no-run — Rust 1.100.1 — PASS",
+    "test binary navegador_m02 --ignored --exact navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso --nocapture — Playwright/Chromium and Node v24.24.0 — 1/1 PASS",
+    "cargo test --offline --locked --manifest-path backend/Cargo.toml --test autorizacion — Rust 1.100.1 — 5/5 PASS",
+    "node pruebas/capacidad/sesiones_abiertas.ts --modulo m02 --lectura-pura --usuarios 100 — two concurrent rounds — preparation PASS"
+  ],
+  "observaciones": [
+    "La primera preparación de SQLite en bind mount Windows falló con Database cannot be modified because database file has moved; se reintentó en m02-d-data y pasó.",
+    "El modelo no estaba disponible durante la lectura B; la prueba funcional no generó inferencias.",
+    "La evidencia candidata c63dc50 no cierra T120/T128 porque T089 sigue abierta y T128 depende de T120."
+  ]
+}

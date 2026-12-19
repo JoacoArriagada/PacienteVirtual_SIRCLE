@@ -1,0 +1,71 @@
+{
+  "candidato_sha": "c63dc50c3d1c85be58eb83abc21c08ba322b5597",
+  "modo": "preparacion",
+  "filas": {
+    "T120": {
+      "dependencia_pendiente": "T089",
+      "rutas": {
+        "chat": {
+          "despachos_doble": [
+            "Lr"
+          ],
+          "traza_estudiante_http": 403,
+          "foco": true,
+          "rapida_http": 201,
+          "recuperado": true,
+          "contextual_http": 201
+        },
+        "recorrido": {
+          "despachos_doble": [
+            "Lr",
+            "Evaluador"
+          ],
+          "revision_publicada": 2,
+          "locadores_accesibles": "roles/nombres accesibles en Playwright",
+          "entrega": true,
+          "capturas": 4
+        }
+      },
+      "nota": "T037 A0 reutilizada y verificada por SHA de Git; no confundir con el candidato.",
+      "resultado": "PASS con doble, bases aisladas",
+      "estado": "abierta"
+    },
+    "T128": {
+      "conteos_finales": {
+        "ejecuciones": 0,
+        "evaluaciones": 0,
+        "entregas": 0,
+        "turnos": 0
+      },
+      "intervalos_inferencia_entrevista": 0,
+      "modelo_disponible": false,
+      "intervalos_inferencia_evaluacion": 0,
+      "violaciones_fk": 0,
+      "integridad_sqlite": "ok",
+      "dependencia_pendiente": "T120",
+      "cruces": 0,
+      "duplicados": 0,
+      "rafagas": [
+        {
+          "p95_ms": 472,
+          "diferencia_ms": 34,
+          "propias": 100,
+          "ofrecidas": 100,
+          "referencia_ms": 438
+        },
+        {
+          "p95_ms": 444,
+          "diferencia_ms": 60,
+          "propias": 100,
+          "ofrecidas": 100,
+          "referencia_ms": 384
+        }
+      ],
+      "resultado": "200/200 lecturas propias, cero inferencias",
+      "accesos_ajenos_denegados": 100,
+      "estado": "abierta",
+      "comparacion_historica": "descriptiva, no equivalente",
+      "errores_sqlite_ocupada": 0
+    }
+  }
+}
