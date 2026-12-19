@@ -5,7 +5,7 @@
   "controles": [
     {
       "id": "T110;T112",
-      "comando": "docker run --rm --mount type=bind,source=<repo>,target=/workspace --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::recursos::pruebas",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::recursos::pruebas",
       "oraculo": "Las muestras repetidas, futuras o vencidas no habilitan despacho; pérdida de sensores, presión y umbral térmico protegen la inferencia; preflight superior exige su cuota, otros servicios y 2 GiB de margen.",
       "resultado": "8/8 pasaron; 0 fallos.",
       "artefacto": "pruebas/T110-T112-recursos.log",
@@ -13,7 +13,7 @@
     },
     {
       "id": "T109;T110",
-      "comando": "docker run --rm --mount type=bind,source=<repo>,target=/workspace --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test preparacion preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto -- --nocapture",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test preparacion preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto -- --nocapture",
       "oraculo": "La preparación bloquea con disco insuficiente incluso si el digest ya está en caché y no publica la marca de motor listo tras un intento no autorizado.",
       "resultado": "1/1 pasó; 0 fallos.",
       "artefacto": "pruebas/T109-T110-preparacion.log",
@@ -35,7 +35,7 @@
     },
     {
       "id": "T109;T110",
-      "comando": "docker run --rm --mount type=bind,source=<repo>,target=/workspace --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo build --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --bin sircle",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo build --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --bin sircle",
       "oraculo": "El binario ordinario integra los cambios del preflight sin errores de compilación.",
       "resultado": "Compilación completada; exit 0.",
       "artefacto": "pruebas/backend-build.log"
