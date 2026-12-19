@@ -18,6 +18,7 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
   const salidaSesiones = join(carpeta, "sesiones.json");
   const salidaM02 = join(carpeta, "m02.json");
   const salidaReintento = join(carpeta, "m02-reintento.json");
+  const salidaLectura = join(carpeta, "m02-lectura.json");
   const log = join(carpeta, "backend.log");
   const db = new DatabaseSync(base);
   db.exec(`
@@ -233,6 +234,20 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
     assert.deepEqual([...intentos.values()].map(i => i.solicitudes.length), [1, 1, 1, 1]);
 
     intentos.clear();
+    await promisify(execFile)(process.execPath, [
+      fileURLToPath(new URL("sesiones_abiertas.ts", import.meta.url)), "--modulo", "m02", "--lectura-pura",
+      "--base", base, "--salida", salidaLectura, "--url", url, "--log", log, "--usuarios", "4", "--espera-http", "4",
+    ], { windowsHide: true });
+    const lectura = JSON.parse(readFileSync(salidaLectura, "utf8"));
+    assert.equal(lectura.serie, "B-lectura-pura");
+    assert.deepEqual(lectura.lectura_por_ronda.map(({ ronda, ofrecidas, propias }: { ronda: number; ofrecidas: number; propias: number }) =>
+      [ronda, ofrecidas, propias]), [[1, 4, 4], [2, 4, 4]]);
+    assert.equal(lectura.conciliacion.cruces, 0);
+    assert.equal(lectura.telemetria.intervalos_entrevista + lectura.telemetria.intervalos_evaluacion, 0);
+    assert.deepEqual(lectura.intercambios_entrevista, []);
+    assert.ok([...intentos.values()].every(i => i.solicitudes.length === 0));
+
+    intentos.clear();
     m02Reintento = true;
     await promisify(execFile)(process.execPath, [
       fileURLToPath(new URL("preguntas_simultaneas.ts", import.meta.url)), "--modulo", "m02", "--autorizar-reintento",
@@ -244,7 +259,7 @@ test("los perfiles concilian la ráfaga y observan las sesiones separadas", asyn
     assert.equal(estadosConClave, 0);
   } finally {
     await new Promise<void>((resolve) => simulador.close(() => resolve()));
-    for (const ruta of [base, salida, salidaSesiones, salidaM02, salidaReintento, log]) rmSync(ruta, { force: true });
+    for (const ruta of [base, salida, salidaSesiones, salidaM02, salidaReintento, salidaLectura, log]) rmSync(ruta, { force: true });
     rmdirSync(carpeta);
   }
 });

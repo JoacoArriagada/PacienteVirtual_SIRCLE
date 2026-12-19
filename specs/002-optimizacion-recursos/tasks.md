@@ -40,6 +40,26 @@ Las rutas de código parten de la raíz del repositorio. Salvo las rutas que emp
 5. Usar Conventional Commits, `<tipo>(m02-i<n>): <descripcion> [TXXX-TYYY]`, con `feat`, `fix`, `perf`, `refactor`, `test`, `docs` o `chore` según el efecto. Ejemplos válidos si corresponden al contenido real, `test(m02-i5): cubrir concurrencia y permisos [T071-T074]` y `docs(m02-i5): registrar la puerta del planificador [T089]`. Para IDs discontinuos enumerar solo los incluidos en corchetes separados. Un rango incluye todas las tareas intermedias. No contar réplicas ni subpasos como tareas adicionales.
 6. Fijar referencias reproducibles antes de optimizar, tras validar y al cerrar cada incremento. Reutilizar cualquier commit que represente exactamente el estado requerido. Conservar SHA anterior y SHA original de M01. Confirmar el candidato probado **antes de medirlo** y medir ese árbol limpio en copia aislada. Separar la construcción ya comprobada de la medición posterior. Si una fila de medición requiere corregir el código, reabrir la tarea técnica correspondiente, verificarla y fijar un nuevo candidato antes de repetir. Mantener pendiente la medición. Después, confirmar por separado el informe, las pruebas, la comparación y el dictamen saneados. Registrar el SHA documental ya existente en el índice en la siguiente actualización pertinente o, al cierre final, en el registro de custodia externo. Nunca intentar incluir el SHA de un commit en sí mismo. Aplicar la [custodia de evidencias](evidence-plan.md#custodia-y-cierre).
 
+### Trabajo listo, preparación y reanudación
+
+Invocar directamente `$speckit-implement` sobre esta especificación. Consultar `python3 tools/flujo_m02.py estado` después de cada resultado, commit o reanudación. Las cláusulas **Dep.** declaran los insumos para el cierre. El orden de las secciones, el orden de los commits y los límites de una sesión sirven para organizar el trabajo.
+
+- Mientras Joaquín califica T068, se pueden preparar fixtures, oráculos, pruebas aisladas y borradores de expedientes posteriores, incluido I5. Registrar ese trabajo como preparación. T069 consume la revisión ciega y las discrepancias resueltas. T070 consume el subconjunto de I4 apto y su dictamen.
+- T117–T118 consumen el ejecutor y la conciliación aislada de I1. Sus relojes y servidores locales permiten cerrarlas antes de T116. T119 aporta el ejecutor a T120, que también consume los guiones acreditados en T089.
+- T137 consume la entrega congelada de T026 y el catálogo reversible de T062. T138 consume la revisión y publicación de T102. T140 exige el diagnóstico de T139 y el dictamen de T069 antes de activar una versión en ensayo. T146 reúne el informe funcional de T145, las lecturas de T128 y la evidencia de despliegue protegido y recuperación de T116.
+- Un fallo pausa únicamente el control afectado y sus cierres dependientes. Registrar la causa y condición de reanudación, continuar las demás tareas elegibles y volver a intentar el control al resolverla. Una prueba parcial deja controles pendientes. Un commit registra un punto de reanudación.
+
+| Puerta | Insumo que condiciona el cierre |
+|---|---|
+| T068 | T067 aporta regresión de rutas, permisos y reenvíos. Joaquín aporta la valoración ciega, custodiada antes de revelar los brazos. |
+| T069 | T068 aporta las valoraciones confrontadas con los pasajes y la decisión sobre el subconjunto apto. |
+| T089 | T088 aporta los guiones validados con doble y sus evidencias de integración, accesibilidad y recuperación. |
+| T104 | T103 aporta los resultados de evaluación, visibilidad y recuperación por entrega. |
+| T116 | T114 aporta restauración, arranque protegido, guardas y retorno a servicio en la copia de ensayo. |
+| T146 | T145 aporta el informe consolidado, T128 las lecturas propias con cero inferencias y T116 el despliegue protegido. Joaquín dicta sobre el candidato identificado. |
+
+Cada cierre conserva los criterios de su fila y registra revisión, comando, oráculo, resultado, artefacto y estado de sus dependencias en el [expediente](evidence-plan.md). El registro del ejecutor conserva controles reproducibles y causas de bloqueo. La marca `[X]` requiere validar la evidencia completa. T068 requiere la revisión custodiada de Joaquín y T146 su dictamen sobre el candidato. La ejecución termina con T146 acreditada o al agotar las tareas y controles ejecutables, con el impedimento y la condición de reanudación registrados.
+
 ## Fase 1 · I1 · Preparación del comparador
 
 **Objetivo.** Separar M01 original, medición reproducida y observación instrumental. El material reservado permanece inaccesible al ajuste.
@@ -217,8 +237,8 @@ Las rutas de código parten de la raíz del repositorio. Salvo las rutas que emp
 
 **Régimen.** Un solo brazo activo. Restaurar por réplica bases y volúmenes aislados con datos ficticios y las mismas fuentes, separar altas y calentamiento de una pregunta por paciente y drenar. Fijar estado inicial, plantilla, régimen, pausas y horizonte de seguimiento. Aplicar [muestras y perfiles](contracts/validacion.md#L7-L31) completos. Salvo P y C, usar tres réplicas por modalidad y versión en perfiles básicos, piloto y estrés. Una por escalón y versión en X. No sustituir motor real por dobles.
 
-- [ ] T117 [P] [US7] En `pruebas/capacidad/perfiles.test.ts` congelar regresión histórica A0 y probar por separado los calendarios P, F, U, D, R, M, S, B y cuatro escalones X. Con reloj y servidor controlados verificar T006 y T013, ID opaco inesperado pero propio, ID ajeno, pérdida de clave, respuestas perdidas, 5xx y recuperación consumida. Exigir secuencia exacta de GET/POST, conteos, restauración, rotación y oferta aun con conflicto, sin desplazar cortes. **Dep.** T116.
-- [ ] T118 [P] [US7] En `pruebas/capacidad/comparar.test.ts` contrastar un par válido y casos de reserva contaminada o insuficiente, desbalance entre brazos, sobrecoste sin controlar, ausencia frente a cero, turnos útiles nulos, más rechazos, interrupción y pareja desfavorable. Ningún caso inválido puede acreditar SC-15 ni impedir el informe de las series independientes. **Dep.** T116.
+- [X] T117 [P] [US7] En `pruebas/capacidad/perfiles.test.ts` congelar regresión histórica A0 y probar por separado los calendarios P, F, U, D, R, M, S, B y cuatro escalones X. Con reloj y servidor controlados verificar T006 y T013, ID opaco inesperado pero propio, ID ajeno, pérdida de clave, respuestas perdidas, 5xx y recuperación consumida. Exigir secuencia exacta de GET/POST, conteos, restauración, rotación y oferta aun con conflicto, sin desplazar cortes. **Dep.** T006, T013.
+- [X] T118 [P] [US7] En `pruebas/capacidad/comparar.test.ts` contrastar un par válido y casos de reserva contaminada o insuficiente, desbalance entre brazos, sobrecoste sin controlar, ausencia frente a cero, turnos útiles nulos, más rechazos, interrupción y pareja desfavorable. Ningún caso inválido puede acreditar SC-15 ni impedir el informe de las series independientes. **Dep.** T013.
 - [ ] T119 [US7] Completar `pruebas/capacidad/perfiles.ts` y `pruebas/capacidad/comparar.ts` con calendarios, oráculos L/C y [contrato de recuperación](contracts/validacion.md#ejecutor-y-recuperación). Conservar intacta la modalidad histórica de M01. Reutilizar la conciliación de T013 para M02 y probarla con T117–T118. Exigir 202 solo GET, 409 conciliar, 429 únicamente reintento expreso autorizado tras intervalo, 503 verificar causa resuelta, incertidumbre sin repetir hasta conciliar y probar fin y sin clave solo lectura. Correlacionar por ID opaco del servidor sin `idTurno` ni `recuperable` heredados. Separar operación y envíos. Usar `pruebas/capacidad/rr01_20.ts`, `pruebas/capacidad/sesiones_abiertas.ts` y `pruebas/capacidad/preguntas_simultaneas.ts` como referencia de X, nunca su bucle histórico en comparaciones. Generar B de lectura pura aparte. Verificar oferta reproducible sin abrir C. Fijar SHA y árbol del candidato y del ejecutor para T120. **Dep.** T117, T118.
 - [ ] T120 [US7] Repetir sin editar `frontend/scripts/verificar-recorrido-modulo01.mjs` y `frontend/scripts/verificar-chat-integrado.mjs` de T088 sobre el candidato fijado en T119 y el control histórico independiente de T037 sobre A0. Guardar en `evidencias/I8/<campaña>/pruebas/resultados.json` huellas, rutas rápida y contextual, digest, trazas autorizadas, controles visuales, accesibilidad y entrega. Si falta un presupuesto apto, completar controles con doble y registrar el contraste físico pendiente antes de la aceptación. Una discrepancia exige corregir fuera de la serie, fijar otro candidato y repetir antes de T121. **Dep.** T119, T089. **Alcance de cierre.** Repetir guiones aislados con doble sobre el candidato. Ejecutar la regresión real al aceptar el motor y antes de T121.
 - [ ] T121 [US7] Congelar en `evidencias/I8/<campaña>/manifiesto.json` A0, A y el mismo B de T120, árboles limpios, ejecutor, observación, diferencias, corpus sellado, métricas comunes, exclusivas y ausentes, exclusiones, protocolos, condiciones, orden y semillas antes de abrir C o medir aceptación. Completar equivalencia y sobrecoste de T014 para las revisiones efectivas y verificar que se realizaron los controles reales de T087, T088 y T120 antes de la campaña. Verificar bandas de servicio, reposo, visibilidad, margen, relojes y guardas. Registrar por separado regresión A0 y suficiencia común sin alterar A. Ante sesgo o coste no acotado excluir la comparación afectada. **Dep.** T120, T014, T005, T115. **Hito futuro opcional.**
@@ -246,10 +266,10 @@ Las rutas de código parten de la raíz del repositorio. Salvo las rutas que emp
 
 **Meta y prueba independiente.** A22–A23 · SC-04, SC-15 y SC-16. Usar versiones congeladas en I4, una familia inédita y dos intentos separados por una activación. Conservar aisladas las rectificaciones de una entrega. La prueba se realiza en copias fuera de la campaña de rendimiento. Mantener el código del candidato congelado y registrar aparte la revisión de las pruebas.
 
-- [ ] T137 [P] [US8] Preparar en `backend/tests/catalogo_reversion.rs` la comparación de versiones, fuentes, intérpretes, respuestas, citas y huellas antes y después de activar y revertir, incluidos intentos aún abiertos y entregas previas. **Dep.** T119.
-- [ ] T138 [P] [US8] Añadir en `backend/tests/rubricas.rs` y `backend/tests/actividad_formal.rs` controles de corrección docente particular, autorización de contenido formal y ausencia de aprendizaje automático en una segunda actividad. **Dep.** T119.
+- [X] T137 [P] [US8] Preparar en `backend/tests/catalogo_reversion.rs` la comparación de versiones, fuentes, intérpretes, respuestas, citas y huellas antes y después de activar y revertir, incluidos intentos aún abiertos y entregas previas. **Dep.** T026, T062.
+- [ ] T138 [P] [US8] Añadir en `backend/tests/rubricas.rs` y `backend/tests/actividad_formal.rs` controles de corrección docente particular, autorización de contenido formal y ausencia de aprendizaje automático en una segunda actividad. **Dep.** T102.
 - [ ] T139 [US8] Antes de activar, reconstruir desde `backend/src/modules/entrevista/traza.rs` y `backend/src/modules/evaluacion/traza.rs` el diagnóstico de cobertura, selección, referente o validación. Guardar referencia opaca al original, fuente, familias y motivo de inclusión o descarte de cada ejemplo en `evidencias/I8/<campaña>/informe.md` sin copiar conversación ni tocar B. **Dep.** T137, T138.
-- [ ] T140 [US8] Ejercitar con `backend/tests/catalogo_reversion.rs` y `backend/src/modules/entrevista/catalogo/intenciones.json` el procedimiento versionado para reglas, instrucciones y ejemplos revisados. Aplicar controles inéditos y regresiones clínicas antes de adoptar una versión en ensayo. Cambiar solo la selección para altas nuevas y revertirla en la copia. **Dep.** T139.
+- [ ] T140 [US8] Ejercitar con `backend/tests/catalogo_reversion.rs` y `backend/src/modules/entrevista/catalogo/intenciones.json` el procedimiento versionado para reglas, instrucciones y ejemplos revisados. Aplicar controles inéditos y regresiones clínicas antes de adoptar una versión en ensayo. Cambiar solo la selección para altas nuevas y revertirla en la copia. **Dep.** T139, T069.
 - [ ] T141 [US8] Después, cotejar en `evidencias/I8/<campaña>/datos/pares.csv` el antes, activación y reversión con la rectificación aislada. Exigir 100 % de decisiones motivadas y fundamento previo intacto. Registrar EV08 y SC-16. Cualquier ajuste de B requiere otro candidato, familias inéditas y nueva comparación. **Dep.** T140.
 
 ## Fase 11 · I8 · Regresión transversal y cierre
@@ -258,11 +278,11 @@ Las rutas de código parten de la raíz del repositorio. Salvo las rutas que emp
 - [ ] T143 US1–US8 · Verificar CHK090 para el candidato funcional con bases aisladas y dobles. Comprobar cero marcadores ajenos en entradas, salidas, trazas y registros, y cero material reservado en el paquete público. Registrar la auditoría por par físico en EV16 si se activa la campaña. **Dep.** T142.
 - [ ] T144 US1–US8 · Auditar el expediente funcional y la matriz contra A01–A23, E01–E24, R4 T01–T15 y las 32 responsabilidades. Registrar por control el oráculo, observado, revisión y huella. Identificar los controles de motor real y de campaña como pendientes de sus hitos. **Dep.** T143.
 - [ ] T145 US1–US8 · Preparar el informe funcional para Andrés Santos con recorrido, fidelidad, aislamiento, integridad, restauración, colas, degradación y configuración. Adjuntar resultados comparativos y dictamen T136 solo si se ejecutó la campaña. **Dep.** T144.
-- [ ] T146 US1–US8 · Puerta funcional I8. Joaquín registra el dictamen de los controles funcionales, evidencias por revisión y perfiles configurados. Exigir clon limpio, restauración, recorrido, aislamiento, fidelidad, integridad, colas, degradación protegida y pruebas de configuración. Registrar la aceptación con Qwen real y estabilidad bajo carga como hito distinto. Registrar SC-15, mejoras y cupo como sin demostrar mientras falten las series. **Dep.** T145, T128.
+- [ ] T146 US1–US8 · Puerta funcional I8. Joaquín registra el dictamen de los controles funcionales, evidencias por revisión y perfiles configurados. Exigir clon limpio, restauración, recorrido, aislamiento, fidelidad, integridad, colas, degradación protegida y pruebas de configuración. Registrar la aceptación con Qwen real y estabilidad bajo carga como hito distinto. Registrar SC-15, mejoras y cupo como sin demostrar mientras falten las series. **Dep.** T145, T128, T116.
 
 ## Dependencias y estrategia de entrega
 
-La ruta crítica funcional atraviesa las ocho puertas y termina en T146. El tramo físico T005, T115 y las filas marcadas entre T121 y T136 queda fuera de su grafo de predecesoras. La duración de cada tramo queda por medir. Las dependencias de ejecución incluyen el uso serial del laboratorio y de expedientes compartidos. Un dictamen documentado puede habilitar una serie independiente aunque el criterio medido siga abierto.
+El cierre funcional reúne las ocho puertas en T146. El orden editorial de los incrementos permite preparar y cerrar pruebas aisladas con sus propios insumos. El tramo físico T005, T115 y las filas marcadas entre T121 y T136 queda fuera de su grafo de predecesoras. La duración de cada tramo queda por medir. Las dependencias de ejecución incluyen el uso serial del laboratorio y de expedientes compartidos. Un dictamen documentado puede habilitar una serie independiente aunque el criterio medido siga abierto.
 
 **Continuidad y suficiencia clínica.** T002 → T004 requiere inventario y particiones. T006–T008 usan la preparación técnica de T004. T005 queda en la rama experimental, tras fijar los observables en T014, y no condiciona T015. T060 → T061–T068 requiere procedencia por regla. T069 → T070 exige cierre técnico seguro, incluso con catálogo parcial. T087–T089, T103 y T114 necesitan los controles respaldados que ejercitan, sin depender del tamaño de C. El déficit cuantitativo por sí solo no bloquea I1–I7 ni los perfiles independientes de I8. Nunca continuar una ruta insegura ni sustituir un caso clínico obligatorio por datos inventados.
 
@@ -281,7 +301,8 @@ flowchart LR
   I5 --> I6["US5 · I6 T104"]
   I6 --> I7["I7 · T114 y puerta T116"]
   I5 -->|Guiones adaptados| I7
-  I7 --> B["T119 · Candidato y ejecutor"]
+  I1 --> B["T117–T119 · Ejecutor aislado"]
+  I7 --> I8
   B --> Lec["T120 y T128 · Regresión y lectura funcional"]
   Lec --> I8
   B -. campaña opcional .-> Med["T120–T121 · Comparación en anfitrión apto"]
@@ -289,7 +310,8 @@ flowchart LR
   Med --> U7["US7 · Dictamen por serie T136"]
   Med --> C["C elegible y completo · T123, T125–T126"]
   C --> Fut
-  B --> U8["US8 · T141"]
+  I4 --> U8["US8 · T140–T141"]
+  I6 --> U8
   U8 --> I8
   U7 --> Fut["Dictamen futuro de capacidad"]
   I8["I8 · Cierre funcional T146"]

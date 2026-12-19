@@ -1,0 +1,7 @@
+# Controles aislados de calendarios, dictamen y reversión
+
+- **T117.** Pasaron 34 pruebas con Node 24. Se conserva A0 fijado en T001 y la regresión del protocolo histórico T006. Los controles con reloj o servidor local ejercitan P, F, U, D, R, M, S y los cuatro escalones X, junto con el orden de oferta, restauración, conciliación y ausencia de duplicados. El control nuevo de B inicia cuatro sesiones ficticias y comprueba dos rondas con cuatro lecturas propias cada una, cero cruces y cero solicitudes de escritura en la ruta de entrevista. Este control verifica el ejecutor y prepara la corrida funcional T128.
+- **T118.** Pasaron 20 pruebas. El dictamen sintético acepta la mejora emparejada y mantiene separados P y C cuando C carece de reserva válida. Rechaza pares incompletos, contaminación, oferta o cuentas incompatibles, observación sesgada, ausencia de métricas, cero útiles, rechazos adicionales e interrupciones. Un par desfavorable da incumplimiento. Una métrica cero se distingue de un valor ausente.
+- **T137.** La regresión de catálogo pasó en una base aislada con cuatro intentos. La activación y reversión cambiaron solo las altas nuevas. Se conservaron la entrega congelada, la huella de la rúbrica, la traza y el intérprete del intento previo. El [expediente anterior](../reversion-catalogo/informe.md) documenta la referencia y sus huellas.
+
+Son pruebas del flujo con fixtures. Los resultados físicos de SC-15 y las decisiones humanas conservan su propio estado. [Comandos, SHA y salidas](resultados.json)

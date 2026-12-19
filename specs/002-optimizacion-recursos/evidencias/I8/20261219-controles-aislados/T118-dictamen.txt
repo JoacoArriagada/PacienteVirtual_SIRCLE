@@ -1,0 +1,28 @@
+✔ restaura por brazo y conserva la hora de oferta aun cuando otra respuesta sigue pendiente (24.433052ms)
+✔ solo reenvía un 429 expreso tras revisar la causa y acreditar ausencia de envío (1.081773ms)
+✔ restaura SQLite en un destino nuevo sin alterar ni reemplazar el original (15.88236ms)
+✔ sin clave restringe la recuperación al ID opaco y no envía una mutación (0.560647ms)
+✔ una pareja incompleta deja banda indeterminada y no mezcla percentiles (0.431493ms)
+✔ los guiones L y M contabilizan lecturas, turnos útiles y entregas por separado (1.185687ms)
+✔ un 200 sin acuse válido permanece sin confirmar (0.518902ms)
+✔ un acuse con revisión sin avance o salto no acredita una escritura (0.341554ms)
+✔ el calendario transmite las pruebas de conciliación antes de un reintento expreso (0.696431ms)
+✔ las ofertas programadas usan la revisión confirmada sin retrasar una oferta competidora (2.558332ms)
+✔ una lectura ajena no acredita aislamiento ni modifica la revisión del intento propio (1.272215ms)
+✔ una ejecución incierta requiere fin acreditado y consume la toma de recuperación una sola vez (0.611378ms)
+✔ P conserva las 36 ráfagas, el drenaje y la rotación contextual de los tres actores (2.095586ms)
+✔ M programa tres ventanas con dos entrevistas y entregas independientes (1.603248ms)
+✔ R drena cada ráfaga antes de ofrecer la siguiente y mantiene revisiones propias (4.411789ms)
+✔ S elige por secuencia el primer 429, sin sustituirlo, y drena cada ráfaga (183.492635ms)
+✔ F conserva los cinco actores, la alternancia y las ofertas de cada ciclo (2.015473ms)
+✔ F con reflexión espera desde cada lectura y conserva los cortes de ciclo (6.954314ms)
+✔ SC-15 exige seis mejoras emparejadas y conserva por separado la serie independiente (7.087309ms)
+✔ el dictamen de consola conserva la huella de entrada y no acredita datos ausentes (295.402901ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 716.827514

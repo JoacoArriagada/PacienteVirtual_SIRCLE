@@ -122,3 +122,5 @@ I4 · [Validación focal fuera de C y hoja de revisión clínica](I4/20261219-va
 I4 · [Reconciliación de once marcas heredadas](I4/20261219-validacion-fuera-de-c/dependencias.md).
 
 I5 · [Preparación de los controles de planificación y recuperación](I5/20261219-preparacion-controles/informe.md).
+
+I8 · [Controles aislados de T117, T118 y T137](I8/20261219-controles-aislados/informe.md).

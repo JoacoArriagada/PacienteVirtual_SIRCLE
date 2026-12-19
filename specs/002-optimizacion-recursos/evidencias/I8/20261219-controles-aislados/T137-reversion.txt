@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running tests/catalogo_reversion.rs (backend/target/debug/build/sircle/f2fe66b9c857f107/out/catalogo_reversion-f2fe66b9c857f107)
+
+running 1 test
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2b569036e84ac126b64d7cf02542ef9b","operacion_id":"943dc62f10d4765e1eefdd450e2c64b5","recibido_unix_ms":1797647952858}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797647952866,"http":201,"intento_id":"2b569036e84ac126b64d7cf02542ef9b","operacion_id":"943dc62f10d4765e1eefdd450e2c64b5","turno_id":"7fe97afa6edb636b1d9aea0500c01af3"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"665e9f205d77ed2f64fa150085e6d62c","operacion_id":"ebf30198a56fa8b6342e17fb7e0a6294","recibido_unix_ms":1797647952906}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"363f1bcbda3f37eabba4f8c7ddcb2362","operacion_id":"b26a47dcc6cd154a9f51532bf4460aed","recibido_unix_ms":1797647952916}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797647952923,"http":201,"intento_id":"363f1bcbda3f37eabba4f8c7ddcb2362","operacion_id":"b26a47dcc6cd154a9f51532bf4460aed","turno_id":"6842177c29ef919016bb1cc7b69addd4"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"d100564b8d4e54362b029a682d9a2c18","operacion_id":"9b047a04774ef2d9c837c9255fc5dcde","recibido_unix_ms":1797647952949}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797647952955,"http":201,"intento_id":"d100564b8d4e54362b029a682d9a2c18","operacion_id":"9b047a04774ef2d9c837c9255fc5dcde","turno_id":"b7f31cc07de25c9974523a2de00ce353"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"665e9f205d77ed2f64fa150085e6d62c","operacion_id":"ebf30198a56fa8b6342e17fb7e0a6294","recibido_unix_ms":1797647952956}
+test cambiar_y_revertir_el_catalogo_solo_afecta_altas_nuevas ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s

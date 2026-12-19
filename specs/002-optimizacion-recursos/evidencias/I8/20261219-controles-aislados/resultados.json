@@ -1,0 +1,51 @@
+{
+  "T117-calendarios": {
+    "comando": [
+      "node",
+      "--test",
+      "pruebas/capacidad/perfiles.test.ts",
+      "pruebas/capacidad/comparar.test.ts",
+      "pruebas/capacidad/exploracion.test.ts",
+      "pruebas/capacidad/sostenida.test.ts"
+    ],
+    "oraculo": "A0, conciliación, rotación, cortes y dos rondas B propias sin escritura",
+    "revision_base": "95ce0c5a62c3ff726d1d62f96c94f6fdc13db485",
+    "resultado": 0,
+    "salida": "T117-calendarios.txt",
+    "sha256": "d47aecdef722c3e093f6eaa31d6e18b330ce3ce65af4124cfe1077997a09f2a0"
+  },
+  "T118-dictamen": {
+    "comando": [
+      "node",
+      "--test",
+      "pruebas/capacidad/comparar.test.ts"
+    ],
+    "oraculo": "Rechazar pares inválidos y conservar el resultado de series independientes",
+    "revision_base": "95ce0c5a62c3ff726d1d62f96c94f6fdc13db485",
+    "resultado": 0,
+    "salida": "T118-dictamen.txt",
+    "sha256": "4152e1bd3ffd4a95bd6933c60c231a1b76d6ba518921adf1172d45637c7a6d75"
+  },
+  "T137-reversion": {
+    "comando": [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "backend/Cargo.toml",
+      "--test",
+      "catalogo_reversion"
+    ],
+    "oraculo": "La activación y reversión afecta solo altas nuevas y conserva las entregas y trazas",
+    "revision_base": "95ce0c5a62c3ff726d1d62f96c94f6fdc13db485",
+    "resultado": 0,
+    "salida": "T137-reversion.txt",
+    "sha256": "4a49e7c0a7b3b63a978a09a53a1747128d1d790670b91e1e520524eca054d8a8"
+  },
+  "huellas_fuentes": {
+    "pruebas/capacidad/perfiles.test.ts": "ef32f8f5f09b98295df2dc73612dbcd31dba0735916c56f3318af10a05c5f7ea",
+    "pruebas/capacidad/comparar.test.ts": "f07ffdbbc4ff142211e77adc500fcd194e59d2a41245d1d0b04c4136577a9fb7",
+    "backend/tests/catalogo_reversion.rs": "f5e29967d35c1deabe2390fb87edfe0518eb236e7698fe27384d0f1327385ec1"
+  }
+}

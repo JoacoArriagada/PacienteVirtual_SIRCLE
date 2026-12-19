@@ -73,3 +73,6 @@ EV09,I4,P03;P05,FR-006;FR-008,SC-02;SC-05,T067,20261219-revalidacion-funcional,f
 EV09,I4,P03;P05,FR-006;FR-008,SC-05,T056,20261219-variantes-legado,funcional,contraste de rutas con motor ausente,I4/20261219-variantes-legado/informe.md,I4/20261219-variantes-legado/metricas.csv,2026-12-19
 EV09,I4,P03;P05,FR-006;FR-008,SC-02;SC-05,T056;T067,20261219-literal-doble,funcional,literal cero llamadas y contextual una llamada conciliada,I4/20261219-literal-doble/informe.md,I4/20261219-variantes-legado/metricas.csv,2026-12-19
 EV07,I4,P01;P03;P04,FR-006;FR-008;FR-012,SC-01;SC-04,T068,20261219-validacion-fuera-de-c,funcional,fronteras verificadas y revisión clínica pendiente,I4/20261219-validacion-fuera-de-c/informe.md,I4/20261219-validacion-fuera-de-c/datos/rutas.csv,2026-12-19
+EV14,I8,P05,FR-029,SC-14,T117,20261219-controles-aislados,local,calendarios y B de lectura con doble,I8/20261219-controles-aislados/informe.md,I8/20261219-controles-aislados/resultados.json,2026-12-19
+EV16,I8,P05,FR-029,SC-15,T118,20261219-controles-aislados,local,dictamen con datos sintéticos,I8/20261219-controles-aislados/informe.md,I8/20261219-controles-aislados/resultados.json,2026-12-19
+EV08,I8,P05,FR-030,SC-16,T137,20261219-controles-aislados,local,reversión y preservación histórica,I8/20261219-controles-aislados/informe.md,I8/20261219-controles-aislados/resultados.json,2026-12-19
