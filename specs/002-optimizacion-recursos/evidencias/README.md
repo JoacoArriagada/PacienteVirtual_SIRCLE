@@ -130,6 +130,7 @@ I5 · [T071–T074 · admisión, IPC, protección y recuperación](I5/20261219-0
 I5 · [T075 · llegada, época y primera recepción durable](I5/20261219-e99af798-T075/informe.md). Cota no bloqueante, reloj regresivo y conservación de llegada tras reenvío/reinicio.
 I5 · [T076 · coordinación FIFO y transiciones observables](I5/20261219-3a48c5d8-T076/informe.md). Tres colas, dos pendientes y permiso único.
 I5 · [T077 · cotas, evaluación urgente y recuperación expresa](I5/20261219-1d3b1fde-T077/informe.md). Plazos proyectados en ambos órdenes, rechazo protegido y recuperación de un solo uso tras 40 s.
+I5 · [T078 · llegada durable, última salida y evaluación tardía](I5/20261219-T078/informe.md). Orden legado, llegada observada, límite sin reinicio, inviabilidad registrada y activo protegido.
 
 I7 · [Guardas, recursos y restauración con dobles](I7/20261219-guardas-copia/informe.md). Preparación; T105–T116 siguen abiertas por dependencias y controles posteriores.
 

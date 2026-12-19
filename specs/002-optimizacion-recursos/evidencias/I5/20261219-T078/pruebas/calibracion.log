@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::calibracion::pruebas::el_regimen_exige_huella_entorno_vigencia_y_muestras_por_banda ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s

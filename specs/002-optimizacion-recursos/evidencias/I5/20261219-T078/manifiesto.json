@@ -1,0 +1,15 @@
+{
+  "formato": "sircle-i5-manifiesto-v1",
+  "campana": "20261219-T078",
+  "incremento": "I5",
+  "tareas": ["T078"],
+  "constitucion": "2.2.0",
+  "rama": "feature/prototipo",
+  "revision_candidato": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+  "dependencias": ["T071", "T076", "T077"],
+  "corpus_C": "sellado; no se leyó ni modificó",
+  "modalidad": "dobles-m02; reloj monotónico; SQLite temporal; costes sintéticos para fronteras",
+  "resultado": "Se conserva el orden legado y la llegada duradera; la antigüedad aproximada tras reinicio no renueva el límite. Se protegen entrevistas admitidas, se registra una evaluación inviable sin preempción y se exige coste completo inferior a 240 s.",
+  "red_externa": false,
+  "motor_real": false
+}

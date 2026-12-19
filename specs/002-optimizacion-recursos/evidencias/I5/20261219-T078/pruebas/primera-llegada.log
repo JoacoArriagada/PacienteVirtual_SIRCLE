@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+test la_entrega_conserva_primera_llegada_y_secuencia_verificadas_al_reenviar_y_reiniciar ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.15s

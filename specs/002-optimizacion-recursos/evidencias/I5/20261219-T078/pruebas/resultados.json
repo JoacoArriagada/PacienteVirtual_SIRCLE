@@ -1,0 +1,96 @@
+{
+  "formato": "sircle-i5-resultados-v1",
+  "candidato": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+  "controles": [
+    {
+      "id": "T078",
+      "revision": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+      "comando": "cargo build --offline --locked --features dobles-m02 --bin sircle",
+      "oraculo": "El binario ordinario compila con la ruta integrada del coordinador y trabajadores.",
+      "resultado": "Compilación correcta.",
+      "dependencias": ["T077"],
+      "artefacto": ["pruebas/build.log"],
+      "rutas": ["backend/src/app/planificacion.rs", "backend/src/modules/evaluacion/trabajos.rs"]
+    },
+    {
+      "id": "T078",
+      "revision": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+      "comando": "cargo test --offline --locked --features dobles-m02 --lib app::planificacion::pruebas -- --nocapture",
+      "oraculo": "La evaluación urgente se registra inviable cuando no cabe en la holgura o su coste alcanza 240 s; un activo admitido no se preempta. Se mantienen el control de doble y la protección por desviación de cota.",
+      "resultado": "13 pruebas dirigidas pasaron; 0 fallos.",
+      "dependencias": ["T071", "T077"],
+      "artefacto": ["pruebas/planificador.log"],
+      "rutas": ["backend/src/app/planificacion.rs"]
+    },
+    {
+      "id": "T078",
+      "revision": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+      "comando": "cargo test --offline --locked --features dobles-m02 --lib app::calibracion::pruebas::el_regimen_exige_huella_entorno_vigencia_y_muestras_por_banda -- --exact --nocapture",
+      "oraculo": "La calibración ordinaria valida huella, perfil, vigencia y número de muestras por banda antes de habilitar el coste del planificador.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias": ["T077"],
+      "artefacto": ["pruebas/calibracion.log"],
+      "rutas": ["backend/src/app/calibracion.rs"]
+    },
+    {
+      "id": "T078",
+      "revision": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+      "comando": "cargo test --offline --locked --features dobles-m02 --lib app::calibracion::pruebas::el_coste_completo_de_evaluacion_debe_quedar_estrictamente_bajo_240_segundos -- --exact --nocapture",
+      "oraculo": "239999 ms permite una holgura positiva; el coste completo de 240000 ms se rechaza antes de habilitar el perfil.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias": ["T077"],
+      "artefacto": ["pruebas/limites.log"],
+      "rutas": ["backend/src/app/calibracion.rs"]
+    },
+    {
+      "id": "T078",
+      "revision": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test planificacion -- --nocapture",
+      "oraculo": "La cola conserva SQL invertido y empates de llegada; la evaluación urgente se programa en el orden que permite cumplir ambos plazos; conserva FIFO interno, alterna clases tras incumplimiento y retira solo esperas inviables.",
+      "resultado": "10/10 pruebas pasaron; 0 fallos.",
+      "dependencias": ["T071", "T077"],
+      "artefacto": ["pruebas/competencia.log"],
+      "rutas": ["backend/tests/planificacion.rs", "backend/src/app/planificacion.rs"]
+    },
+    {
+      "id": "T078",
+      "revision": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_recepcion -- --exact --nocapture",
+      "oraculo": "La migración 28→29 mantiene el orden heredado por fecha e ID, marca la llegada como estimada y no la acredita como recepción.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias": ["T071", "T077"],
+      "artefacto": ["pruebas/migracion.log"],
+      "rutas": ["backend/migrations/0020_evaluacion.sql", "backend/src/sqlite.rs", "backend/tests/recuperacion_e22.rs"]
+    },
+    {
+      "id": "T078",
+      "revision": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio -- --exact --nocapture",
+      "oraculo": "La llegada nueva y la secuencia desempatan tras reinicio/reactivación aunque creado_en sugiera otro orden. El trabajo legado con t0 no confiable conserva la marca estimada, el límite original y el aviso tardío sin reabrir automáticamente su ventana.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias": ["T077"],
+      "artefacto": ["pruebas/cola.log"],
+      "rutas": ["backend/src/modules/evaluacion/trabajos.rs", "backend/tests/recuperacion_e22.rs"]
+    },
+    {
+      "id": "T078",
+      "revision": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 la_entrega_conserva_primera_llegada_y_secuencia_verificadas_al_reenviar_y_reiniciar -- --exact --nocapture",
+      "oraculo": "La llegada UTC original y la secuencia nueva se guardan antes de la cola, y permanecen idénticas tras reenvío y reinicio.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias": ["T077"],
+      "artefacto": ["pruebas/primera-llegada.log"],
+      "rutas": ["backend/src/modules/evaluacion/entregas.rs", "backend/tests/recuperacion_e22.rs"]
+    },
+    {
+      "id": "T077",
+      "revision": "1972f5901965908d2d7e22ce0ecc5776b9825b15",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 el_reenvio_conserva_la_llegada_y_la_ventana_de_recuperacion -- --exact --nocapture",
+      "oraculo": "Dentro de 40 s el reenvío seguro continúa; tras vencer, una repetición sin token da 409, la consulta propia entrega un token de recuperación de un uso, el reintento explícito sigue sujeto a 503 sin servicio y conserva la llegada original.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias": ["T077"],
+      "artefacto": ["pruebas/recuperacion.log"],
+      "rutas": ["backend/src/shared/operaciones.rs", "backend/src/modules/entrevista/turnos.rs", "backend/tests/recuperacion_e22.rs"]
+    }
+  ]
+}

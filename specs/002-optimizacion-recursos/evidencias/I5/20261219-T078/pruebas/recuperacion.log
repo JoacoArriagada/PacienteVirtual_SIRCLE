@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"daa8eb0d0d0b32d41855f367128c0c65","operacion_id":"a2cf9a807ea73aa790dbd34840055e48","recibido_unix_ms":1797720997810}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"51d5b26dde71085df8218b650755995d","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"daa8eb0d0d0b32d41855f367128c0c65","operacion_id":"a2cf9a807ea73aa790dbd34840055e48","recibido_unix_ms":1797720997820}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"81b92549e71ddc2ef55d2531d6664f23","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"daa8eb0d0d0b32d41855f367128c0c65","operacion_id":"a2cf9a807ea73aa790dbd34840055e48","recibido_unix_ms":1797720997843}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"b2e265cbfd53ef7597970d9964a7a921","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+test el_reenvio_conserva_la_llegada_y_la_ventana_de_recuperacion ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.16s

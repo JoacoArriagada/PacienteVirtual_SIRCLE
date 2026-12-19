@@ -12,3 +12,4 @@ docs/referencias/ensayo-lr/ensayo-entrevista.json -text
 *.webp binary
 *.woff2 binary
 inferencia/*.sh text eol=lf
+specs/002-optimizacion-recursos/evidencias/I5/20261219-T078/**/*.log text eol=lf

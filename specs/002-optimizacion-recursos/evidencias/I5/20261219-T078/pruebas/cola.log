@@ -1,0 +1,41 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":29,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:39237","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"3e9960ab44f561b6691165874f03b737","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":33,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:39237","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"29ab388e8be691871715dfdbc5770c24","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":37,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:39237","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"8a29653b7fd31c5cdd8e9794095c121e","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":41,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:39237","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"c1e4ad845207b7fb6ad1902b90e19914","protocolo":2}
+SIRCLE_PLANIFICADOR {"detalle":{"coste_alcanza_240s":false,"coste_ms":35000,"ejecucion_id":"fc1897dbeda04f42687a5853773b7db8","plazo_restante_ms":0,"secuencia":3,"sin_preempcion":true},"etapa":"evaluacion_plazo_inviable"}
+SIRCLE_PLANIFICADOR {"detalle":{"ejecucion_id":"fc1897dbeda04f42687a5853773b7db8","secuencia":3},"etapa":"evaluacion_fuera_de_plazo"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"fc1897dbeda04f42687a5853773b7db8","pendientes":0,"secuencia":3},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"fc1897dbeda04f42687a5853773b7db8","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"fc1897dbeda04f42687a5853773b7db8","espera_ns":324800,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"b88eb0a5cbc0caa7e3ba54eb4f08623f","fin_unix_ms":1797720985566,"inicio_unix_ms":1797720985564,"operacion_id":"4a938908643035902b91dfaeaa046b04"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"b88eb0a5cbc0caa7e3ba54eb4f08623f","evaluacion_id":"747ae01c0d26de87e701ab4907e67ca5","toma_id":"4a938908643035902b91dfaeaa046b04"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"fc1897dbeda04f42687a5853773b7db8","secuencia":3},"etapa":"liberacion_permiso"}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":45,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:39237","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"30117a05801bf1eebcda369e583c835e","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":49,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:39237","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"e70980f115350a564c3a7dcba685f7d4","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":53,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:39237","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"e5bc80410fcc23d0f2f7f8b519084fc7","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":57,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:39237","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"9ebf1279dd306b9db7cef30cca5342af","protocolo":2}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"1f92b67a711dea1022d788cd3ea99df2","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"1f92b67a711dea1022d788cd3ea99df2","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"1f92b67a711dea1022d788cd3ea99df2","espera_ns":194100,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"26686e7994328977c56259e2c60e7c00","fin_unix_ms":1797720985686,"inicio_unix_ms":1797720985684,"operacion_id":"a8babb568b84d6c122da015f3dcdbc3d"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"26686e7994328977c56259e2c60e7c00","evaluacion_id":"256035210a0a98d6cd845212362d541b","toma_id":"a8babb568b84d6c122da015f3dcdbc3d"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"1f92b67a711dea1022d788cd3ea99df2","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"b517ce338631d6ea91eaa2399ab7019b","pendientes":0,"secuencia":2},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"b517ce338631d6ea91eaa2399ab7019b","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"b517ce338631d6ea91eaa2399ab7019b","espera_ns":153300,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"2ce794436613dd6e40bc931f9070c95b","fin_unix_ms":1797720985722,"inicio_unix_ms":1797720985720,"operacion_id":"e3f879e31a302c00a33a45619c8f1c4c"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"2ce794436613dd6e40bc931f9070c95b","evaluacion_id":"68349d67e6ddf2a5532a5ee2956542c6","toma_id":"e3f879e31a302c00a33a45619c8f1c4c"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"b517ce338631d6ea91eaa2399ab7019b","secuencia":2},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"443c99d5c31d31bfcdd96a9ac1457850","pendientes":0,"secuencia":8589934595},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"443c99d5c31d31bfcdd96a9ac1457850","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"443c99d5c31d31bfcdd96a9ac1457850","espera_ns":197300,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"d2b6de4dac0c1dfa517d2e300e337105","fin_unix_ms":1797720985760,"inicio_unix_ms":1797720985758,"operacion_id":"49004eb4384fdcfe49ac55dcfad2b279"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"d2b6de4dac0c1dfa517d2e300e337105","evaluacion_id":"91726c91e0e79ba0d2782cea489f996c","toma_id":"49004eb4384fdcfe49ac55dcfad2b279"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"443c99d5c31d31bfcdd96a9ac1457850","secuencia":8589934595},"etapa":"liberacion_permiso"}
+test ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.44s
