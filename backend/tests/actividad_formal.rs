@@ -81,6 +81,13 @@ async fn la_segunda_actividad_responde_por_catalogo_sin_modelo_ni_aprendizaje() 
     db.execute("INSERT INTO asignaciones VALUES ('nannu-ensayo','estudiante-lr','docente-demo')", []).unwrap();
     drop(db);
     servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+    let leer_catalogo = || {
+        let db = sqlite::abrir_existente(&servidor.db).unwrap();
+        let mut consulta = db.prepare("SELECT version,huella FROM catalogos ORDER BY version").unwrap();
+        consulta.query_map([], |fila| Ok((fila.get::<_, String>(0)?, fila.get::<_, String>(1)?)))
+            .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    let catalogo_antes = leer_catalogo();
 
     let (estudiante, _) = servidor.entrar("estudiante-lr").await;
     let alta = servidor.peticion("POST", "/api/intentos", Some(&estudiante), Some("alta-nannu-segundo"),
@@ -106,4 +113,5 @@ async fn la_segunda_actividad_responde_por_catalogo_sin_modelo_ni_aprendizaje() 
     assert_eq!(traza.cuerpo["catalogo"]["intencion_id"], "dolor-pleuritico");
     assert_eq!(traza.cuerpo["hecho"]["id"], "p02-dolor");
     assert!(traza.cuerpo["invocacion"].is_null());
+    assert_eq!(leer_catalogo(), catalogo_antes, "una respuesta en P02 no entrena ni modifica el catálogo");
 }
