@@ -27,6 +27,6 @@ El primer intento de preparación de SQLite sobre el bind mount Windows falló c
 
 T120 sigue abierta hasta integrar/verificar T089 y repetir los recorridos sobre el SHA candidato fijado entonces. T128 sigue abierta hasta cerrar T120 y repetir las dos ráfagas sobre ese mismo SHA. Reanudar con esos SHA y volver a calcular métricas y huellas. La campaña física y las réplicas A/B quedan fuera de este control funcional.
 
-pruebas/resultados.json, datos/metricas.csv y SHA256SUMS contienen el resumen saneado y las huellas. Las salidas brutas y capturas quedan junto a este informe en la copia aislada; no se incluyeron en el commit por contener trazas/capturas de fixture. El script y control SQLite de solo lectura están en B/.
+pruebas/resultados.json, datos/metricas.csv y SHA256SUMS contienen el resumen y sus huellas. Los logs, JSON de respuesta y cuatro capturas corresponden a fixtures; se incluyen como artefactos locales y están listados en archivos.csv. A0/T037 se identifica por su SHA exacto y permanece en el expediente I2, separado del candidato c63dc50.
 
-archivos.csv registra los bytes del árbol D. SHA256SUMS verifica blobs Git para los artefactos saneados/reutilizados y bytes exactos para las salidas privadas.
+El expediente D se creó sobre el árbol aislado con SHA c63dc50 y se conserva como preparación. SHA256SUMS valida los artefactos presentes en esta carpeta. T120 y T128 se repetirán sobre el candidato integrado después de T089.

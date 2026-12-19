@@ -1,0 +1,194 @@
+{
+  "entorno": "http://127.0.0.1:34073",
+  "navegador": "156.0.8078.80",
+  "intento": "d85d74d2c57bfe78f25817c0b8ec94e6",
+  "version": "ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69",
+  "pre": {
+    "intento_id": "d85d74d2c57bfe78f25817c0b8ec94e6",
+    "version": "instrumento-ensayo-v1",
+    "momento": "pre",
+    "forma": "A",
+    "estado": "respondido",
+    "instante": "2026-12-19T14:03:19.591Z"
+  },
+  "turno": {
+    "turno_id": "4494de012bf7a925ff4df3a1c9a77291",
+    "intento_id": "d85d74d2c57bfe78f25817c0b8ec94e6",
+    "orden": 2,
+    "agente": "lr",
+    "hablante": "LR",
+    "pregunta": "¿Cuándo empezaste a notar que te faltaba el aire?",
+    "respuesta": "Empecé a notar que me faltaba el aire hace dos días.",
+    "tipo_respuesta": "hecho",
+    "operacion_id": "915d81acc8fa1c54db9ab8b28366f16f",
+    "revision": 3
+  },
+  "latenciaTurnoMs": null,
+  "inferencia": {
+    "modelo": "qwen3.5:4b",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "hecho": "lr-inicio",
+    "fuente": "mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+    "linea": 7,
+    "duracion_ns": null,
+    "carga_ns": null
+  },
+  "presion": {
+    "medicion_id": "aabd2770370f12fc5e514952b2faf8b9",
+    "intento_id": "d85d74d2c57bfe78f25817c0b8ec94e6",
+    "instrumento": "presion",
+    "accion": "toma_completa",
+    "fase": "inicial",
+    "valor": {
+      "diastolica": 85,
+      "sistolica": 148
+    },
+    "unidad": "mmHg",
+    "momento": "2026-12-19T14:03:20.929Z",
+    "en_ficha": false,
+    "revision": 4,
+    "origen": "Brazalete simulado, triaje inicial de LR"
+  },
+  "pulso": {
+    "medicion_id": "54c431920330820c5c8c1b849faa43cf",
+    "intento_id": "d85d74d2c57bfe78f25817c0b8ec94e6",
+    "instrumento": "pulso",
+    "accion": "toma_completa",
+    "fase": "inicial",
+    "valor": {
+      "frecuencia": 102
+    },
+    "unidad": "lpm",
+    "momento": "2026-12-19T14:03:21.392Z",
+    "en_ficha": false,
+    "revision": 6,
+    "origen": "Pulsioxímetro simulado"
+  },
+  "orden": {
+    "orden_id": "6666000baf8045d512ffe7c7ab802739",
+    "intento_id": "d85d74d2c57bfe78f25817c0b8ec94e6",
+    "examen": "ecg-inicial",
+    "fase": "inicial",
+    "momento": "2026-12-19T14:03:21.588Z",
+    "revision": 7
+  },
+  "informe": {
+    "informe_id": "80ae4194604f6bbc1a62680cddc96574",
+    "orden_id": "6666000baf8045d512ffe7c7ab802739",
+    "intento_id": "d85d74d2c57bfe78f25817c0b8ec94e6",
+    "resultado": "taquicardia sinusal",
+    "origen": "Electrocardiograma inicial"
+  },
+  "razonamiento": {
+    "revision": 9,
+    "hipotesis": [
+      {
+        "rol": "principal",
+        "titulo": "Broncoespasmo",
+        "explicacion": "La dificultad respiratoria comenzó hace dos días. Falta integrar la auscultación.",
+        "evidencias": [
+          {
+            "tipo": "turno",
+            "origen_id": "4494de012bf7a925ff4df3a1c9a77291"
+          },
+          {
+            "tipo": "medicion",
+            "origen_id": "aabd2770370f12fc5e514952b2faf8b9"
+          }
+        ]
+      },
+      {
+        "rol": "alternativa",
+        "titulo": "Origen cardíaco de la disnea",
+        "explicacion": "El ECG informa taquicardia sinusal. El hallazgo permite contrastar esta alternativa junto con el pulso.",
+        "evidencias": [
+          {
+            "tipo": "medicion",
+            "origen_id": "54c431920330820c5c8c1b849faa43cf"
+          },
+          {
+            "tipo": "informe",
+            "origen_id": "80ae4194604f6bbc1a62680cddc96574"
+          }
+        ]
+      }
+    ]
+  },
+  "entrega": {
+    "entrega_id": "66bcf4868b9264d68ac453bbc67f2455",
+    "intento_id": "d85d74d2c57bfe78f25817c0b8ec94e6",
+    "revision": 9,
+    "rubrica_id": 1,
+    "version_rubrica": "1",
+    "rubrica_sha256": "2cd3a786b9cfac702534b1848bdbbf1574bfc9bb6cd200bf3692e305d5e8e437",
+    "confirmada_en": "2026-12-19T14:03:22.155Z",
+    "estado_evaluacion": "pendiente",
+    "post": "pendiente"
+  },
+  "evaluacionId": "8406d6d2b0da63ca44e67b816febecb2",
+  "post": {
+    "intento_id": "d85d74d2c57bfe78f25817c0b8ec94e6",
+    "version": "instrumento-ensayo-v1",
+    "momento": "post",
+    "forma": "B",
+    "estado": "omitido",
+    "instante": "2026-12-19T14:03:22.886Z"
+  },
+  "trazaEvaluacion": {
+    "operacion": "28fea3914bab2842a6fdc73f348f77eb",
+    "modelo": "qwen3.5:4b",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "duracion_ns": null,
+    "citas": [
+      "aabd2770370f12fc5e514952b2faf8b9"
+    ]
+  },
+  "publicacion": {
+    "evaluacion_id": "8406d6d2b0da63ca44e67b816febecb2",
+    "numero": 1,
+    "revision": 2,
+    "docente_id": "docente-demo",
+    "publicada_en": "2026-12-19T14:03:22.702Z"
+  },
+  "puntaje": {
+    "peso_aplicable": 100,
+    "total_centesimas": 10000,
+    "criterios": [
+      {
+        "criterio_id": "entrevista",
+        "juicio": "acierto",
+        "peso": 20,
+        "credito": 100,
+        "puntos_ponderados": 2000
+      },
+      {
+        "criterio_id": "valoracion",
+        "juicio": "acierto",
+        "peso": 20,
+        "credito": 100,
+        "puntos_ponderados": 2000
+      },
+      {
+        "criterio_id": "decisiones",
+        "juicio": "acierto",
+        "peso": 20,
+        "credito": 100,
+        "puntos_ponderados": 2000
+      },
+      {
+        "criterio_id": "evidencias",
+        "juicio": "acierto",
+        "peso": 20,
+        "credito": 100,
+        "puntos_ponderados": 2000
+      },
+      {
+        "criterio_id": "hipotesis",
+        "juicio": "acierto",
+        "peso": 20,
+        "credito": 100,
+        "puntos_ponderados": 2000
+      }
+    ]
+  }
+}
