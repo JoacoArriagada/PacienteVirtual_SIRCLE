@@ -164,6 +164,76 @@ async fn cancelar_antes_de_autorizar_cierra_el_reto_y_no_emite_post() {
 }
 
 #[tokio::test]
+async fn reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador() {
+    use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
+    use std::time::Duration;
+
+    use axum::{Json, Router, extract::State, routing::{get, post}};
+    use sircle::agentes::{
+        autorizacion_ipc::{Correlacion, VERSION_PROTOCOLO, huella_solicitud},
+        supervisor::{escribir, leer},
+    };
+    use sircle::shared::trazas::ahora_ms;
+    use tokio::{io::BufReader, net::TcpListener, process::Command, sync::Notify, time::timeout};
+
+    let posts = Arc::new(AtomicUsize::new(0));
+    let activos = Arc::new(AtomicUsize::new(0));
+    let maximos = Arc::new(AtomicUsize::new(0));
+    let recibida = Arc::new(Notify::new());
+    let liberar = Arc::new(Notify::new());
+    let motor = Router::new()
+        .route("/api/tags", get(|| async { Json(json!({"models":[{"name":MODELO,"digest":DIGEST_MODELO}]})) }))
+        .route("/api/chat", post(|State((posts, activos, maximos, recibida, liberar)):
+            State<(Arc<AtomicUsize>, Arc<AtomicUsize>, Arc<AtomicUsize>, Arc<Notify>, Arc<Notify>)>,
+            Json(_): Json<serde_json::Value>| async move {
+                posts.fetch_add(1, Ordering::SeqCst);
+                let ahora = activos.fetch_add(1, Ordering::SeqCst) + 1;
+                maximos.fetch_max(ahora, Ordering::SeqCst);
+                recibida.notify_one();
+                liberar.notified().await;
+                activos.fetch_sub(1, Ordering::SeqCst);
+                Json(json!({"model":MODELO,"done":true,"done_reason":"stop","message":{"content":"{\"hecho_id\":\"lr-inicio\"}"}}))
+            })).with_state((posts.clone(), activos.clone(), maximos.clone(), recibida.clone(), liberar.clone()));
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let http = tokio::spawn(async move { axum::serve(listener, motor).await.unwrap() });
+    let mut hijo = Command::new(env!("CARGO_BIN_EXE_sircle")).args([
+        "trabajador", "--agente", "lr", "--ollama-url", url.as_str(), "--generacion-canal", "canal-prueba",
+    ]).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).kill_on_drop(true).spawn().unwrap();
+    let mut entrada = hijo.stdin.take().unwrap();
+    let mut salida = BufReader::new(hijo.stdout.take().unwrap());
+    let Acuse::Inicio(saludo) = leer(&mut salida).await.unwrap() else { panic!("Se esperaba saludo") };
+    assert_eq!(saludo.protocolo, Some(VERSION_PROTOCOLO));
+
+    let solicitud = Peticion::Entrevistar(Solicitud {
+        cabecera: Cabecera { operacion_id:"t072-reto-unico".into(), intento_id:"intento".into(), agente:Agente::Lr,
+            caso:"P01".into(), version:"v1".into(), fase:"inicial".into(), hablante:"LR".into() },
+        contenido: Pregunta { texto:"¿Cuándo empezó la disnea?".into(), candidatos:Vec::new(), memoria:Vec::new() },
+    });
+    let datos = Correlacion { ejecucion_id:"1".repeat(32), toma_id:"2".repeat(32), revision:1, agente:Agente::Lr,
+        pid:saludo.pid, generacion:"canal-prueba".into(), orden_canal:1,
+        inicio_limite_ms:ahora_ms()+30_000, digest:DIGEST_MODELO.into(), huella:huella_solicitud(&solicitud).unwrap() };
+    escribir(&mut entrada,&Peticion::Preparar { datos:datos.clone(), solicitud:Box::new(solicitud) }).await.unwrap();
+    let Acuse::Listo(reto) = leer(&mut salida).await.unwrap() else { panic!("Se esperaba reto") };
+    let repetida = serde_json::from_value::<Peticion>(json!({"tipo":"autorizar","datos":&reto})).unwrap();
+    escribir(&mut entrada,&Peticion::Autorizar(reto)).await.unwrap();
+    timeout(Duration::from_secs(5), recibida.notified()).await.unwrap();
+    assert_eq!(posts.load(Ordering::SeqCst), 1);
+    assert_eq!(activos.load(Ordering::SeqCst), 1);
+
+    escribir(&mut entrada,&repetida).await.unwrap();
+    assert_eq!(posts.load(Ordering::SeqCst), 1, "el segundo reto queda en el pipe hasta que termine el POST autorizado");
+    assert_eq!(maximos.load(Ordering::SeqCst), 1);
+    liberar.notify_one();
+    assert!(matches!(leer::<_,Acuse>(&mut salida).await.unwrap(), Acuse::FinAutorizado { datos: recibidos, .. } if recibidos==datos));
+    assert!(matches!(leer::<_,Acuse>(&mut salida).await.unwrap(), Acuse::Error { .. }));
+    assert_eq!(posts.load(Ordering::SeqCst), 1);
+    assert_eq!(maximos.load(Ordering::SeqCst), 1, "el proceso nunca mantiene dos llamadas simultáneas");
+    hijo.kill().await.unwrap();
+    http.abort();
+}
+
+#[tokio::test]
 async fn eof_antes_de_autorizar_no_emite_post_ni_reutiliza_reto() {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
