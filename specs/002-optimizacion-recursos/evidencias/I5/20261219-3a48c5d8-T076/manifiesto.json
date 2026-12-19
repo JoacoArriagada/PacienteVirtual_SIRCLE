@@ -1,0 +1,15 @@
+{
+  "formato": "sircle-i5-manifiesto-v1",
+  "campana": "20261219-3a48c5d8-T076",
+  "incremento": "I5",
+  "tareas": ["T076"],
+  "constitucion": "2.2.0",
+  "rama": "feature/prototipo",
+  "revision_candidato": "3a48c5d81d4e973fcb8419b1aea64a5ddd2b539b",
+  "dependencias": ["T075"],
+  "corpus_C": "sellado; no se leyó ni modificó",
+  "modalidad": "dobles-m02; reloj monotónico; fixtures temporales",
+  "resultado": "FIFO, cupo total y transiciones de coordinación registradas; salidas brutas en pruebas/T076-planificador.log",
+  "red_externa": false,
+  "motor_real": false
+}

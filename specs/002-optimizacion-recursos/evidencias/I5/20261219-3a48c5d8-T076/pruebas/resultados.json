@@ -1,0 +1,16 @@
+{
+  "formato": "sircle-i5-resultados-v1",
+  "candidato": "3a48c5d81d4e973fcb8419b1aea64a5ddd2b539b",
+  "controles": [
+    {
+      "id": "T076",
+      "revision": "3a48c5d81d4e973fcb8419b1aea64a5ddd2b539b",
+      "comando": "cargo test --offline --locked --features dobles-m02 --lib --test planificacion",
+      "oraculo": "Las tres colas FIFO suman dos pendientes; la cabecera elegible más antigua obtiene un único permiso; recuperación de canal no altera antigüedad; vencidas liberan solo su espera; fallos y cancelaciones no liberan un activo incierto. El observador recibe admisión/rechazo, cambio y salto de canal, permiso asignado, expiración, liberación y salida de espera.",
+      "resultado": "29/29 unitarias y 9/9 de planificación; 0 fallos.",
+      "dependencias": ["T075"],
+      "artefacto": ["pruebas/T076-planificador.log"],
+      "rutas": ["backend/src/app/planificacion.rs", "backend/src/app/mod.rs"]
+    }
+  ]
+}

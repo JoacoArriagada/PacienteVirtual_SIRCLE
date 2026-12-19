@@ -1,0 +1,113 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 29 tests
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-1","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"e-1","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"e-1","espera_ns":245900,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"e-2","motivo":null,"pendientes_totales":1},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-1","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"ejecucion-1","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"ejecucion-1","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"ejecucion-1","espera_ns":124000,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"dan_sparks","ejecucion_id":"ejecucion-2","motivo":null,"pendientes_totales":1},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"nannu","ejecucion_id":"ejecucion-3","motivo":null,"pendientes_totales":2},"etapa":"admision_planificador"}
+test agentes::supervisor::pruebas::rechaza_una_segunda_respuesta_en_el_mismo_intercambio ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"ejecucion-4","motivo":"cola_saturada","pendientes_totales":null},"etapa":"admision_planificador"}
+test app::planificacion::pruebas::el_regimen_pausado_reserva_cuatro_segundos_desde_el_fin ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"dan_sparks","ejecucion_id":"ejecucion-2","espera_ns":212100,"motivo":"proteccion_activa"},"etapa":"salida_cola"}
+test agentes::evaluador::inferencia::pruebas::compacta_citas_y_verifica_su_criterio_antes_de_recuperar_ids ... ok
+test app::planificacion::pruebas::la_proteccion_precede_a_la_saturacion_con_dos_pendientes ... ok
+test app::planificacion::pruebas::t070_reproduce_la_competencia_con_la_misma_oferta_costes_y_fallo ... ok
+test app::planificacion::pruebas::la_proteccion_desaloja_pendientes_y_retiene_la_inferencia_activa ... ok
+test app::recursos::pruebas::protege_por_presion_consecutiva_y_aplica_la_puerta_termica ... ok
+test app::recursos::pruebas::exige_dos_muestras_nuevas_y_no_renueva_una_lectura_repetida ... ok
+test app::recursos::pruebas::preflight_rechaza_contadores_de_otra_instancia_y_margen_insuficiente ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"nannu","ejecucion_id":"ejecucion-3","espera_ns":161800,"motivo":"proteccion_activa"},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"ejecucion-4","motivo":"proteccion_activa","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"ejecucion-1","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"ejecucion-4","motivo":"proteccion_activa","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"ejecucion-4","pendientes":0,"secuencia":4},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"ejecucion-4","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"ejecucion-4","espera_ns":79700,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"ejecucion-4","secuencia":4},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-1","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"prueba","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"e-1","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"e-1","espera_ns":99900,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"prueba","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"dan_sparks","ejecucion_id":"e-2","motivo":null,"pendientes_totales":1},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"prueba","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"prueba","espera_ns":114900,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"nannu","ejecucion_id":"e-3","motivo":null,"pendientes_totales":2},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"prueba","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"e-4","motivo":"cola_saturada","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"prueba","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"ejecucion_id":"e-3"},"etapa":"cancelacion_espera"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"e-4","motivo":null,"pendientes_totales":2},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"prueba","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-1","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-2","pendientes":1,"secuencia":2},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"dan_sparks","ejecucion_id":"e-2","espera_ns":454200,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-2","secuencia":2},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-4","pendientes":0,"secuencia":4},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"e-4","espera_ns":316000,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-4","secuencia":4},"etapa":"liberacion_permiso"}
+test app::recursos::pruebas::perder_la_fuente_durante_la_actividad_exige_dos_lecturas_para_reabrir ... ok
+test app::recursos::pruebas::una_fuente_ausente_futura_o_vencida_cierra_el_despacho ... ok
+test app::planificacion::pruebas::un_control_minimo_solo_se_consume_en_su_ejecucion_con_dato_exacto ... ok
+test modules::entrevista::ollama::tests::valida_renderizador_y_vocabulario_aunque_show_omita_la_plantilla_gguf ... ok
+test app::planificacion::pruebas::una_espera_cancelada_devuelve_cupo_sin_liberar_al_activo ... ok
+test app::calibracion::pruebas::el_regimen_exige_huella_entorno_vigencia_y_muestras_por_banda ... ok
+test app::recursos::pruebas::rechaza_memoria_y_contadores_incompletos_o_ambiguos ... ok
+test app::recursos::pruebas::acepta_solo_el_seudoarchivo_con_montaje_de_solo_lectura ... ok
+test modules::entrevista::turnos::pruebas::proteccion_precede_a_la_respuesta_de_saturacion ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"guardia-ejecucion-1","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-1","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-1","espera_ns":213700,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-2","motivo":"proteccion_activa","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-2","motivo":"proteccion_activa","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-2","motivo":null,"pendientes_totales":1},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-3","motivo":null,"pendientes_totales":2},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-4","motivo":"cola_saturada","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-2","espera_ns":496700,"motivo":"proteccion_activa"},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-3","espera_ns":220400,"motivo":"proteccion_activa"},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"guardia-ejecucion-1","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-5","motivo":"proteccion_activa","pendientes_totales":null},"etapa":"admision_planificador"}
+test modules::evaluacion::trabajos::pruebas::las_esperas_consumen_solo_dos_reintentos_y_no_reabren_incertidumbre ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"guardia-ejecucion-5","pendientes":0,"secuencia":5},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-5","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"guardia-ejecucion-5","espera_ns":309200,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"guardia-ejecucion-5","secuencia":5},"etapa":"liberacion_permiso"}
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+test modules::evaluacion::trabajos::pruebas::los_plazos_conservan_la_barrera_y_no_reinician_la_llegada ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"ejecucion-vencida","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+test app::planificacion::pruebas::deniega_presupuesto_desconocido_y_calibracion_caducada ... ok
+test app::planificacion::pruebas::revalidacion_fallida_cancela_el_reto_antes_de_autorizar ... ok
+test app::planificacion::pruebas::la_cola_despierta_al_terminar_la_pausa_sin_nuevas_llegadas ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-2","pendientes":0,"secuencia":2},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"e-2","espera_ns":51479200,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"e-2","secuencia":2},"etapa":"liberacion_permiso"}
+test modules::entrevista::ollama::tests::limita_cuerpos_http_con_y_sin_longitud_antes_de_deserializar ... ok
+test app::estado::tests::la_entrada_limita_sin_esperar_y_una_epoca_nueva_no_reutiliza_secuencia ... ok
+test app::estado::tests::la_cancelacion_retiene_el_carril_y_la_reserva_sigue_disponible ... ok
+test shared::contexto::tests::proyecta_referencias_lejanas_tras_concesion_y_alcance_vigentes ... ok
+test app::planificacion::pruebas::registra_rechazo_salto_expiracion_y_liberacion_de_la_cola ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+
+     Running tests/planificacion.rs (/cargo-target/m02-jq/debug/build/sircle/5c82155f43161d52/out/planificacion-5c82155f43161d52)
+
+running 9 tests
+test deniega_sin_calibracion_o_cuando_el_coste_impide_el_plazo ... ok
+test cola_llena_devuelve_429_operativo_y_503_si_se_activa_proteccion ... ok
+test el_evaluador_usa_el_unico_permiso_sin_perder_la_entrevista_admitida ... ok
+test respeta_fifo_entre_canales_y_preserva_antiguedad_de_un_canal_caido ... ok
+test las_dos_plazas_pendientes_suman_entrevistas_y_evaluacion_durable ... ok
+test retira_solo_la_espera_sin_holgura_y_reutiliza_su_cupo ... ok
+test sql_en_orden_inverso_y_empate_de_llegada_legada_conservan_la_secuencia ... ok
+test tras_el_plazo_alternan_evaluaciones_y_entrevistas_elegibles ... ok
+test una_llegada_que_termina_sql_antes_no_desplaza_a_una_espera_ya_admitida_fuera_de_plazo ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
