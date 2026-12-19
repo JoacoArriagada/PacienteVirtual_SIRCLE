@@ -407,6 +407,21 @@ mod pruebas {
     }
 
     #[test]
+    fn preflight_escala_el_margen_con_la_cuota_seleccionada() {
+        let caso = |cuota_mib, disponible_mib| Muestra {
+            disponible: disponible_mib * MIB,
+            cuota_motor: cuota_mib * MIB,
+            ..Muestra::sana(Instant::now())
+        };
+
+        // El perfil superior requiere su propia cuota más 1 GiB para el resto
+        // de servicios y 2 GiB libres; no hereda el umbral del perfil de 8 GiB.
+        assert!(!caso(11_264, 12_288).permite_preparar(false));
+        assert!(caso(11_264, 14_336).permite_preparar(false));
+        assert!(!caso(11_264, 14_335).permite_preparar(false));
+    }
+
+    #[test]
     fn rechaza_memoria_y_contadores_incompletos_o_ambiguos() {
         assert_eq!(memoria_disponible("MemTotal: 1000 kB\nMemAvailable: 500 kB\n"),Some(512_000));
         assert_eq!(memoria_disponible("MemTotal: 1000 kB\nMemAvailable: 1001 kB\n"),None);

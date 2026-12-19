@@ -28,10 +28,25 @@ fn preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto() {
     instalar("ollama", "#!/bin/sh\nexec /bin/sleep 1\n");
     instalar("sleep", "#!/bin/sh\nexit 0\n");
     instalar("nginx", "#!/bin/sh\ncat \"$SIRCLE_MARCA_MOTOR_DIR/preparado.json\"\n");
+    instalar("df", r#"#!/bin/sh
+set -eu
+if [ "$DISCO_KIB" = "desciende" ]; then
+    anterior=$(cat "$SIRCLE_DF_CONTADOR" 2>/dev/null || echo 0)
+    actual=$((anterior + 1))
+    printf '%s\n' "$actual" > "$SIRCLE_DF_CONTADOR"
+    if [ "$actual" -ge 3 ]; then disponible=4000000; else disponible=9000000; fi
+else
+    disponible=$DISCO_KIB
+fi
+printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/test 16777216 0 %s 0 /root/.ollama\n' "$disponible"
+"#);
     instalar("cat", r#"#!/bin/sh
 case "$1" in
     /sys/fs/cgroup/memory.max)
-        if [ "$CUOTA" = "correcta" ]; then echo 7516192768; else echo max; fi ;;
+        if [ "$CUOTA" = "correcta" ]; then
+            cuota=${SIRCLE_INFERENCIA_MIB:-7168}
+            echo $((cuota * 1048576))
+        else echo max; fi ;;
     /sys/fs/cgroup/memory.swap.max|/sys/fs/cgroup/memory.swap.current) echo 0 ;;
     /run/sircle/recursos/temperatura) echo "$TEMPERATURA" ;;
     /run/sircle/recursos/alimentacion) echo 1 ;;
@@ -65,6 +80,7 @@ case "$1" in
     */api/version) printf '{}' ;;
     */api/tags) printf '{"models":[{"name":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}]}' ;;
     */api/generate)
+        printf '1\n' >> "$SIRCLE_GENERACIONES"
         printf '%s' "$datos" | jq -e '.prompt == "" and .stream == false' >/dev/null
         if [ "$GENERA" = "0" ]; then
             printf '{"model":"qwen3.5:4b","done":true,"done_reason":"load","response":"","eval_count":0}'
@@ -123,27 +139,47 @@ esac
 "#);
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../inferencia/preparar.sh");
     let mut generaciones = Vec::new();
-    for (genera,cuota,disponible,temperatura,preflight) in [
-        ("0","correcta","12000000","60000","correcto"),("1","correcta","12000000","60000","correcto"),
-        ("0","ignorada","12000000","60000","correcto"),("0","correcta","10000000","60000","correcto"),
-        ("0","correcta","12000000","92000","correcto"),("0","correcta","12000000","ausente","correcto"),
-        ("0","correcta","12000000","60000","rechazado"),("0","correcta","12000000","60000","correcto")
+    let contador_disco = temporal.path().join("df-contador");
+    let generaciones_archivo = temporal.path().join("generaciones");
+    for (genera,cuota,disponible,temperatura,preflight,disco,perfil) in [
+        ("0","correcta","12000000","60000","correcto","9000000","7168"),
+        ("1","correcta","12000000","60000","correcto","9000000","7168"),
+        ("0","ignorada","12000000","60000","correcto","9000000","7168"),
+        ("0","correcta","10000000","60000","correcto","9000000","7168"),
+        ("0","correcta","12000000","92000","correcto","9000000","7168"),
+        ("0","correcta","12000000","ausente","correcto","9000000","7168"),
+        ("0","correcta","12000000","60000","rechazado","9000000","7168"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168"),
+        // El perfil seleccionado requiere más RAM disponible de la que informa
+        // el anfitrión: el preflight debe rechazarlo aunque el modelo esté en caché.
+        ("0","correcta","12000000","60000","correcto","9000000","11264"),
+        // El doble informa Qwen ya presente y agota el espacio entre la
+        // comprobación inicial y la comprobación inmediatamente anterior a carga.
+        ("0","correcta","12000000","60000","correcto","desciende","7168")
     ] {
+        let _ = fs::remove_file(&contador_disco);
+        let _ = fs::remove_file(&generaciones_archivo);
         let salida = Command::new("/bin/sh").arg(&script).env_clear()
             .env("PATH",format!("{}:/usr/bin:/bin",bin.display()))
             .env("GENERA",genera).env("CUOTA",cuota).env("DISPONIBLE",disponible).env("TEMPERATURA",temperatura)
-            .env("PREFLIGHT",preflight)
+            .env("PREFLIGHT",preflight).env("DISCO_KIB",disco).env("SIRCLE_INFERENCIA_MIB",perfil)
+            .env("SIRCLE_DF_CONTADOR",&contador_disco).env("SIRCLE_GENERACIONES",&generaciones_archivo)
             .env("SIRCLE_MARCA_MOTOR_DIR",&marca).output().unwrap();
         assert!(salida.status.success());
         let stdout = String::from_utf8(salida.stdout).unwrap();
         let registro = stdout.lines().find_map(|l| serde_json::from_str::<serde_json::Value>(l).ok());
-        if genera == "0" && cuota == "correcta" && disponible == "12000000" && temperatura=="60000" && preflight=="correcto" {
+        if genera == "0" && cuota == "correcta" && disponible == "12000000" && temperatura=="60000" && preflight=="correcto" && disco=="9000000" && perfil=="7168" {
             let registro = registro.unwrap_or_else(|| panic!("{:?}", String::from_utf8_lossy(&salida.stderr)));
             assert_eq!(registro["carga_sin_generacion"],true);
             generaciones.push(registro["generacion"].as_str().unwrap().to_owned());
         } else {
             assert!(registro.is_none());
             assert!(String::from_utf8_lossy(&salida.stderr).contains("no disponible"));
+        }
+        if disco=="desciende" {
+            assert_eq!(fs::read_to_string(&contador_disco).unwrap(), "3\n",
+                "el doble devolvió el modelo en caché y el tercer preflight falló antes de cargar");
+            assert!(!generaciones_archivo.exists(), "el perfil de disco insuficiente debe bloquear antes de cargar");
         }
         assert!(!marca.join("preparado.json").exists());
     }

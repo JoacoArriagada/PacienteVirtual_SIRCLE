@@ -3,6 +3,8 @@ set -eu
 
 modelo=qwen3.5:4b
 digest=d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04
+disco_reserva_kib=4194304
+disco_modelo_kib=3246264 # ceil(3 324 173 757 bytes / 1024)
 interno=127.0.0.1:11435
 ollama_url=http://$interno
 directorio=$(mktemp -d)
@@ -15,10 +17,20 @@ trap 'test -z "$proxy" || kill "$proxy" 2>/dev/null || :; test -z "$motor" || ki
 mkdir -p "$marca_dir"
 rm -f "$marca" "$marca.tmp"
 
+espacio_pesos() {
+    minimo_kib=$1
+    df -Pk /root/.ollama | awk -v minimo="$minimo_kib" \
+        'NR==2 && $4 ~ /^[0-9]+$/ {visto=1; cumple=($4+0>=minimo)} END {exit !(visto && cumple)}'
+}
+
 recursos_para_cargar() {
+    causa='La cuota, el margen o los sensores del anfitrión no se pueden verificar.'
     cuota_mib=${SIRCLE_INFERENCIA_MIB:-7168}
     case "$cuota_mib" in ''|*[!0-9]*|0*) return 1;; esac
     [ "${#cuota_mib}" -le 8 ] && [ "$cuota_mib" -ge 7168 ] || return 1
+    causa='El volumen de pesos no conserva 4 GiB libres para la carga segura.'
+    espacio_pesos "$disco_reserva_kib" || return 1
+    causa='La cuota, el margen o los sensores del anfitrión no se pueden verificar.'
     cuota_bytes=$((cuota_mib * 1048576))
     cgroup=/sys/fs/cgroup
     [ "$(cat "$cgroup/memory.max")" = "$cuota_bytes" ] || return 1
@@ -63,7 +75,7 @@ degradar() {
     exit 0
 }
 
-recursos_para_cargar || degradar 'La cuota, el margen o los sensores del anfitrión no se pueden verificar.'
+recursos_para_cargar || degradar "${causa:-La cuota, el margen, el espacio en disco o los sensores del anfitrión no se pueden verificar.}"
 instancia=$(cat /etc/hostname) || degradar 'La instancia del motor no se puede verificar.'
 esperas=0
 until verificar_presupuesto_con_backend; do
@@ -76,16 +88,17 @@ OLLAMA_HOST=$interno OLLAMA_NO_CLOUD=1 ollama serve &
 motor=$!
 
 preparar() {
-    causa='la cuota, el margen o las protecciones del anfitrión no se pueden verificar'
-    recursos_para_cargar && verificar_presupuesto_con_backend || return 2
+    recursos_para_cargar || return 2
+    causa='el backend no puede verificar el espacio de SQLite, las cuotas o el perfil de recursos'
+    verificar_presupuesto_con_backend || return 2
     causa='el servicio local no responde'
     inventario=$(curl -fsS --connect-timeout 4 --max-time 8 "$ollama_url/api/tags") || return 1
     causa='el inventario de modelos es inválido'
     local_digest=$(printf '%s' "$inventario" | jq -r --arg modelo "$modelo" '.models[] | select(.name==$modelo) | .digest') || return 1
     if [ -z "$local_digest" ]; then
-        causa='el volumen no acredita espacio para el modelo fijado y el margen de descarga'
-        # La revisión fijada declara 3 324 173 757 bytes en capas.
-        df -Pk /root/.ollama | awk 'NR==2 {ok=($4>=4194304)} END {exit !ok}' || return 2
+        causa='el volumen no conserva 4 GiB libres después de descargar las capas del modelo fijado'
+        # Exigir el espacio para descargar las capas y conservar 4 GiB libres.
+        espacio_pesos "$((disco_reserva_kib + disco_modelo_kib))" || return 2
         causa='falló la descarga del registro oficial o dejó de avanzar'
         curl -fsS --no-buffer --connect-timeout 8 --speed-limit 1 --speed-time 90 \
             -H 'Content-Type: application/json' -d "{\"model\":\"$modelo\",\"stream\":true}" \
