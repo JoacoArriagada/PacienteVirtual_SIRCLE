@@ -679,10 +679,20 @@ impl Colas {
                 "ejecucion_id":ejecucion_id,"clase":clase(agente),"secuencia":secuencia
             })));
         }
-        if llegada.agente==Agente::Evaluador && llegada.vence<=ahora {
-            eventos.push(("evaluacion_fuera_de_plazo",serde_json::json!({
-                "ejecucion_id":llegada.ejecucion_id,"secuencia":llegada.secuencia
-            })));
+        if llegada.agente==Agente::Evaluador {
+            let restante=llegada.vence.saturating_duration_since(ahora);
+            if llegada.coste>=Duration::from_secs(240) || !alcanza(ahora,llegada.coste,llegada.vence) {
+                eventos.push(("evaluacion_plazo_inviable",serde_json::json!({
+                    "ejecucion_id":llegada.ejecucion_id,"secuencia":llegada.secuencia,
+                    "coste_ms":llegada.coste.as_millis(),"plazo_restante_ms":restante.as_millis(),
+                    "coste_alcanza_240s":llegada.coste>=Duration::from_secs(240),"sin_preempcion":true
+                })));
+            }
+            if llegada.vence<=ahora {
+                eventos.push(("evaluacion_fuera_de_plazo",serde_json::json!({
+                    "ejecucion_id":llegada.ejecucion_id,"secuencia":llegada.secuencia
+                })));
+            }
         }
         let limite_inicio = if llegada.agente==Agente::Evaluador {
             // Es una vigencia de autorización, independiente del objetivo
@@ -786,6 +796,47 @@ mod pruebas {
             {"secuencia":5,"canal":"lr","llegada_ms":0,"banda_coste_ms":400,"inicio_ms":null,"resultado":"limite_dos_pendientes"},
             {"secuencia":6,"canal":"nannu","llegada_ms":1900,"banda_coste_ms":500,"inicio_ms":1900,"resultado":"fin_acreditado_tras_recuperacion"}
         ]));
+    }
+
+    #[test]
+    fn evaluacion_inviable_se_registra_sin_preemptar_una_inferencia_admitida() {
+        let t=Instant::now();
+        let mut colas=Colas::default();
+        colas.set_motor(DisposicionMotor::Operativo);
+        let entrevista=LlegadaIa { secuencia:1,agente:Agente::Lr,intento_id:"t078-entrevista".into(),
+            ejecucion_id:"t078-ejecucion-entrevista".into(),recibido:t,vence:t+Duration::from_secs(40),
+            coste:Duration::from_secs(5) };
+        colas.admitir(entrevista,t).unwrap();
+        let activa=colas.elegir(t).unwrap();
+        let evaluacion=LlegadaIa { secuencia:2,agente:Agente::Evaluador,intento_id:"t078-entrega".into(),
+            ejecucion_id:"t078-ejecucion-evaluacion".into(),recibido:t,vence:t+Duration::from_secs(240),
+            coste:Duration::from_secs(240) };
+        colas.admitir(evaluacion,t).unwrap();
+
+        assert!(colas.elegir(t+Duration::from_secs(1)).is_none(),"la llegada urgente no preempta al activo");
+        assert_eq!(colas.activo.as_ref().unwrap().llegada.ejecucion_id,"t078-ejecucion-entrevista");
+
+        let fin=t+Duration::from_secs(5);
+        colas.liberar_en(activa,fin).unwrap();
+        let mut eventos=Vec::new();
+        let despacho=colas.elegir_con_eventos(fin,&mut eventos).unwrap();
+        assert_eq!(despacho.ejecucion_id(),"t078-ejecucion-evaluacion");
+        let (_,detalle)=eventos.iter().find(|(etapa,_)| *etapa=="evaluacion_plazo_inviable").unwrap();
+        assert_eq!(detalle["coste_ms"],240_000);
+        assert_eq!(detalle["plazo_restante_ms"],235_000);
+        assert_eq!(detalle["coste_alcanza_240s"],true);
+        assert_eq!(detalle["sin_preempcion"],true);
+
+        let mut al_limite=Colas::default();
+        al_limite.set_motor(DisposicionMotor::Operativo);
+        al_limite.admitir(LlegadaIa { secuencia:3,agente:Agente::Evaluador,intento_id:"t078-limite".into(),
+            ejecucion_id:"t078-ejecucion-limite".into(),recibido:t,vence:t+Duration::from_secs(240),
+            coste:Duration::from_secs(240) },t).unwrap();
+        let mut eventos_en_limite=Vec::new();
+        al_limite.elegir_con_eventos(t,&mut eventos_en_limite).unwrap();
+        let (_,detalle)=eventos_en_limite.iter().find(|(etapa,_)| *etapa=="evaluacion_plazo_inviable").unwrap();
+        assert_eq!(detalle["plazo_restante_ms"],240_000,"la igualdad deja holgura cero y no se acredita");
+        assert_eq!(detalle["coste_alcanza_240s"],true);
     }
 
     #[test]

@@ -208,14 +208,14 @@ async fn ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio() {
     let [entrega_llegada_primero,entrega_secuencia_primera,entrega_secuencia_segunda]:[String;3]=entregas.try_into().unwrap();
     let ahora=trazas::ahora_ms() as i64;
     db.execute("UPDATE trabajos_evaluacion SET secuencia=secuencia+100",[]).unwrap();
-    for (entrega,llegada,secuencia,creacion) in [
-        (&entrega_llegada_primero,ahora-10_000,3,"2022-01-01T00:00:00.000Z"),
-        (&entrega_secuencia_primera,ahora-5_000,1,"2021-01-01T00:00:00.000Z"),
-        (&entrega_secuencia_segunda,ahora-5_000,2,"2020-01-01T00:00:00.000Z"),
+    for (entrega,llegada,secuencia,verificada,creacion) in [
+        (&entrega_llegada_primero,ahora-300_000,3,0,"2022-01-01T00:00:00.000Z"),
+        (&entrega_secuencia_primera,ahora-5_000,1,1,"2021-01-01T00:00:00.000Z"),
+        (&entrega_secuencia_segunda,ahora-5_000,2,1,"2020-01-01T00:00:00.000Z"),
     ] {
-        db.execute("UPDATE trabajos_evaluacion SET llegada_ms=?2,llegada_verificada=1,secuencia=?3,
-            inicio_ciclo_ms=?2,creado_en=?4 WHERE entrega_id=?1",
-            rusqlite::params![entrega,llegada,secuencia,creacion]).unwrap();
+        db.execute("UPDATE trabajos_evaluacion SET llegada_ms=?2,llegada_verificada=?4,secuencia=?3,
+            inicio_ciclo_ms=?2,creado_en=?5 WHERE entrega_id=?1",
+            rusqlite::params![entrega,llegada,secuencia,verificada,creacion]).unwrap();
     }
 
     let control=Arc::new(Control::default());
@@ -238,6 +238,16 @@ async fn ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio() {
     let primero:String=db.query_row("SELECT entrega_id FROM evaluaciones",[],|r|r.get(0)).unwrap();
     assert_eq!(primero,entrega_llegada_primero,
         "la llegada más antigua gana aunque creado_en y la secuencia favorezcan otras entregas");
+    let (llegada_aproximada,verificada,aviso,limite,fin):(i64,bool,Option<i64>,i64,Option<i64>)=db.query_row(
+        "SELECT w.llegada_ms,w.llegada_verificada,w.aviso_tardio_ms,x.limite_ms,x.fin_ms
+         FROM trabajos_evaluacion w JOIN ejecuciones x ON x.entrega_id=w.entrega_id
+         WHERE w.entrega_id=?1 ORDER BY x.secuencia DESC LIMIT 1",[&entrega_llegada_primero],
+        |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)),
+    ).unwrap();
+    assert!(!verificada,"una entrega legada sin t0 fiable se conserva como aproximada");
+    assert_eq!(limite,llegada_aproximada+240_000,"el arranque no reinicia su plazo");
+    assert!(aviso.is_some_and(|instante| instante>=limite));
+    assert!(fin.is_some_and(|instante| instante>limite),"el resultado tardío queda distinguido");
 
     supervisor.apagar().await;
     drop(app);

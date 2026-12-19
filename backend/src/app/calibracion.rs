@@ -188,5 +188,44 @@ mod pruebas {
         descriptor["control"]["entrevista_completa"]["frio_ms"]=json!(vec![2000;9]);
         let sha=escribir(&descriptor);
         assert!(Configuracion::leer(&ruta,&sha,"fixture:red:pausado",8192,1,1000).is_err());
+
+        descriptor["control"]["entrevista_completa"]["frio_ms"]=json!(vec![2000;10]);
+        descriptor["control"]["entrevista_completa"]["residente_ms"]=json!(vec![2000;10]);
+        descriptor["control"]["evaluacion"]["frio_ms"]=json!(vec![239_975;10]);
+        descriptor["control"]["evaluacion"]["residente_ms"]=json!(vec![239_975;10]);
+        let sha=escribir(&descriptor);
+        let rechazo=match Configuracion::leer(&ruta,&sha,"fixture:red:pausado",8192,1,1000) {
+            Err(error)=>error,
+            Ok(_)=>panic!("Una evaluación de 240 s no deja margen ni habilita el perfil"),
+        };
+        assert!(rechazo.to_string().contains("no deja margen para el plazo"),
+            "un coste total de 240 s hace inviable el perfil y no habilita despacho: {rechazo}");
+    }
+
+    #[test]
+    fn el_coste_completo_de_evaluacion_debe_quedar_estrictamente_bajo_240_segundos() {
+        let carpeta=tempfile::tempdir().unwrap();
+        let ruta=carpeta.path().join("limite-evaluacion.json");
+        let banda=|ventana,ms| json!({"ventana_efectiva":ventana,"margen":24,"frio_ms":vec![ms;10],
+            "residente_ms":vec![ms;10],"incertidumbre_ms":25});
+        let mut descriptor=json!({"digest":DIGEST_MODELO,"plantilla_gguf_sha256":PLANTILLA_GGUF_QWEN35_SHA256,
+            "entorno":"fixture:red:pausado","presupuesto_mib":8192,"vigente_hasta_ms":2000,"evidencia_sha256":"a".repeat(64),
+            "control":{"modo":"ordinario","entrevista_corta":banda(2048,100),"entrevista_completa":banda(2048,100),
+                "evaluacion":banda(4096,239_974)}});
+        let escribir=|datos:&serde_json::Value| {
+            let bytes=serde_json::to_vec(datos).unwrap();
+            std::fs::write(&ruta,&bytes).unwrap();
+            format!("{:x}",Sha256::digest(bytes))
+        };
+
+        let sha=escribir(&descriptor);
+        assert!(Configuracion::leer(&ruta,&sha,"fixture:red:pausado",8192,1,1000).is_ok(),
+            "239999 ms conserva una ventana de despacho positiva");
+
+        descriptor["control"]["evaluacion"]["frio_ms"]=json!(vec![239_975;10]);
+        descriptor["control"]["evaluacion"]["residente_ms"]=json!(vec![239_975;10]);
+        let sha=escribir(&descriptor);
+        assert!(Configuracion::leer(&ruta,&sha,"fixture:red:pausado",8192,1,1000).is_err(),
+            "240000 ms no deja una ventana viable antes del límite de visibilidad");
     }
 }
