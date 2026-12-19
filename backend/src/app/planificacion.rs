@@ -800,6 +800,55 @@ mod pruebas {
     }
 
     #[tokio::test]
+    async fn la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo() {
+        let plan=Planificador::default();
+        let entrada=|secuencia| {
+            let recibido=Instant::now();
+            LlegadaIa { secuencia,agente:Agente::Lr,intento_id:format!("guardia-{secuencia}"),
+                ejecucion_id:format!("guardia-ejecucion-{secuencia}"),recibido,
+                vence:recibido+Duration::from_secs(60),coste:Duration::from_secs(5) }
+        };
+        plan.iniciar_guardas(false);
+        plan.observar_recursos(Some(Muestra::sana(Instant::now())));
+        tokio::time::sleep(Duration::from_millis(2)).await;
+        plan.observar_recursos(Some(Muestra::sana(Instant::now())));
+        let activo=plan.solicitar(entrada(1)).await.unwrap();
+
+        plan.observar_recursos(None);
+        assert!(matches!(plan.solicitar(entrada(2)).await,Err(Rechazo::Proteccion)));
+        tokio::time::sleep(Duration::from_millis(2)).await;
+        plan.observar_recursos(Some(Muestra::sana(Instant::now())));
+        assert!(matches!(plan.solicitar(entrada(2)).await,Err(Rechazo::Proteccion)),
+            "una sola lectura no debe abrir la guarda");
+        tokio::time::sleep(Duration::from_millis(2)).await;
+        plan.observar_recursos(Some(Muestra::sana(Instant::now())));
+
+        let primero=plan.solicitar(entrada(2));
+        tokio::pin!(primero);
+        tokio::select! { _=&mut primero => panic!("la inferencia activa conserva el permiso global"), _=tokio::task::yield_now()=>{} }
+        let segundo=plan.solicitar(entrada(3));
+        tokio::pin!(segundo);
+        tokio::select! { _=&mut segundo => panic!("la segunda plaza debe quedar pendiente"), _=tokio::task::yield_now()=>{} }
+        assert!(matches!(plan.solicitar(entrada(4)).await,Err(Rechazo::Saturacion)),
+            "al acabar la guarda la cola conserva el límite efectivo de dos");
+
+        plan.observar_recursos(None);
+        assert!(matches!(primero.await,Err(Rechazo::Proteccion)));
+        assert!(matches!(segundo.await,Err(Rechazo::Proteccion)));
+        assert!(!plan.autorizar_canal(&activo), "la caída protege, pero no libera la inferencia activa");
+        plan.fin_acreditado(activo).unwrap();
+
+        tokio::time::sleep(Duration::from_millis(2)).await;
+        plan.observar_recursos(Some(Muestra::sana(Instant::now())));
+        assert!(matches!(plan.solicitar(entrada(5)).await,Err(Rechazo::Proteccion)));
+        tokio::time::sleep(Duration::from_millis(2)).await;
+        plan.observar_recursos(Some(Muestra::sana(Instant::now())));
+        let recuperada=plan.solicitar(entrada(5)).await.unwrap();
+        assert_eq!(recuperada.ejecucion_id(),"guardia-ejecucion-5");
+        plan.fin_acreditado(recuperada).unwrap();
+    }
+
+    #[tokio::test]
     async fn una_espera_cancelada_devuelve_cupo_sin_liberar_al_activo() {
         let plan = Planificador::default();
         let t = Instant::now();
