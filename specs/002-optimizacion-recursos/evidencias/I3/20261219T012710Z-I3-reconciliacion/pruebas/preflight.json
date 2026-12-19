@@ -1,0 +1,52 @@
+{
+  "proyecto": "m02-a0-reconciliacion",
+  "perfil": {
+    "totalBytes": 8589934592,
+    "volumenes": [
+      "m02-a0-reconciliacion_sircle-datos",
+      "m02-a0-reconciliacion_sircle-pesos"
+    ]
+  },
+  "opciones": {
+    "energia": "bateria",
+    "extraBytes": 0,
+    "discoMinBytes": 10737418240
+  },
+  "motor": {
+    "memoriaBytes": 16420814848,
+    "cgroup": "2",
+    "cuotas": true,
+    "swap": true,
+    "version": "29.10.2"
+  },
+  "discoBytes": 388143398912,
+  "muestras": [
+    {
+      "momento": "2026-12-19T01:27:09.791Z",
+      "memoriaBytes": 16420814848,
+      "disponibleBytes": 11064016896,
+      "cpuMiligrados": 51000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 72
+    },
+    {
+      "momento": "2026-12-19T01:27:10.802Z",
+      "memoriaBytes": 16420814848,
+      "disponibleBytes": 10436964352,
+      "cpuMiligrados": 49000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 72
+    }
+  ],
+  "causas": [
+    "margen_de_ram"
+  ],
+  "problemaDocker": null,
+  "problemaDisco": null,
+  "margenMinimoBytes": 2147483648,
+  "preparacion": "rechazada",
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

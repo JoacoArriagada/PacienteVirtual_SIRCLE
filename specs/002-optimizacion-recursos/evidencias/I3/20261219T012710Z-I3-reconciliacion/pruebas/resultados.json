@@ -1,0 +1,32 @@
+{
+  "revision": "0c9e1730821efd3130eff5ac0d6c512e5fc70590",
+  "controles": [
+    {
+      "tarea": "T049",
+      "oraculo": "Ventanas efectivas 2048 y 4096, cota por bytes ligada a plantilla y rechazo de entradas o resultados sin presupuesto acreditado",
+      "resultado": "cumple sin generación",
+      "pruebas_rust": 9,
+      "artefacto": "../../20261218-render-ollama/pruebas/resultados.json"
+    },
+    {
+      "tarea": "T052",
+      "oraculo": "Recuperar todos los antecedentes indispensables y comparar costes y planes SQL",
+      "resultado": "parcial",
+      "dialogos": 12,
+      "antecedentes": 36,
+      "ajenos": 0
+    },
+    {
+      "tarea": "T055",
+      "resultado": "revalidación parcial de presupuesto, IPC y recuperación de contexto",
+      "pendiente": "completar T052 y cotejar los controles restantes de la puerta"
+    },
+    {
+      "tarea": "T005",
+      "resultado": "diferido",
+      "riesgo": "muestreo con margen insuficiente y posible parada",
+      "retoma": "T005",
+      "artefacto": "preflight.json"
+    }
+  ]
+}

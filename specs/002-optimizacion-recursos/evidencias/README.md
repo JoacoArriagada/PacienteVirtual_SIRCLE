@@ -104,3 +104,5 @@ I7 · [Lecturas ambiguas en la protección de recursos](I7/20261218-sensores-inc
 I8 · [Calendarios, ráfagas, conciliación y dictamen de SC-15 con datos sintéticos](I8/20261218-ejecutor-parcial/informe.md). T117–T119 continúan abiertas.
 
 I3 · [Renderizado y ventanas del motor real sin generación](I3/20261218-render-ollama/informe.md). El contraste autorizado de servicio continúa pendiente.
+
+I3 · [Reconciliación de T049, T052 y T055 y preflight de T005](I3/20261219T012710Z-I3-reconciliacion/informe.md).
