@@ -136,6 +136,8 @@ I6 · [Preparación de controles dirigidos T097–T098](I6/20261219-preparacion-
 
 I7 · [Guardas, recursos y restauración con dobles](I7/20261219-guardas-copia/informe.md). Preparación; T105–T116 siguen abiertas por dependencias y controles posteriores.
 
+I7 · [Addenda de integración de preflight y estado público](I7/20261219-guardas-c0400289/informe.md). Candidato `1385bfc7`; pruebas dirigidas aprobadas, sin afirmar despliegue ni restauración.
+
 I8 · [Controles aislados de T117, T118 y T137](I8/20261219-controles-aislados/informe.md).
 
 I8 · [Candidato limpio del ejecutor y oráculos T119](I8/20261219-ejecutor-oraculos/informe.md).
