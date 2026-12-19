@@ -118,3 +118,5 @@ I4 · [Contraste local de variantes en catálogo legado y de ensayo](I4/20261219
 I4 · [Cierre del literal legado y regresión funcional](I4/20261219-literal-doble/informe.md).
 
 I4 · [Validación focal fuera de C y hoja de revisión clínica](I4/20261219-validacion-fuera-de-c/informe.md).
+
+I4 · [Reconciliación de once marcas heredadas](I4/20261219-validacion-fuera-de-c/dependencias.md).
