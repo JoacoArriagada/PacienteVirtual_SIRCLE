@@ -1,0 +1,62 @@
+{
+  "formato": "sircle-i5-t088-resultados-v1",
+  "candidato_sha": "9424ace465702a9d1408940e13b3245b575b8bed",
+  "modo": "preparacion",
+  "estado": "abierta",
+  "comandos": [
+    "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test navegador_m02 --no-run",
+    "navegador_m02 --ignored --exact navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso --nocapture"
+  ],
+  "runner": {
+    "rust": "1.100.1",
+    "node": "v24.24.0 (node:24-bookworm, sha256:4263982f73a031278ff65ad6b3ddcc9d1c636d841d09cc827b291030995dec3b)",
+    "playwright": "mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f",
+    "chromium": "Google Chrome for Testing 156.0.8078.80",
+    "doble": true
+  },
+  "oraculo": "Chat y recorrido M01, bases SQLite separadas; rápida sin despacho; contextual con autorización, digest/traza ligada al turno, acceso de estudiante denegado, entrega/revisión/publicación.",
+  "resultado": {
+    "pruebas": 1,
+    "pasaron": 1,
+    "fallaron": 0,
+    "chat": {
+      "despachos": [
+        "Lr"
+      ],
+      "rapida": "sin invocación",
+      "contextual": "un POST autorizado",
+      "traza_estudiante_http": 403
+    },
+    "recorrido": {
+      "despachos": [
+        "Lr",
+        "Evaluador"
+      ],
+      "post_por_agente": 1,
+      "entrega": true,
+      "revision_publicada": 2,
+      "capturas": 4
+    },
+    "accesibilidad": "scripts usan roles y nombres accesibles; sin escáner independiente",
+    "base": "temporal aislada por guion",
+    "qwen_real": false
+  },
+  "fuentes_sha256": {
+    "navegador_m02": "de0ca31ed001d48081f6897c86519294690e24c7d12dfa65dbd07429fbf1b0cc",
+    "recorrido": "4c5fd6e5cdcdea66a2c9c2639ca0dd4cd4fc4cb0fa4f8d95b7ac8fa80b2703c3",
+    "chat": "1558797c67806f722f84fcc177a34be28fa43f97c56a99c13f973c24a82e0bf2"
+  },
+  "artefactos_sha256": {
+    "pruebas/navegador/verificar-recorrido-modulo01.mjs/revision-docente.png": "6bce2d3ff3f23f02c82afb5ad261a03d639aa9b5c49e4d104320af1cb0790312",
+    "pruebas/navegador/verificar-chat-integrado.mjs/intercambio-m02.json": "5deac62315b2139d1f89cafba8fd88d29a9c415f5ef0d93d01c15bad189f7d7f",
+    "pruebas/navegador/verificar-recorrido-modulo01.mjs/recorrido.json": "a59c74ccd86e38a4ff925fe36833efa33059e9aee25b641f499661a6ad13a8f6",
+    "pruebas/navegador/verificar-recorrido-modulo01.mjs/entrevista.png": "fa4f422c20a4d0354c3f324667092673b749562e01b308d0f23eb09b0e441e48",
+    "pruebas/navegador/verificar-recorrido-modulo01.mjs/presion.png": "cf68c410ed26507653711b2813ca7c9a8e2076bfcb32dae7489b01b516103a8a",
+    "pruebas/navegador/verificar-recorrido-modulo01.mjs/devolucion.png": "4fec8c11951fa3df57626741dae2490417ff1fa0079269803ee80681175aff6b"
+  },
+  "dependencias_pendientes": [
+    "T087 antes de cierre técnico I5; repetir en el SHA fijado tras resolverlo",
+    "Qwen real diferido a T120"
+  ],
+  "corpus_C": "no usado; permanece sellado"
+}
