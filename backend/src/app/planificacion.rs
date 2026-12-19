@@ -1,5 +1,6 @@
 use std::{collections::{BTreeMap, VecDeque}, sync::{Arc, Mutex}, time::{Duration, Instant}};
 
+use serde_json::Value;
 use tokio::sync::{Notify,oneshot};
 
 use crate::{
@@ -10,6 +11,17 @@ use super::{calibracion::{Configuracion,Ensayo,Regimen},recursos::{Guardia,Muest
 
 const MAX_PENDIENTES: usize = 2;
 const PAUSA_ENTRE_DESPACHOS: Duration = Duration::from_secs(4);
+type EventoPlanificador = (&'static str, Value);
+
+fn emitir(eventos: Vec<EventoPlanificador>) {
+    for (etapa, detalle) in eventos {
+        if let Some(observacion) = crate::shared::trazas::observacion() {
+            observacion.registrar(etapa, detalle);
+        } else {
+            crate::shared::trazas::evento("SIRCLE_PLANIFICADOR", &serde_json::json!({"etapa":etapa,"detalle":detalle}));
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DisposicionMotor {
@@ -89,7 +101,7 @@ pub(crate) struct ControlDespacho {
 }
 
 impl Coordinacion {
-    fn avanzar(&mut self, ahora: Instant) -> Result<(), Rechazo> {
+    fn avanzar(&mut self, ahora: Instant, eventos: &mut Vec<EventoPlanificador>) -> Result<(), Rechazo> {
         self.comprobar_cota_activa(ahora);
         let f=if self.guardias(ahora).is_err() || self.colas.motor==DisposicionMotor::Protegido {
             Some(Rechazo::Proteccion)
@@ -108,24 +120,49 @@ impl Coordinacion {
         self.receptores.retain(|id, receptor| {
             if receptor.is_closed() {
                 self.colas.retirar(id);
+                eventos.push(("cancelacion_espera",serde_json::json!({"ejecucion_id":id})));
                 false
             } else {
                 true
             }
         });
         for vencida in self.colas.retirar_vencidas(ahora) {
+            eventos.push(("expiracion_espera",serde_json::json!({
+                "ejecucion_id":&vencida.ejecucion_id,"clase":clase(vencida.agente),"secuencia":vencida.secuencia,
+                "motivo":"plazo_inviable"
+            })));
             if let Some(receptor) = self.receptores.remove(&vencida.ejecucion_id) {
                 let _ = receptor.send(Err(Rechazo::Plazo));
             }
         }
-        while let Some(permiso) = self.colas.elegir(ahora) {
+        while let Some(permiso) = self.colas.elegir_con_eventos(ahora,eventos) {
             if let Some(receptor) = self.receptores.remove(permiso.ejecucion_id()) {
                 match receptor.send(Ok(permiso)) {
-                    Ok(()) => break,
-                    Err(Ok(sin_entregar)) => self.colas.liberar(sin_entregar)?,
+                    Ok(()) => {
+                        if let Some(activo)=&self.colas.activo {
+                            eventos.push(("permiso_global_asignado",serde_json::json!({
+                                "ejecucion_id":activo.llegada.ejecucion_id,"clase":clase(activo.llegada.agente),
+                                "secuencia":activo.llegada.secuencia,"pendientes":self.colas.pendientes_totales()
+                            })));
+                        }
+                        break;
+                    }
+                    Err(Ok(sin_entregar)) => {
+                        eventos.push(("cancelacion_espera",serde_json::json!({"ejecucion_id":sin_entregar.ejecucion_id()})));
+                        eventos.push(("liberacion_permiso",serde_json::json!({
+                            "ejecucion_id":sin_entregar.ejecucion_id(),"clase":clase(sin_entregar.agente()),
+                            "secuencia":sin_entregar.0.llegada.secuencia,"motivo":"solicitante_cancelado_antes_de_consumir"
+                        })));
+                        self.colas.liberar(sin_entregar)?;
+                    }
                     Err(Err(error)) => return Err(error),
                 }
             } else {
+                eventos.push(("cancelacion_espera",serde_json::json!({"ejecucion_id":permiso.ejecucion_id()})));
+                eventos.push(("liberacion_permiso",serde_json::json!({
+                    "ejecucion_id":permiso.ejecucion_id(),"clase":clase(permiso.agente()),
+                    "secuencia":permiso.0.llegada.secuencia,"motivo":"receptor_ausente"
+                })));
                 self.colas.liberar(permiso)?;
             }
         }
@@ -167,10 +204,11 @@ impl Planificador {
         let agente = llegada.agente;
         let inicio = Instant::now();
         let (entregar, mut recibir) = oneshot::channel();
+        let mut eventos=Vec::new();
         let encolado = (|| {
             let ahora = Instant::now();
             let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
-            estado.avanzar(ahora)?;
+            estado.avanzar(ahora,&mut eventos)?;
             estado.guardias(ahora)?;
             if let Some(c) = &estado.contraste {
                 if c.agente != llegada.agente || estado.colas.activo.is_some() {
@@ -187,16 +225,14 @@ impl Planificador {
             }
             estado.colas.admitir(llegada,ahora)?;
             estado.receptores.insert(clave.clone(),entregar);
-            estado.avanzar(ahora)?;
+            estado.avanzar(ahora,&mut eventos)?;
             Ok(estado.colas.pendientes_totales())
         })();
-        let observacion = crate::shared::trazas::observacion();
-        if let Some(o) = &observacion {
-            o.registrar("admision_planificador", serde_json::json!({
-                "ejecucion":clave, "agente":agente.id(), "pendientes_totales":encolado.as_ref().ok(),
+        emitir(eventos);
+        emitir(vec![("admision_planificador",serde_json::json!({
+                "ejecucion_id":clave, "agente":agente.id(), "pendientes_totales":encolado.as_ref().ok(),
                 "motivo":encolado.as_ref().err().map(Rechazo::codigo),
-            }));
-        }
+            }))]);
         encolado?;
         let resultado = loop {
             let proximo = {
@@ -209,7 +245,13 @@ impl Planificador {
             tokio::select! {
                 r = &mut recibir => break r.map_err(|_| Rechazo::Proteccion)?,
                 _ = tokio::time::sleep_until(proximo.into()) => {
-                    self.estado.lock().map_err(|_| Rechazo::Proteccion)?.avanzar(Instant::now())?;
+                    let mut eventos=Vec::new();
+                    let avance={
+                        let mut estado=self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
+                        estado.avanzar(Instant::now(),&mut eventos)
+                    };
+                    emitir(eventos);
+                    avance?;
                     if agente != Agente::Evaluador && Instant::now() >= vence {
                         break recibir.await.map_err(|_| Rechazo::Proteccion)?;
                     }
@@ -217,21 +259,31 @@ impl Planificador {
                 _ = self.aviso.notified() => {}
             }
         };
-        if let Some(o) = observacion {
-            o.registrar("salida_cola", serde_json::json!({
-                "ejecucion":clave, "agente":agente.id(),
+        emitir(vec![("salida_cola",serde_json::json!({
+                "ejecucion_id":clave, "agente":agente.id(),
                 "espera_ns":crate::shared::trazas::nanos(inicio.elapsed()),
                 "motivo":resultado.as_ref().err().map(Rechazo::codigo),
-            }));
-        }
+            }))]);
         resultado
     }
 
     pub(crate) fn fin_acreditado(&self, permiso: Permiso) -> Result<(), Rechazo> {
-        let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
-        estado.comprobar_cota_activa(Instant::now());
-        estado.colas.liberar(permiso)?;
-        estado.avanzar(Instant::now())?;
+        let datos=serde_json::json!({"ejecucion_id":permiso.ejecucion_id(),"clase":clase(permiso.agente()),
+            "secuencia":permiso.0.llegada.secuencia});
+        let mut eventos=Vec::new();
+        let resultado=(|| {
+            let mut estado = self.estado.lock().map_err(|_| Rechazo::Proteccion)?;
+            let ahora=Instant::now();
+            estado.comprobar_cota_activa(ahora);
+            estado.colas.liberar(permiso)?;
+            eventos.push(("liberacion_permiso",datos.clone()));
+            estado.avanzar(ahora,&mut eventos)
+        })();
+        if let Err(causa)=resultado {
+            eventos.push(("liberacion_rechazada",serde_json::json!({"detalle":datos,"motivo":causa.codigo()})));
+        }
+        emitir(eventos);
+        resultado?;
         self.aviso.notify_one();
         self.trabajo.notify_one();
         self.fin.notify_one();
@@ -239,18 +291,22 @@ impl Planificador {
     }
 
     pub(crate) fn suspender(&self) {
+        let mut eventos=vec![("planificador_suspendido",serde_json::json!({"motivo":"proteccion_activa"}))];
         if let Ok(mut estado) = self.estado.lock() {
             estado.colas.set_motor(DisposicionMotor::Protegido);
-            let _=estado.avanzar(Instant::now());
+            let _=estado.avanzar(Instant::now(),&mut eventos);
         }
+        emitir(eventos);
     }
 
     pub(crate) fn inmovilizar(&self) {
+        let mut eventos=vec![("planificador_inmovilizado",serde_json::json!({"motivo":"fin_fisico_incierto"}))];
         if let Ok(mut estado)=self.estado.lock() {
             estado.fin_incierto=true;
             estado.colas.set_motor(DisposicionMotor::Protegido);
-            let _=estado.avanzar(Instant::now());
+            let _=estado.avanzar(Instant::now(),&mut eventos);
         }
+        emitir(eventos);
         self.fin.notify_one();
     }
 
@@ -333,12 +389,14 @@ impl Planificador {
     }
 
     pub(crate) fn observar_recursos(&self, muestra: Option<Muestra>) {
+        let mut eventos=Vec::new();
         if let Ok(mut estado)=self.estado.lock() {
             let ahora=Instant::now();
             if let Some(guardia)=&mut estado.guardia { guardia.observar(muestra,ahora); }
-            let _=estado.avanzar(ahora);
+            let _=estado.avanzar(ahora,&mut eventos);
             self.aviso.notify_one();
         }
+        emitir(eventos);
     }
 
     pub(crate) fn generacion_requerida(&self) -> Option<u64> {
@@ -361,10 +419,15 @@ impl Planificador {
     pub(crate) fn avisar_trabajo(&self) { self.trabajo.notify_one(); }
 
     pub(crate) fn observar_canal(&self, agente: Agente, disponible: bool) {
+        let mut eventos=Vec::new();
         if let Ok(mut estado) = self.estado.lock() {
-            estado.colas.canal(agente, disponible);
-            let _ = estado.avanzar(Instant::now());
+            if estado.colas.canal(agente, disponible).is_some() {
+                eventos.push(("estado_canal",serde_json::json!({"agente":agente.id(),"disponible":disponible,
+                    "pendientes":estado.colas.pendientes_totales()})));
+            }
+            let _ = estado.avanzar(Instant::now(),&mut eventos);
         }
+        emitir(eventos);
     }
 
     pub(crate) fn intento_evaluacion_ensayo(&self) -> Option<String> {
@@ -455,11 +518,15 @@ impl Default for Colas {
 impl Colas {
     pub fn set_motor(&mut self, estado: DisposicionMotor) { self.motor = estado; }
 
-    pub fn canal(&mut self, agente: Agente, operativo: bool) {
+    pub fn canal(&mut self, agente: Agente, operativo: bool) -> Option<bool> {
         if let Some(posicion) = posicion(agente) {
+            let cambio=(self.canales[posicion]!=operativo).then_some(operativo);
             self.canales[posicion] = operativo;
+            cambio
         } else {
+            let cambio=(self.evaluador_disponible!=operativo).then_some(operativo);
             self.evaluador_disponible = operativo;
+            cambio
         }
     }
 
@@ -565,11 +632,20 @@ impl Colas {
     }
 
     pub fn elegir(&mut self, ahora: Instant) -> Option<Permiso> {
+        self.elegir_con_eventos(ahora,&mut Vec::new())
+    }
+
+    fn elegir_con_eventos(&mut self, ahora: Instant, eventos:&mut Vec<EventoPlanificador>) -> Option<Permiso> {
         if self.activo.is_some() || self.comprobar_motor().is_err()
             || self.proximo_despacho.is_some_and(|fin| ahora < fin)
         {
             return None;
         }
+        let omitidas=self.pendientes.iter().enumerate()
+            .filter(|(indice,cola)| !cola.is_empty() && !self.canales[*indice])
+            .filter_map(|(_,cola)|cola.front())
+            .map(|llegada|(llegada.ejecucion_id.clone(),llegada.agente,llegada.secuencia))
+            .collect::<Vec<_>>();
         let entrevista = self.pendientes.iter().enumerate()
             .filter(|(i,_)| self.canales[*i])
             .filter_map(|(puesto,cola)| cola.front().map(|p| (puesto,p)))
@@ -592,6 +668,16 @@ impl Colas {
         let llegada = if elegir_evaluacion { self.evaluacion.take()? } else {
             self.pendientes[entrevista?.0].pop_front()?
         };
+        for (ejecucion_id,agente,secuencia) in omitidas {
+            eventos.push(("salto_canal_indisponible",serde_json::json!({
+                "ejecucion_id":ejecucion_id,"clase":clase(agente),"secuencia":secuencia
+            })));
+        }
+        if llegada.agente==Agente::Evaluador && llegada.vence<=ahora {
+            eventos.push(("evaluacion_fuera_de_plazo",serde_json::json!({
+                "ejecucion_id":llegada.ejecucion_id,"secuencia":llegada.secuencia
+            })));
+        }
         let limite_inicio = if llegada.agente==Agente::Evaluador {
             // Es una vigencia de autorización, independiente del objetivo
             // original de visibilidad. Un resultado tardío sigue siéndolo.
@@ -634,6 +720,10 @@ fn posicion(agente: Agente) -> Option<usize> {
         Agente::DanSparks => Some(2),
         Agente::Evaluador => None,
     }
+}
+
+fn clase(agente:Agente) -> &'static str {
+    if agente==Agente::Evaluador { "evaluacion" } else { "entrevista" }
 }
 
 fn alcanza(ahora: Instant, coste: Duration, plazo: Instant) -> bool {
@@ -944,6 +1034,74 @@ mod pruebas {
             coste:Duration::from_secs(1) };
         assert!(matches!(plan.solicitar(llegada).await,Err(Rechazo::Indisponible)));
         assert!(!plan.control_disponible(Agente::Lr));
+    }
+
+    #[tokio::test]
+    async fn registra_rechazo_salto_expiracion_y_liberacion_de_la_cola() {
+        use crate::shared::trazas::{self,Observador};
+        use serde_json::Value;
+
+        fn llegada(secuencia:i64,agente:Agente,intento:&str,vence:Instant,coste:Duration)->LlegadaIa {
+            let recibido=Instant::now();
+            LlegadaIa { secuencia,agente,intento_id:intento.into(),ejecucion_id:format!("evento-{secuencia}"),
+                recibido,vence,coste }
+        }
+
+        let registros=Arc::new(Mutex::new(Vec::<Value>::new()));
+        let destino=Arc::clone(&registros);
+        let observador=Observador::nuevo(move |evento| destino.lock().unwrap().push(evento));
+        let observacion=observador.peticion();
+        let plan=Arc::new(Planificador::default());
+        plan.estado.lock().unwrap().colas.set_motor(DisposicionMotor::Operativo);
+        let ahora=Instant::now();
+
+        trazas::observar(Some(observacion.clone()),async {
+            let activo=plan.solicitar(llegada(1,Agente::Lr,"intento-activo",ahora+Duration::from_secs(20),Duration::from_secs(1)))
+                .await.unwrap();
+            assert_eq!(activo.ejecucion_id(),"evento-1");
+            assert!(matches!(plan.solicitar(llegada(9,Agente::Lr,"intento-activo",ahora+Duration::from_secs(20),
+                Duration::from_secs(1))).await,Err(Rechazo::IntentoOcupado)));
+
+            let plan_nannu=Arc::clone(&plan);
+            let traza_nannu=observacion.clone();
+            let nannu=tokio::spawn(async move { trazas::observar(Some(traza_nannu),async {
+                plan_nannu.solicitar(llegada(2,Agente::Nannu,"intento-nannu",Instant::now()+Duration::from_secs(2),
+                    Duration::from_millis(1))).await
+            }).await });
+            for _ in 0..100 {
+                if registros.lock().unwrap().iter().any(|e|e["etapa"]=="admision_planificador" && e["ejecucion_id"]=="evento-2") { break; }
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+            assert!(registros.lock().unwrap().iter().any(|e|e["etapa"]=="admision_planificador" && e["ejecucion_id"]=="evento-2"));
+
+            plan.observar_canal(Agente::Nannu,false);
+            let plan_dan=Arc::clone(&plan);
+            let traza_dan=observacion.clone();
+            let dan=tokio::spawn(async move { trazas::observar(Some(traza_dan),async {
+                plan_dan.solicitar(llegada(3,Agente::DanSparks,"intento-dan",Instant::now()+Duration::from_secs(20),
+                    Duration::from_secs(4))).await
+            }).await });
+            for _ in 0..100 {
+                if registros.lock().unwrap().iter().any(|e|e["etapa"]=="admision_planificador" && e["ejecucion_id"]=="evento-3") { break; }
+                tokio::time::sleep(Duration::from_millis(1)).await;
+            }
+            assert!(registros.lock().unwrap().iter().any(|e|e["etapa"]=="admision_planificador" && e["ejecucion_id"]=="evento-3"));
+
+            plan.fin_acreditado(activo).unwrap();
+            let dan=tokio::time::timeout(Duration::from_secs(2),dan).await.unwrap().unwrap().unwrap();
+            assert_eq!(dan.ejecucion_id(),"evento-3");
+            tokio::time::sleep(Duration::from_millis(2100)).await;
+            assert!(matches!(tokio::time::timeout(Duration::from_secs(2),nannu).await.unwrap().unwrap(),Err(Rechazo::Plazo)));
+            plan.fin_acreditado(dan).unwrap();
+        }).await;
+
+        let eventos=registros.lock().unwrap().clone();
+        for etapa in ["admision_planificador","estado_canal","salto_canal_indisponible","permiso_global_asignado",
+            "expiracion_espera","liberacion_permiso","salida_cola"] {
+            assert!(eventos.iter().any(|evento|evento["etapa"]==etapa),"falta registrar {etapa}: {eventos:?}");
+        }
+        assert!(eventos.iter().any(|evento|evento["etapa"]=="admision_planificador"
+            && evento["ejecucion_id"]=="evento-9" && evento["motivo"]=="intento_ocupado"));
     }
 
     #[cfg(feature="dobles-m02")]
