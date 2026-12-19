@@ -1,0 +1,212 @@
+   Compiling sircle v0.1.0 (/workspace/backend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.42s
+     Running tests/mensajes.rs (/cargo-target/m02-jq/debug/build/sircle/38b3f04e6cfef562/out/mensajes-38b3f04e6cfef562)
+
+running 4 tests
+test el_prefill_de_ollama_no_acredita_entrada_integra_ni_fin_sin_recorte ... ok
+test aprobar_tokens_no_implica_que_el_sobre_quepa_y_viceversa ... ok
+test correlaciona_el_mensaje_y_descarta_cruces_sin_cambiar_el_historial ... ok
+test el_encuadre_ipc_limita_el_sobre_completo_incluido_lf ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
+
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 9 tests
+test el_reto_ipc_es_unico_y_cierra_ante_toda_divergencia ... ok
+test el_trabajador_sin_canal_explicito_no_inicia ... ok
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705418344,"intento_id":"intento","operacion_id":"t072-crash","pid":477}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705418345,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":481}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705418345,"intento_id":"intento","operacion_id":"ensayo-0","pid":473}
+test cancelar_antes_de_autorizar_cierra_el_reto_y_no_emite_post ... ok
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+test eof_antes_de_autorizar_no_emite_post_ni_reutiliza_reto ... ok
+test eof_tras_autorizar_no_publica_fin_y_el_reto_no_sobrevive_al_hijo ... ok
+SIRCLE_TRABAJADOR_OPERACION {"agente":"nannu","inicio_unix_ms":1797705418357,"intento_id":"intento","operacion_id":"ensayo-1","pid":524}
+test canal_controlado_rechaza_ipc_heredado_sin_permiso_del_planificador ... ok
+test inicia_cuatro_canales_y_cada_uno_responde_con_su_identidad ... ok
+SIRCLE_TRABAJADOR_OPERACION {"agente":"dan_sparks","inicio_unix_ms":1797705418366,"intento_id":"intento","operacion_id":"ensayo-2","pid":541}
+test cuatro_identidades_envian_un_post_solo_despues_de_consumir_su_reto ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705418478,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":563}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705418585,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":580}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705418688,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":597}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705418790,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":614}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705418893,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":631}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705418993,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":648}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705419095,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":665}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705419196,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":682}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705419300,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":699}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705419404,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":716}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705419511,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":733}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705419616,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":750}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705419721,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":767}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705419828,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":784}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705419934,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":801}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705420037,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":818}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705420136,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":835}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705420241,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":852}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705420346,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":869}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/trabajadores.rs (/cargo-target/m02-jq/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 1 test
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705420451,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":886}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+

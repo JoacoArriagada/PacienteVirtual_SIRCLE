@@ -1,0 +1,194 @@
+   Compiling sircle v0.1.0 (/workspace/backend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.26s
+     Running tests/entrevista_indisponible.rs (/cargo-target/m02-jq/debug/build/sircle/2fb60838531a3a0e/out/entrevista_indisponible-2fb60838531a3a0e)
+
+running 3 tests
+test la_clave_fallida_se_recupera_una_vez_y_reenvia_el_mismo_acuse ... ignored, requiere Axum real y Ollama recuperado después de T017
+test una_pregunta_nueva_sin_motor_devuelve_503_y_preserva_el_historial ... ignored, requiere Axum real, el turno T015 y Ollama detenido
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"33fcd2df9f1be3a8a6e04388fdace2a8","operacion_id":"9d1617280aec424fc089e6763b3d9dc1","recibido_unix_ms":1797705434525}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797705434533,"http":201,"intento_id":"33fcd2df9f1be3a8a6e04388fdace2a8","operacion_id":"9d1617280aec424fc089e6763b3d9dc1","turno_id":"1d8e65e13144641492fb1afcde312b68"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"33fcd2df9f1be3a8a6e04388fdace2a8","operacion_id":"f1a7ab37aa55ea5c8454e42adf60f17c","recibido_unix_ms":1797705434536}
+test catalogo_rapido_y_operaciones_seguras_continuan_sin_motor ... ok
+
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/router.rs (/cargo-target/m02-jq/debug/build/sircle/3da4dfdead2505ff/out/router-3da4dfdead2505ff)
+
+running 3 tests
+test el_router_responde_json_sin_frontend_ni_inferencia ... ok
+test estado_detecta_la_perdida_y_recuperacion_de_sqlite_sin_inferencia ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"9c50b44746913e41d2a8ad6aeb5f4d37","operacion_id":"706a16982a90ccb532a06290074e5c0c","recibido_unix_ms":1797705434693}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"9c50b44746913e41d2a8ad6aeb5f4d37","operacion_id":"1381953dc5fd390bf637f3da39d7c30a","recibido_unix_ms":1797705434703}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797705434710,"http":201,"intento_id":"9c50b44746913e41d2a8ad6aeb5f4d37","operacion_id":"1381953dc5fd390bf637f3da39d7c30a","turno_id":"692cb3493e0248b66c5ee2f89162bbc1"}
+test arranque_sin_observador_preserva_la_ruta_segura_con_despacho_protegido ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.09s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+

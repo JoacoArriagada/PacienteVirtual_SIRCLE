@@ -1,0 +1,272 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+test app::planificacion::pruebas::revalidacion_fallida_cancela_el_reto_antes_de_autorizar ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+   Compiling sircle v0.1.0 (/workspace/backend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"ad437c5733ba1c6fe1ed31b5ef6572e5","operacion_id":"a0fdee3e1287d6ddedb85854cabfebc9","recibido_unix_ms":1797705461707}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"ad437c5733ba1c6fe1ed31b5ef6572e5","operacion_id":"39af4cbee72ba741b1fbbaeed86400f6","recibido_unix_ms":1797705461717}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797705461724,"http":201,"intento_id":"ad437c5733ba1c6fe1ed31b5ef6572e5","operacion_id":"39af4cbee72ba741b1fbbaeed86400f6","turno_id":"b7a4098b942e3bd135b83249877316c6"}
+test reiniciar_conserva_barrera_y_resuelve_solo_la_espera_sin_envio ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.16s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"8a555bb7019237d441101eb237a44b8c","operacion_id":"8d55f87bd991d147a3b8163a84ad622e","recibido_unix_ms":1797705461928}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"8a555bb7019237d441101eb237a44b8c","operacion_id":"bf31a212323297d4ce2bd20095e6231f","recibido_unix_ms":1797705461938}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705461954,"intento_id":"8a555bb7019237d441101eb237a44b8c","operacion_id":"bf31a212323297d4ce2bd20095e6231f","pid":351}
+test una_entrevista_sin_fin_acreditado_conserva_la_barrera_tras_reiniciar ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"c8f22076550026b0341f4e7d062f82d0","operacion_id":"f1001808c1509e2e505d38dc5b2e4c06","recibido_unix_ms":1797705462180}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797705462194,"intento_id":"c8f22076550026b0341f4e7d062f82d0","operacion_id":"f1001808c1509e2e505d38dc5b2e4c06","pid":384}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797705462197,"inicio_unix_ms":1797705462196,"modelo":"qwen3.5:4b","operacion_id":"f1001808c1509e2e505d38dc5b2e4c06"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"c0963482e7658924c48450e36bdb5641","operacion_id":"6815d40346d1b2a65218b0f36927070a","recibido_unix_ms":1797705462235}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797705462242,"http":201,"intento_id":"c0963482e7658924c48450e36bdb5641","operacion_id":"6815d40346d1b2a65218b0f36927070a","turno_id":"a019d1e5933376fabb55f46200494af4"}
+test sqlite_perdida_despues_de_autorizar_conserva_barrera_al_reiniciar ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.18s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_EVALUACION_TOMA {"entrega_id":"8f19ed96aac4effaada6bffd01ef75f3","inicio_unix_ms":1797705462462,"toma_id":"775900949ace4515bd19fd94f408f87f"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"8f19ed96aac4effaada6bffd01ef75f3","fin_unix_ms":1797705473480,"inicio_unix_ms":1797705462472,"operacion_id":"775900949ace4515bd19fd94f408f87f"}
+test perder_la_renovacion_conserva_el_despacho_y_evitar_repetir ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 11.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+test el_planificador_retiene_la_ejecucion_ante_perdida_de_toma ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 11.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"85377e60718350014a83bf9e2a30771c","fin_unix_ms":1797705484942,"inicio_unix_ms":1797705484933,"operacion_id":"b6dab2d6867b03ef35642db7f9dcf1d0"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"85377e60718350014a83bf9e2a30771c","evaluacion_id":"161c526e692d2a91fa5c1720194abdbb","toma_id":"b6dab2d6867b03ef35642db7f9dcf1d0"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"c8bf89674cc2f77221d7bd77cf2b2ec0","fin_unix_ms":1797705485170,"inicio_unix_ms":1797705485162,"operacion_id":"d9c5ce5096a0e3588943915bacf8d254"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"c8bf89674cc2f77221d7bd77cf2b2ec0","evaluacion_id":"fb831f1782b1d45a4fb9153370aba138","toma_id":"d9c5ce5096a0e3588943915bacf8d254"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"135eaf60939d609ddbdf14f40819ad2e","fin_unix_ms":1797705485400,"inicio_unix_ms":1797705485391,"operacion_id":"3bc922470d6e22217fe1042cfd391b0c"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"135eaf60939d609ddbdf14f40819ad2e","evaluacion_id":"16dec71c5626747cb2647cfbe268f4c9","toma_id":"3bc922470d6e22217fe1042cfd391b0c"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"5c66592890aef6614cc8075a3a50332e","fin_unix_ms":1797705485636,"inicio_unix_ms":1797705485628,"operacion_id":"e9c90c0e76591ec8c81eee0b2ba589eb"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"5c66592890aef6614cc8075a3a50332e","evaluacion_id":"571c258d012f333be73d364675d40eea","toma_id":"e9c90c0e76591ec8c81eee0b2ba589eb"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"97ab9bc540c46c5f9b1f03517b302279","fin_unix_ms":1797705485866,"inicio_unix_ms":1797705485858,"operacion_id":"9ece2cf0c11704edc93b759e392a4b19"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"97ab9bc540c46c5f9b1f03517b302279","evaluacion_id":"983bd3e6c43a0f7126d2ba792e4f5c49","toma_id":"9ece2cf0c11704edc93b759e392a4b19"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"cbb0629f96ca3a43ce299def77b095ff","fin_unix_ms":1797705486096,"inicio_unix_ms":1797705486087,"operacion_id":"a6ade49b3c526e9bfeecdc7647f0c3fa"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"cbb0629f96ca3a43ce299def77b095ff","evaluacion_id":"8851cc3a4eb176772fff584870ccf1cc","toma_id":"a6ade49b3c526e9bfeecdc7647f0c3fa"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"3712e1ccc7b37c37af800ba5996b275e","fin_unix_ms":1797705486327,"inicio_unix_ms":1797705486318,"operacion_id":"e2e599ffee626088934a00a9bfe2346e"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"3712e1ccc7b37c37af800ba5996b275e","evaluacion_id":"1db81b77eb2f0f52fcbf578d5d71f034","toma_id":"e2e599ffee626088934a00a9bfe2346e"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"e359526e0bde057bd5a440b95df8c4ec","fin_unix_ms":1797705486560,"inicio_unix_ms":1797705486551,"operacion_id":"2823dcac902293d4439d4b8d75ac9eba"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"e359526e0bde057bd5a440b95df8c4ec","evaluacion_id":"650c16a5c6105beddf51d3b5979a7971","toma_id":"2823dcac902293d4439d4b8d75ac9eba"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"be209b96aa8833ce4d753b2b96f601e1","fin_unix_ms":1797705486791,"inicio_unix_ms":1797705486783,"operacion_id":"a6aab5c0a22448e0ae900a3bb5aa323c"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"be209b96aa8833ce4d753b2b96f601e1","evaluacion_id":"9b41255d51865f3b8f4aae572332a396","toma_id":"a6aab5c0a22448e0ae900a3bb5aa323c"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"20ff5783de80630290a2a0cb081c9f9c","fin_unix_ms":1797705487030,"inicio_unix_ms":1797705487021,"operacion_id":"2cf793fbad4b550a717c30d0cc5e3c63"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"20ff5783de80630290a2a0cb081c9f9c","evaluacion_id":"34859caf59966ce0f34c903e31f5516d","toma_id":"2cf793fbad4b550a717c30d0cc5e3c63"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.15s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"16baddaab2b491c1bded07cd86c5ec11","fin_unix_ms":1797705487271,"inicio_unix_ms":1797705487263,"operacion_id":"eacedce1e04ed08dade35e26669cca7a"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"16baddaab2b491c1bded07cd86c5ec11","evaluacion_id":"3dcab31322116c1a33ee70f30595faf5","toma_id":"eacedce1e04ed08dade35e26669cca7a"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.15s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"29d8a77a998ed4ceb1ae13e376492971","fin_unix_ms":1797705487501,"inicio_unix_ms":1797705487493,"operacion_id":"1f5b056ec8a5e4569ee0a3e61a77547c"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"29d8a77a998ed4ceb1ae13e376492971","evaluacion_id":"c5d74a8365b208b63053c3bcf914f46e","toma_id":"1f5b056ec8a5e4569ee0a3e61a77547c"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"44f240365a97e063b717c70e3ad3020f","fin_unix_ms":1797705487734,"inicio_unix_ms":1797705487725,"operacion_id":"ec43e3dd767964d5b7d3ced7c7a9b926"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"44f240365a97e063b717c70e3ad3020f","evaluacion_id":"e9421351d5485671ab5f0053356be8ef","toma_id":"ec43e3dd767964d5b7d3ced7c7a9b926"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"6e2bd866b04d3abf99ae4f842f04e236","fin_unix_ms":1797705487963,"inicio_unix_ms":1797705487954,"operacion_id":"23db6d0833a26e6e4c5d39d4695fb026"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"6e2bd866b04d3abf99ae4f842f04e236","evaluacion_id":"1ebd2d6b3ef1c487cd6047c7501f64a2","toma_id":"23db6d0833a26e6e4c5d39d4695fb026"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"1c6b17b7bda076001fa17013a4c1d0f6","fin_unix_ms":1797705488193,"inicio_unix_ms":1797705488185,"operacion_id":"03aff1736caadb5a79001797bcc5bb02"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"1c6b17b7bda076001fa17013a4c1d0f6","evaluacion_id":"3c6717e3427415cde647cccbf2b6d5d3","toma_id":"03aff1736caadb5a79001797bcc5bb02"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"aff9bca9472a85e123d20d6ec770eee2","fin_unix_ms":1797705488421,"inicio_unix_ms":1797705488413,"operacion_id":"04e208e163497c20e67050e9c0325578"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"aff9bca9472a85e123d20d6ec770eee2","evaluacion_id":"250b19b17a7033680a43da079970199e","toma_id":"04e208e163497c20e67050e9c0325578"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"323ab15f335f78da42231fd647575229","fin_unix_ms":1797705488651,"inicio_unix_ms":1797705488643,"operacion_id":"9806ed6ab8ccdb8280a8b443669caf38"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"323ab15f335f78da42231fd647575229","evaluacion_id":"fedc50f66e23f209d4035b1e96638945","toma_id":"9806ed6ab8ccdb8280a8b443669caf38"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"03b08788840c3135a58c9a55f13d62e3","fin_unix_ms":1797705488888,"inicio_unix_ms":1797705488880,"operacion_id":"ba4149a07129625ad34f23bbf7107607"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"03b08788840c3135a58c9a55f13d62e3","evaluacion_id":"79cc3a5a09b4f362de232ff2264e8818","toma_id":"ba4149a07129625ad34f23bbf7107607"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"4d2dea563804277297c49534c1424ecc","fin_unix_ms":1797705489118,"inicio_unix_ms":1797705489109,"operacion_id":"ea6cab0fcd7ce7f8c309587f11a76b1c"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"4d2dea563804277297c49534c1424ecc","evaluacion_id":"3f89788455d5adb72ba638d9c09f23d7","toma_id":"ea6cab0fcd7ce7f8c309587f11a76b1c"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"3eb536d1364b9748ac3a0e119becb0ea","fin_unix_ms":1797705489356,"inicio_unix_ms":1797705489347,"operacion_id":"2f7631d80039d9f9b21e1aa51ce53b13"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"3eb536d1364b9748ac3a0e119becb0ea","evaluacion_id":"94979f92ea9840f038dee4c2a3a00754","toma_id":"2f7631d80039d9f9b21e1aa51ce53b13"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.15s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"0e7d80ee4b31be5e5b68a23da1a58bbb","fin_unix_ms":1797705489590,"inicio_unix_ms":1797705489582,"operacion_id":"87d6f53d6fd11928b267c7c28d3d8240"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"0e7d80ee4b31be5e5b68a23da1a58bbb","evaluacion_id":"aed531c39bd93e6f9c9a2c9e2ce73488","toma_id":"87d6f53d6fd11928b267c7c28d3d8240"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.14s
+
