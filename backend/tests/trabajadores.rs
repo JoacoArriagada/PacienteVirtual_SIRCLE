@@ -106,6 +106,78 @@ async fn cuatro_identidades_envian_un_post_solo_despues_de_consumir_su_reto() {
 }
 
 #[tokio::test]
+async fn eof_tras_autorizar_no_publica_fin_y_el_reto_no_sobrevive_al_hijo() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::time::Duration;
+
+    use axum::{Json, Router, extract::State, routing::{get, post}};
+    use sircle::agentes::{
+        autorizacion_ipc::{Correlacion, VERSION_PROTOCOLO, huella_solicitud},
+        supervisor::{escribir, leer},
+    };
+    use sircle::shared::trazas::ahora_ms;
+    use tokio::{io::BufReader, net::TcpListener, process::Command, sync::Notify, time::timeout};
+
+    let posts = Arc::new(AtomicUsize::new(0));
+    let iniciada = Arc::new(Notify::new());
+    let reanudar = Arc::new(Notify::new());
+    let motor = Router::new()
+        .route("/api/tags", get(|| async { Json(json!({"models":[{"name":MODELO,"digest":DIGEST_MODELO}]})) }))
+        .route("/api/chat", post(|State((posts, iniciada, reanudar)): State<(Arc<AtomicUsize>, Arc<Notify>, Arc<Notify>)>,
+            Json(_solicitud): Json<serde_json::Value>| async move {
+                posts.fetch_add(1, Ordering::SeqCst);
+                iniciada.notify_one();
+                reanudar.notified().await;
+                Json(json!({"model":MODELO,"done":true,"done_reason":"stop","message":{"content":"{\"hecho_id\":\"lr-inicio\"}"}}))
+            })).with_state((posts.clone(), iniciada.clone(), reanudar.clone()));
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let http = tokio::spawn(async move { axum::serve(listener, motor).await.unwrap() });
+
+    let spawn = || Command::new(env!("CARGO_BIN_EXE_sircle")).args([
+        "trabajador", "--agente", "lr", "--ollama-url", url.as_str(), "--generacion-canal", "canal-prueba",
+    ]).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).kill_on_drop(true).spawn().unwrap();
+    let mut hijo = spawn();
+    let pid_anterior = hijo.id().unwrap();
+    let mut entrada = hijo.stdin.take().unwrap();
+    let mut salida = BufReader::new(hijo.stdout.take().unwrap());
+    let Acuse::Inicio(saludo) = leer(&mut salida).await.unwrap() else { panic!("Se esperaba saludo") };
+    assert_eq!(saludo.protocolo, Some(VERSION_PROTOCOLO));
+    let peticion = Peticion::Entrevistar(Solicitud {
+        cabecera: Cabecera { operacion_id:"t072-crash".into(),intento_id:"intento".into(),agente:Agente::Lr,
+            caso:"P01".into(),version:"v1".into(),fase:"inicial".into(),hablante:"LR".into() },
+        contenido: Pregunta { texto:"¿Cuándo empezó la disnea?".into(),candidatos:Vec::new(),memoria:Vec::new() },
+    });
+    let correlacion = Correlacion { ejecucion_id:"a".repeat(32),toma_id:"b".repeat(32),revision:1,agente:Agente::Lr,
+        pid:saludo.pid,generacion:"canal-prueba".into(),orden_canal:1,inicio_limite_ms:ahora_ms()+30_000,
+        digest:DIGEST_MODELO.into(),huella:huella_solicitud(&peticion).unwrap() };
+    escribir(&mut entrada,&Peticion::Preparar { datos:correlacion,solicitud:Box::new(peticion) }).await.unwrap();
+    let Acuse::Listo(reto) = leer(&mut salida).await.unwrap() else { panic!("Se esperaba un reto") };
+    let reintento = serde_json::to_value(Peticion::Autorizar(reto)).unwrap();
+    escribir(&mut entrada,&reintento).await.unwrap();
+    timeout(Duration::from_secs(5),iniciada.notified()).await.unwrap();
+    assert_eq!(posts.load(Ordering::SeqCst),1);
+
+    hijo.kill().await.unwrap();
+    assert!(timeout(Duration::from_secs(2),leer::<_,Acuse>(&mut salida)).await.unwrap().is_err(),
+        "EOF tras autorizar no es un Acuse::Fin");
+    drop(entrada);
+    reanudar.notify_one();
+
+    let mut reiniciado = spawn();
+    let mut entrada_reiniciada = reiniciado.stdin.take().unwrap();
+    let mut salida_reiniciada = BufReader::new(reiniciado.stdout.take().unwrap());
+    let Acuse::Inicio(nuevo) = leer(&mut salida_reiniciada).await.unwrap() else { panic!("Se esperaba saludo nuevo") };
+    assert_ne!(nuevo.pid, pid_anterior);
+    escribir(&mut entrada_reiniciada,&reintento).await.unwrap();
+    assert!(matches!(leer::<_,Acuse>(&mut salida_reiniciada).await.unwrap(),Acuse::Error { .. }));
+    assert_eq!(posts.load(Ordering::SeqCst),1,"un reto del hijo anterior no inicia otro POST");
+    reiniciado.kill().await.unwrap();
+    http.abort();
+}
+
+#[tokio::test]
 async fn inicia_cuatro_canales_y_cada_uno_responde_con_su_identidad() {
     let destino = "http://127.0.0.1:11434";
     let supervisor = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), destino).await.unwrap();
@@ -177,6 +249,14 @@ fn el_reto_ipc_es_unico_y_cierra_ante_toda_divergencia() {
             assert!(canal.autorizar(serde_json::from_value(ajeno).unwrap(),500).is_err());
             assert!(canal.autorizar(serde_json::from_value(legitimo).unwrap(),500).is_err());
         }
+        let destinatario_ajeno = if agente == Agente::Lr { Agente::Nannu } else { Agente::Lr };
+        let mut canal = CanalAutorizado::nuevo(agente,1,"canal-1".into());
+        let reto = canal.preparar(original.clone(),&cabecera,&solicitud,500).unwrap();
+        let mut dirigido_a_otro = serde_json::to_value(&reto).unwrap();
+        dirigido_a_otro["datos"]["agente"] = serde_json::to_value(destinatario_ajeno).unwrap();
+        assert!(canal.autorizar(serde_json::from_value(dirigido_a_otro).unwrap(),500).is_err());
+        assert!(canal.autorizar(reto,500).is_err(), "un reto divergente consume y cierra el intento");
+
         let mut canal = CanalAutorizado::nuevo(agente,1,"canal-1".into());
         let reto = canal.preparar(original.clone(),&cabecera,&solicitud,500).unwrap();
         let copia: Reto = serde_json::from_value(serde_json::to_value(&reto).unwrap()).unwrap();

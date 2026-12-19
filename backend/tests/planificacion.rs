@@ -64,6 +64,26 @@ fn respeta_fifo_entre_canales_y_preserva_antiguedad_de_un_canal_caido() {
 }
 
 #[test]
+fn sql_en_orden_inverso_y_empate_de_llegada_legada_conservan_la_secuencia() {
+    let t = Instant::now();
+    let mut colas = Colas::default();
+    colas.set_motor(DisposicionMotor::Operativo);
+    colas.admitir(llegada(t, 1, Agente::Lr), t).unwrap();
+    let activa = colas.elegir(t).unwrap();
+
+    // La consulta de secuencia 3 termina primero; ambas operaciones mantienen
+    // la misma hora de llegada, como las filas legadas con creado_en empatado.
+    colas.admitir(llegada(t, 3, Agente::Nannu), t).unwrap();
+    colas.admitir(llegada(t, 2, Agente::DanSparks), t).unwrap();
+    colas.liberar(activa).unwrap();
+
+    let primera = colas.elegir(t).unwrap();
+    assert_eq!(primera.ejecucion_id(), "ejecucion-2");
+    colas.liberar(primera).unwrap();
+    assert_eq!(colas.elegir(t).unwrap().ejecucion_id(), "ejecucion-3");
+}
+
+#[test]
 fn deniega_sin_calibracion_o_cuando_el_coste_impide_el_plazo() {
     let t = Instant::now();
     let mut colas = Colas::default();

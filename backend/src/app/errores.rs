@@ -36,7 +36,13 @@ impl ErrorApi {
 
 impl From<rusqlite::Error> for ErrorApi {
     fn from(error: rusqlite::Error) -> Self {
-        Self::interno(error)
+        if matches!(&error, rusqlite::Error::SqliteFailure(causa, _) if causa.code == rusqlite::ErrorCode::CannotOpen) {
+            Self::nuevo(StatusCode::SERVICE_UNAVAILABLE, "La base no está disponible. Reintenta cuando se restaure.")
+                .con_codigo("base_no_disponible")
+                .con_reintento(false, 1)
+        } else {
+            Self::interno(error)
+        }
     }
 }
 

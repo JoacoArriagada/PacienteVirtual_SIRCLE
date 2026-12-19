@@ -2,7 +2,7 @@ mod fixtures;
 
 use std::{path::Path, sync::{Arc, Mutex}, time::Duration};
 
-use axum::{Json, Router, extract::State, http::{HeaderMap, StatusCode}, routing::{get, post}};
+use axum::{Json, Router, body::{Body, to_bytes}, extract::State, http::{HeaderMap, Request, StatusCode, header}, routing::{get, post}};
 use fixtures::{Servidor, intento_lr, versiones_rubrica::{self, V1}};
 use serde_json::{Value, json};
 use sircle::{
@@ -10,6 +10,7 @@ use sircle::{
     modules::{entrevista::ollama::{DIGEST_MODELO, MODELO}, evaluacion::{rubricas, trabajos}}, sqlite,
 };
 use tokio::{net::TcpListener, sync::Notify, time::{sleep, timeout}};
+use tower::ServiceExt;
 
 #[tokio::test]
 async fn migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_recepcion() {
@@ -458,6 +459,123 @@ async fn una_entrevista_contextual_controlada_confirma_solo_una_invocacion() {
 #[tokio::test]
 async fn una_entrevista_sin_fin_acreditado_conserva_la_barrera_tras_reiniciar() {
     comprobar_entrevista_controlada(false).await;
+}
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn sqlite_perdida_despues_de_autorizar_conserva_barrera_al_reiniciar() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use sircle::{agentes::mensajes::{Agente, Pregunta}, modules::{entrevista::{hechos, ollama::Ollama}, intentos::intento}};
+
+    let mut servidor = Servidor::nuevo();
+    let envios = Arc::new(AtomicUsize::new(0));
+    let recibida = Arc::new(Notify::new());
+    let continuar = Arc::new(Notify::new());
+    let control = (envios.clone(), recibida.clone(), continuar.clone());
+    let motor = Router::new()
+        .route("/api/tags", get(inventario))
+        .route("/sircle/motor/preparado", get(marca_motor))
+        .route("/api/chat", post(|State((envios, recibida, continuar)): State<(Arc<AtomicUsize>, Arc<Notify>, Arc<Notify>)>, Json(datos): Json<Value>| async move {
+            assert_eq!(datos["model"], MODELO);
+            envios.fetch_add(1, Ordering::SeqCst);
+            recibida.notify_one();
+            continuar.notified().await;
+            Json(json!({"model":MODELO,"done":true,"done_reason":"stop","prompt_eval_count":80,"eval_count":5,
+                "message":{"content":"{\"hecho_id\":\"lr-inicio\"}"}}))
+        })).with_state(control);
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let http = tokio::spawn(async move { axum::serve(listener, motor).await.unwrap() });
+    let supervisor = Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")), &url).await.unwrap();
+    let estado = Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    servidor.app = router(estado.clone());
+    let (cookie, _) = servidor.entrar("estudiante-lr").await;
+    let alta = intento_lr::alta(&servidor, &cookie).await;
+    let id = alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, id);
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    let vigente = intento::recuperar(&db, id, "estudiante-lr").unwrap();
+    let candidatos = hechos::candidatos_lr(&db, &vigente).unwrap();
+    let texto = "¿Cuándo empezaste a notar que te faltaba el aire?";
+    let vector = Pregunta {
+        texto: texto.into(),
+        candidatos: candidatos.iter().filter(|hecho| hecho.id == "lr-inicio").map(Into::into).collect(),
+        memoria: Vec::new(),
+    };
+    drop(db);
+    estado.autorizar_vector_de_doble(Agente::Lr, &vector, 80).await.unwrap();
+
+    let ruta = format!("/api/intentos/{id}/turnos");
+    let app = servidor.app.clone();
+    let ruta_peticion = ruta.clone();
+    let cookie_peticion = cookie.clone();
+    let texto_peticion = texto.to_owned();
+    let peticion = tokio::spawn(async move {
+        desde_router(app, "POST", &ruta_peticion, Some(&cookie_peticion), Some("sqlite-ausente"),
+            Some(json!({"texto":texto_peticion}))).await
+    });
+    timeout(Duration::from_secs(15), recibida.notified()).await.unwrap();
+    let respaldo = servidor.db.with_extension("durante-ejecucion.sqlite");
+    std::fs::rename(&servidor.db, &respaldo).unwrap();
+    continuar.notify_one();
+    let (fallo, _, cuerpo) = timeout(Duration::from_secs(15), peticion).await.unwrap().unwrap();
+    assert_eq!(fallo, StatusCode::SERVICE_UNAVAILABLE, "SQLite ausente: {cuerpo}");
+    assert_eq!(cuerpo["codigo"], "base_no_disponible");
+    assert_eq!(envios.load(Ordering::SeqCst), 1);
+    std::fs::rename(&respaldo, &servidor.db).unwrap();
+
+    let reiniciado = Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    servidor.app = router(reiniciado.clone());
+    assert!(reiniciado.autorizar_vector_de_doble(Agente::Lr, &vector, 80).await.is_err());
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones WHERE estado IN ('enviando','incierta')", [], |r| r.get::<_, i64>(0)).unwrap(), 1);
+    assert_eq!(db.query_row("SELECT count(*) FROM turnos WHERE intento_id=?1", [id], |r| r.get::<_, i64>(0)).unwrap(), 0);
+    drop(db);
+
+    let segunda = servidor.peticion("POST", &ruta, Some(&cookie), Some("segunda-tras-reinicio"), Some(json!({"texto":texto}))).await;
+    assert_eq!(segunda.estado, StatusCode::CONFLICT, "{:?}", segunda.cuerpo);
+    assert_eq!(envios.load(Ordering::SeqCst), 1, "no debe repetirse la inferencia tras perder SQLite");
+    let lectura = servidor.consultar("GET", &format!("/api/intentos/{id}"), Some(&cookie), None).await;
+    assert_eq!(lectura.estado, StatusCode::OK);
+
+    let db = sqlite::abrir_existente(&servidor.db).unwrap();
+    db.execute("INSERT INTO identidades VALUES ('estudiante-segundo-ensayo','estudiante')", []).unwrap();
+    db.execute("INSERT INTO asignaciones VALUES ('lr-ensayo','estudiante-segundo-ensayo','docente-demo')", []).unwrap();
+    drop(db);
+    let (otra_cookie, _) = servidor.entrar("estudiante-segundo-ensayo").await;
+    let otro = intento_lr::alta(&servidor, &otra_cookie).await;
+    assert_eq!(otro.estado, StatusCode::CREATED);
+    let otro_id = otro.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor, otro_id);
+    let otra_ruta = format!("/api/intentos/{otro_id}/turnos");
+    let rapida = servidor.peticion("POST", &otra_ruta, Some(&otra_cookie), Some("rapida-durante-barrera"),
+        Some(json!({"texto":"¿Cuándo empezó la disnea?"}))).await;
+    assert_eq!(rapida.estado, StatusCode::CREATED, "{:?}", rapida.cuerpo);
+    assert_eq!(envios.load(Ordering::SeqCst), 1, "la ruta rápida no debe invocar el doble");
+    println!("EVIDENCIA_T074_SQLITE {}", json!({"primer_resultado":fallo.as_u16(),"reanudar":segunda.estado.as_u16(),
+        "lectura":lectura.estado.as_u16(),"rapida":rapida.estado.as_u16(),"invocaciones":envios.load(Ordering::SeqCst),
+        "barrera_persistida":true,"retorno_automatico":false}));
+    supervisor.apagar().await;
+    http.abort();
+}
+
+async fn desde_router(
+    app: Router, metodo: &str, ruta: &str, cookie: Option<&str>, clave: Option<&str>, cuerpo: Option<Value>,
+) -> (StatusCode, HeaderMap, Value) {
+    let mut peticion = Request::builder().method(metodo).uri(ruta);
+    if let Some(cookie) = cookie { peticion = peticion.header(header::COOKIE, cookie); }
+    if let Some(clave) = clave { peticion = peticion.header("idempotency-key", clave); }
+    let cuerpo = match cuerpo {
+        Some(cuerpo) => { peticion = peticion.header(header::CONTENT_TYPE, "application/json"); Body::from(cuerpo.to_string()) }
+        None => Body::empty(),
+    };
+    let respuesta = app.oneshot(peticion.body(cuerpo).unwrap()).await.unwrap();
+    let (partes, cuerpo) = respuesta.into_parts();
+    let bytes = to_bytes(cuerpo, 1024 * 1024).await.unwrap();
+    let cuerpo = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    (partes.status, partes.headers, cuerpo)
 }
 
 #[cfg(feature="dobles-m02")]

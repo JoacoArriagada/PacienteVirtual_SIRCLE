@@ -788,3 +788,19 @@ pub(crate) fn desde_fila(fila: &Row<'_>) -> rusqlite::Result<Turno> {
 fn inferencia_indisponible() -> ErrorApi {
     ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "Entrevista temporalmente indisponible. Reintenta cuando se recupere el modelo local.")
 }
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[test]
+    fn proteccion_precede_a_la_respuesta_de_saturacion() {
+        let protegida = error_admision(Rechazo::Proteccion);
+        assert_eq!(protegida.estado, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(protegida.codigo, Some("proteccion_activa"));
+
+        let llena = error_admision(Rechazo::Saturacion);
+        assert_eq!(llena.estado, StatusCode::TOO_MANY_REQUESTS);
+        assert_eq!(llena.codigo, Some("cola_saturada"));
+    }
+}
