@@ -903,6 +903,49 @@ mod pruebas {
         assert!(matches!(plan.solicitar(llamada).await,Err(Rechazo::Indisponible)));
     }
 
+    #[tokio::test]
+    async fn deniega_presupuesto_desconocido_y_calibracion_caducada() {
+        use crate::{
+            app::calibracion::Configuracion,
+            shared::presupuesto::{self,Clase,ErrorPresupuesto},
+        };
+        use sha2::{Digest,Sha256};
+        use serde_json::json;
+
+        assert_eq!(presupuesto::comprobar(Clase::Entrevista,Some(2048),24,None),
+            Err(ErrorPresupuesto::EntradaDesconocida));
+
+        let ahora=crate::shared::trazas::ahora_ms();
+        let carpeta=tempfile::tempdir().unwrap();
+        let ruta=carpeta.path().join("calibracion-vencida.json");
+        let banda=|ventana| json!({"ventana_efectiva":ventana,"margen":24,"frio_ms":vec![1000;10],
+            "residente_ms":vec![1000;10],"incertidumbre_ms":25});
+        let datos=json!({"digest":crate::modules::entrevista::ollama::DIGEST_MODELO,
+            "plantilla_gguf_sha256":crate::shared::presupuesto::PLANTILLA_GGUF_QWEN35_SHA256,
+            "entorno":"fixture:red:pausado","presupuesto_mib":8192,"vigente_hasta_ms":ahora+10,
+            "evidencia_sha256":"a".repeat(64),"control":{"modo":"ordinario",
+                "entrevista_corta":banda(2048),"entrevista_completa":banda(2048),"evaluacion":banda(4096)}});
+        let bytes=serde_json::to_vec(&datos).unwrap();
+        std::fs::write(&ruta,&bytes).unwrap();
+        let huella=format!("{:x}",Sha256::digest(&bytes));
+        let Configuracion::Ordinaria(regimen)=Configuracion::leer(
+            &ruta,&huella,"fixture:red:pausado",8192,1,ahora).unwrap() else { panic!("Régimen esperado") };
+        tokio::time::sleep(Duration::from_millis(20)).await;
+
+        let plan=Planificador::default();
+        {
+            let mut estado=plan.estado.lock().unwrap();
+            estado.regimen=Some(Arc::new(regimen));
+            estado.colas.set_motor(DisposicionMotor::Operativo);
+        }
+        let inicio=Instant::now();
+        let llegada=LlegadaIa { secuencia:1,agente:Agente::Lr,intento_id:"ciclo-vencido".into(),
+            ejecucion_id:"ejecucion-vencida".into(),recibido:inicio,vence:inicio+Duration::from_secs(30),
+            coste:Duration::from_secs(1) };
+        assert!(matches!(plan.solicitar(llegada).await,Err(Rechazo::Indisponible)));
+        assert!(!plan.control_disponible(Agente::Lr));
+    }
+
     #[cfg(feature="dobles-m02")]
     #[tokio::test]
     async fn revalidacion_fallida_cancela_el_reto_antes_de_autorizar() {
