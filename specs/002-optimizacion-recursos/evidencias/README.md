@@ -134,6 +134,8 @@ I5 · [T078 · llegada durable, última salida y evaluación tardía](I5/2026121
 
 I5 · [T079 · coordinador Tokio integrado](I5/20261219-T079/informe.md). Un coordinador compartido, permiso global y despertar por notificación o temporizador verificados con dobles.
 
+I5 · [T080 · preparación de permiso y proyección](I5/20261219-T080-preparacion/informe.md). Verificada una proyección contextual única; T080 sigue abierta por contradicción textual de secuencia entre la fila y el contrato.
+
 I6 · [Preparación de controles dirigidos T097–T098](I6/20261219-preparacion-T097-T098/informe.md). Cuatro bordes funcionales con dobles sobre `b3f42dc6`; las dependencias y la campaña M siguen abiertas.
 
 I7 · [Guardas, recursos y restauración con dobles](I7/20261219-guardas-copia/informe.md). Preparación; T105–T116 siguen abiertas por dependencias y controles posteriores.

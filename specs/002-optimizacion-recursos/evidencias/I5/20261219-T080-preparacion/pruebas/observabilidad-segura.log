@@ -1,0 +1,47 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running tests/observabilidad.rs (/cargo-target/m02-jq/debug/build/sircle/945f19084da17185/out/observabilidad-945f19084da17185)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":23,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:42999","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":27,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:42999","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":31,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:42999","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":35,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:42999","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"9b2904f49d036db02d757a656e961e21","operacion_id":"0540f15e63e8e4f0c55f7c10c5cc031e","recibido_unix_ms":1797723292187}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797723292197,"intento_id":"9b2904f49d036db02d757a656e961e21","operacion_id":"0540f15e63e8e4f0c55f7c10c5cc031e","pid":23}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797723292202,"inicio_unix_ms":1797723292201,"modelo":"qwen3.5:4b","operacion_id":"0540f15e63e8e4f0c55f7c10c5cc031e"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797723292212,"http":201,"intento_id":"9b2904f49d036db02d757a656e961e21","operacion_id":"0540f15e63e8e4f0c55f7c10c5cc031e","turno_id":"8b5bd38bb013b24f8ffb2ef878ef4a58"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"9b2904f49d036db02d757a656e961e21","operacion_id":"fabb967c2d358fc8417dbfd75c54acca","recibido_unix_ms":1797723292217}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797723292223,"intento_id":"9b2904f49d036db02d757a656e961e21","operacion_id":"fabb967c2d358fc8417dbfd75c54acca","pid":23}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797723292226,"inicio_unix_ms":1797723292225,"modelo":"qwen3.5:4b","operacion_id":"fabb967c2d358fc8417dbfd75c54acca"}
+SIRCLE_TURNO_RECHAZADO {"motivo":"seleccion_fuera_del_contexto","operacion_id":"fabb967c2d358fc8417dbfd75c54acca"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"seleccion_lr_rechazada","operacion_id":"fabb967c2d358fc8417dbfd75c54acca"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"9b2904f49d036db02d757a656e961e21","operacion_id":"fd075faaa50386cd04dc06838e1be93f","recibido_unix_ms":1797723292241}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797723292247,"intento_id":"9b2904f49d036db02d757a656e961e21","operacion_id":"fd075faaa50386cd04dc06838e1be93f","pid":23}
+Ollama · fd075faaa50386cd04dc06838e1be93f · inferencia no disponible
+SIRCLE_TRABAJADOR {"agente":"lr","pid":42,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:40603","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":46,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:40603","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":50,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:40603","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":54,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:40603","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"1b0a84cbe370e7072521b4f6e2858204","operacion_id":"261636de48c47ccd6e51f106023ba064","recibido_unix_ms":1797723292393}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797723292400,"intento_id":"1b0a84cbe370e7072521b4f6e2858204","operacion_id":"261636de48c47ccd6e51f106023ba064","pid":42}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797723292404,"inicio_unix_ms":1797723292403,"modelo":"qwen3.5:4b","operacion_id":"261636de48c47ccd6e51f106023ba064"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797723292416,"http":201,"intento_id":"1b0a84cbe370e7072521b4f6e2858204","operacion_id":"261636de48c47ccd6e51f106023ba064","turno_id":"beecc911ff92c5e3d0c7885c7dbee5e9"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"1b0a84cbe370e7072521b4f6e2858204","operacion_id":"d257b8e6bab8a94f03fafd6ed10f4549","recibido_unix_ms":1797723292420}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797723292428,"intento_id":"1b0a84cbe370e7072521b4f6e2858204","operacion_id":"d257b8e6bab8a94f03fafd6ed10f4549","pid":42}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797723292431,"inicio_unix_ms":1797723292430,"modelo":"qwen3.5:4b","operacion_id":"d257b8e6bab8a94f03fafd6ed10f4549"}
+SIRCLE_TURNO_RECHAZADO {"motivo":"seleccion_fuera_del_contexto","operacion_id":"d257b8e6bab8a94f03fafd6ed10f4549"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"seleccion_lr_rechazada","operacion_id":"d257b8e6bab8a94f03fafd6ed10f4549"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"1b0a84cbe370e7072521b4f6e2858204","operacion_id":"50339efb7e5994102ac7c9e379b0e724","recibido_unix_ms":1797723292446}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797723292452,"intento_id":"1b0a84cbe370e7072521b4f6e2858204","operacion_id":"50339efb7e5994102ac7c9e379b0e724","pid":42}
+Ollama · 50339efb7e5994102ac7c9e379b0e724 · inferencia no disponible
+
+thread 'observar_conserva_acuses_e_inferencia_y_sanea_datos' (18) panicked at tests/observabilidad.rs:135:9:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+EVIDENCIA_M02 {"control_negativo_detectado":true,"estados":[201,200,503,503,403],"eventos_por_etapa":{"admitida_http":5,"commit_turno":1,"descarte":1,"inferencia":2,"ipc":3,"recepcion":5,"respuesta":5,"sqlite":9,"sqlite_commit":5,"sqlite_escritura":7},"llamadas_doble":3,"paridad":true,"trazas":1,"turnos":1}
+test observar_conserva_acuses_e_inferencia_y_sanea_datos ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+

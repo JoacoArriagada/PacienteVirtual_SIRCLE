@@ -1,0 +1,29 @@
+{
+  "formato": "sircle-i5-resultados-v1",
+  "candidato": "f955bfc346d7da9b34f290ef4ba020faca7d9f08",
+  "modo": "preparacion",
+  "controles": [
+    {
+      "id": "T080",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 una_entrevista_contextual_controlada_confirma_solo_una_invocacion -- --nocapture",
+      "oraculo": "Sin permiso auténtico no se proyecta contexto; con doble autorizado ocurre una sola proyección, una sola llamada y una sola confirmación; reenvíos no proyectan otra vez.",
+      "resultado": "1/1 pasó; conteos de proyección 0 antes y 1 después del permiso.",
+      "artefacto": "pruebas/proyeccion-contextual-unica.log"
+    },
+    {
+      "id": "T080;T074",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 una_entrevista_sin_fin_acreditado_conserva_la_barrera_tras_reiniciar -- --nocapture",
+      "oraculo": "La operación incierta cuenta una proyección bajo permiso auténtico, no confirma turno ni libera barrera, y no reenvía tras reinicio.",
+      "resultado": "1/1 pasó.",
+      "artefacto": "pruebas/proyeccion-incierta-no-confirma.log"
+    },
+    {
+      "id": "T080",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test observabilidad observar_conserva_acuses_e_inferencia_y_sanea_datos -- --nocapture",
+      "oraculo": "El observador no cambia acuses ni respuestas y los eventos no exponen texto, sesión ni clave; la subprueba negativa detecta deliberadamente la pérdida de un evento.",
+      "resultado": "1/1 pasó; exit 0 (la aserción negativa atrapada aparece como panic esperado en el log).",
+      "artefacto": "pruebas/observabilidad-segura.log"
+    }
+  ],
+  "discrepancia_pendiente": "Resolver la secuencia textual de T080 antes de marcar; ver informe."
+}

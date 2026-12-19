@@ -1,0 +1,16 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":19,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:42817","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"fb3da13a161eae2da9e9d91060255fb3","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":23,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:42817","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"17f08ae982fb46266840276d2d44c67c","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":27,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:42817","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"b67250b4fb215fdd56da3635c681e2d2","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":31,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:42817","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"d9f329306c8578dc90389b57c43b0768","protocolo":2}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6e21577849266c8d071c9e30d34a090b","operacion_id":"5ac67bcb2da5155d8ca761afb63087ac","recibido_unix_ms":1797723281720}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6e21577849266c8d071c9e30d34a090b","operacion_id":"816f5b78a2956af7e5594e62f99b1ad3","recibido_unix_ms":1797723281732}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797723281747,"intento_id":"6e21577849266c8d071c9e30d34a090b","operacion_id":"816f5b78a2956af7e5594e62f99b1ad3","pid":19}
+SIRCLE_PLANIFICADOR {"detalle":{"motivo":"proteccion_activa"},"etapa":"planificador_suspendido"}
+test una_entrevista_sin_fin_acreditado_conserva_la_barrera_tras_reiniciar ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.17s
+

@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":19,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:43791","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"d8704e4d22df6b119116ae3b7fac7528","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":23,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:43791","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"e7d8f82ff2547400da0dc83e87a4c10b","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":27,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:43791","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"ee80fe61176632d1a84e5b124534402a","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":31,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:43791","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"46e581cacf3f127bb88cc0f6b6359360","protocolo":2}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"dfdfd38d4068b1d5f537d4b9e10bffa6","operacion_id":"9737add422bf5c023efbf8a008087bce","recibido_unix_ms":1797723271237}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"dfdfd38d4068b1d5f537d4b9e10bffa6","operacion_id":"a5e8248fe8ecce258e47f7f99d9080a9","recibido_unix_ms":1797723271250}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797723271267,"intento_id":"dfdfd38d4068b1d5f537d4b9e10bffa6","operacion_id":"a5e8248fe8ecce258e47f7f99d9080a9","pid":19}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797723271271,"inicio_unix_ms":1797723271269,"modelo":"qwen3.5:4b","operacion_id":"a5e8248fe8ecce258e47f7f99d9080a9"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797723271280,"http":201,"intento_id":"dfdfd38d4068b1d5f537d4b9e10bffa6","operacion_id":"a5e8248fe8ecce258e47f7f99d9080a9","turno_id":"f641d925d01a1d3218904189771eb8af"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"dfdfd38d4068b1d5f537d4b9e10bffa6","operacion_id":"9577ef8b05854b60a597755d21448a73","recibido_unix_ms":1797723271287}
+test una_entrevista_contextual_controlada_confirma_solo_una_invocacion ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.22s
+

@@ -1,0 +1,15 @@
+{
+  "formato": "sircle-i5-preparacion-v1",
+  "campana": "20261219-T080-preparacion",
+  "incremento": "I5",
+  "constitucion": "2.2.0",
+  "rama": "feature/prototipo",
+  "revision_candidato": "f955bfc346d7da9b34f290ef4ba020faca7d9f08",
+  "revision_codigo_previa": "c04002898d418ef4343785f75f33efb787f2ab72",
+  "tareas": ["T080"],
+  "modo": "preparacion; dobles controlados, sin motor real",
+  "resultado": "La entrevista proyecta contexto solo tras permiso auténtico y una sola vez. El flujo durable de Evaluador sigue el orden del contrato: permiso global, toma condicional y vínculo, después contexto.",
+  "corpus_C": "sellado; no leído ni modificado",
+  "motor_real": false,
+  "discrepancia": "tasks.md T080 dice adquirir después de la toma condicional; contracts/planificacion.md §5 y data-model.md §35/límites §3 indican permiso exclusivo primero y toma condicional después. No se cambió el orden operativo."
+}
