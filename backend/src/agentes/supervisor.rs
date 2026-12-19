@@ -3,7 +3,7 @@ use std::{collections::HashMap, future::Future, path::{Path, PathBuf}, process::
 use anyhow::{Context, Result, anyhow, ensure};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use tokio::{
-    io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader},
+    io::{AsyncBufRead, AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader},
     process::{Child, ChildStdin, ChildStdout, Command},
     sync::Mutex,
     time::timeout,
@@ -293,10 +293,7 @@ impl Proceso {
         let observacion = trazas::observacion();
         let inicio = observacion.as_ref().map(|_| Instant::now());
         let enviados = escribir_con_longitud(&mut self.entrada, peticion).await?;
-        let acuse = leer_con_longitud(&mut self.salida).await.and_then(|respuesta| {
-            ensure!(self.salida.buffer().is_empty(), "El trabajador emitió una segunda respuesta sin solicitud.");
-            Ok(respuesta)
-        });
+        let acuse = leer_respuesta_unica(&mut self.salida).await;
         if let (Some(observacion), Some(inicio)) = (observacion, inicio) {
             observacion.registrar("ipc", serde_json::json!({
                 "agente": self.ficha.agente, "peticion_bytes": enviados,
@@ -364,4 +361,29 @@ async fn leer_con_longitud<R: AsyncBufRead + Unpin, T: DeserializeOwned>(entrada
     }
     ensure!(bytes.last() == Some(&b'\n'), "Mensaje sin terminador o demasiado largo");
     Ok((serde_json::from_slice(&bytes)?, leidos))
+}
+
+async fn leer_respuesta_unica<R: AsyncRead + Unpin, T: DeserializeOwned>(
+    entrada: &mut BufReader<R>,
+) -> Result<(T, usize)> {
+    let respuesta = leer_con_longitud(entrada).await?;
+    ensure!(entrada.buffer().is_empty(), "El trabajador emitió una segunda respuesta sin solicitud.");
+    Ok(respuesta)
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    use serde_json::Value;
+
+    #[tokio::test]
+    async fn rechaza_una_segunda_respuesta_en_el_mismo_intercambio() {
+        let unica = b"{\"respuesta\":1}\n";
+        assert_eq!(leer_respuesta_unica::<_, Value>(&mut BufReader::new(unica.as_slice())).await.unwrap().0,
+            serde_json::json!({"respuesta":1}));
+
+        let doble = b"{\"respuesta\":1}\n{\"respuesta\":2}\n";
+        let error = leer_respuesta_unica::<_, Value>(&mut BufReader::new(doble.as_slice())).await.unwrap_err();
+        assert!(error.to_string().contains("segunda respuesta"));
+    }
 }
