@@ -1,0 +1,31 @@
+{
+  "revision_codigo": "5cb5734880ac77da156ce2d62b0b9d024bd61135",
+  "pruebas_rust": {
+    "catalogo": 4,
+    "autorizacion": 3,
+    "entrevista_http": 1,
+    "entrevista_indisponible": 1,
+    "entregas": 2,
+    "turnos_reenvio": 4,
+    "omitidas_motor_real": 4
+  },
+  "oraculos_locales": {
+    "aprobadas": 3,
+    "sha256": {
+      "pruebas/capacidad/oraculos.ts": "ed001524f8eaf32e86dbfba9f7355f38080a76cb3c202f8eade38c171d9fff6a",
+      "pruebas/capacidad/oraculos.test.ts": "e4e29581feb56798b726a9490cbeca8f8a16a7aeef5ff7f7f632fc6eddf65cef"
+    }
+  },
+  "guardas_controladas": 9,
+  "perfiles_configurados_gib": [
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    24
+  ],
+  "motor_real": false
+}

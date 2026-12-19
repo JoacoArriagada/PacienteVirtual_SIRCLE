@@ -110,3 +110,5 @@ I3 · [Renderizado y ventanas del motor real sin generación](I3/20261218-render
 I3 · [Reconciliación de T049, T052 y T055 y preflight de T005](I3/20261219T012710Z-I3-reconciliacion/informe.md).
 
 I3 · [T052 y revalidación de la puerta funcional T055](I3/20261219T013000Z-I3-T052-T055/informe.md).
+
+I4 · [Revalidación funcional y comprobación de perfiles](I4/20261219-revalidacion-funcional/informe.md).
