@@ -38,6 +38,11 @@ async fn migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_rec
         .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
     let copia=servidor.db.with_extension("v28.sqlite");
     sqlite::respaldar(&servidor.db,&copia).unwrap();
+    drop(db);
+    let reiniciado=Servidor::copiar(&copia);
+    let mut db=sqlite::abrir_existente(&reiniciado.db).unwrap();
+    assert_eq!(db.pragma_query_value(None,"user_version",|r|r.get::<_,i64>(0)).unwrap(),29,
+        "un arranque desde el respaldo v28 debe migrar antes de servir");
     for _ in 0..2 {
         sqlite::migrar(&mut db).unwrap();
         assert_eq!(db.pragma_query_value(None,"user_version",|r|r.get::<_,i64>(0)).unwrap(),29);
@@ -204,9 +209,9 @@ async fn ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio() {
     let ahora=trazas::ahora_ms() as i64;
     db.execute("UPDATE trabajos_evaluacion SET secuencia=secuencia+100",[]).unwrap();
     for (entrega,llegada,secuencia,creacion) in [
-        (&entrega_llegada_primero,ahora-10_000,3,"2020-01-01T00:00:00.000Z"),
+        (&entrega_llegada_primero,ahora-10_000,3,"2022-01-01T00:00:00.000Z"),
         (&entrega_secuencia_primera,ahora-5_000,1,"2021-01-01T00:00:00.000Z"),
-        (&entrega_secuencia_segunda,ahora-5_000,2,"2022-01-01T00:00:00.000Z"),
+        (&entrega_secuencia_segunda,ahora-5_000,2,"2020-01-01T00:00:00.000Z"),
     ] {
         db.execute("UPDATE trabajos_evaluacion SET llegada_ms=?2,llegada_verificada=1,secuencia=?3,
             inicio_ciclo_ms=?2,creado_en=?4 WHERE entrega_id=?1",
@@ -252,6 +257,18 @@ async fn ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio() {
     let app=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
         .con_trabajadores(reiniciado.clone()).con_ollama(Ollama::nueva(&url).unwrap());
     servidor.app=router(app.clone());
+    db.execute_batch("INSERT INTO identidades VALUES ('estudiante-t095-d','estudiante');
+        INSERT INTO asignaciones VALUES ('lr-ensayo','estudiante-t095-d','docente-demo');").unwrap();
+    let cuarto_intento=versiones_rubrica::abrir(&servidor,"estudiante-t095-d",rubrica.clone()).await;
+    intento_lr::resolver_pre(&servidor,&cuarto_intento.id);
+    let cuarta_entrega=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",cuarto_intento.id),Some(&cuarto_intento.cookie),
+        Some("orden-estudiante-t095-d"),Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(cuarta_entrega.estado,StatusCode::CREATED,"{:?}",cuarta_entrega.cuerpo);
+    let entrega_recibida_despues_del_reinicio=cuarta_entrega.cuerpo["entrega_id"].as_str().unwrap().to_owned();
+    let secuencia_despues_del_reinicio:i64=db.query_row(
+        "SELECT secuencia FROM trabajos_evaluacion WHERE entrega_id=?1",[&entrega_recibida_despues_del_reinicio],|r|r.get(0),
+    ).unwrap();
+    assert!(secuencia_despues_del_reinicio>3,"una recepción nueva no colisiona con las secuencias heredadas/persistidas");
     let vector={ trabajos::vector_de_doble(&mut db,&entrega_secuencia_primera).unwrap() };
     app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
     let reactivacion=servidor.peticion("POST",&format!("/api/entregas/{entrega_secuencia_primera}/reintentos"),
@@ -272,7 +289,83 @@ async fn ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio() {
     let tercera:String=db.query_row("SELECT entrega_id FROM evaluaciones WHERE entrega_id NOT IN (?1,?2)",
         rusqlite::params![entrega_llegada_primero,entrega_secuencia_primera],|r|r.get(0)).unwrap();
     assert_eq!(tercera,entrega_secuencia_segunda);
+    let vector={ trabajos::vector_de_doble(&mut db,&entrega_recibida_despues_del_reinicio).unwrap() };
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    assert!(trabajos::procesar_siguiente(&app).await.unwrap());
+    let cuarta:String=db.query_row("SELECT entrega_id FROM evaluaciones WHERE entrega_id=?1",
+        [&entrega_recibida_despues_del_reinicio],|r|r.get(0)).unwrap();
+    assert_eq!(cuarta,entrega_recibida_despues_del_reinicio,"la nueva recepción queda detrás de la cola preexistente");
     reiniciado.apagar().await;
+    http.abort();
+}
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn reintento_seguro_libera_permiso_y_usa_toma_nueva() {
+    use sircle::agentes::mensajes::Agente;
+    use sircle::modules::entrevista::ollama::Ollama;
+
+    let servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    let intento=versiones_rubrica::abrir(&servidor,intento_lr::ESTUDIANTE_LR,rubrica.clone()).await;
+    intento_lr::resolver_pre(&servidor,&intento.id);
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",intento.id),Some(&intento.cookie),
+        Some("t096-entrega"),Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+
+    let control=Arc::new(Control::default());
+    let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(evaluar)).with_state(control.clone());
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+
+    let primero=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app1=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(primero.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    let vector={ trabajos::vector_de_doble(&mut db,entrega).unwrap() };
+    app1.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+
+    primero.apagar().await;
+    assert!(!trabajos::procesar_siguiente(&app1).await.unwrap(),"canal ausente acredita que no hubo envío");
+    let (toma_primera,estado_primero,intentos,espera):(String,String,i64,i64)=db.query_row(
+        "SELECT x.toma_id,x.estado,w.intentos,max(0,w.reintentar_desde-unixepoch())
+         FROM ejecuciones x JOIN trabajos_evaluacion w ON w.entrega_id=x.entrega_id WHERE x.entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
+    ).unwrap();
+    assert_eq!(estado_primero,"resuelta","la reconciliación acredita que no hubo despacho físico");
+    assert_eq!(intentos,1);
+    assert!((14..=15).contains(&espera));
+    assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones WHERE generacion_canal IS NOT NULL",[],|r|r.get::<_,i64>(0)).unwrap(),0);
+    assert!(control.operaciones.lock().unwrap().is_empty(),"el error comprobado no alcanza al modelo");
+
+    sleep(Duration::from_secs(16)).await;
+    let segundo=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app2=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(segundo.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    let vector={ trabajos::vector_de_doble(&mut db,entrega).unwrap() };
+    app2.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    let segunda_app=app2.clone();
+    let segunda=tokio::spawn(async move { trabajos::procesar_siguiente(&segunda_app).await.unwrap() });
+    timeout(Duration::from_secs(15),control.primera_llamada.notified()).await.unwrap();
+    control.liberar.notify_one();
+    assert!(timeout(Duration::from_secs(15),segunda).await.unwrap().unwrap());
+    let (toma_segunda,estado_segundo):(String,String)=db.query_row(
+        "SELECT x.toma_id,x.estado FROM ejecuciones x WHERE x.entrega_id=?1 ORDER BY x.secuencia DESC LIMIT 1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?)),
+    ).unwrap();
+    assert_ne!(toma_primera,toma_segunda,"cada ejecución requiere una toma nueva");
+    assert_eq!(estado_segundo,"confirmada");
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get::<_,i64>(0)).unwrap(),1);
+    assert_eq!(control.operaciones.lock().unwrap().len(),1,"ni el primer fallo ni los sondeos cuentan como llamadas");
+    let (estado,intentos):(String,i64)=db.query_row("SELECT estado,intentos FROM trabajos_evaluacion WHERE entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?))).unwrap();
+    assert_eq!((estado.as_str(),intentos),("terminado",2),"un intento sin envío y uno autorizado; los sondeos no suman");
+
+    segundo.apagar().await;
     http.abort();
 }
 
@@ -546,6 +639,65 @@ async fn el_planificador_renueva_la_toma_durante_la_llamada_controlada() {
 #[tokio::test]
 async fn el_planificador_retiene_la_ejecucion_ante_perdida_de_toma() {
     comprobar_toma_larga(true,true).await;
+}
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin() {
+    use sircle::agentes::mensajes::Agente;
+    use sircle::modules::entrevista::ollama::Ollama;
+
+    let servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let v1=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,v1.id).unwrap();
+    let alumno=versiones_rubrica::abrir(&servidor,intento_lr::ESTUDIANTE_LR,v1).await;
+    intento_lr::resolver_pre(&servidor,&alumno.id);
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",alumno.id),Some(&alumno.cookie),
+        Some("reinicio-evaluador"),Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+    let vector=trabajos::vector_de_doble(&mut db,entrega).unwrap();
+    let control=Arc::new(Control::default());
+    let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(evaluar)).with_state(control.clone());
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app=Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(supervisor.clone())
+        .con_epoca_persistida().unwrap().con_ollama(Ollama::nueva(&url).unwrap());
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+
+    let en_curso=app.clone();
+    let primera=tokio::spawn(async move { trabajos::procesar_siguiente(&en_curso).await.unwrap() });
+    timeout(Duration::from_secs(15),control.primera_llamada.notified()).await.unwrap();
+    assert_eq!(control.operaciones.lock().unwrap().len(),1);
+    let estado:String=db.query_row("SELECT estado FROM ejecuciones WHERE clase='evaluacion' AND entrega_id=?1",
+        [entrega],|r|r.get(0)).unwrap();
+    assert_eq!(estado,"enviando");
+
+    // Simula el arranque del coordinador después de caer la aplicación mientras
+    // el motor aún conserva la petición. La nueva instancia debe leer la barrera.
+    let reiniciado=Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(supervisor.clone())
+        .con_epoca_persistida().unwrap().con_ollama(Ollama::nueva(&url).unwrap());
+    assert!(reiniciado.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.is_err());
+    assert!(!trabajos::procesar_siguiente(&reiniciado).await.unwrap());
+    assert_eq!(control.operaciones.lock().unwrap().len(),1,"no se debe solapar una segunda llamada");
+    assert_eq!(db.query_row("SELECT estado FROM ejecuciones WHERE clase='evaluacion' AND entrega_id=?1",
+        [entrega],|r|r.get::<_,String>(0)).unwrap(),"enviando");
+
+    control.liberar.notify_one();
+    assert!(timeout(Duration::from_secs(10),primera).await.unwrap().unwrap());
+    assert_eq!(db.query_row("SELECT estado FROM ejecuciones WHERE clase='evaluacion' AND entrega_id=?1",
+        [entrega],|r|r.get::<_,String>(0)).unwrap(),"confirmada");
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get::<_,i64>(0)).unwrap(),1);
+    assert!(!trabajos::procesar_siguiente(&reiniciado).await.unwrap());
+    assert_eq!(control.operaciones.lock().unwrap().len(),1,"el estado reiniciado sigue protegido");
+    println!("EVIDENCIA_T074_REINICIO_EVALUADOR {}",json!({"antes_del_fin":"enviando","tras_el_fin":"confirmada",
+        "barrera_tras_reinicio":true,"evaluaciones":1,"invocaciones":control.operaciones.lock().unwrap().len()}));
+    supervisor.apagar().await;
+    http.abort();
 }
 
 #[cfg(feature="dobles-m02")]

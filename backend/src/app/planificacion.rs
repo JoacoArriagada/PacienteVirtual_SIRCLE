@@ -902,4 +902,62 @@ mod pruebas {
         plan.fin_acreditado(permiso).unwrap();
         assert!(matches!(plan.solicitar(llamada).await,Err(Rechazo::Indisponible)));
     }
+
+    #[cfg(feature="dobles-m02")]
+    #[tokio::test]
+    async fn revalidacion_fallida_cancela_el_reto_antes_de_autorizar() {
+        use std::sync::{Arc,atomic::{AtomicUsize,Ordering}};
+
+        use axum::{Json,Router,extract::State,routing::{get,post}};
+        use crate::{
+            agentes::{
+                mensajes::{Cabecera,Pregunta,Solicitud},
+                supervisor::{Acuse,Desenlace,Peticion,Supervisor},
+            },
+            modules::entrevista::ollama::{DIGEST_MODELO,MODELO},
+        };
+        use serde_json::json;
+        use tokio::net::TcpListener;
+
+        let posts=Arc::new(AtomicUsize::new(0));
+        let doble=Router::new()
+            .route("/api/tags",get(|| async { Json(json!({"models":[{"name":MODELO,"digest":DIGEST_MODELO}]})) }))
+            .route("/api/chat",post(|State(posts):State<Arc<AtomicUsize>>,Json(_):Json<serde_json::Value>| async move {
+                posts.fetch_add(1,Ordering::SeqCst);
+                Json(json!({"model":MODELO,"done":true,"message":{"content":"{\"hecho_id\":\"lr-inicio\"}"}}))
+            })).with_state(posts.clone());
+        let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url=format!("http://{}",listener.local_addr().unwrap());
+        let http=tokio::spawn(async move { axum::serve(listener,doble).await.unwrap() });
+        let ejecutable=option_env!("CARGO_BIN_EXE_sircle").map(std::path::PathBuf::from)
+            .filter(|ruta|ruta.is_file())
+            .or_else(|| {
+                let nombre=if cfg!(windows) { "sircle.exe" } else { "sircle" };
+                std::env::current_exe().ok()?.ancestors().map(|directorio|directorio.join(nombre))
+                    .find(|ruta|ruta.is_file())
+            })
+            .expect("No se encontró el ejecutable normal del trabajador en los ancestros del test");
+        let supervisor=Supervisor::iniciar_controlado(&ejecutable,&url).await.unwrap();
+        let pid_original=supervisor.inventario().await.into_iter().find(|f|f.agente==Agente::Lr).unwrap().pid;
+        let ahora=Instant::now();
+        let permiso=Permiso(Arc::new(Autorizada {
+            llegada:LlegadaIa { secuencia:1,agente:Agente::Lr,intento_id:"intento-preparado".into(),
+                ejecucion_id:"a".repeat(32),recibido:ahora,vence:ahora+Duration::from_secs(20),coste:Duration::from_secs(5) },
+            inicio:ahora,limite_inicio:ahora+Duration::from_secs(20),
+        }));
+        let peticion=Peticion::Entrevistar(Solicitud {
+            cabecera:Cabecera { operacion_id:"t074-revalidacion-fallida".into(),intento_id:"intento-preparado".into(),
+                agente:Agente::Lr,caso:"P01".into(),version:"v1".into(),fase:"inicial".into(),hablante:"LR".into() },
+            contenido:Pregunta { texto:"¿Cuándo empezó la disnea?".into(),candidatos:Vec::new(),memoria:Vec::new() },
+        });
+        let resultado=supervisor.enviar_autorizado(&permiso,"b".repeat(32),1,peticion,|_| async { false }).await;
+        assert!(matches!(resultado,Desenlace::Cancelado));
+        assert_eq!(posts.load(Ordering::SeqCst),0,"si la revalidación falla el worker debe recibir Cancelar antes de cualquier POST");
+        assert!(matches!(supervisor.enviar(Agente::Lr,Peticion::Probar { operacion_id:"canal-revalidado".into() }).await.unwrap(),
+            Acuse::Prueba { agente:Agente::Lr,.. }),"la cancelación verificada mantiene operativo el canal");
+        assert_eq!(supervisor.inventario().await.into_iter().find(|f|f.agente==Agente::Lr).unwrap().pid,pid_original,
+            "una cancelación reconocida debe conservar el mismo hijo");
+        supervisor.apagar().await;
+        http.abort();
+    }
 }

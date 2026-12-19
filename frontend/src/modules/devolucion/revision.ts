@@ -2,6 +2,7 @@ import { api, escribir } from "../../app/api.js";
 import { iconoValoracion } from "../valoracion/brazo.js";
 import { JUICIOS, montarPublicacion, tituloCriterio, tituloJuicio, type Publicacion } from "./publicacion.js";
 import { mostrarInforme } from "../encuestas/informe.js";
+import { textoDemora } from "./demora.js";
 
 interface Actividad { actividad_id: string; nombre: string }
 interface Entrega {
@@ -139,7 +140,8 @@ export async function mostrarSupervision(main: HTMLElement, vigente: () => boole
           : entrega.estado_logico === "conciliacion" ? "En conciliación"
           : entrega.estado_logico === "en_curso" ? "Evaluación en curso" : "Evaluación pendiente";
         estado.append(etiqueta);
-        if (entrega.aviso_tardio_ms != null) estado.append(" · Fuera de plazo");
+        const demora = textoDemora(entrega.llegada_verificada, entrega.aviso_tardio_ms != null);
+        if (demora) estado.append(demora);
         if (!entrega.evaluacion_id && entrega.antiguedad_ms != null) {
           const minutos = Math.floor(entrega.antiguedad_ms / 60000);
           estado.append(` · ${entrega.llegada_verificada ? "" : "≈ "}${minutos} min`);

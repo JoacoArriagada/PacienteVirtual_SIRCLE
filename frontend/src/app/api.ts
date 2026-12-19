@@ -1,5 +1,13 @@
 export class ErrorHttp extends Error {
-  constructor(readonly estado: number, mensaje: string, readonly operacion?: { id?: string; esperaMs: number }) {
+  constructor(
+    readonly estado: number,
+    mensaje: string,
+    readonly operacion?: { id?: string; esperaMs: number },
+    readonly codigo?: string,
+    readonly motivo?: string,
+    readonly reintentable?: boolean,
+    readonly esperaMs = operacion?.esperaMs ?? 1000,
+  ) {
     super(mensaje);
   }
 }
@@ -13,8 +21,18 @@ export async function api<T>(ruta: string, opciones?: RequestInit): Promise<T> {
     });
   }
   if (!respuesta.ok) {
-    const error: { mensaje?: string } = await respuesta.json().catch(() => ({}));
-    throw new ErrorHttp(respuesta.status, error.mensaje ?? "No se pudo completar la solicitud.");
+    const error: { mensaje?: unknown; codigo?: unknown; motivo?: unknown; reintentable?: unknown } =
+      await respuesta.json().catch(() => ({}));
+    throw new ErrorHttp(
+      respuesta.status,
+      typeof error.mensaje === "string" ? error.mensaje : "No se pudo completar la solicitud.",
+      undefined,
+      typeof error.codigo === "string" ? error.codigo : undefined,
+      typeof error.motivo === "string" ? error.motivo
+        : typeof error.codigo === "string" ? error.codigo : undefined,
+      typeof error.reintentable === "boolean" ? error.reintentable : undefined,
+      esperaDeRespuesta(respuesta),
+    );
   }
   return respuesta.status === 204 ? undefined as T : await respuesta.json() as T;
 }
