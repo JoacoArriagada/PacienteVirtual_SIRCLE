@@ -1,6 +1,6 @@
 mod fixtures;
 
-use std::{path::Path, sync::{Arc, Mutex}, time::Duration};
+use std::{path::Path, sync::{Arc, Mutex, atomic::{AtomicBool, Ordering}}, time::Duration};
 
 use axum::{Json, Router, body::{Body, to_bytes}, extract::State, http::{HeaderMap, Request, StatusCode, header}, routing::{get, post}};
 use fixtures::{Servidor, intento_lr, versiones_rubrica::{self, V1}};
@@ -401,6 +401,201 @@ async fn reintento_seguro_libera_permiso_y_usa_toma_nueva() {
     http.abort();
 }
 
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn error_permanente_deriva_a_manual_sin_reintento_automatico() {
+    use std::sync::atomic::{AtomicUsize,Ordering};
+    use sircle::agentes::mensajes::Agente;
+    use sircle::modules::entrevista::ollama::Ollama;
+
+    let servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    let intento=versiones_rubrica::abrir(&servidor,intento_lr::ESTUDIANTE_LR,rubrica.clone()).await;
+    intento_lr::resolver_pre(&servidor,&intento.id);
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",intento.id),Some(&intento.cookie),
+        Some("t096-error-permanente"),Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+
+    let llamadas=Arc::new(AtomicUsize::new(0));
+    let llamada=llamadas.clone();
+    let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(move || {
+            let llamada=llamada.clone();
+            async move {
+                llamada.fetch_add(1,Ordering::SeqCst);
+                Json(json!({"model":MODELO,"done":true,"done_reason":"stop","prompt_eval_count":80,"eval_count":12,
+                    "message":{"content":"not json"}}))
+            }
+        }));
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    let vector={ trabajos::vector_de_doble(&mut db,entrega).unwrap() };
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+
+    assert!(!trabajos::procesar_siguiente(&app).await.unwrap());
+    let (estado,manual,intentos,reintentar,error):(String,bool,i64,i64,String)=db.query_row(
+        "SELECT estado,manual,intentos,reintentar_desde,ultimo_error FROM trabajos_evaluacion WHERE entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)),
+    ).unwrap();
+    assert_eq!((estado.as_str(),manual,intentos,reintentar,error.as_str()),("pendiente",true,1,0,"revision_tecnica"));
+    assert_eq!(llamadas.load(Ordering::SeqCst),1,"el motor recibe un único intento y el fallo permanente no se reprograma");
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get::<_,i64>(0)).unwrap(),0);
+    assert!(!trabajos::procesar_siguiente(&app).await.unwrap());
+    assert_eq!(llamadas.load(Ordering::SeqCst),1,"el trabajo manual no vuelve a invocar al motor automáticamente");
+
+    supervisor.apagar().await;
+    http.abort();
+}
+
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn conserva_una_evaluacion_tardia_mientras_el_motor_sigue_ocupado() {
+    use sircle::agentes::mensajes::Agente;
+    use sircle::modules::entrevista::ollama::Ollama;
+
+    let mut servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    let intento=versiones_rubrica::abrir(&servidor,intento_lr::ESTUDIANTE_LR,rubrica.clone()).await;
+    intento_lr::resolver_pre(&servidor,&intento.id);
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",intento.id),Some(&intento.cookie),
+        Some("t091-entrega-tardia"),Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+    let llegada=trazas::ahora_ms() as i64-241_000;
+    db.execute("UPDATE trabajos_evaluacion SET llegada_ms=?2,inicio_ciclo_ms=?2,llegada_verificada=1 WHERE entrega_id=?1",
+        rusqlite::params![entrega,llegada]).unwrap();
+
+    let control=Arc::new(Control::default());
+    let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(evaluar)).with_state(control.clone());
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    let vector={ trabajos::vector_de_doble(&mut db,entrega).unwrap() };
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    servidor.app=router(app.clone());
+    let cola=tokio::spawn(trabajos::cola(app.clone()));
+    timeout(Duration::from_secs(15),control.primera_llamada.notified()).await.unwrap();
+    sleep(Duration::from_millis(1200)).await;
+    let (estado,manual,aviso,despachos):(String,bool,Option<i64>,i64)=db.query_row(
+        "SELECT w.estado,w.manual,w.aviso_tardio_ms,
+            (SELECT count(*) FROM ejecuciones x WHERE x.entrega_id=w.entrega_id AND x.estado='enviando')
+         FROM trabajos_evaluacion w WHERE w.entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
+    ).unwrap();
+    assert_eq!((estado.as_str(),manual,despachos),("en_curso",false,1),"el evaluador sigue ocupado sin liberar la toma ni duplicar el despacho");
+    assert!(aviso.is_some_and(|ms|ms>=llegada+240_000),"el watchdog registra el retraso sin pasar a manual una ejecución activa");
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get::<_,i64>(0)).unwrap(),0);
+
+    control.liberar.notify_one();
+    timeout(Duration::from_secs(10),async {
+        loop {
+            if db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get::<_,i64>(0)).unwrap()==1 { break; }
+            sleep(Duration::from_millis(50)).await;
+        }
+    }).await.unwrap();
+    let (finalizado,demora,confirmadas):(String,Option<i64>,i64)=db.query_row(
+        "SELECT w.estado,w.aviso_tardio_ms,
+            (SELECT count(*) FROM ejecuciones x WHERE x.entrega_id=w.entrega_id AND x.estado='confirmada')
+         FROM trabajos_evaluacion w WHERE w.entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)),
+    ).unwrap();
+    assert_eq!((finalizado.as_str(),confirmadas),("terminado",1));
+    assert_eq!(demora,aviso,"el fin tardío válido conserva el aviso ya registrado");
+    assert_eq!(control.operaciones.lock().unwrap().len(),1);
+
+    cola.abort();
+    supervisor.apagar().await;
+    http.abort();
+}
+
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn salida_tardia_invalida_se_concilia_a_manual_sin_borrador_ni_reenvio() {
+    use sircle::agentes::mensajes::Agente;
+    use sircle::modules::entrevista::ollama::Ollama;
+
+    let mut servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    let intento=versiones_rubrica::abrir(&servidor,intento_lr::ESTUDIANTE_LR,rubrica.clone()).await;
+    intento_lr::resolver_pre(&servidor,&intento.id);
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",intento.id),Some(&intento.cookie),
+        Some("t097-salida-tardia-invalida"),Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+    let llegada=trazas::ahora_ms() as i64-241_000;
+    db.execute("UPDATE trabajos_evaluacion SET llegada_ms=?2,inicio_ciclo_ms=?2,llegada_verificada=1 WHERE entrega_id=?1",
+        rusqlite::params![entrega,llegada]).unwrap();
+
+    let control=Arc::new(Control::default());
+    control.salida_invalida.store(true,Ordering::SeqCst);
+    let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(evaluar)).with_state(control.clone());
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    let vector={ trabajos::vector_de_doble(&mut db,entrega).unwrap() };
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    servidor.app=router(app.clone());
+    let cola=tokio::spawn(trabajos::cola(app.clone()));
+    timeout(Duration::from_secs(15),control.primera_llamada.notified()).await.unwrap();
+    sleep(Duration::from_millis(1200)).await;
+    let (estado,manual,aviso,despachos):(String,bool,Option<i64>,i64)=db.query_row(
+        "SELECT w.estado,w.manual,w.aviso_tardio_ms,
+            (SELECT count(*) FROM ejecuciones x WHERE x.entrega_id=w.entrega_id AND x.estado='enviando')
+         FROM trabajos_evaluacion w WHERE w.entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
+    ).unwrap();
+    assert_eq!((estado.as_str(),manual,despachos),("en_curso",false,1),"el resultado todavía no llegó: no se anticipa intervención ni se repite el despacho");
+    assert!(aviso.is_some_and(|ms|ms>=llegada+240_000));
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get::<_,i64>(0)).unwrap(),0);
+
+    control.liberar.notify_one();
+    timeout(Duration::from_secs(10),async {
+        loop {
+            let manual:bool=db.query_row("SELECT manual FROM trabajos_evaluacion WHERE entrega_id=?1",[entrega],|r|r.get(0)).unwrap();
+            if manual { break; }
+            sleep(Duration::from_millis(50)).await;
+        }
+    }).await.unwrap();
+    let (finalizado,manual,causa,demora,resueltas,motivo_fin):(String,bool,String,Option<i64>,i64,String)=db.query_row(
+        "SELECT w.estado,w.manual,w.ultimo_error,w.aviso_tardio_ms,
+            (SELECT count(*) FROM ejecuciones x WHERE x.entrega_id=w.entrega_id AND x.estado='resuelta'),
+            (SELECT motivo FROM ejecuciones x WHERE x.entrega_id=w.entrega_id ORDER BY llegada_ms DESC LIMIT 1)
+         FROM trabajos_evaluacion w WHERE w.entrega_id=?1",
+        [entrega],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?)),
+    ).unwrap();
+    assert_eq!((finalizado.as_str(),manual,causa.as_str(),resueltas,motivo_fin.as_str()),
+        ("pendiente",true,"revision_tecnica",1,"resultado_descartado"));
+    assert_eq!(demora,aviso,"la conciliación tardía conserva el aviso ya registrado");
+    assert_eq!(control.operaciones.lock().unwrap().len(),1,"la salida inválida no provoca reintento automático");
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get::<_,i64>(0)).unwrap(),0);
+
+    cola.abort();
+    supervisor.apagar().await;
+    http.abort();
+}
+
+
 #[tokio::test]
 async fn un_fin_persistido_sin_borrador_no_deja_una_toma_varada_al_reiniciar() {
     let mut servidor = Servidor::nuevo();
@@ -511,6 +706,7 @@ struct Control {
     primera_llamada: Notify,
     liberar: Notify,
     operaciones: Mutex<Vec<String>>,
+    salida_invalida: AtomicBool,
 }
 
 async fn inventario() -> Json<Value> {
@@ -554,6 +750,10 @@ async fn evaluar(State(control): State<Arc<Control>>, headers: HeaderMap, Json(d
     if numero == 1 {
         control.primera_llamada.notify_one();
         control.liberar.notified().await;
+    }
+    if control.salida_invalida.load(Ordering::SeqCst) {
+        return Json(json!({"model":MODELO,"done":true,"done_reason":"stop","prompt_eval_count":80,"eval_count":12,
+            "message":{"content":"not json"}}));
     }
     let entrada: Value = serde_json::from_str(datos["messages"][1]["content"].as_str().unwrap()).unwrap();
     let resultados: serde_json::Map<String, Value> = entrada["criterios"].as_array().unwrap().iter().map(|c| {

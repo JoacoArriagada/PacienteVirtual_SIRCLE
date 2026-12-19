@@ -357,6 +357,67 @@ async fn escenario_sin_examen_no_evaluable() {
         "evaluacion_id":id,"criterio_sin_oportunidad":decision}));
 }
 
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn resuelve_sin_inferencia_si_no_hay_criterios_aplicables() {
+    let mut servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    db.execute_batch("UPDATE actividades SET habilitada=1 WHERE id='nannu-ensayo';
+        INSERT INTO asignaciones VALUES ('nannu-ensayo','estudiante-lr','docente-demo');").unwrap();
+    let ficha=V1.replace("lr-pregrado","nannu-t098-sin-oportunidad").replace("lr-ensayo","nannu-ensayo").replace("P01","P02");
+    let rubrica=versiones_rubrica::cargar(&mut db,&ficha);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    db.execute_batch("BEGIN IMMEDIATE;
+        PRAGMA defer_foreign_keys=ON;
+        UPDATE hechos SET fase='seguimiento'
+            WHERE version_clinica_id IN (SELECT id FROM versiones_clinicas WHERE escenario_id='P02');
+        UPDATE intenciones_hechos SET fase='seguimiento'
+            WHERE version_clinica_id IN (SELECT id FROM versiones_clinicas WHERE escenario_id='P02');
+        UPDATE lecturas_versionadas SET fase='seguimiento'
+            WHERE version_caso_id IN (SELECT id FROM versiones_clinicas WHERE escenario_id='P02');
+        UPDATE zonas_exploracion SET fase='seguimiento'
+            WHERE version_caso_id IN (SELECT id FROM versiones_clinicas WHERE escenario_id='P02');
+        UPDATE examenes_versionados SET fase='seguimiento'
+            WHERE version_caso_id IN (SELECT id FROM versiones_clinicas WHERE escenario_id='P02');
+        COMMIT;").unwrap();
+    assert_eq!(db.query_row("SELECT count(*) FROM pragma_foreign_key_check",[],|r|r.get::<_,i64>(0)).unwrap(),0);
+    let (cookie,_)=servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+    let alta=servidor.peticion("POST","/api/intentos",Some(&cookie),Some("t098-intento"),
+        Some(json!({"actividad_id":"nannu-ensayo"}))).await;
+    assert_eq!(alta.estado,StatusCode::CREATED);
+    let intento=alta.cuerpo["intento_id"].as_str().unwrap();
+    intento_lr::resolver_pre(&servidor,intento);
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{intento}/entrega"),Some(&cookie),Some("t098-entrega"),
+        Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+
+    let llamadas:Llamadas=Arc::new(Mutex::new(Vec::new()));
+    let motor=Router::new().route("/api/tags",get(inventario_doble)).route("/sircle/motor/preparado",get(marca_e12))
+        .route("/api/chat",post(evaluar_doble)).with_state(llamadas.clone());
+    let escucha=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",escucha.local_addr().unwrap());
+    let tarea=tokio::spawn(async move { axum::serve(escucha,motor).await.unwrap() });
+    let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    let vector={trabajos::vector_de_doble(&mut db,entrega).unwrap()};
+    assert!(vector.aplicables.is_empty(),"el caso no ofrece decisiones de examen");
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    servidor.app=router(app.clone());
+    assert!(trabajos::procesar_siguiente(&app).await.unwrap());
+    assert!(llamadas.lock().unwrap().is_empty(),"sin criterios aplicables no se envía solicitud al modelo");
+    let borrador:String=db.query_row("SELECT borrador FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get(0)).unwrap();
+    let borrador: Borrador=serde_json::from_str(&borrador).unwrap();
+    assert_eq!(borrador.observaciones.len(),5);
+    assert!(borrador.observaciones.iter().all(|obs|obs.juicio==Juicio::NoEvaluable));
+    assert_eq!(db.query_row("SELECT estado FROM trabajos_evaluacion WHERE entrega_id=?1",[entrega],|r|r.get::<_,String>(0)).unwrap(),"terminado");
+
+    supervisor.apagar().await;
+    tarea.abort();
+}
+
+
 #[tokio::test]
 async fn distingue_error_omision_y_acuse_sin_evento() {
     let mut servidor = Servidor::nuevo();
