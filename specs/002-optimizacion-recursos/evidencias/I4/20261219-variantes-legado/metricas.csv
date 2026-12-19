@@ -1,0 +1,47 @@
+caso,ensayo,http,intencion,latencia_local_ns,variante,voz
+P01,False,503,inicio-disnea,9988383,0,LR
+P01,False,503,inicio-disnea,10650153,1,LR
+P01,False,503,inicio-disnea,9905529,2,LR
+P01,False,503,inicio-disnea,9895706,3,LR
+P01,False,503,inicio-disnea,11551909,4,LR
+P01,False,503,inicio-disnea,9815849,5,LR
+P01,False,503,antecedentes-familiares,8810518,0,LR
+P01,False,503,antecedentes-familiares,8898391,1,LR
+P01,False,503,antecedentes-familiares,8643524,2,LR
+P01,False,503,antecedentes-familiares,8609864,3,LR
+P02,False,503,dolor-pleuritico,9372499,0,Nannu
+P02,False,503,dolor-pleuritico,9637206,1,Nannu
+P02,False,503,dolor-pleuritico,11020907,2,Nannu
+P02,False,503,dolor-pleuritico,10622931,3,Nannu
+P02,False,503,tos-productiva,8938154,0,Acompañante
+P02,False,503,tos-productiva,8532968,1,Acompañante
+P02,False,503,tos-productiva,8426655,2,Acompañante
+P02,False,503,tos-productiva,8018380,3,Acompañante
+P03,False,503,inicio-disnea,9137862,0,Dan Sparks
+P03,False,503,inicio-disnea,8476926,1,Dan Sparks
+P03,False,503,inicio-disnea,8122185,2,Dan Sparks
+P03,False,503,inicio-disnea,8260506,3,Dan Sparks
+P03,False,503,inicio-disnea,8373721,4,Dan Sparks
+P01,True,201,inicio-disnea,8335863,0,LR
+P01,True,201,inicio-disnea,7114451,1,LR
+P01,True,201,inicio-disnea,7208470,2,LR
+P01,True,201,inicio-disnea,6924988,3,LR
+P01,True,201,inicio-disnea,6539492,4,LR
+P01,True,201,inicio-disnea,6532232,5,LR
+P01,True,201,antecedentes-familiares,6273725,0,LR
+P01,True,201,antecedentes-familiares,6276870,1,LR
+P01,True,201,antecedentes-familiares,6216183,2,LR
+P01,True,201,antecedentes-familiares,6224401,3,LR
+P02,True,201,dolor-pleuritico,6200427,0,Nannu
+P02,True,201,dolor-pleuritico,6043241,1,Nannu
+P02,True,201,dolor-pleuritico,6015007,2,Nannu
+P02,True,201,dolor-pleuritico,6079882,3,Nannu
+P02,True,201,tos-productiva,6084418,0,Acompañante
+P02,True,201,tos-productiva,6113234,1,Acompañante
+P02,True,201,tos-productiva,6169431,2,Acompañante
+P02,True,201,tos-productiva,6376019,3,Acompañante
+P03,True,201,inicio-disnea,7311393,0,Dan Sparks
+P03,True,201,inicio-disnea,7161671,1,Dan Sparks
+P03,True,201,inicio-disnea,6861009,2,Dan Sparks
+P03,True,201,inicio-disnea,6757927,3,Dan Sparks
+P03,True,201,inicio-disnea,6711962,4,Dan Sparks

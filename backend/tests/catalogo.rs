@@ -130,3 +130,53 @@ async fn las_reglas_separan_ambas_voces_y_las_cronologias_de_nannu_y_dan() {
         }
     }
 }
+
+#[tokio::test]
+async fn compara_variantes_de_desarrollo_con_el_catalogo_legado() {
+    use sircle::agentes::{dan_sparks::perfil as dan, nannu::perfil as nannu};
+    let catalogo: serde_json::Value = serde_json::from_str(
+        include_str!("../src/modules/entrevista/catalogo/intenciones.json"),
+    ).unwrap();
+    for ensayo in [false, true] {
+        let mut servidor = fixtures::Servidor::nuevo();
+        if ensayo {
+            servidor.app = router(Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo());
+        }
+        let db = sqlite::abrir_existente(&servidor.db).unwrap();
+        let (cookie, _) = servidor.entrar("estudiante-lr").await;
+        for (caso, actividad) in [("P01", "lr-ensayo"), ("P02", nannu::ACTIVIDAD), ("P03", dan::ACTIVIDAD)] {
+            db.execute("UPDATE actividades SET habilitada=1 WHERE id=?1", [actividad]).unwrap();
+            db.execute("INSERT OR IGNORE INTO asignaciones VALUES (?1,'estudiante-lr','docente-demo')", [actividad]).unwrap();
+            let alta = servidor.peticion("POST", "/api/intentos", Some(&cookie), Some(actividad),
+                Some(json!({"actividad_id":actividad}))).await;
+            assert_eq!(alta.estado, StatusCode::CREATED);
+            let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+            fixtures::intento_lr::resolver_pre(&servidor, intento);
+            let ruta = format!("/api/intentos/{intento}/turnos");
+            for regla in catalogo["reglas"].as_array().unwrap().iter().filter(|regla| regla["caso"] == caso) {
+                for (i, variante) in regla["variantes"].as_array().unwrap().iter().enumerate() {
+                    let clave = format!("{}-{i}", regla["intencion"].as_str().unwrap());
+                    let inicio = std::time::Instant::now();
+                    let turno = servidor.peticion("POST", &ruta, Some(&cookie), Some(&clave),
+                        Some(json!({"texto":variante,"destinatario":regla["voz"]}))).await;
+                    let duracion = inicio.elapsed();
+                    if ensayo {
+                        assert_eq!(turno.estado, StatusCode::CREATED, "{variante}: {}", turno.cuerpo);
+                        assert_eq!(turno.cuerpo["hablante"], regla["voz"]);
+                        let referencias: i64 = db.query_row(
+                            "SELECT count(*) FROM referencias_turno WHERE intento_id=?1 AND intencion_id=?2",
+                            [intento, regla["intencion"].as_str().unwrap()], |fila| fila.get(0),
+                        ).unwrap();
+                        assert_eq!(referencias, i as i64 + 1);
+                    } else {
+                        assert_eq!(turno.estado, StatusCode::SERVICE_UNAVAILABLE, "{variante}");
+                        assert!(turno.cuerpo.get("respuesta").is_none());
+                    }
+                    println!("T056 {}", json!({"ensayo":ensayo,"caso":caso,"voz":regla["voz"],
+                        "intencion":regla["intencion"],"variante":i,"http":turno.estado.as_u16(),
+                        "latencia_local_ns":duracion.as_nanos()}));
+                }
+            }
+        }
+    }
+}
