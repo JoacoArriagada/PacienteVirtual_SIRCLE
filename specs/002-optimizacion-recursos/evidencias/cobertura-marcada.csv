@@ -1,0 +1,73 @@
+id,dependencias,rutas_existentes,control_transversal
+T001,ninguna,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T002,T001,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T003,T001,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T004,"T002, T003",pruebas/capacidad/compose-8g.yaml,T142–T144
+T006,T004,pruebas/capacidad/perfiles.test.ts,T142–T144
+T007,T004,backend/tests/observabilidad.rs,T142–T144
+T008,T004,pruebas/capacidad/visibilidad.test.ts,T142–T144
+T009,"T006, T007, T008",specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T010,T009,pruebas/capacidad/comparar.ts,T142–T144
+T011,T010,pruebas/capacidad/recursos.ts,T142–T144
+T012,T011,pruebas/capacidad/perfiles.ts,T142–T144
+T013,T012,pruebas/capacidad/comparar.ts; pruebas/capacidad/perfiles.ts,T142–T144
+T014,T013,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T015,T014,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T016,T015,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T017,T016,backend/tests/acceso.rs; backend/tests/autorizacion.rs,T142–T144
+T018,T016,backend/tests/entregas.rs; backend/tests/turnos_reenvio.rs,T142–T144
+T019,T016,frontend/tests/flujo_pendiente.test.mjs,T142–T144
+T020,T016,backend/tests/restauracion.rs,T142–T144
+T021,"T017, T018, T019, T020",backend/migrations/0018_ejecuciones.sql; backend/src/app/estado.rs; backend/src/sqlite.rs,T142–T144
+T022,T021,backend/src/modules/acceso/actividades.rs; backend/src/modules/acceso/sesiones.rs; backend/src/shared/autorizacion.rs,T142–T144
+T023,T022,backend/src/modules/intentos/intento.rs; backend/src/shared/operaciones.rs,T142–T144
+T024,T023,backend/src/modules/entrevista/turnos.rs; backend/src/shared/operaciones.rs,T142–T144
+T025,T024,backend/src/modules/entrevista/traza.rs; backend/src/modules/entrevista/turnos.rs,T142–T144
+T026,T025,backend/src/modules/evaluacion/entregas.rs; frontend/src/modules/razonamiento/entrega.ts,T142–T144
+T027,T026,backend/src/app/router.rs; backend/src/modules/intentos/vista.rs,T142–T144
+T028,T027,frontend/src/app/api.ts; frontend/src/app/semana5.ts; frontend/src/modules/intentos/seleccion.ts,T142–T144
+T029,T028,frontend/src/modules/entrevista/chat.ts; frontend/src/modules/entrevista/sugerencias.ts,T142–T144
+T030,T029,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T031,T030,backend/tests/intentos.rs; backend/tests/valoracion.rs,T142–T144
+T032,T030,backend/tests/encuestas.rs; backend/tests/visibilidad.rs,T142–T144
+T033,T030,frontend/scripts/verificar-brazalete.mjs; frontend/tests/paridad_semana5.test.ts,T142–T144
+T034,"T031, T032, T033",backend/src/modules/examenes/ordenes.rs; backend/src/modules/valoracion/ficha.rs; backend/src/modules/valoracion/hallazgos.rs; backend/src/modules/valoracion/mediciones.rs,T142–T144
+T035,T034,backend/src/modules/razonamiento/escritura.rs; backend/src/modules/razonamiento/evidencias.rs; backend/src/modules/razonamiento/hipotesis.rs,T142–T144
+T036,T035,backend/src/modules/encuestas/formas.rs; backend/src/modules/encuestas/informe.rs; backend/src/modules/encuestas/respuestas.rs,T142–T144
+T037,T036,frontend/scripts/verificar-recorrido-modulo01.mjs; frontend/src/modules/examenes/ecg.ts; frontend/src/modules/valoracion/presion.ts,T142–T144
+T038,T037,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T039,T038,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T040,T039,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T041,T040,backend/tests/contexto.rs; backend/tests/hechos_lr.rs,T142–T144
+T042,T040,backend/tests/presupuesto.rs,T142–T144
+T043,T040,backend/tests/mensajes.rs,T142–T144
+T044,T040,backend/tests/fuentes.rs; backend/tests/preparacion.rs,T142–T144
+T045,"T041, T042, T043, T044",backend/migrations/0019_contexto.sql; backend/src/sqlite.rs,T142–T144
+T046,T045,backend/src/app/estado.rs; backend/src/modules/acceso/sesiones.rs,T142–T144
+T047,T046,backend/src/modules/entrevista/hechos.rs; backend/src/modules/escenarios/importacion.rs; backend/src/modules/intentos/vista.rs; backend/src/shared/ficha_aprobada.rs,T142–T144
+T048,T047,backend/src/modules/entrevista/turnos.rs; backend/src/shared/contexto.rs,T142–T144
+T049,T048,backend/src/shared/mod.rs; backend/src/shared/presupuesto.rs,T142–T144
+T050,T049,backend/src/agentes/mensajes.rs; backend/src/agentes/supervisor.rs; backend/src/modules/entrevista/ollama.rs,T142–T144
+T051,T050,backend/src/modules/entrevista/ollama.rs; backend/src/shared/presupuesto.rs,T142–T144
+T052,T051,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T053,T052,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T054,T053,backend/src/agentes/supervisor.rs; backend/src/app/estado.rs; backend/src/modules/entrevista/turnos.rs,T142–T144
+T055,T054,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T056,T055,specs/002-optimizacion-recursos/evidencias/README.md,T142–T144
+T057,T056,backend/tests/intenciones.rs,T142–T144
+T058,T056,backend/tests/agente_dan_sparks.rs; backend/tests/agente_lr.rs; backend/tests/agente_nannu.rs,T142–T144
+T059,T056,backend/tests/catalogo.rs,T142–T144
+T060,"T057, T058, T059",backend/src/modules/entrevista/catalogo/intenciones.json; backend/src/modules/entrevista/hechos.rs; datos/medsp1000/,T142–T144
+T061,T060,backend/Dockerfile; backend/src/modules/entrevista/hechos.rs; backend/src/modules/intentos/intento.rs,T142–T144
+T062,T061,backend/src/modules/entrevista/catalogo/revisiones.json; backend/src/modules/entrevista/hechos.rs,T142–T144
+T063,T062,backend/src/modules/entrevista/intenciones.rs; backend/src/modules/entrevista/mod.rs,T142–T144
+T064,T063,backend/src/app/router.rs; backend/src/modules/entrevista/turnos.rs; backend/src/shared/ficha_aprobada.rs,T142–T144
+T065,T064,backend/src/modules/entrevista/intenciones.rs; backend/src/modules/entrevista/traza.rs; backend/src/modules/entrevista/turnos.rs,T142–T144
+T066,T065,backend/src/agentes/dan_sparks/entrevista.rs; backend/src/agentes/lr/entrevista.rs; backend/src/agentes/nannu/entrevista.rs; frontend/src/modules/entrevista/chat.ts; frontend/src/modules/entrevista/sugerencias.ts,T142–T144
+T067,T066,backend/tests/autorizacion.rs; backend/tests/entregas.rs; backend/tests/entrevista_http.rs; backend/tests/entrevista_indisponible.rs; backend/tests/turnos_reenvio.rs,T142–T144
+T068,T067,specs/002-optimizacion-recursos/evidencias/I4/20261219-validacion-fuera-de-c/informe.md,T139–T141 y aceptación real T121
+T069,T068,specs/002-optimizacion-recursos/evidencias/I4/20261219-validacion-fuera-de-c/informe.md,T139–T141 y aceptación real T121
+T117,"T006, T013",pruebas/capacidad/perfiles.test.ts,T120 y T128
+T118,T013,pruebas/capacidad/comparar.test.ts,T120 y T128
+T119,"T117, T118",pruebas/capacidad/comparar.ts; pruebas/capacidad/perfiles.ts; pruebas/capacidad/preguntas_simultaneas.ts; pruebas/capacidad/rr01_20.ts; pruebas/capacidad/sesiones_abiertas.ts,T120 y T128
+T137,"T026, T062",backend/tests/catalogo_reversion.rs,T138–T141
