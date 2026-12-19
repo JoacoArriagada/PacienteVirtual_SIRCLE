@@ -7,7 +7,7 @@ use fixtures::{Servidor, intento_lr, versiones_rubrica::{self, V1}};
 use serde_json::{Value, json};
 use sircle::{
     agentes::supervisor::Supervisor, app::{estado::Estado, router::router},
-    modules::{entrevista::ollama::{DIGEST_MODELO, MODELO}, evaluacion::{rubricas, trabajos}}, sqlite,
+    modules::{entrevista::ollama::{DIGEST_MODELO, MODELO}, evaluacion::{rubricas, trabajos}}, shared::trazas, sqlite,
 };
 use tokio::{net::TcpListener, sync::Notify, time::{sleep, timeout}};
 use tower::ServiceExt;
@@ -175,6 +175,105 @@ async fn el_reenvio_conserva_la_llegada_y_la_ventana_de_recuperacion() {
     assert_eq!(filas[0], filas[1]);
     assert_eq!(filas[2], filas[3]);
     assert!(filas[2].1 > filas[0].1);
+}
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio() {
+    use sircle::agentes::mensajes::Agente;
+    use sircle::modules::entrevista::ollama::Ollama;
+
+    let mut servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    versiones_rubrica::asignar_segundo_estudiante(&db);
+    db.execute_batch("INSERT INTO identidades VALUES ('estudiante-t095-c','estudiante');
+        INSERT INTO asignaciones VALUES ('lr-ensayo','estudiante-t095-c','docente-demo');").unwrap();
+    let (docente,_)=servidor.entrar("docente-demo").await;
+    let mut entregas=Vec::new();
+    for estudiante in [intento_lr::ESTUDIANTE_LR,versiones_rubrica::ESTUDIANTE_B,"estudiante-t095-c"] {
+        let intento=versiones_rubrica::abrir(&servidor,estudiante,rubrica.clone()).await;
+        intento_lr::resolver_pre(&servidor,&intento.id);
+        let acuse=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",intento.id),Some(&intento.cookie),
+            Some(&format!("orden-{estudiante}")),Some(json!({"revision_esperada":1}))).await;
+        assert_eq!(acuse.estado,StatusCode::CREATED,"{:?}",acuse.cuerpo);
+        entregas.push(acuse.cuerpo["entrega_id"].as_str().unwrap().to_owned());
+    }
+    let [entrega_llegada_primero,entrega_secuencia_primera,entrega_secuencia_segunda]:[String;3]=entregas.try_into().unwrap();
+    let ahora=trazas::ahora_ms() as i64;
+    db.execute("UPDATE trabajos_evaluacion SET secuencia=secuencia+100",[]).unwrap();
+    for (entrega,llegada,secuencia,creacion) in [
+        (&entrega_llegada_primero,ahora-10_000,3,"2020-01-01T00:00:00.000Z"),
+        (&entrega_secuencia_primera,ahora-5_000,1,"2021-01-01T00:00:00.000Z"),
+        (&entrega_secuencia_segunda,ahora-5_000,2,"2022-01-01T00:00:00.000Z"),
+    ] {
+        db.execute("UPDATE trabajos_evaluacion SET llegada_ms=?2,llegada_verificada=1,secuencia=?3,
+            inicio_ciclo_ms=?2,creado_en=?4 WHERE entrega_id=?1",
+            rusqlite::params![entrega,llegada,secuencia,creacion]).unwrap();
+    }
+
+    let control=Arc::new(Control::default());
+    let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(evaluar)).with_state(control.clone());
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    servidor.app=router(app.clone());
+    let vector={ trabajos::vector_de_doble(&mut db,&entrega_llegada_primero).unwrap() };
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    let primera_app=app.clone();
+    let primera=tokio::spawn(async move { trabajos::procesar_siguiente(&primera_app).await.unwrap() });
+    timeout(Duration::from_secs(15),control.primera_llamada.notified()).await.unwrap();
+    control.liberar.notify_one();
+    assert!(timeout(Duration::from_secs(15),primera).await.unwrap().unwrap());
+    let primero:String=db.query_row("SELECT entrega_id FROM evaluaciones",[],|r|r.get(0)).unwrap();
+    assert_eq!(primero,entrega_llegada_primero,
+        "la llegada más antigua gana aunque creado_en y la secuencia favorezcan otras entregas");
+
+    supervisor.apagar().await;
+    drop(app);
+    drop(db);
+    servidor.app=Router::new();
+    servidor=Servidor::copiar(&servidor.db);
+    db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let (llegada_original,verificada_original,secuencia_original):(i64,bool,i64)=db.query_row(
+        "SELECT llegada_ms,llegada_verificada,secuencia FROM trabajos_evaluacion WHERE entrega_id=?1",
+        [&entrega_secuencia_primera],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)),
+    ).unwrap();
+    assert!(verificada_original);
+    db.execute("UPDATE trabajos_evaluacion SET manual=1,ultimo_error='motor_indisponible' WHERE entrega_id=?1",
+        [&entrega_secuencia_primera]).unwrap();
+
+    let reiniciado=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(reiniciado.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    servidor.app=router(app.clone());
+    let vector={ trabajos::vector_de_doble(&mut db,&entrega_secuencia_primera).unwrap() };
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    let reactivacion=servidor.peticion("POST",&format!("/api/entregas/{entrega_secuencia_primera}/reintentos"),
+        Some(&docente),Some("t095-reactivar"),Some(json!({"ciclo":0,"motivo":"Recuperación tras reinicio aislado"}))).await;
+    assert_eq!(reactivacion.estado,StatusCode::OK,"{:?}",reactivacion.cuerpo);
+    let recuperada:(i64,bool,i64,i64)=db.query_row(
+        "SELECT llegada_ms,llegada_verificada,secuencia,ciclo FROM trabajos_evaluacion WHERE entrega_id=?1",
+        [&entrega_secuencia_primera],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
+    ).unwrap();
+    assert_eq!(recuperada,(llegada_original,verificada_original,secuencia_original,1));
+    assert!(trabajos::procesar_siguiente(&app).await.unwrap());
+    let segunda:String=db.query_row("SELECT entrega_id FROM evaluaciones WHERE entrega_id<>?1",[&entrega_llegada_primero],|r|r.get(0)).unwrap();
+    assert_eq!(segunda,entrega_secuencia_primera,"entre llegadas empatadas gana secuencia menor tras reactivar y reiniciar");
+
+    let vector={ trabajos::vector_de_doble(&mut db,&entrega_secuencia_segunda).unwrap() };
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    assert!(trabajos::procesar_siguiente(&app).await.unwrap());
+    let tercera:String=db.query_row("SELECT entrega_id FROM evaluaciones WHERE entrega_id NOT IN (?1,?2)",
+        rusqlite::params![entrega_llegada_primero,entrega_secuencia_primera],|r|r.get(0)).unwrap();
+    assert_eq!(tercera,entrega_secuencia_segunda);
+    reiniciado.apagar().await;
+    http.abort();
 }
 
 #[tokio::test]
