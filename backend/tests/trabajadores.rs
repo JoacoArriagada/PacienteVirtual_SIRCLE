@@ -106,6 +106,67 @@ async fn cuatro_identidades_envian_un_post_solo_despues_de_consumir_su_reto() {
 }
 
 #[tokio::test]
+async fn eof_antes_de_autorizar_no_emite_post_ni_reutiliza_reto() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::time::Duration;
+
+    use axum::{Json, Router, extract::State, routing::{get, post}};
+    use sircle::agentes::{
+        autorizacion_ipc::{Correlacion, VERSION_PROTOCOLO, huella_solicitud},
+        supervisor::{escribir, leer},
+    };
+    use sircle::shared::trazas::ahora_ms;
+    use tokio::{io::BufReader, net::TcpListener, process::Command, time::timeout};
+
+    let posts = Arc::new(AtomicUsize::new(0));
+    let motor = Router::new()
+        .route("/api/tags", get(|| async { Json(json!({"models":[{"name":MODELO,"digest":DIGEST_MODELO}]})) }))
+        .route("/api/chat", post(|State(posts): State<Arc<AtomicUsize>>, Json(_): Json<serde_json::Value>| async move {
+            posts.fetch_add(1, Ordering::SeqCst);
+            Json(json!({"model":MODELO,"done":true,"message":{"content":"{\"hecho_id\":\"lr-inicio\"}"}}))
+        })).with_state(posts.clone());
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let http = tokio::spawn(async move { axum::serve(listener, motor).await.unwrap() });
+    let spawn = || Command::new(env!("CARGO_BIN_EXE_sircle")).args([
+        "trabajador", "--agente", "lr", "--ollama-url", url.as_str(), "--generacion-canal", "canal-prueba",
+    ]).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).kill_on_drop(true).spawn().unwrap();
+
+    let mut hijo = spawn();
+    let mut entrada = hijo.stdin.take().unwrap();
+    let mut salida = BufReader::new(hijo.stdout.take().unwrap());
+    let Acuse::Inicio(saludo) = leer(&mut salida).await.unwrap() else { panic!("Se esperaba saludo") };
+    assert_eq!(saludo.protocolo, Some(VERSION_PROTOCOLO));
+    let peticion = Peticion::Entrevistar(Solicitud {
+        cabecera: Cabecera { operacion_id:"t072-antes-de-autorizar".into(),intento_id:"intento".into(),agente:Agente::Lr,
+            caso:"P01".into(),version:"v1".into(),fase:"inicial".into(),hablante:"LR".into() },
+        contenido: Pregunta { texto:"¿Cuándo empezó la disnea?".into(),candidatos:Vec::new(),memoria:Vec::new() },
+    });
+    let correlacion = Correlacion { ejecucion_id:"c".repeat(32),toma_id:"d".repeat(32),revision:1,agente:Agente::Lr,
+        pid:saludo.pid,generacion:"canal-prueba".into(),orden_canal:1,inicio_limite_ms:ahora_ms()+30_000,
+        digest:DIGEST_MODELO.into(),huella:huella_solicitud(&peticion).unwrap() };
+    escribir(&mut entrada,&Peticion::Preparar { datos:correlacion,solicitud:Box::new(peticion) }).await.unwrap();
+    let Acuse::Listo(reto) = leer(&mut salida).await.unwrap() else { panic!("Se esperaba un reto") };
+    let reintento = serde_json::to_value(Peticion::Autorizar(reto)).unwrap();
+    hijo.kill().await.unwrap();
+    assert!(timeout(Duration::from_secs(2),leer::<_,Acuse>(&mut salida)).await.unwrap().is_err(),
+        "EOF antes de autorizar no debe convertirse en fin");
+    drop(entrada);
+    assert_eq!(posts.load(Ordering::SeqCst),0);
+
+    let mut nuevo = spawn();
+    let mut entrada_nueva = nuevo.stdin.take().unwrap();
+    let mut salida_nueva = BufReader::new(nuevo.stdout.take().unwrap());
+    let Acuse::Inicio(_) = leer(&mut salida_nueva).await.unwrap() else { panic!("Se esperaba un canal nuevo") };
+    escribir(&mut entrada_nueva,&reintento).await.unwrap();
+    assert!(matches!(leer::<_,Acuse>(&mut salida_nueva).await.unwrap(),Acuse::Error { .. }));
+    assert_eq!(posts.load(Ordering::SeqCst),0,"el reto no sobrevive a EOF ni autoriza POST");
+    nuevo.kill().await.unwrap();
+    http.abort();
+}
+
+#[tokio::test]
 async fn eof_tras_autorizar_no_publica_fin_y_el_reto_no_sobrevive_al_hijo() {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
