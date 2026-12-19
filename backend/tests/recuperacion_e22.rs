@@ -165,20 +165,42 @@ async fn el_reenvio_conserva_la_llegada_y_la_ventana_de_recuperacion() {
     let enviar = || servidor.peticion("POST", &ruta, Some(&alumno), Some("preserva-plazo"),
         Some(json!({"texto":"¿Está peor que antes?"})));
     let db = sqlite::abrir_existente(&servidor.db).unwrap();
-    for fase in 0..4 {
-        if fase == 2 {
-            db.execute("UPDATE reservas_operaciones SET llegada_ms=llegada_ms-40000 WHERE ambito=?1", [intento]).unwrap();
-            db.execute("UPDATE ejecuciones SET llegada_ms=llegada_ms-40000,limite_ms=limite_ms-40000 WHERE intento_id=?1", [intento]).unwrap();
-        }
+    for _ in 0..2 {
         assert_eq!(enviar().await.estado, StatusCode::SERVICE_UNAVAILABLE);
     }
+    let operacion = format!("/api/intentos/{intento}/operacion");
+    let llegada_original: i64 = db.query_row("SELECT llegada_ms FROM ejecuciones WHERE intento_id=?1 ORDER BY secuencia LIMIT 1",
+        [intento], |r| r.get(0)).unwrap();
+    db.execute("UPDATE reservas_operaciones SET llegada_ms=llegada_ms-40000 WHERE ambito=?1", [intento]).unwrap();
+    db.execute("UPDATE ejecuciones SET llegada_ms=llegada_ms-40000,limite_ms=limite_ms-40000 WHERE intento_id=?1", [intento]).unwrap();
+
+    assert_eq!(enviar().await.estado, StatusCode::CONFLICT,
+        "una solicitud repetida no autoriza por sí sola la recuperación vencida");
+    let estado = servidor.peticion("GET", &operacion, Some(&alumno), Some("preserva-plazo"), None).await;
+    assert_eq!(estado.estado, StatusCode::OK);
+    let recuperacion = estado.cuerpo["recuperacion_id"].as_str().unwrap().to_owned();
+    let revision: i64 = db.query_row("SELECT revision FROM intentos WHERE id=?1", [intento], |r| r.get(0)).unwrap();
+    let recuperar = servidor.app.clone().oneshot(Request::post(&ruta)
+        .header(header::COOKIE, &alumno).header(header::CONTENT_TYPE, "application/json")
+        .header("idempotency-key", "preserva-plazo").header("x-revision-esperada", revision.to_string())
+        .header("x-recuperar-toma", &recuperacion).body(Body::from(json!({"texto":"¿Está peor que antes?"}).to_string()))
+        .unwrap()).await.unwrap();
+    assert_eq!(recuperar.status(), StatusCode::SERVICE_UNAVAILABLE,
+        "solo la recuperación explícita obtiene otra toma, que sigue protegida sin servicio");
+    let reutilizada = servidor.app.clone().oneshot(Request::post(&ruta)
+        .header(header::COOKIE, &alumno).header(header::CONTENT_TYPE, "application/json")
+        .header("idempotency-key", "preserva-plazo").header("x-revision-esperada", revision.to_string())
+        .header("x-recuperar-toma", &recuperacion).body(Body::from(json!({"texto":"¿Está peor que antes?"}).to_string()))
+        .unwrap()).await.unwrap();
+    assert_eq!(reutilizada.status(), StatusCode::CONFLICT, "la autorización se consume al adquirir la toma");
+
     let mut consulta = db.prepare("SELECT llegada_ms,limite_ms FROM ejecuciones WHERE intento_id=?1 ORDER BY secuencia").unwrap();
     let filas = consulta.query_map([intento], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))
         .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
-    assert_eq!(filas.len(), 4);
+    assert_eq!(filas.len(), 3);
     assert!(filas.iter().all(|fila| fila.0 == filas[0].0));
+    assert_eq!(filas[0].0, llegada_original-40_000);
     assert_eq!(filas[0], filas[1]);
-    assert_eq!(filas[2], filas[3]);
     assert!(filas[2].1 > filas[0].1);
 }
 
