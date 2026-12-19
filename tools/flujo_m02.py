@@ -2,7 +2,6 @@
 """Cola y evidencias locales para la entrega funcional de M02."""
 import argparse
 import csv
-import fcntl
 import hashlib
 import io
 import json
@@ -32,7 +31,7 @@ class Tarea:
 
 
 def git(raiz, *args):
-    return subprocess.check_output(["git", "-C", raiz, *args], text=True).strip()
+    return subprocess.check_output(["git", "-C", raiz, *args], text=True, encoding="utf-8").strip()
 
 
 def huella(datos):
@@ -142,7 +141,7 @@ def revision_vigente(destino, entrada):
     registro = destino / "revision.json"
     if not registro.is_file():
         return False
-    data = json.loads(registro.read_text())
+    data = json.loads(registro.read_text(encoding="utf-8"))
     archivo = destino / data["archivo"]
     return archivo.is_file() and huella(archivo.read_bytes()) == data["sha256"] == huella(entrada.read_bytes())
 
@@ -175,7 +174,7 @@ def cola(tareas, grafo, bloqueos, revision, dictamen):
 def leer_dictamen(path):
     if not path.is_file():
         return None
-    d = json.loads(path.read_text())
+    d = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(d, dict) or any(not isinstance(d.get(k), str) or not d[k].strip()
                                       for k in ("responsable", "candidato", "evidencia", "desviaciones", "decision")):
         raise ValueError("Dictamen incompleto: responsable, candidato, evidencia, desviaciones y decisión")
@@ -195,6 +194,10 @@ def dictamen_vigente(path, raiz, candidato):
 
 
 def ejecutar(raiz, destino, args, tarea, revision, sha):
+    try:
+        import fcntl
+    except ImportError as error:
+        raise RuntimeError("Los controles requieren bloqueo flock y herencia de descriptores; ejecútalos en un entorno POSIX.") from error
     comando = args.comando
     if comando and comando[0] == "--":
         comando = comando[1:]
@@ -224,7 +227,7 @@ def registrar_control(raiz, destino, firma, limpia, repetir, lock_fd):
     ruta = destino / "controles" / (firma["id"] + "-" + firma["control"])
     ruta.mkdir(parents=True, exist_ok=True)
     registro = ruta / "ultimo.json"
-    anterior = json.loads(registro.read_text()) if registro.is_file() else {}
+    anterior = json.loads(registro.read_text(encoding="utf-8")) if registro.is_file() else {}
     artefacto = ruta / anterior.get("artefacto", "sin-artefacto")
     if (not repetir and limpia and anterior.get("reutilizable") and anterior.get("resultado") == 0
             and anterior.get("firma") == firma and artefacto.is_file()
@@ -331,11 +334,11 @@ def main():
         print(custodiar_revision(raiz, args.csv, revision_dir))
         return 0
 
-    tareas = cargar_tareas((raiz / MODULO / "tasks.md").read_text())
+    tareas = cargar_tareas((raiz / MODULO / "tasks.md").read_text(encoding="utf-8"))
     grafo = auditar(tareas)
     sha = git(raiz, "rev-parse", "HEAD")
     pausas = registro / "bloqueos.json"
-    bloqueos = json.loads(pausas.read_text()) if pausas.exists() else {}
+    bloqueos = json.loads(pausas.read_text(encoding="utf-8")) if pausas.exists() else {}
 
     if args.accion in {"bloquear", "reanudar"}:
         if args.id not in tareas:

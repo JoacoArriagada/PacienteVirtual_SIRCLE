@@ -10,7 +10,18 @@
   "falsos_positivos_ruta_rapida": 0,
   "falsos_negativos_ruta_rapida": 0,
   "verdaderos_negativos_ruta_rapida": 7,
-  "revision_clinica_ciega": "pendiente",
+  "revision_clinica_ciega": "sellada_y_cotejada",
+  "revision_ciega_sha256": "a61cf8d9b5aa6eb1e96c0d57ca8eb1da74d569f5c8ba717248779efcf79fa188",
+  "cotejo": "cotejo-revision.md",
+  "control_T068": {
+    "oraculo": "Cinco pares equivalentes, siete selecciones protegidas y cada regla respaldada por el pasaje y la valoración ciega.",
+    "resultado": "17 registros cotejados. Cinco expectativas de ruta legado rectificadas, cero respuestas rápidas falsas en ensayo."
+  },
+  "control_T069": {
+    "oraculo": "Subconjunto de ensayo con procedencia, revisión y reversión sin alterar intentos ni entregas anteriores.",
+    "resultado": "Cinco reglas conservadas para ensayo y cuatro objetivos semánticos distintos. Catálogo y reversión verificados con dobles.",
+    "regresion": "../../I8/reversion-catalogo/pruebas/resultados.json"
+  },
   "regresiones_rust": 68,
   "controles_omitidos": 6,
   "motor_real": false,
