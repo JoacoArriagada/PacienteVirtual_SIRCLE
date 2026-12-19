@@ -23,6 +23,23 @@ fn el_trabajador_sin_canal_explicito_no_inicia() {
 }
 
 #[tokio::test]
+async fn canal_controlado_rechaza_ipc_heredado_sin_permiso_del_planificador() {
+    let supervisor = Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")), "http://127.0.0.1:1")
+        .await.unwrap();
+    let solicitud = Peticion::Entrevistar(Solicitud {
+        cabecera: Cabecera { operacion_id:"t072-sin-permiso".into(), intento_id:"intento".into(), agente:Agente::Lr,
+            caso:"P01".into(), version:"v1".into(), fase:"inicial".into(), hablante:"LR".into() },
+        contenido: Pregunta { texto:"¿Cuándo empezó la disnea?".into(), candidatos:Vec::new(), memoria:Vec::new() },
+    });
+    let rechazo = supervisor.enviar(Agente::Lr, solicitud).await.unwrap_err();
+    assert!(rechazo.to_string().contains("permiso del planificador"), "{rechazo:#}");
+    assert!(matches!(supervisor.enviar(Agente::Lr,
+        Peticion::Probar { operacion_id:"t072-sondeo-sin-ia".into() }).await.unwrap(),
+        Acuse::Prueba { agente:Agente::Lr, .. }));
+    supervisor.apagar().await;
+}
+
+#[tokio::test]
 async fn cuatro_identidades_envian_un_post_solo_despues_de_consumir_su_reto() {
     use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
 
