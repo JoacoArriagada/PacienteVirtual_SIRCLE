@@ -1,0 +1,36 @@
+{
+  "campana": "20261219-t070-planificador-doble",
+  "incremento": "I5",
+  "control": "T070",
+  "revision_base": "d5d6658242b77bca2b4c464447e7cfd2be177339",
+  "revision_candidato": "8ee7c6adc15a1a92b382bb03c5789b96b0331b75",
+  "rama": "feature/prototipo",
+  "modalidad": "doble_reloj_determinista",
+  "oraculo": "Mismas llegadas iniciales, bandas sintéticas declaradas y fallo de canal; FIFO elegible, máximo dos pendientes sumadas, una concesión activa y recuperación tras restablecer el canal.",
+  "oferta": {
+    "semilla": "secuencia fija T070-1..6",
+    "llegadas_iniciales_ms": [0, 0, 0, 0, 0],
+    "recuperacion_nannu_ms": 1900,
+    "fallos": [
+      {"secuencia": 3, "canal": "nannu", "inyeccion": "canal no operativo antes de admitir"},
+      {"secuencia": 5, "canal": "lr", "inyeccion": "dos plazas pendientes ocupadas"}
+    ]
+  },
+  "bandas_doble": {
+    "entrevista_ms": {"lr": 400, "dan_sparks": 600, "nannu": 500},
+    "evaluacion_ms": {"evaluador": 900},
+    "naturaleza": "valores sintéticos de reloj/doble; no representan una calibración de Qwen ni una cuota de servicio real"
+  },
+  "recalibracion": {
+    "regla": "Repetir el control de calibración antes de cada campaña real y ante cambio de anfitrión/perfil, digest o versión de modelo, plantilla, régimen térmico, pérdida de telemetría o superación de una cota. No reajustar una réplica en curso.",
+    "fuente": "contracts/planificacion.md#coste-plazos-y-elección"
+  },
+  "referencia_m01_real": {
+    "revision": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+    "estado": "separada; sin serie física en T070; repetir en aceptación técnica T121",
+    "metricas": null
+  },
+  "corpus_c": {"estado": "sellado y sin lectura en este control"},
+  "datos": "fixture determinista de planificador; SQLite y datos de prueba en copias temporales",
+  "red_externa": false
+}

@@ -1,0 +1,23 @@
+{
+  "control": "T070",
+  "revision": "8ee7c6adc15a1a92b382bb03c5789b96b0331b75",
+  "fuentes_sha256": {
+    "backend/src/app/planificacion.rs": "1589c437b2a3c71082816993c28b07355aa34719b241a36e49ff0db37194ea2b",
+    "backend/tests/planificacion.rs": "fbddc8f075bbe8dc81c2f26eb2cf41e0a99bc45e098954f55ba68a36a4aac4e3"
+  },
+  "comando": "docker run --rm --network none --mount type=bind,source=<copia-a>,target=/workspace --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -e CARGO_TARGET_DIR=/cargo-target -w /workspace rust:1.100-bookworm cargo test --offline --manifest-path backend/Cargo.toml --lib t070_reproduce_la_competencia_con_la_misma_oferta_costes_y_fallo -- --nocapture",
+  "oraculo": {
+    "mismas_llegadas_iniciales": true,
+    "banda_sintetica_declarada": true,
+    "fifo_entre_clases_elegibles": ["lr", "dan_sparks", "evaluador"],
+    "maximo_pendientes_global": 2,
+    "rechazos": {"canal_no_disponible": 1, "cupo_total": 1},
+    "recuperacion_de_canal": "nannu vuelve a ser elegible tras abrirse una plaza",
+    "fin_de_ejecuciones": 4,
+    "inferencia_real": 0
+  },
+  "resultado": {"aprobadas": 1, "fallidas": 0, "omitidas": 0},
+  "salida": "SIRCLE_T070_METRICAS registrada en el proceso de pruebas y transcrita en datos/metricas.csv",
+  "referencia_m01_real": "no ejecutada; separada en manifiesto y pendiente de T121",
+  "corpus_c": "sellado; no usado"
+}

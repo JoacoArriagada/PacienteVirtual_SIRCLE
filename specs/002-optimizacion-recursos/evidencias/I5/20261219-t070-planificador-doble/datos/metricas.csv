@@ -1,0 +1,7 @@
+revision,modalidad,serie,secuencia,llegada_ms,canal,banda,cota_coste_ms,plazo_ms,inicio_ms,espera_ms,resultado
+8ee7c6adc15a1a92b382bb03c5789b96b0331b75,doble_reloj,T070-1,1,0,lr,entrevista,400,40000,0,0,fin_acreditado
+8ee7c6adc15a1a92b382bb03c5789b96b0331b75,doble_reloj,T070-1,2,0,dan_sparks,entrevista,600,40000,400,400,fin_acreditado
+8ee7c6adc15a1a92b382bb03c5789b96b0331b75,doble_reloj,T070-1,3,0,nannu,entrevista,500,40000,,,canal_indisponible
+8ee7c6adc15a1a92b382bb03c5789b96b0331b75,doble_reloj,T070-1,4,0,evaluador,evaluacion,900,240000,1000,1000,fin_acreditado
+8ee7c6adc15a1a92b382bb03c5789b96b0331b75,doble_reloj,T070-1,5,0,lr,entrevista,400,40000,,,limite_dos_pendientes
+8ee7c6adc15a1a92b382bb03c5789b96b0331b75,doble_reloj,T070-1,6,1900,nannu,entrevista,500,41900,1900,0,fin_acreditado_tras_recuperacion
