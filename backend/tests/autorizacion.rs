@@ -340,3 +340,54 @@ async fn el_literal_legado_no_invoca_y_la_variante_contextual_invoca_una_vez() {
         "respuesta_legado":anterior.cuerpo["respuesta"],"respuesta_ensayo":ensayo.cuerpo["respuesta"]}));
     tarea.abort();
 }
+
+#[tokio::test]
+async fn compara_llamadas_por_voz_en_catalogo_legado_y_de_ensayo() {
+    use sircle::agentes::{dan_sparks::perfil as dan, nannu::perfil as nannu};
+
+    for (actividad, voz, texto, hecho) in [
+        ("lr-ensayo", "LR", "QUÉ ANTECEDENTES MÉDICOS HAY EN SU   FAMILIA BIOLÓGICA.", "lr-antecedentes-familiares"),
+        (nannu::ACTIVIDAD, nannu::PACIENTE, "LE DUELE EL PECHO CUANDO RESPIRA.", "p02-dolor"),
+        (nannu::ACTIVIDAD, nannu::ACOMPANANTE, "LA HA VISTO EXPULSAR FLEMA AL TOSER.", "p02-tos-productiva"),
+        (dan::ACTIVIDAD, dan::HABLANTE, "CUÁNDO EMPEZÓ LA   FALTA DE AIRE.", "p03-inicio"),
+    ] {
+        let llamadas = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let contador = llamadas.clone();
+        let escucha = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let direccion = format!("http://{}", escucha.local_addr().unwrap());
+        let motor = Router::new().route("/api/tags", get(inventario)).route("/api/chat", post(move || {
+            let contador = contador.clone();
+            async move {
+                contador.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                Json(json!({"model":MODELO,"done":true,"message":{"content":json!({"hecho_id":hecho}).to_string()}}))
+            }
+        }));
+        let tarea = tokio::spawn(async move { axum::serve(escucha, motor).await.unwrap() });
+        let trabajadores = Supervisor::iniciar(Path::new(env!("CARGO_BIN_EXE_sircle")), &direccion).await.unwrap();
+        let mut respuestas = Vec::new();
+        for ensayo in [false, true] {
+            let mut servidor = Servidor::nuevo();
+            let estado = Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(trabajadores.clone());
+            servidor.app = router(if ensayo { estado.con_catalogo_ensayo() } else { estado });
+            let db = sqlite::abrir_existente(&servidor.db).unwrap();
+            db.execute("UPDATE actividades SET habilitada=1 WHERE id=?1", [actividad]).unwrap();
+            db.execute("INSERT OR IGNORE INTO asignaciones VALUES (?1,'estudiante-lr','docente-demo')", [actividad]).unwrap();
+            let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+            let alta = servidor.peticion("POST", "/api/intentos", Some(&cookie), Some(actividad),
+                Some(json!({"actividad_id":actividad}))).await;
+            assert_eq!(alta.estado, StatusCode::CREATED);
+            let intento = alta.cuerpo["intento_id"].as_str().unwrap();
+            intento_lr::resolver_pre(&servidor, intento);
+            let turno = servidor.peticion("POST", &format!("/api/intentos/{intento}/turnos"), Some(&cookie),
+                Some("t068-par-voz"), Some(json!({"texto":texto,"destinatario":voz}))).await;
+            assert_eq!(turno.estado, StatusCode::CREATED, "{voz}: {}", turno.cuerpo);
+            assert_eq!(turno.cuerpo["hablante"], voz);
+            assert_eq!(llamadas.load(std::sync::atomic::Ordering::Relaxed), 1);
+            respuestas.push(turno.cuerpo["respuesta"].clone());
+        }
+        assert_eq!(respuestas[0], respuestas[1]);
+        println!("T068_PAR {}", json!({"voz":voz,"llamadas_legado":1,"llamadas_ensayo":0,
+            "respuesta_legado":respuestas[0],"respuesta_ensayo":respuestas[1]}));
+        tarea.abort();
+    }
+}
