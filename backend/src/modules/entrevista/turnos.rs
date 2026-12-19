@@ -319,6 +319,13 @@ async fn ejecutar_planificada(
         };
         contexto::proyectar(db,&actual,agente,local.hablante,Some(&concesion),&referentes,&relevantes)
     }).await?;
+    if let Some(observacion) = trazas::observacion() {
+        observacion.registrar("proyeccion_contextual", json!({
+            "ejecucion_id":permiso.ejecucion_id(),
+            "candidatos":proyeccion.contexto.candidatos.len(),
+            "antecedentes":proyeccion.contexto.memoria.len(),
+        }));
+    }
     let cabecera = Cabecera {
         operacion_id:pendiente.operacion_id.clone(),intento_id:pendiente.intento.intento_id.clone(),
         agente,caso:pendiente.intento.caso.clone(),version:pendiente.intento.version_caso.clone(),

@@ -1068,6 +1068,13 @@ async fn comprobar_entrevista_controlada(fin:bool) {
 
     let mut servidor=Servidor::nuevo();
     let envios=Arc::new(AtomicUsize::new(0));
+    let proyecciones=Arc::new(AtomicUsize::new(0));
+    let eventos_proyeccion=proyecciones.clone();
+    let observador=sircle::shared::trazas::Observador::nuevo(move |evento| {
+        if evento["etapa"]=="proyeccion_contextual" {
+            eventos_proyeccion.fetch_add(1,Ordering::SeqCst);
+        }
+    });
     let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
         .route("/api/chat",post(|State((envios,fin)):State<(Arc<AtomicUsize>,bool)>,Json(datos):Json<Value>| async move {
             envios.fetch_add(1,Ordering::SeqCst);
@@ -1080,7 +1087,7 @@ async fn comprobar_entrevista_controlada(fin:bool) {
     let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
     let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
     let estado=Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo().con_epoca_persistida().unwrap()
-        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap()).con_observador(observador);
     servidor.app=router(estado.clone());
     let (cookie,_)=servidor.entrar("estudiante-lr").await;
     let alta=intento_lr::alta(&servidor,&cookie).await;
@@ -1095,12 +1102,14 @@ async fn comprobar_entrevista_controlada(fin:bool) {
     let previo=servidor.peticion("POST",&ruta,Some(&cookie),Some("sin-vector"),Some(json!({"texto":texto}))).await;
     assert_eq!(previo.estado,StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(envios.load(Ordering::SeqCst),0);
+    assert_eq!(proyecciones.load(Ordering::SeqCst),0,"sin permiso auténtico no se proyecta contexto");
     estado.autorizar_vector_de_doble(Agente::Lr,&vector,80).await.unwrap();
     let confirmada=servidor.peticion("POST",&ruta,Some(&cookie),Some("vector-unico"),Some(json!({"texto":texto}))).await;
     if !fin {
         assert_eq!(confirmada.estado,StatusCode::SERVICE_UNAVAILABLE);
         assert_eq!(confirmada.cuerpo["codigo"],"ejecucion_incierta");
         assert_eq!(envios.load(Ordering::SeqCst),1);
+        assert_eq!(proyecciones.load(Ordering::SeqCst),1,"el permiso auténtico debe producir una proyección única");
         assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones WHERE estado='incierta'",[],|r|r.get::<_,i64>(0)).unwrap(),1);
         assert_eq!(db.query_row("SELECT count(*) FROM turnos",[],|r|r.get::<_,i64>(0)).unwrap(),0);
         let reiniciado=Estado::con_base(servidor.db.clone()).unwrap().con_catalogo_ensayo().con_epoca_persistida().unwrap()
@@ -1115,12 +1124,14 @@ async fn comprobar_entrevista_controlada(fin:bool) {
         return;
     }
     assert_eq!(confirmada.estado,StatusCode::CREATED,"{:?}",confirmada.cuerpo);
+    assert_eq!(proyecciones.load(Ordering::SeqCst),1,"el permiso auténtico debe producir una proyección única");
     let mismo=servidor.peticion("POST",&ruta,Some(&cookie),Some("vector-unico"),Some(json!({"texto":texto}))).await;
     assert_eq!(mismo.estado,StatusCode::OK);
     assert_eq!(mismo.cuerpo,confirmada.cuerpo);
     let posteriores=servidor.peticion("POST",&ruta,Some(&cookie),Some("vector-consumido"),Some(json!({"texto":texto}))).await;
     assert_eq!(posteriores.estado,StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(envios.load(Ordering::SeqCst),1);
+    assert_eq!(proyecciones.load(Ordering::SeqCst),1,"reenvíos sin permiso no deben proyectar otra vez");
     assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones WHERE estado='confirmada' AND ruta='inferencia'",[],|r|r.get::<_,i64>(0)).unwrap(),1);
     supervisor.apagar().await;
     http.abort();
