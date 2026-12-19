@@ -1,0 +1,20 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":24,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:39329","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"64c0234eb71b3e99f6c22ac52c848918","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":28,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:39329","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"6ce19614f4b80e274b95dbe96574a88e","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":32,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:39329","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"a200819d128168940497be47224c9a87","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":36,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:39329","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"b310487ba77ec855046b0aa74262acca","protocolo":2}
+SIRCLE_PLANIFICADOR {"detalle":{"coste_alcanza_240s":false,"coste_ms":35000,"ejecucion_id":"06412bdd1a9541b86f7b09d49822704b","plazo_restante_ms":0,"secuencia":1,"sin_preempcion":true},"etapa":"evaluacion_plazo_inviable"}
+SIRCLE_PLANIFICADOR {"detalle":{"ejecucion_id":"06412bdd1a9541b86f7b09d49822704b","secuencia":1},"etapa":"evaluacion_fuera_de_plazo"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"06412bdd1a9541b86f7b09d49822704b","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"06412bdd1a9541b86f7b09d49822704b","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"06412bdd1a9541b86f7b09d49822704b","espera_ns":364800,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"6c7b7fd9e3e116491aa2e9b369cc4952","fin_unix_ms":1797721638728,"inicio_unix_ms":1797721637522,"operacion_id":"115da7afffa300aee82978ea069d1513"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"6c7b7fd9e3e116491aa2e9b369cc4952","evaluacion_id":"8c839781240a49bffa8f0b6bc24849bc","toma_id":"115da7afffa300aee82978ea069d1513"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"06412bdd1a9541b86f7b09d49822704b","secuencia":1},"etapa":"liberacion_permiso"}
+test conserva_una_evaluacion_tardia_mientras_el_motor_sigue_ocupado ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 1.44s
+

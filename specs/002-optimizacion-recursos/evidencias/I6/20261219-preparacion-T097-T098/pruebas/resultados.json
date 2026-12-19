@@ -1,0 +1,47 @@
+{
+  "formato": "sircle-i6-resultados-v1",
+  "candidato": "b3f42dc63d092849a8ff8aa6a7f81025b0b5b059",
+  "modo": "preparacion",
+  "controles": [
+    {
+      "id": "T098",
+      "revision": "b3f42dc63d092849a8ff8aa6a7f81025b0b5b059",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test agente_evaluador resuelve_sin_inferencia_si_no_hay_criterios_aplicables -- --exact --nocapture",
+      "oraculo": "Con una entrega sin criterios aplicables, el backend no envía POST al modelo, crea un borrador con observaciones NoEvaluable y termina el trabajo sin solicitud de IA.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias_pendientes": ["T090", "T092", "T097"],
+      "artefacto": ["pruebas/T098-sin-criterios.log"],
+      "rutas": ["backend/src/modules/evaluacion/trabajos.rs", "backend/src/modules/evaluacion/criterios.rs", "backend/tests/agente_evaluador.rs"]
+    },
+    {
+      "id": "T097",
+      "revision": "b3f42dc63d092849a8ff8aa6a7f81025b0b5b059",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 error_permanente_deriva_a_manual_sin_reintento_automatico -- --exact --nocapture",
+      "oraculo": "Una salida con contrato inválido se clasifica como fallo permanente, pasa a revisión manual, no genera borrador y no vuelve a llamar al motor automáticamente.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias_pendientes": ["T090", "T094", "T095", "T096"],
+      "artefacto": ["pruebas/T097-fallo-permanente.log"],
+      "rutas": ["backend/src/modules/evaluacion/trabajos.rs", "backend/tests/recuperacion_e22.rs"]
+    },
+    {
+      "id": "T097",
+      "revision": "b3f42dc63d092849a8ff8aa6a7f81025b0b5b059",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 conserva_una_evaluacion_tardia_mientras_el_motor_sigue_ocupado -- --exact --nocapture",
+      "oraculo": "Tras 240 s, el watchdog registra el retraso, pero una evaluación en curso conserva toma y despacho únicos. Al liberar el doble, se confirma un solo resultado tardío y permanece el aviso original.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias_pendientes": ["T090", "T094", "T095", "T096"],
+      "artefacto": ["pruebas/T097-tardia-ocupado.log"],
+      "rutas": ["backend/src/modules/evaluacion/trabajos.rs", "backend/tests/recuperacion_e22.rs"]
+    },
+    {
+      "id": "T097",
+      "revision": "b3f42dc63d092849a8ff8aa6a7f81025b0b5b059",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test recuperacion_e22 salida_tardia_invalida_se_concilia_a_manual_sin_borrador_ni_reenvio -- --exact --nocapture",
+      "oraculo": "Una respuesta tardía inválida queda conciliada a revisión manual, sin borrador y sin segundo envío; la barrera y el aviso tardío se conservan.",
+      "resultado": "1/1 pasó; 0 fallos.",
+      "dependencias_pendientes": ["T090", "T094", "T095", "T096"],
+      "artefacto": ["pruebas/T097-tardia-invalida.log"],
+      "rutas": ["backend/src/modules/evaluacion/trabajos.rs", "backend/tests/recuperacion_e22.rs"]
+    }
+  ]
+}

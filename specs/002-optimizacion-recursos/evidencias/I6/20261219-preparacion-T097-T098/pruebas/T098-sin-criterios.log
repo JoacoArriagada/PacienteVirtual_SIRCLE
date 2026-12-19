@@ -1,0 +1,17 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/agente_evaluador.rs (/cargo-target/m02-jq/debug/build/sircle/d1a1e6024e58d623/out/agente_evaluador-d1a1e6024e58d623)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":23,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:35813","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"9096fe923f96c79f088d98534b3ce36d","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":27,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:35813","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"8c203b0a7b75dff78eb40bde5f6786be","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":31,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:35813","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"eef3bf0e37766c34e188f23bad3c0272","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":35,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:35813","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"6eaee84735d035fee77e27d8f37af579","protocolo":2}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"9c5a9e28b136987b56499cf5f32bd709","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"9c5a9e28b136987b56499cf5f32bd709","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"9c5a9e28b136987b56499cf5f32bd709","espera_ns":268800,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"835b7d36a67897b0bb8bc92577bd404a","evaluacion_id":"2d1fb343e347a94d5c1e68095e094cc6","toma_id":"ffcd7aadaf9cdc05fc5d61d87dba4717"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"9c5a9e28b136987b56499cf5f32bd709","secuencia":1},"etapa":"liberacion_permiso"}
+test resuelve_sin_inferencia_si_no_hay_criterios_aplicables ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.17s
+

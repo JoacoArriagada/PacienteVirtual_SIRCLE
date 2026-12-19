@@ -1,0 +1,15 @@
+{
+  "formato": "sircle-i6-preparacion-v1",
+  "campana": "20261219-preparacion-T097-T098",
+  "incremento": "I6",
+  "tareas": ["T097", "T098"],
+  "constitucion": "2.2.0",
+  "rama": "feature/prototipo",
+  "revision_candidato": "b3f42dc63d092849a8ff8aa6a7f81025b0b5b059",
+  "dependencias_pendientes": ["T090", "T091", "T092", "T093", "T094", "T095", "T096"],
+  "modo": "preparacion; pruebas dirigidas independientes con dobles y SQLite temporal",
+  "resultado": "Pasaron cuatro controles de borde para tratamiento de sin criterios, error permanente, evaluación tardía en curso y salida tardía inválida. No se cierra ninguna fila I6 hasta completar sus dependencias y la campaña M.",
+  "corpus_C": "sellado; no se leyó ni modificó",
+  "red_externa": false,
+  "motor_real": false
+}

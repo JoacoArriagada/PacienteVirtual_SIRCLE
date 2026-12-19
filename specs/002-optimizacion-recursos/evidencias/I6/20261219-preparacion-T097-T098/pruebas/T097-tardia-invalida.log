@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":23,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:45825","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"596e1c945269a3b9a183372b377270d2","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":27,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:45825","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"f6cd4e60a680cd403154250d616873a9","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":31,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:45825","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"50b3f6beab5b4d9f6cb35ca4bf69a6d6","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":35,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:45825","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"8757ce7e1df4bb94ba0ee46b6f8a199f","protocolo":2}
+SIRCLE_PLANIFICADOR {"detalle":{"coste_alcanza_240s":false,"coste_ms":35000,"ejecucion_id":"0e88ca5fe08c95406895e59766b0a29a","plazo_restante_ms":0,"secuencia":1,"sin_preempcion":true},"etapa":"evaluacion_plazo_inviable"}
+SIRCLE_PLANIFICADOR {"detalle":{"ejecucion_id":"0e88ca5fe08c95406895e59766b0a29a","secuencia":1},"etapa":"evaluacion_fuera_de_plazo"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"0e88ca5fe08c95406895e59766b0a29a","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"0e88ca5fe08c95406895e59766b0a29a","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"0e88ca5fe08c95406895e59766b0a29a","espera_ns":244900,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"0e88ca5fe08c95406895e59766b0a29a","secuencia":1},"etapa":"liberacion_permiso"}
+test salida_tardia_invalida_se_concilia_a_manual_sin_borrador_ni_reenvio ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 1.42s
+

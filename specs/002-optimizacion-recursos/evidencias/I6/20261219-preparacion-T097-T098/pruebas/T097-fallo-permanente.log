@@ -1,0 +1,16 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/recuperacion_e22.rs (/cargo-target/m02-jq/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":23,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:36903","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"a4be83c143c0bf6b9b3294522a2ffa3f","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":27,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:36903","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"f50e656816242ffd326338d6e61ed463","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":31,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:36903","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"fe83f03238c0da9efb25bbb660f44c6e","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":35,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:36903","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"560c361d92acbdad7c0300c91795cc1d","protocolo":2}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"e90716fe45fe095ab85c773286c8b431","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"e90716fe45fe095ab85c773286c8b431","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"e90716fe45fe095ab85c773286c8b431","espera_ns":269100,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"e90716fe45fe095ab85c773286c8b431","secuencia":1},"etapa":"liberacion_permiso"}
+test error_permanente_deriva_a_manual_sin_reintento_automatico ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.18s
+
