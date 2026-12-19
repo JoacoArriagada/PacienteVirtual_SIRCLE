@@ -1,0 +1,13 @@
+agente,voz,turnos,antecedentes_a,antecedentes_b,sin_fuente_o_ajenos_b,candidatos_a,candidatos_b,bytes_historial_a,bytes_historial_b,lectura_a_ns,lectura_b_ns
+lr,LR,30,0,3,0,2,1,295,293,377122,1274686
+lr,LR,50,0,3,0,2,1,295,293,364054,1283362
+lr,LR,100,0,3,0,2,1,296,293,370972,1415484
+nannu,Nannu,30,0,3,0,1,1,304,302,345596,1224342
+nannu,Nannu,50,0,3,0,1,1,304,302,363088,1342109
+nannu,Nannu,100,0,3,0,1,1,305,302,350202,1395188
+nannu,Acompañante,30,0,3,0,1,1,325,323,348598,1250008
+nannu,Acompañante,50,0,3,0,1,1,325,323,351452,1355159
+nannu,Acompañante,100,0,3,0,1,1,326,323,353652,1398691
+dan_sparks,Dan Sparks,30,0,3,0,1,1,319,317,357595,1226750
+dan_sparks,Dan Sparks,50,0,3,0,1,1,319,317,346164,1324265
+dan_sparks,Dan Sparks,100,0,3,0,1,1,320,317,372417,1406395

@@ -1,5 +1,7 @@
 # Índice de evidencias · Módulo 02
 
+**Alcance vigente.** T146 decide la entrega funcional según la Constitución 2.2.0. Los expedientes históricos preservan el alcance de sus pruebas. Las pruebas controladas de perfiles acreditan su configuración. La aceptación con motor real y la campaña comparativa tienen sus propios resultados pendientes.
+
 **Estado actual.** I1 tiene una referencia A0 verificada y controles previos registrados. El perfil de 8 GiB sigue pendiente de validación efectiva. Los asientos siguientes conservan las decisiones de sus fechas. El [ajuste de presupuestos](../informe-ajuste-presupuestos-ram.md) separa ese contraste del avance técnico. Los resultados históricos de [Semana 17](../research.md#evidencia-que-condiciona-el-diseño) corresponden a M01.
 
 [Plan de evidencias](../evidence-plan.md) · [Matriz EV01–EV16](../evidence-plan.md#matriz-de-evidencias) · [Protocolo de aceptación](../contracts/validacion.md) · [Guía de ejecución](../quickstart.md)
@@ -106,3 +108,5 @@ I8 · [Calendarios, ráfagas, conciliación y dictamen de SC-15 con datos sinté
 I3 · [Renderizado y ventanas del motor real sin generación](I3/20261218-render-ollama/informe.md). El contraste autorizado de servicio continúa pendiente.
 
 I3 · [Reconciliación de T049, T052 y T055 y preflight de T005](I3/20261219T012710Z-I3-reconciliacion/informe.md).
+
+I3 · [T052 y revalidación de la puerta funcional T055](I3/20261219T013000Z-I3-T052-T055/informe.md).

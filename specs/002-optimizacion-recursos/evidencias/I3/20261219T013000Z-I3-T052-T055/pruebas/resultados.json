@@ -1,0 +1,36 @@
+{
+  "revision_codigo": "d0d3390ac35cbf61355de067ccc13dac88ff4a89",
+  "T052": {
+    "dialogos": 12,
+    "pares": 12,
+    "planes_sql": 48,
+    "antecedentes_esperados": 36,
+    "antecedentes_recuperados": 36,
+    "ajenos_o_sin_fuente": 0,
+    "reconstrucciones_fuera_de_uso": 0,
+    "recortes": 0,
+    "reconstrucciones_sin_uso": 0,
+    "tokens_reales": null,
+    "causa_tokens": "No se autenticó motor. El recuento real pertenece al hito opcional T122.",
+    "cpu_por_propietario": "cpu_hilo_ns por agente y voz en datos/contexto.json",
+    "referencias": "datos/pares.csv",
+    "planes": "datos/planes-sql.json"
+  },
+  "T055": {
+    "version_sqlite": 28,
+    "oraculos_L": "12 diálogos, 36 referencias propias, cero ajenas",
+    "motor_real": false,
+    "presupuesto": "T049 con evidencia vigente",
+    "limite": "Puerta funcional de I3. Calibración real y coste quedan en aceptación con motor."
+  },
+  "comandos": [
+    "cargo test --offline --manifest-path backend/Cargo.toml --test contexto referencia_de_dialogos_prolongados -- --nocapture",
+    "cargo test --offline --manifest-path backend/Cargo.toml --test fuentes la_ficha_solo_se_proyecta_con_la_revision_clinica_y_huella_verificadas -- --nocapture",
+    "cargo test --offline --manifest-path backend/Cargo.toml --lib proyecta_referencias_lejanas -- --nocapture"
+  ],
+  "resultados": {
+    "contexto": "passed",
+    "fuentes": "passed",
+    "proyeccion": "passed"
+  }
+}
