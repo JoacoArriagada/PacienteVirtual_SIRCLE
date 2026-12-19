@@ -132,6 +132,8 @@ I5 · [T076 · coordinación FIFO y transiciones observables](I5/20261219-3a48c5
 I5 · [T077 · cotas, evaluación urgente y recuperación expresa](I5/20261219-1d3b1fde-T077/informe.md). Plazos proyectados en ambos órdenes, rechazo protegido y recuperación de un solo uso tras 40 s.
 I5 · [T078 · llegada durable, última salida y evaluación tardía](I5/20261219-T078/informe.md). Orden legado, llegada observada, límite sin reinicio, inviabilidad registrada y activo protegido.
 
+I5 · [T079 · coordinador Tokio integrado](I5/20261219-T079/informe.md). Un coordinador compartido, permiso global y despertar por notificación o temporizador verificados con dobles.
+
 I6 · [Preparación de controles dirigidos T097–T098](I6/20261219-preparacion-T097-T098/informe.md). Cuatro bordes funcionales con dobles sobre `b3f42dc6`; las dependencias y la campaña M siguen abiertas.
 
 I7 · [Guardas, recursos y restauración con dobles](I7/20261219-guardas-copia/informe.md). Preparación; T105–T116 siguen abiertas por dependencias y controles posteriores.

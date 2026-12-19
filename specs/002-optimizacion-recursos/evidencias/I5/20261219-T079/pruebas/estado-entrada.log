@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (/cargo-target/m02-jq/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 2 tests
+test app::estado::tests::la_entrada_limita_sin_esperar_y_una_epoca_nueva_no_reutiliza_secuencia ... ok
+test app::estado::tests::la_cancelacion_retiene_el_carril_y_la_reserva_sigue_disponible ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.51s
+

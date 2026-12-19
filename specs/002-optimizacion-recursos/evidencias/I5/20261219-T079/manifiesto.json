@@ -1,0 +1,16 @@
+{
+  "formato": "sircle-i5-cierre-v1",
+  "campana": "20261219-T079",
+  "incremento": "I5",
+  "constitucion": "2.2.0",
+  "rama": "feature/prototipo",
+  "revision_candidato": "6a1e41f129cf1ec8e7512d103e67d1345e1e353d",
+  "revision_codigo": "c0400289",
+  "tareas": ["T079"],
+  "dependencias": ["T078"],
+  "estado_arbol": "Las rutas de código compiladas coinciden con el candidato; durante las pruebas solo se generaron estos logs del expediente.",
+  "entorno": "Docker rust:1.100-bookworm, cargo offline/locked, feature dobles-m02, caché de Cargo y target separados por volumen; SQLite temporal de fixtures.",
+  "resultado": "El coordinador único de Estado integra admisión Tokio, Notify, reloj y canal oneshot; las pruebas focales de planificador, rutas integradas y entrada pasaron.",
+  "corpus_C": "sellado; no leído ni modificado",
+  "motor_real": false
+}

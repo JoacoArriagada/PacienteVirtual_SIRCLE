@@ -1,0 +1,36 @@
+{
+  "formato": "sircle-i5-resultados-v1",
+  "candidato": "6a1e41f129cf1ec8e7512d103e67d1345e1e353d",
+  "controles": [
+    {
+      "id": "T079",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas",
+      "oraculo": "El coordinador asigna un canal y permiso único juntos bajo su mutex, despierta por Notify y temporizador, preserva al activo, limita dos pendientes, conserva cupos y registra liberación/rechazo.",
+      "resultado": "13/13 pasaron; 0 fallos.",
+      "artefacto": "pruebas/planificador-unitarias.log"
+    },
+    {
+      "id": "T079",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test planificacion",
+      "oraculo": "Las solicitudes de ambas clases pasan por el coordinador; hay un único activo, FIFO entre canales, dos pendientes globales y despertares tras pausa sin nuevas llegadas.",
+      "resultado": "10/10 pasaron; 0 fallos.",
+      "artefacto": "pruebas/planificacion-integracion.log"
+    },
+    {
+      "id": "T079",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::estado::tests",
+      "oraculo": "El estado limita entradas sin esperar, conserva secuencia de época y retiene el carril SQLite tras cancelar una operación mientras mantiene la reserva independiente.",
+      "resultado": "2/2 pasaron; 0 fallos.",
+      "artefacto": "pruebas/estado-entrada.log"
+    },
+    {
+      "id": "T079",
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-jq rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::estado::pruebas",
+      "oraculo": "Comprobación del filtro para encontrar el módulo de tests de Estado.",
+      "resultado": "El filtro inicial no encontró tests (0 ejecutados); se corrigió a app::estado::tests y se repitió con resultado 2/2.",
+      "artefacto": "pruebas/estado-filtro-sin-coincidencias.log"
+    }
+  ],
+  "revision_codigo": "c0400289",
+  "modo": "dobles; sin llamadas al motor real"
+}
