@@ -11,6 +11,33 @@ fn llegada(instante: Instant, n: i64, agente: Agente) -> LlegadaIa {
 }
 
 #[test]
+fn las_dos_plazas_pendientes_suman_entrevistas_y_evaluacion_durable() {
+    let t = Instant::now();
+    for (primero, segundo, tercero) in [
+        (Agente::Lr, Agente::Evaluador, Agente::Nannu),
+        (Agente::Evaluador, Agente::DanSparks, Agente::Lr),
+    ] {
+        let mut colas = Colas::default();
+        colas.set_motor(DisposicionMotor::Operativo);
+        colas.admitir(llegada(t, 1, primero), t).unwrap();
+        colas.admitir(llegada(t, 2, segundo), t).unwrap();
+        assert_eq!(colas.admitir(llegada(t, 3, tercero), t), Err(Rechazo::Saturacion));
+    }
+}
+
+#[test]
+fn cola_llena_devuelve_429_operativo_y_503_si_se_activa_proteccion() {
+    let t = Instant::now();
+    let mut colas = Colas::default();
+    colas.set_motor(DisposicionMotor::Operativo);
+    colas.admitir(llegada(t, 1, Agente::Lr), t).unwrap();
+    colas.admitir(llegada(t, 2, Agente::Nannu), t).unwrap();
+    assert_eq!(colas.admitir(llegada(t, 3, Agente::DanSparks), t), Err(Rechazo::Saturacion));
+    colas.set_motor(DisposicionMotor::Protegido);
+    assert_eq!(colas.admitir(llegada(t, 4, Agente::DanSparks), t), Err(Rechazo::Proteccion));
+}
+
+#[test]
 fn respeta_fifo_entre_canales_y_preserva_antiguedad_de_un_canal_caido() {
     let t = Instant::now();
     let mut colas = Colas::default();

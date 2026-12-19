@@ -188,12 +188,12 @@ impl Planificador {
             estado.colas.admitir(llegada,ahora)?;
             estado.receptores.insert(clave.clone(),entregar);
             estado.avanzar(ahora)?;
-            Ok(estado.colas.pendientes.iter().map(VecDeque::len).sum::<usize>())
+            Ok(estado.colas.pendientes_totales())
         })();
         let observacion = crate::shared::trazas::observacion();
         if let Some(o) = &observacion {
             o.registrar("admision_planificador", serde_json::json!({
-                "ejecucion":clave, "agente":agente.id(), "pendientes_entrevista":encolado.as_ref().ok(),
+                "ejecucion":clave, "agente":agente.id(), "pendientes_totales":encolado.as_ref().ok(),
                 "motivo":encolado.as_ref().err().map(Rechazo::codigo),
             }));
         }
@@ -463,6 +463,11 @@ impl Colas {
         }
     }
 
+    fn pendientes_totales(&self) -> usize {
+        self.pendientes.iter().map(VecDeque::len).sum::<usize>()
+            + usize::from(self.evaluacion.is_some())
+    }
+
     pub fn admitir(&mut self, llegada: LlegadaIa, ahora: Instant) -> Result<(), Rechazo> {
         self.comprobar_motor()?;
         let restante = match &self.activo {
@@ -486,6 +491,9 @@ impl Colas {
             if !self.evaluador_disponible {
                 return Err(Rechazo::Indisponible);
             }
+            if self.pendientes_totales() >= MAX_PENDIENTES {
+                return Err(Rechazo::Saturacion);
+            }
             if self.evaluacion.is_some() {
                 return Err(Rechazo::Saturacion);
             }
@@ -494,7 +502,7 @@ impl Colas {
         }
         let puesto = posicion(llegada.agente).filter(|puesto| self.canales[*puesto])
             .ok_or(Rechazo::Indisponible)?;
-        if self.pendientes.iter().map(VecDeque::len).sum::<usize>() >= MAX_PENDIENTES {
+        if self.pendientes_totales() >= MAX_PENDIENTES {
             return Err(Rechazo::Saturacion);
         }
         let anteriores = self.pendientes.iter().zip(self.canales).filter(|(_,canal)| *canal)
@@ -635,6 +643,73 @@ fn alcanza(ahora: Instant, coste: Duration, plazo: Instant) -> bool {
 #[cfg(test)]
 mod pruebas {
     use super::*;
+
+    #[test]
+    fn t070_reproduce_la_competencia_con_la_misma_oferta_costes_y_fallo() {
+        let t = Instant::now();
+        let entrada = |secuencia, agente, coste_ms, plazo_s| LlegadaIa {
+            secuencia,
+            agente,
+            intento_id: format!("t070-intento-{secuencia}"),
+            ejecucion_id: format!("t070-ejecucion-{secuencia}"),
+            recibido: t,
+            vence: t + Duration::from_secs(plazo_s),
+            coste: Duration::from_millis(coste_ms),
+        };
+        let mut colas = Colas::default();
+        colas.set_motor(DisposicionMotor::Operativo);
+
+        colas.admitir(entrada(1, Agente::Lr, 400, 40), t).unwrap();
+        let lr = colas.elegir(t).unwrap();
+        assert_eq!(lr.ejecucion_id(), "t070-ejecucion-1");
+        colas.admitir(entrada(2, Agente::DanSparks, 600, 40), t).unwrap();
+        colas.canal(Agente::Nannu, false);
+        assert_eq!(colas.admitir(entrada(3, Agente::Nannu, 500, 40), t), Err(Rechazo::Indisponible));
+        colas.admitir(entrada(4, Agente::Evaluador, 900, 240), t).unwrap();
+        assert_eq!(colas.admitir(entrada(5, Agente::Lr, 400, 40), t), Err(Rechazo::Saturacion));
+
+        colas.liberar_en(lr, t + Duration::from_millis(400)).unwrap();
+        let dan = colas.elegir(t + Duration::from_millis(400)).unwrap();
+        assert_eq!(dan.ejecucion_id(), "t070-ejecucion-2");
+        colas.liberar_en(dan, t + Duration::from_millis(1_000)).unwrap();
+        let evaluador = colas.elegir(t + Duration::from_millis(1_000)).unwrap();
+        assert_eq!(evaluador.ejecucion_id(), "t070-ejecucion-4");
+        colas.liberar_en(evaluador, t + Duration::from_millis(1_900)).unwrap();
+        colas.canal(Agente::Nannu, true);
+        let recuperada = entrada(6, Agente::Nannu, 500, 40);
+        colas.admitir(recuperada.clone(), t + Duration::from_millis(1_900)).unwrap();
+        assert_eq!(colas.elegir(t + Duration::from_millis(1_900)).unwrap().ejecucion_id(), "t070-ejecucion-6");
+
+        println!("SIRCLE_T070_METRICAS {}", serde_json::json!([
+            {"secuencia":1,"canal":"lr","llegada_ms":0,"banda_coste_ms":400,"inicio_ms":0,"resultado":"fin_acreditado"},
+            {"secuencia":2,"canal":"dan_sparks","llegada_ms":0,"banda_coste_ms":600,"inicio_ms":400,"resultado":"fin_acreditado"},
+            {"secuencia":3,"canal":"nannu","llegada_ms":0,"banda_coste_ms":500,"inicio_ms":null,"resultado":"canal_indisponible"},
+            {"secuencia":4,"canal":"evaluador","llegada_ms":0,"banda_coste_ms":900,"inicio_ms":1000,"resultado":"fin_acreditado"},
+            {"secuencia":5,"canal":"lr","llegada_ms":0,"banda_coste_ms":400,"inicio_ms":null,"resultado":"limite_dos_pendientes"},
+            {"secuencia":6,"canal":"nannu","llegada_ms":1900,"banda_coste_ms":500,"inicio_ms":1900,"resultado":"fin_acreditado_tras_recuperacion"}
+        ]));
+    }
+
+    #[test]
+    fn la_proteccion_precede_a_la_saturacion_con_dos_pendientes() {
+        let t = Instant::now();
+        let llegada = |n, agente| LlegadaIa {
+            secuencia: n,
+            agente,
+            intento_id: format!("precedencia-{n}"),
+            ejecucion_id: format!("precedencia-ejecucion-{n}"),
+            recibido: t,
+            vence: t + Duration::from_secs(40),
+            coste: Duration::from_secs(5),
+        };
+        let mut colas = Colas::default();
+        colas.set_motor(DisposicionMotor::Operativo);
+        colas.admitir(llegada(1, Agente::Lr), t).unwrap();
+        colas.admitir(llegada(2, Agente::Nannu), t).unwrap();
+        assert_eq!(colas.admitir(llegada(3, Agente::DanSparks), t), Err(Rechazo::Saturacion));
+        colas.set_motor(DisposicionMotor::Protegido);
+        assert_eq!(colas.admitir(llegada(4, Agente::DanSparks), t), Err(Rechazo::Proteccion));
+    }
 
     #[tokio::test]
     async fn la_cola_despierta_al_terminar_la_pausa_sin_nuevas_llegadas() {
