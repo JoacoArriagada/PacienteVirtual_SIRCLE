@@ -125,7 +125,11 @@ case "$consulta" in
     *'.models[] | select(.name==$modelo) | .digest'*)
         entrada=$(cat)
         if printf '%s' "$entrada" | /usr/bin/grep -Fq '"name":"qwen3.5:4b"'; then
-            printf '%s\n' 'd8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04'
+            if [ "${FALLO:-}" = digest ]; then
+                printf '%064d\n' 0
+            else
+                printf '%s\n' 'd8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04'
+            fi
         fi ;;
     *'.done == true and .model == $modelo'*)
         entrada=$(cat)
@@ -186,6 +190,7 @@ esac
         ("0","correcta","12000000","60000","correcto","9000000","7168","energia_ausente"),
         ("0","correcta","12000000","60000","correcto","9000000","7168","origen_incorrecto"),
         ("0","correcta","12000000","60000","correcto","9000000","7168","sensor_escribible"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","digest"),
     ] {
         let _ = fs::remove_file(&contador_disco);
         let _ = fs::remove_file(&generaciones_archivo);
@@ -206,6 +211,9 @@ esac
         } else {
             assert!(registro.is_none());
             assert!(String::from_utf8_lossy(&salida.stderr).contains("no disponible"));
+            if fallo == "digest" {
+                assert!(String::from_utf8_lossy(&salida.stderr).contains("huella inesperada"));
+            }
         }
         if disco=="desciende" {
             assert_eq!(fs::read_to_string(&contador_disco).unwrap(), "3\n",
