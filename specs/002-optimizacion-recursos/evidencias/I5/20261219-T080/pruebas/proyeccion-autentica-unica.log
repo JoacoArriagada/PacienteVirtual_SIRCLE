@@ -15,4 +15,3 @@ SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"7f0c37920bd532bf0cf463ad5c3f5
 test una_entrevista_contextual_controlada_confirma_solo_una_invocacion ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.23s
-
