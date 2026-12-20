@@ -138,11 +138,15 @@ I5 · [T080 · preparación de permiso y proyección](I5/20261219-T080-preparaci
 
 I5 · [T080 · permiso, toma y proyección contextual](I5/20261219-T080/informe.md). Secuencia alineada con contrato, rechazo antes del POST y proyección única con doble.
 
+I5 · [T085 · preparación de drenaje protegido](I5/20261220-T085-preparacion-0b6705cd/informe.md). El cierre de admisión y espera de fin acreditado pasa 1/1; T085 conserva dependencia abierta en T084.
+
 I6 · [Preparación de controles dirigidos T097–T098](I6/20261219-preparacion-T097-T098/informe.md). Cuatro bordes funcionales con dobles sobre `b3f42dc6`; las dependencias y la campaña M siguen abiertas.
 
 I7 · [Guardas, recursos y restauración con dobles](I7/20261219-guardas-copia/informe.md). Preparación; T105–T116 siguen abiertas por dependencias y controles posteriores.
 
 I7 · [Addenda de integración de preflight y estado público](I7/20261219-guardas-c0400289/informe.md). Candidato `1385bfc7`; pruebas dirigidas aprobadas, sin afirmar despliegue ni restauración.
+
+I7 · [T107 · preparación de preflight y recuperación](I7/20261220-T107-preparacion-0b6705cd/informe.md). 14/14 controles dirigidos con dobles; cierre condicionado a T105.
 
 I8 · [Controles aislados de T117, T118 y T137](I8/20261219-controles-aislados/informe.md).
 

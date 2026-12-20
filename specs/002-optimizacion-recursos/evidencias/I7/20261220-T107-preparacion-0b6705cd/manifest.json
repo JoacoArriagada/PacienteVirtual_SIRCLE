@@ -1,0 +1,63 @@
+{
+  "campana": "20261220-T107-preparacion-0b6705cd",
+  "fecha_utc": "2026-12-20",
+  "rama_codigo": "feature/prototipo",
+  "candidato_sha": "0b6705cde293d20e074447b09866fd460a6bf5e0",
+  "modo": "preparacion_con_dobles",
+  "entorno": {
+    "imagen": "rust:1.100-bookworm",
+    "cargo_offline": true,
+    "feature": "dobles-m02",
+    "target_aislado": "/cargo-target/t107-prep",
+    "qwen_real": false,
+    "compose_arrancado": false,
+    "sensores_fisicos": false,
+    "corpus_c_sellado": true
+  },
+  "ids": [
+    "T107"
+  ],
+  "dependencias_abiertas": [
+    "T105",
+    "T104"
+  ],
+  "controles": [
+    {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test preparacion preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto -- --exact",
+      "oraculo": "el preflight rechaza margen, cuota, temperatura, espacio, energía, swap, OOM, origen/escritura de sensores y digest discordante antes de publicar la marca; dos escenarios aptos no generan texto",
+      "resultado": "1/1 aprobado; 20 escenarios con dobles",
+      "artefacto": "pruebas/preparacion.log"
+    },
+    {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::recursos::pruebas",
+      "oraculo": "lecturas ausentes, repetidas, futuras o vencidas no abren despacho; pérdida de fuente exige dos muestras nuevas; origen solo lectura, margen y protección correctos",
+      "resultado": "8/8 aprobados",
+      "artefacto": "pruebas/guarda-recursos.log"
+    },
+    {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas::la_proteccion_precede_a_la_saturacion_con_dos_pendientes -- --exact",
+      "oraculo": "protección devuelve el rechazo prioritario con cola llena",
+      "resultado": "1/1 aprobado",
+      "artefacto": "pruebas/precedencia-proteccion.log"
+    },
+    {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test router",
+      "oraculo": "salud JSON normal, SQLite detecta ausencia/restauración y las rutas protegida contextual/rápida conservan 503/201",
+      "resultado": "3/3 aprobados",
+      "artefacto": "pruebas/router.log"
+    },
+    {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo -- --exact",
+      "oraculo": "el activo no se libera por protección, la cola se mantiene limitada y el reintento se admite al reabrir con cupo",
+      "resultado": "1/1 aprobado",
+      "artefacto": "pruebas/recuperacion-cupo.log"
+    }
+  ],
+  "estado_t107": "abierta; preparación aprobada; falta satisfacer T105 y revalidar en el candidato vigente",
+  "fuentes_sha256": {
+    "backend/tests/preparacion.rs": "864d7681210eba235537cfe846ac05c4eb6dc93cb67bed8db5b6e945d9b66974",
+    "backend/tests/router.rs": "36fb569a102f81c2382c397f555338003dfbab2f48064922fa481575b6ae8873",
+    "backend/src/app/recursos.rs": "fc7f5bc804550ff4b9b06648b690d25854ce8c9c956f8e8bed36316f7e9d2db6",
+    "backend/src/app/planificacion.rs": "2b0267ad0fa5dd160741a77f764f9dd77ddaedcf487d8508891ec9a062261bf5"
+  }
+}

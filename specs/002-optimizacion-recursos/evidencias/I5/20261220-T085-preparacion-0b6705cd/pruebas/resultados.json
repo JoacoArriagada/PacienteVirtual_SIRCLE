@@ -1,0 +1,10 @@
+{
+  "candidato_sha": "0b6705cde293d20e074447b09866fd460a6bf5e0",
+  "id": "T085",
+  "estado": "preparacion",
+  "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas::apagado_suspende_admision_y_drena_hasta_fin_acreditado -- --exact",
+  "oraculo": "el drenaje no concluye ante un permiso activo; suspende admisión y concluye después de fin_acreditado",
+  "resultado": "1 passed; 0 failed",
+  "artefacto": "pruebas/drenaje.log",
+  "pendiente": "T084 y revalidación si cambia el planificador"
+}

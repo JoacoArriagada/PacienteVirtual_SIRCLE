@@ -1,0 +1,17 @@
+{
+  "sha256": "8ff517131effe83dabdf13b05f47a63ec9643b6bd90c759143a8ea773ce43fac",
+  "bytes": 925696,
+  "counts": {
+    "intentos": 100,
+    "ejecuciones": 0,
+    "turnos": 0,
+    "entregas": 0,
+    "evaluaciones": 0
+  },
+  "integrity": [
+    {
+      "integrity_check": "ok"
+    }
+  ],
+  "foreign_keys": []
+}

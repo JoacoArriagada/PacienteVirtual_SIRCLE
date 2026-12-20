@@ -1,0 +1,44 @@
+{
+  "observacion_eventos": 3208,
+  "etapas": [
+    {
+      "etapa": "admitida_http",
+      "cantidad": 802
+    },
+    {
+      "etapa": "recepcion",
+      "cantidad": 802
+    },
+    {
+      "etapa": "respuesta",
+      "cantidad": 802
+    },
+    {
+      "etapa": "sqlite",
+      "cantidad": 802
+    }
+  ],
+  "respuestas": [
+    {
+      "http": 200,
+      "cantidad": 502
+    },
+    {
+      "http": 201,
+      "cantidad": 200
+    },
+    {
+      "http": 403,
+      "cantidad": 100
+    }
+  ],
+  "sqlite_operaciones_no_exitosas_correlacionadas": [
+    {
+      "http": 403,
+      "cantidad": 100
+    }
+  ],
+  "eventos_sqlite_busy": 0,
+  "eventos_inferencia": 0,
+  "eventos_invalidos": 0
+}
