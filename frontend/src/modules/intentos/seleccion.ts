@@ -1,5 +1,5 @@
 import { api, ErrorHttp, escribir } from "../../app/api.js";
-import { textoEstadoPublico } from "../../app/disponibilidad.js";
+import { inferenciaDisponible, textoEstadoPublico } from "../../app/disponibilidad.js";
 import { mostrarSupervision } from "../devolucion/revision.js";
 import { limpiarEntrevistasPendientes } from "../entrevista/chat.js";
 import { mostrarFicha, type VistaIntento } from "./ficha.js";
@@ -260,7 +260,7 @@ function mostrarDisponibilidad(dialogo: HTMLDialogElement): void {
       const estado = await api<Disponibilidad>("/estado");
       if (!informe.isConnected || !dialogo.open) return;
       const practica = estado.base.disponible;
-      const inferencia = practica && (estado.despacho?.disponible ?? estado.modelo.disponible);
+      const inferencia = inferenciaDisponible(practica, estado.despacho?.disponible);
       const lista = document.createElement("ul");
       for (const texto of [
         "Práctica · " + (practica ? "Disponible" : "No disponible"),

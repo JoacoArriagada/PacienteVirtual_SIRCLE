@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { accionSeguraDisponibilidad, textoEstadoPublico } from "../src/app/disponibilidad.ts";
+import { accionSeguraDisponibilidad, inferenciaDisponible, textoEstadoPublico } from "../src/app/disponibilidad.ts";
 
 test("el estado público traduce todos los bloqueos a acciones seguras", () => {
   const motivos = [
@@ -26,4 +26,11 @@ test("el estado comunica continuidad segura según la disponibilidad de SQLite",
   assert.match(textoEstadoPublico(true, "sensores_sin_verificar"), /Puedes continuar con las actividades disponibles/);
   assert.match(textoEstadoPublico(false, "base_no_disponible"), /No envíes cambios hasta confirmar/);
   assert.doesNotMatch(textoEstadoPublico(false, "base_no_disponible"), /Puedes continuar/);
+});
+
+test("el diálogo solo declara inferencia disponible con permiso explícito de despacho", () => {
+  assert.equal(inferenciaDisponible(true, true), true);
+  assert.equal(inferenciaDisponible(true, false), false);
+  assert.equal(inferenciaDisponible(true, undefined), false);
+  assert.equal(inferenciaDisponible(false, true), false);
 });

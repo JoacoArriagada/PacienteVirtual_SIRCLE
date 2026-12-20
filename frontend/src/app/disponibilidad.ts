@@ -27,3 +27,7 @@ export function textoEstadoPublico(practicaDisponible: boolean, motivo: string, 
     ? " Puedes continuar con las actividades disponibles."
     : " No envíes cambios hasta confirmar la recuperación de la base.");
 }
+
+export function inferenciaDisponible(practicaDisponible: boolean, despachoDisponible: boolean | undefined): boolean {
+  return practicaDisponible && despachoDisponible === true;
+}
