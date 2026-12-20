@@ -1,0 +1,62 @@
+{
+  "id": "T089",
+  "incremento": "I5",
+  "candidato_codigo": "c68fa1768dcefddbd309e5c18034e1e06c346670",
+  "revision_ejecucion_T088": "ff970e0a82f99035e1c86167a6f5930fd3fb6a8d",
+  "estado": "cerrada_funcional_dobles",
+  "corte_previo": {
+    "funcionales_marcadas": 91,
+    "funcionales": 129,
+    "elegible": "T089",
+    "custodia_C": true
+  },
+  "controles": [
+    {
+      "ev": "EV09",
+      "oraculo": "un intento por guion; despacho, ausencia de despacho y respuestas correlacionadas con el turno",
+      "resultado": "suite I5 52/52; T088 1/1; 20 pares con doble; chat 1 despacho autorizado",
+      "evidencia": [
+        "../20261220-T081-T087-dirigido-ff970e0a/informe.md",
+        "../20261220-T088-rerun-ff970e0a/informe.md",
+        "../20261220-T088-rerun-ff970e0a/datos/pares.csv"
+      ],
+      "limite": "coste sintético; no acredita SC-15 ni medición real"
+    },
+    {
+      "ev": "EV10",
+      "oraculo": "FIFO y elegibilidad; dos pendientes; permiso único; revalidación, barrera, IPC de un uso y fin acreditado",
+      "resultado": "planificador 14/14; dos recorridos T088 1/1; recorrido docente con un despacho LR y uno Evaluador",
+      "evidencia": [
+        "../20261220-T081-T087-dirigido-ff970e0a/pruebas/I5-rerun-ff970e0a-cargo.log",
+        "../20261220-T088-rerun-ff970e0a/pruebas/T088-navegador.log",
+        "../20261220-T088-rerun-ff970e0a/pruebas/verificar-chat-integrado.mjs/intercambio-m02.json",
+        "../20261220-T088-rerun-ff970e0a/pruebas/verificar-recorrido-modulo01.mjs/recorrido.json"
+      ],
+      "limite": "dobles locales; sin despacho ordinario real"
+    },
+    {
+      "ev": "EV11",
+      "oraculo": "entrevista preservada durante evaluación larga; recuperación no duplica y conserva el plazo",
+      "resultado": "renovación >30 s y pérdida de toma cubiertas; recuperación E22 21/21; progreso del recorrido T088 observado",
+      "evidencia": [
+        "../20261220-T081-T087-dirigido-ff970e0a/informe.md",
+        "../20261220-T088-rerun-ff970e0a/datos/pares.csv"
+      ],
+      "limite": "serie M y mediciones con oferta idéntica corresponden a T090–T104"
+    },
+    {
+      "ev": "EV13",
+      "oraculo": "la preparación no genera ni habilita agentes; protección, cola y barrera conservan el estado seguro",
+      "resultado": "preparación sin generación 1/1; guardas de T081–T087; drenaje hasta fin acreditado 1/1; protección 503 antes de 429",
+      "evidencia": [
+        "../20261220-T081-T087-dirigido-ff970e0a/pruebas/T083-preparacion-resultados.json",
+        "../20261220-T081-T087-dirigido-ff970e0a/pruebas/T085-drenaje-resultados.json",
+        "../20261220-T081-T087-dirigido-ff970e0a/pruebas/I5-integracion-dirigida.log"
+      ],
+      "limite": "arranque/restauración física y perfiles se acreditan en I7; aquí la inferencia real permanece bloqueada"
+    }
+  ],
+  "orden_transitorio_T078": "creado_en, entrega_id para legado; primera llegada observada para entregas nuevas; T094–T095 lo reemplazan",
+  "decision": "T089 acredita la integración funcional de I5 con dobles; no habilita Qwen real ni acredita costes físicos, SC-15, cupo o comparación",
+  "continuacion": "T090 elegible; continuar I6 con dobles mientras se prepara la serie M y los controles durables"
+}

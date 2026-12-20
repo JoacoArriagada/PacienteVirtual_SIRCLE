@@ -1,0 +1,50 @@
+{
+  "campana": "20261220-T089-puerta-c68fa",
+  "fecha_utc": "2026-12-20",
+  "rama": "feature/prototipo",
+  "candidato_codigo": "c68fa1768dcefddbd309e5c18034e1e06c346670",
+  "cierre_documental_en": "0abbe27976555e1c7e16df6856155589e996d75d",
+  "id": "T089",
+  "modo": "puerta_funcional_con_dobles",
+  "corpus_C_custodiado": true,
+  "evidencias_consultadas": [
+    {
+      "path": "../20261220-T081-T087-dirigido-ff970e0a/informe.md",
+      "sha256": "0aae9e245b239df6376e82a5820306aa12ae728bd7d8410291acb301d2c316a2"
+    },
+    {
+      "path": "../20261220-T088-rerun-ff970e0a/informe.md",
+      "sha256": "606213e4431f898e1e3c6fbb95c745cba6d35c03f514882fad8390fd31fd74c7"
+    },
+    {
+      "path": "../20261220-T088-rerun-ff970e0a/datos/pares.csv",
+      "sha256": "b65b90076e87008950b29e4c7fcd41132931930eda8f4f4fd5c1f47669d1f93d"
+    },
+    {
+      "path": "../20261220-T088-rerun-ff970e0a/manifest.json",
+      "sha256": "339de081b3bc441feb9e3de1a383bd6fb1fd0ed1f35259639d70834a577a6816"
+    }
+  ],
+  "controles": {
+    "T081_T087_suite_I5": "52/52 PASS",
+    "planificador": "14/14 PASS",
+    "build_bin_sircle": "PASS",
+    "T088_test_integrado": "1/1 PASS en 8.70 s",
+    "guiones": {
+      "chat": "un despacho LR autorizado; rápida y contextual 201; lectura estudiantil de traza 403",
+      "recorrido_docente": "dos despachos autorizados (LR y Evaluador); entrega, revisión y publicación"
+    },
+    "cupos": {
+      "pendientes_totales": 2,
+      "permisos_globales": 1,
+      "turnos_por_intento": 1
+    }
+  },
+  "pendiente_fuera_del_alcance": [
+    "Qwen y coste de inferencia reales",
+    "perfil físico, carga y restauración I7",
+    "SC-15, cupo y mejoras comparativas",
+    "aceptación T121"
+  ],
+  "decision": "T089 cerrado para integración funcional con dobles; la ruta real permanece bloqueada hasta calibración y preflight"
+}
