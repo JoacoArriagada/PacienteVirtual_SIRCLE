@@ -1,0 +1,39 @@
+/cargo-target/debug/sircle
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":9,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:39797","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"38cb1809f181d1e7d175faf3393c9dae","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":13,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:39797","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"c8ddf467ad56a608879ed8ede53e97c5","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":17,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:39797","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"3adc750ca9b38e1b9e3e09ac8933b914","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":21,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:39797","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"d91cb2ba1eb33fca613d9a50d56f275b","protocolo":2}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"b0d272ab1dff67e10e59bc23a09f6328","operacion_id":"3669e85ba2cb6a42329303d71900da36","recibido_unix_ms":1797768771405}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797768771418,"http":201,"intento_id":"b0d272ab1dff67e10e59bc23a09f6328","operacion_id":"3669e85ba2cb6a42329303d71900da36","turno_id":"416e114296876470c90f77710ff6fed2"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"b0d272ab1dff67e10e59bc23a09f6328","operacion_id":"8fa021b627a458bd7106e0e252bf5ab7","recibido_unix_ms":1797768771570}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"d1f58f83032a778c907212b9b62756d4","pendientes":0,"secuencia":4294967309},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"d1f58f83032a778c907212b9b62756d4","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"d1f58f83032a778c907212b9b62756d4","espera_ns":160300,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797768771588,"intento_id":"b0d272ab1dff67e10e59bc23a09f6328","operacion_id":"8fa021b627a458bd7106e0e252bf5ab7","pid":9}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797768771592,"inicio_unix_ms":1797768771591,"modelo":"qwen3.5:4b","operacion_id":"8fa021b627a458bd7106e0e252bf5ab7"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797768771601,"http":201,"intento_id":"b0d272ab1dff67e10e59bc23a09f6328","operacion_id":"8fa021b627a458bd7106e0e252bf5ab7","turno_id":"a784a12e888b57ed5bcad5652e5a800b"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"d1f58f83032a778c907212b9b62756d4","secuencia":4294967309},"etapa":"liberacion_permiso"}
+NAVEGADOR verificar-chat-integrado.mjs: 1 despachos autorizados al doble
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"1b067c5ae5f7656b84d5944289c8b277","operacion_id":"e703a6a265829dde411fd346e320f995","recibido_unix_ms":1797768773934}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797768773942,"http":201,"intento_id":"1b067c5ae5f7656b84d5944289c8b277","operacion_id":"e703a6a265829dde411fd346e320f995","turno_id":"7183357c86b9c55e8346e580ef01f5fc"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"1b067c5ae5f7656b84d5944289c8b277","operacion_id":"f130c5b3e7b34bb581e48498599ad024","recibido_unix_ms":1797768774048}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"65925a30ebee497e0e04725f018ebc36","pendientes":0,"secuencia":4294967319},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"65925a30ebee497e0e04725f018ebc36","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"65925a30ebee497e0e04725f018ebc36","espera_ns":279200,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797768774067,"intento_id":"1b067c5ae5f7656b84d5944289c8b277","operacion_id":"f130c5b3e7b34bb581e48498599ad024","pid":9}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797768774070,"inicio_unix_ms":1797768774069,"modelo":"qwen3.5:4b","operacion_id":"f130c5b3e7b34bb581e48498599ad024"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797768774079,"http":201,"intento_id":"1b067c5ae5f7656b84d5944289c8b277","operacion_id":"f130c5b3e7b34bb581e48498599ad024","turno_id":"4c7f371b11d3503f3e60fbc187e9b1a9"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"65925a30ebee497e0e04725f018ebc36","secuencia":4294967319},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"ebc3b880200e18e8d30f1722e9d4ab3c","pendientes":0,"secuencia":4294967334},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"ebc3b880200e18e8d30f1722e9d4ab3c","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"ebc3b880200e18e8d30f1722e9d4ab3c","espera_ns":192900,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"92f675c3a78efbde519433054db9a609","fin_unix_ms":1797768775772,"inicio_unix_ms":1797768775770,"operacion_id":"7050a43dfee2f2d897c1189c93fb78e1"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"92f675c3a78efbde519433054db9a609","evaluacion_id":"5e53fb803141e37ed45d2e2789388cc9","toma_id":"7050a43dfee2f2d897c1189c93fb78e1"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"ebc3b880200e18e8d30f1722e9d4ab3c","secuencia":4294967334},"etapa":"liberacion_permiso"}
+NAVEGADOR verificar-recorrido-modulo01.mjs: 2 despachos autorizados al doble
+test navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.70s
+

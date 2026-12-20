@@ -1,0 +1,13 @@
+candidate_commit=ff970e0a82f99035e1c86167a6f5930fd3fb6a8d
+source_sha256=2b0267ad0fa5dd160741a77f764f9dd77ddaedcf487d8508891ec9a062261bf5
+start_utc=2026-12-20T12:51:06.1037949+00:00
+fixture=Unit test Colas with synthetic Instant; SQLite=not used
+command=docker run --rm --mount type=bind,source=<isolated-root>/_tmp_m02_a_t070_ff970,target=/workspace --workdir /workspace rust:1.100-bookworm sh -c "export PATH=/usr/local/cargo/bin:$PATH; cd backend && cargo test --offline --locked --features dobles-m02 --lib app::planificacion::pruebas::t070_reproduce_la_competencia_con_la_misma_oferta_costes_y_fallo -- --exact --nocapture"
+--- stdout/stderr ---
+error: no matching package named `anyhow` found
+location searched: crates.io index
+required by package `sircle v0.1.0 (/workspace/backend)`
+note: offline mode (via `--offline`) can sometimes cause surprising resolution failures
+help: if this error is too confusing you may wish to retry without `--offline`
+end_utc=2026-12-20T12:51:06.7725554+00:00
+exit_code=101
