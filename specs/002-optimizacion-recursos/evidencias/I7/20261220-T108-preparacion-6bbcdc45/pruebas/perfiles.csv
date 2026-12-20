@@ -1,0 +1,9 @@
+perfil,cuota_motor_mib,otros_servicios_mib,total_mib,servicios,publish
+default,7168,1024,8192,"backend;frontend;inferencia;sqlite-init","127.0.0.1:8080"
+8g,7168,1024,8192,"backend;frontend;inferencia;sqlite-init","127.0.0.1:8080"
+10g,9216,1024,10240,"backend;frontend;inferencia;sqlite-init","127.0.0.1:8080"
+12g,11264,1024,12288,"backend;frontend;inferencia;sqlite-init","127.0.0.1:8080"
+14g,13312,1024,14336,"backend;frontend;inferencia;sqlite-init","127.0.0.1:8080"
+16g,15360,1024,16384,"backend;frontend;inferencia;sqlite-init","127.0.0.1:8080"
+18g,17408,1024,18432,"backend;frontend;inferencia;sqlite-init","127.0.0.1:8080"
+20g,19456,1024,20480,"backend;frontend;inferencia;sqlite-init","127.0.0.1:8080"

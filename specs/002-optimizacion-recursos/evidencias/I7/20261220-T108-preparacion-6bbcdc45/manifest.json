@@ -1,0 +1,17 @@
+{
+  "id": "T108",
+  "estado": "preparacion",
+  "revision": "6bbcdc456982a1196c627e5c5fe0426ef65acea4",
+  "dependencias_pendientes": ["T106", "T107"],
+  "archivos": {
+    "compose.yaml": "c75f66e0b4275317b2fe7b871be8e34ef05dc5996f5b5aeda02d9498011a4dd1",
+    "perfiles/8g.env": "c8ff800f56004c69f8f980fc66737fb6131be15932254953d0b14be7128aaa4c",
+    "perfiles/10g.env": "2020ea088e94c0706416fd6d496e4d15530bb98bd3cdaf7c4340d8f6ba24cfab",
+    "perfiles/12g.env": "744180347b6fe5019057e8808d8326a95d9e86463079afe0b143aa7ca00cb342",
+    "perfiles/14g.env": "72703af57cbcf2229af9a32fb22004b22467baa321a540ca26bb10b069b910a6",
+    "perfiles/16g.env": "b2d6ac7d3e61ada2a64abcfe432b950f4f773438087f1b1ea1f95ecc4f5762ba",
+    "perfiles/18g.env": "3526a960be82113f7ce8cfa995e8d574602f092b1fcc3bb9fd478b4edd431ede",
+    "perfiles/20g.env": "e826315242ef7d2e12e87175b477fc2eb32f7ae903ed80356c457ae0b1b06900"
+  },
+  "resultado_dirigido": "configuración estática Compose 8/8; servicios no iniciados"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "T106",
+  "estado": "preparacion",
+  "revision": "6bbcdc456982a1196c627e5c5fe0426ef65acea4",
+  "revision_base": "720eb634649ec45da1f3be5e1eb8e314154d0310",
+  "dependencias_pendientes": ["T105"],
+  "archivos": {
+    "backend/src/app/recursos.rs": "d579c79762ebfba482cbaa7595839429c7cf4381b6e00ea5785517d6d3aea2c4",
+    "pruebas/capacidad/recursos.test.ts": "a79588e1dc01b3e80229d9524e9246238668e66fbe6d97674b5acc7f1ce0fa85"
+  },
+  "entorno": "rust:1.100-bookworm, cargo offline y Node local; sin Qwen ni perfil físico",
+  "resultado_dirigido": "Rust 10/10; Node 10/10"
+}

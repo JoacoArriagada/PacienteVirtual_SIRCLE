@@ -1,0 +1,23 @@
+{
+  "formato": "sircle-i7-resultados-v1",
+  "id": "T106",
+  "candidato": "6bbcdc456982a1196c627e5c5fe0426ef65acea4",
+  "dependencias_pendientes": ["T105"],
+  "controles": [
+    {
+      "comando": "node --test pruebas/capacidad/preflight-8g.test.ts pruebas/capacidad/recursos.test.ts",
+      "oraculo": "Los perfiles y el margen se calculan por opción; lecturas ausentes, fuera de rango, futuras o vencidas y presión/energía inseguras se rechazan; el observador no resuelve despacho.",
+      "resultado": "10/10 pasaron",
+      "candidato_archivos": {
+        "backend/src/app/recursos.rs": "d579c79762ebfba482cbaa7595839429c7cf4381b6e00ea5785517d6d3aea2c4",
+        "pruebas/capacidad/recursos.test.ts": "a79588e1dc01b3e80229d9524e9246238668e66fbe6d97674b5acc7f1ce0fa85"
+      }
+    },
+    {
+      "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-root-t106 rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::recursos::pruebas",
+      "oraculo": "La edad usa un delta monotónico no negativo de hasta dos segundos; futuro/vencido se rechazan, y energía/swap/OOM bloquean.",
+      "resultado": "10 pasaron; 0 fallaron; 27 filtradas",
+      "artefacto": "prueba Rust dirigida sobre el árbol integrado; ejecución Docker offline"
+    }
+  ]
+}

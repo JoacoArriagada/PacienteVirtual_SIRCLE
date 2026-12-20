@@ -1,0 +1,14 @@
+{
+  "formato": "sircle-i7-resultados-v1",
+  "id": "T108",
+  "candidato": "6bbcdc456982a1196c627e5c5fe0426ef65acea4",
+  "dependencias_pendientes": ["T106", "T107"],
+  "comando": "docker compose [--env-file perfiles/<8g|10g|12g|14g|16g|18g|20g>.env] config --format json",
+  "oraculos": [
+    "Default y siete perfiles superiores configuran cuatro servicios y el reparto declarado.",
+    "backend e inferencia reciben la misma cuota; mem_limit y memswap_limit son iguales por servicio.",
+    "Solo frontend publica 127.0.0.1:8080; backend e inferencia no publican puertos al host."
+  ],
+  "resultado": "8/8 perfiles pasaron",
+  "artefacto": "pruebas/perfiles.csv"
+}

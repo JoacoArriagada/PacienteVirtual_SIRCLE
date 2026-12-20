@@ -148,6 +148,10 @@ I7 · [Addenda de integración de preflight y estado público](I7/20261219-guard
 
 I7 · [T107 · preparación de preflight y recuperación](I7/20261220-T107-preparacion-0b6705cd/informe.md). 14/14 controles dirigidos con dobles; cierre condicionado a T105.
 
+I7 · [T106 · lecturas, presión y guardas de recursos](I7/20261220-T106-preparacion-6bbcdc45/informe.md). El preflight rechaza lecturas futuras/vencidas; pruebas dirigidas Rust 10/10 y Node 10/10. Cierre condicionado a T105.
+
+I7 · [T108 · perfiles y límites Compose](I7/20261220-T108-preparacion-6bbcdc45/informe.md). Los ocho perfiles configuran cuotas, memswap y exposición esperadas; verificación estática 8/8. Cierre condicionado a T106 y T107.
+
 I8 · [Controles aislados de T117, T118 y T137](I8/20261219-controles-aislados/informe.md).
 
 I8 · [Candidato limpio del ejecutor y oráculos T119](I8/20261219-ejecutor-oraculos/informe.md).
