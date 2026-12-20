@@ -47,9 +47,15 @@ case "$1" in
             cuota=${SIRCLE_INFERENCIA_MIB:-7168}
             echo $((cuota * 1048576))
         else echo max; fi ;;
-    /sys/fs/cgroup/memory.swap.max|/sys/fs/cgroup/memory.swap.current) echo 0 ;;
+    /sys/fs/cgroup/memory.swap.max)
+        if [ "${FALLO:-}" = swap_max ]; then echo 1; else echo 0; fi ;;
+    /sys/fs/cgroup/memory.swap.current)
+        if [ "${FALLO:-}" = swap_current ]; then echo 1; else echo 0; fi ;;
     /run/sircle/recursos/temperatura) echo "$TEMPERATURA" ;;
-    /run/sircle/recursos/alimentacion) echo 1 ;;
+    /run/sircle/recursos/alimentacion)
+        if [ "${FALLO:-}" = energia ] || [ "${FALLO:-}" = bateria_baja ]; then echo 0; else echo 1; fi ;;
+    /run/sircle/recursos/bateria)
+        if [ "${FALLO:-}" = bateria_baja ]; then echo 15; else echo 80; fi ;;
     *) exec /bin/cat "$@" ;;
 esac
 "#);
@@ -57,14 +63,29 @@ esac
 for argumento do archivo=$argumento; done
 case "$archivo" in
     /sys/fs/cgroup/memory.events)
-        printf 'oom 0\noom_kill 0\n' | /usr/bin/awk "$1" ;;
+        if [ "${FALLO:-}" = oom ]; then
+            printf 'oom 1\noom_kill 0\n' | /usr/bin/awk "$1"
+        elif [ "${FALLO:-}" = oom_kill ]; then
+            printf 'oom 0\noom_kill 1\n' | /usr/bin/awk "$1"
+        else
+            printf 'oom 0\noom_kill 0\n' | /usr/bin/awk "$1"
+        fi ;;
     /proc/meminfo)
         printf 'MemTotal: 16777216 kB\nMemAvailable: %s kB\n' "$DISPONIBLE" | /usr/bin/awk "$1" "$2" "$3" ;;
     /proc/pressure/memory)
         printf 'full avg10=0.00\n' | /usr/bin/awk "$1" ;;
     /proc/self/mountinfo)
         [ "$TEMPERATURA" != "ausente" ] || exit 1
-        printf '1 0 0:22 /devices/thermal/temp /run/sircle/recursos/temperatura ro - sysfs sysfs rw\n2 0 0:22 /devices/power/online /run/sircle/recursos/alimentacion ro - sysfs sysfs rw\n' | /usr/bin/awk "$1" "$2" "$3" "$4" "$5" ;;
+        case "${FALLO:-}" in
+            energia_ausente)
+                printf '1 0 0:22 /devices/thermal/temp /run/sircle/recursos/temperatura ro - sysfs sysfs rw\n' ;;
+            origen_incorrecto)
+                printf '1 0 0:22 /devices/thermal/temp /run/sircle/recursos/temperatura ro - tmpfs tmpfs rw\n2 0 0:22 /devices/power/online /run/sircle/recursos/alimentacion ro - tmpfs tmpfs rw\n' ;;
+            sensor_escribible)
+                printf '1 0 0:22 /devices/thermal/temp /run/sircle/recursos/temperatura rw - sysfs sysfs rw\n2 0 0:22 /devices/power/online /run/sircle/recursos/alimentacion rw - sysfs sysfs rw\n' ;;
+            *)
+                printf '1 0 0:22 /devices/thermal/temp /run/sircle/recursos/temperatura ro - sysfs sysfs rw\n2 0 0:22 /devices/power/online /run/sircle/recursos/alimentacion ro - sysfs sysfs rw\n' ;;
+        esac | /usr/bin/awk "$1" "$2" "$3" "$4" "$5" ;;
     *) exec /usr/bin/awk "$@" ;;
 esac
 "#);
@@ -141,21 +162,30 @@ esac
     let mut generaciones = Vec::new();
     let contador_disco = temporal.path().join("df-contador");
     let generaciones_archivo = temporal.path().join("generaciones");
-    for (genera,cuota,disponible,temperatura,preflight,disco,perfil) in [
-        ("0","correcta","12000000","60000","correcto","9000000","7168"),
-        ("1","correcta","12000000","60000","correcto","9000000","7168"),
-        ("0","ignorada","12000000","60000","correcto","9000000","7168"),
-        ("0","correcta","10000000","60000","correcto","9000000","7168"),
-        ("0","correcta","12000000","92000","correcto","9000000","7168"),
-        ("0","correcta","12000000","ausente","correcto","9000000","7168"),
-        ("0","correcta","12000000","60000","rechazado","9000000","7168"),
-        ("0","correcta","12000000","60000","correcto","9000000","7168"),
+    for (genera,cuota,disponible,temperatura,preflight,disco,perfil,fallo) in [
+        ("0","correcta","12000000","60000","correcto","9000000","7168",""),
+        ("1","correcta","12000000","60000","correcto","9000000","7168",""),
+        ("0","ignorada","12000000","60000","correcto","9000000","7168",""),
+        ("0","correcta","10000000","60000","correcto","9000000","7168",""),
+        ("0","correcta","12000000","92000","correcto","9000000","7168",""),
+        ("0","correcta","12000000","ausente","correcto","9000000","7168",""),
+        ("0","correcta","12000000","60000","rechazado","9000000","7168",""),
+        ("0","correcta","12000000","60000","correcto","9000000","7168",""),
         // El perfil seleccionado requiere más RAM disponible de la que informa
         // el anfitrión: el preflight debe rechazarlo aunque el modelo esté en caché.
-        ("0","correcta","12000000","60000","correcto","9000000","11264"),
+        ("0","correcta","12000000","60000","correcto","9000000","11264",""),
         // El doble informa Qwen ya presente y agota el espacio entre la
         // comprobación inicial y la comprobación inmediatamente anterior a carga.
-        ("0","correcta","12000000","60000","correcto","desciende","7168")
+        ("0","correcta","12000000","60000","correcto","desciende","7168",""),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","swap_max"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","swap_current"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","oom"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","oom_kill"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","energia"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","bateria_baja"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","energia_ausente"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","origen_incorrecto"),
+        ("0","correcta","12000000","60000","correcto","9000000","7168","sensor_escribible"),
     ] {
         let _ = fs::remove_file(&contador_disco);
         let _ = fs::remove_file(&generaciones_archivo);
@@ -163,12 +193,13 @@ esac
             .env("PATH",format!("{}:/usr/bin:/bin",bin.display()))
             .env("GENERA",genera).env("CUOTA",cuota).env("DISPONIBLE",disponible).env("TEMPERATURA",temperatura)
             .env("PREFLIGHT",preflight).env("DISCO_KIB",disco).env("SIRCLE_INFERENCIA_MIB",perfil)
+            .env("FALLO",fallo).env("SIRCLE_ALIMENTACION",if fallo=="bateria_baja" { "bateria" } else { "red" })
             .env("SIRCLE_DF_CONTADOR",&contador_disco).env("SIRCLE_GENERACIONES",&generaciones_archivo)
             .env("SIRCLE_MARCA_MOTOR_DIR",&marca).output().unwrap();
         assert!(salida.status.success());
         let stdout = String::from_utf8(salida.stdout).unwrap();
         let registro = stdout.lines().find_map(|l| serde_json::from_str::<serde_json::Value>(l).ok());
-        if genera == "0" && cuota == "correcta" && disponible == "12000000" && temperatura=="60000" && preflight=="correcto" && disco=="9000000" && perfil=="7168" {
+        if fallo.is_empty() && genera == "0" && cuota == "correcta" && disponible == "12000000" && temperatura=="60000" && preflight=="correcto" && disco=="9000000" && perfil=="7168" {
             let registro = registro.unwrap_or_else(|| panic!("{:?}", String::from_utf8_lossy(&salida.stderr)));
             assert_eq!(registro["carga_sin_generacion"],true);
             generaciones.push(registro["generacion"].as_str().unwrap().to_owned());
