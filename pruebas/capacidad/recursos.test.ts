@@ -57,6 +57,43 @@ test("los contadores conservan un cero observado y rechazan entradas ambiguas", 
   assert.throws(() => leerContadores("oom 9007199254740992"), /rango/);
 });
 
+test("observa swap, OOM, presión y energía como telemetría sin resolver el despacho", async () => {
+  const carpeta = await mkdtemp(join(tmpdir(), "sircle-recursos-guardas-"));
+  try {
+    const cgroup = join(carpeta, "motor");
+    await mkdir(cgroup);
+    for (const [archivo, contenido] of [
+      ["memory.current", "4096\n"], ["memory.stat", "anon 3072\nfile 1024\n"],
+      ["memory.swap.current", "64\n"], ["memory.events", "low 0\noom 1\noom_kill 0\n"],
+      ["memory.pressure", "some avg10=1.00 total=1\nfull avg10=5.00 total=2\n"],
+      ["memory.peak", "8192\n"], ["cpu.stat", "usage_usec 10\n"],
+    ]) await writeFile(join(cgroup, archivo), contenido);
+    const temperatura = join(carpeta, "temperatura");
+    const energia = join(carpeta, "energia");
+    await writeFile(temperatura, "92000\n");
+    await writeFile(energia, "0\n");
+
+    const muestra = await crearObservadorRecursos({
+      servicios: [{ nombre: "motor", cgroup }],
+      temperatura: [{ nombre: "cpu", archivo: temperatura }],
+      energia: [{ nombre: "red", archivo: energia }],
+    });
+    const observada = await muestra();
+    assert.deepEqual(observada.servicios[0].swap, { valor: 64, causa: null });
+    assert.deepEqual(observada.servicios[0].eventos.valor, { low: 0, oom: 1, oom_kill: 0 });
+    assert.equal(observada.servicios[0].presion.valor, 5);
+    assert.equal(observada.temperatura[0].valor, 92_000);
+    assert.equal(observada.energia[0].valor, 0);
+    assert.equal("despacho_autorizado" in observada, false);
+
+    await rm(energia);
+    const perdida = await muestra();
+    assert.deepEqual(perdida.energia[0], { nombre: "red", valor: null, causa: "ENOENT" });
+  } finally {
+    await rm(carpeta, { recursive: true, force: true });
+  }
+});
+
 test("distingue asignaciones de Ollama de los picos simultáneos de cgroup", async () => {
   const { leerAsignacionesMotor, resumirMemoria } = await import("./recursos.ts");
   const fecha = "2026-12-15T12:00:00.000Z";

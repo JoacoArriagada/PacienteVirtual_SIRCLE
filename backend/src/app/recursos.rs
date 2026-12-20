@@ -30,8 +30,14 @@ impl Muestra {
 
 impl Muestra {
     pub(crate) fn permite_preparar(&self, pausado: bool) -> bool {
+        self.permite_preparar_en(pausado, Instant::now())
+    }
+
+    fn permite_preparar_en(&self, pausado: bool, ahora: Instant) -> bool {
         let minimo = self.cuota_motor.saturating_add((1024 + 2048) * MIB);
-        self.adquirida.elapsed() <= FRESCURA && self.disponible >= minimo
+        let fresca = ahora.checked_duration_since(self.adquirida)
+            .is_some_and(|edad| edad <= FRESCURA);
+        fresca && self.disponible >= minimo
             && self.temperatura < 92_000 && (!pausado || self.temperatura <= 65_000)
             && self.psi < 5.0 && self.energia && self.sin_intercambio_ni_oom
             && u128::from(self.memoria_motor) * 100 <= u128::from(self.cuota_motor) * 95
@@ -404,6 +410,28 @@ mod pruebas {
         let apta = Muestra { disponible: 10240 * MIB, ..Muestra::sana(Instant::now()) };
         assert!(apta.permite_preparar(false));
         assert!(!Muestra { disponible: apta.disponible - 1, ..apta }.permite_preparar(false));
+    }
+
+    #[test]
+    fn preflight_rechaza_muestras_futuras_y_vencidas() {
+        let ahora=Instant::now();
+        let apta = |adquirida| Muestra {
+            adquirida,
+            disponible: 10_240 * MIB,
+            ..Muestra::sana(adquirida)
+        };
+        assert!(apta(ahora).permite_preparar_en(false,ahora));
+        assert!(!apta(ahora+Duration::from_secs(1)).permite_preparar_en(false,ahora));
+        assert!(!apta(ahora).permite_preparar_en(false,ahora+FRESCURA+Duration::from_millis(1)));
+    }
+
+    #[test]
+    fn preflight_rechaza_energia_swap_y_oom_inseguros() {
+        let ahora=Instant::now();
+        let apta=Muestra { disponible: 10_240 * MIB, ..Muestra::sana(ahora) };
+        assert!(apta.permite_preparar_en(false,ahora));
+        assert!(!Muestra { energia:false,..apta }.permite_preparar_en(false,ahora));
+        assert!(!Muestra { sin_intercambio_ni_oom:false,..apta }.permite_preparar_en(false,ahora));
     }
 
     #[test]
