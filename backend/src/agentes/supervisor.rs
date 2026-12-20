@@ -386,4 +386,37 @@ mod pruebas {
         let error = leer_respuesta_unica::<_, Value>(&mut BufReader::new(doble.as_slice())).await.unwrap_err();
         assert!(error.to_string().contains("segunda respuesta"));
     }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn inicio_rechaza_y_cierra_un_hijo_que_no_saluda_en_cinco_segundos() {
+        use std::{fs, os::unix::fs::PermissionsExt, time::{Duration, Instant}};
+        use tokio::time::timeout;
+
+        let temporal = tempfile::tempdir().unwrap();
+        let ejecutable = temporal.path().join("hijo-sin-saludo.sh");
+        fs::write(&ejecutable, "#!/bin/sh\nprintf '%s\\n' \"$$\" > \"${0%/*}/pid\"\nexec /bin/sleep 30\n").unwrap();
+        let mut permisos = fs::metadata(&ejecutable).unwrap().permissions();
+        permisos.set_mode(0o700);
+        fs::set_permissions(&ejecutable, permisos).unwrap();
+
+        let inicio = Instant::now();
+        let resultado = timeout(Duration::from_secs(7), Proceso::iniciar(
+            &ejecutable, Agente::Lr, "http://127.0.0.1:1", true,
+        )).await.expect("el límite interno de saludo debe resolver antes de siete segundos");
+        let error = resultado.err().expect("un hijo sin saludo no puede iniciar el canal");
+        assert!(error.to_string().contains("El trabajador no confirmó el canal"), "{error:#}");
+        assert!(inicio.elapsed() >= Duration::from_secs(5), "el límite configurado de 5 s se respetó");
+        let pid = fs::read_to_string(temporal.path().join("pid")).unwrap();
+        let terminado = timeout(Duration::from_secs(1), async {
+            loop {
+                let vivo = std::process::Command::new("/bin/kill")
+                    .args(["-0", pid.trim()])
+                    .status().unwrap().success();
+                if !vivo { break; }
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+        }).await;
+        assert!(terminado.is_ok(), "el hijo que excede el saludo debe cerrarse al devolver el error");
+    }
 }
