@@ -1,0 +1,65 @@
+{
+  "id": "T093",
+  "incremento": "I6",
+  "candidato_codigo": "c68fa1768dcefddbd309e5c18034e1e06c346670",
+  "guion_sha256": "1b8a037b1dae8823d1b436117a692413266806daf7236ab1324fbeb179952cc4",
+  "estado": "control_repetido; cierre_espera_T090",
+  "controles": [
+    {
+      "control": "compose_t093_r5",
+      "comando": "pwsh -File pruebas/compose/run-t093-compose-r5.ps1",
+      "oraculo": "Compose candidato sano; Playwright lista/detalle, rectificación y publicación; post bloquea visibilidad hasta resolver; docente ajeno denegado; reactivación UI fixture separada",
+      "resultado": "Compose healthy; Playwright exit 0; lista/detalle 200; rectificación 2→3, 35→30; publicación 3; post_pendiente→omitido/publicada; ajeno 403; ya evaluada 409",
+      "duracion": "registro en pruebas/compose-r5/*.log",
+      "entorno": "backend/frontend locales en loopback; sin inferencia; SQLite aislada; Playwright/Chromium",
+      "artefactos": [
+        "pruebas/compose-r5/playwright.log",
+        "pruebas/navegador-compose-r5/navegador.json",
+        "pruebas/navegador-compose-r5/post-pendiente.png",
+        "pruebas/navegador-compose-r5/publicada-titular.png",
+        "pruebas/navegador-compose-r5/reactivacion-por-ciclo.png"
+      ]
+    },
+    {
+      "control": "recheck_candidato",
+      "comando": "ver comandos exactos en pruebas/compose/run-directed-recheck-c68fa.ps1",
+      "oraculo": "suite dirigida de recuperación/evaluación sobre copia aislada del candidato",
+      "resultado": "27/27 PASS; 12 recuperación y 15 evaluación",
+      "entorno": "Rust 1.100-bookworm; Docker aislado; red y bind mount deshabilitados",
+      "artefactos": ["pruebas/compose/directed-recheck-runner-r1.log"]
+    },
+    {
+      "control": "seed_rectificacion_revision_1_a_3",
+      "comando": "cargo test --offline --locked --features dobles-m02 --manifest-path backend/Cargo.toml --test agente_evaluador rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 -- --exact --nocapture",
+      "oraculo": "la valoración previa se conserva, la rectificación con motivo produce revisión 3 y una copia aislada de base para el recorrido de visibilidad",
+      "resultado": "1/1 PASS con doble; seed SHA-256 c6c666dff79401fb8c52d5a4aba4ce64a0aeb50d018c28ee5d11bfe561e5060b; SQLite integrity_check=ok y foreign_key_check vacío",
+      "entorno": "copia temporal independiente; doble HTTP; Docker con --network none; el nombre legacy seed-T062.sqlite no identifica la tarea T062",
+      "artefactos": ["pruebas/compose/seed-rectification-r2.log", "pruebas/compose-r5/seed-manifest.txt"]
+    },
+    {
+      "control": "T088_dependencia_I5",
+      "comando": "navegador_m02 --ignored --exact navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso --nocapture",
+      "oraculo": "dos recorridos independientes con doble, permisos de un uso y sin acceso estudiantil a trazas",
+      "resultado": "1/1 PASS; los detalles están en el expediente T088 integrado",
+      "entorno": "doble, Node/Playwright local y base temporal",
+      "artefactos": ["../../I5/20261220-T088-rerun-ff970e0a/pruebas/T088-navegador.log"]
+    }
+  ],
+  "separaciones": {
+    "reactivacion_ui_positiva": "fixture Playwright; prueba el contrato de UI",
+    "reactivacion_backend_positiva_replay_competencia": "control E22 backend dentro del recheck dirigido",
+    "IA_real": "no ejecutada ni habilitada",
+    "corpus_C": "custodiado y no usado",
+    "sqlite": "seed y copia de navegador excluidos del repositorio; solo comandos, SHA y resultados saneados quedan versionados"
+  },
+  "incidencias": [
+    {
+      "intento": "rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 invocado al final de directed-recheck-runner-r1.log",
+      "resultado": "FAILED por path de DB ausente dentro del contenedor; el bloque anterior de 27 controles ya había terminado 27/27 PASS",
+      "reintento": "ejecutado con SIRCLE_T062_DB a path aislado; 1/1 PASS y después Compose r5 0/1 fallos",
+      "dictamen": "fallo de preparación aislado y resuelto; no se oculta ni se atribuye a la ruta de aplicación"
+    }
+  ],
+  "dependencia_abierta": "T090: oferta M y medidas del observador I1",
+  "continuacion": "repetir T093 después de T090 antes de marcar; las rutas positivas, adversas y de publicación están instrumentadas"
+}

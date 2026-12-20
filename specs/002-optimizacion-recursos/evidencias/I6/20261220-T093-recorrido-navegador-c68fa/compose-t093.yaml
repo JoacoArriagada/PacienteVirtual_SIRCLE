@@ -1,0 +1,31 @@
+name: m02-t093-c68fa
+services:
+  backend:
+    image: sircle-m02-t093-c68fa:local
+    pull_policy: never
+    entrypoint: ["/target/debug/sircle"]
+    command: ["servir", "--direccion", "0.0.0.0:8081", "--db", "/workspace/t093/browser-test.sqlite"]
+    environment:
+      OLLAMA_URL: http://inferencia-sin-modelo:11434
+      SIRCLE_CATALOGO_ENSAYO: "0"
+    volumes:
+      - type: volume
+        source: db
+        target: /workspace/t093
+    healthcheck:
+      test: ["CMD-SHELL", "bash -lc 'echo > /dev/tcp/127.0.0.1/8081'"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  frontend:
+    image: sircle-m02-t093-c68fa-frontend:local
+    pull_policy: never
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  db:
+    external: true
+    name: "${M02_T093_DB_VOLUME}"

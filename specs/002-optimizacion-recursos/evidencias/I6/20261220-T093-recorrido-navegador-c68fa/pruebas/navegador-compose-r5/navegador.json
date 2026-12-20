@@ -1,0 +1,383 @@
+{
+  "candidato": "c68fa1768dcefddbd309e5c18034e1e06c346670",
+  "entrada": {
+    "listado": 200,
+    "detalle": 200,
+    "revision_anterior": 2,
+    "version_rubrica": "1"
+  },
+  "rectificacion": {
+    "http": 201,
+    "anterior": 2,
+    "revision": 3,
+    "autor_id": "docente-demo",
+    "motivo": "Revisión docente de la valoración con cita y motivo conservados.",
+    "total_centesimas": 3000
+  },
+  "publicacion": {
+    "http": 201,
+    "revision": 3,
+    "docente_id": "docente-demo"
+  },
+  "acceso_ajeno": {
+    "actividades": 200,
+    "listado": 403,
+    "detalle": 403,
+    "reactivacion": 403
+  },
+  "reactivacion_backend_real": {
+    "http_con_motor_ausente": 409
+  },
+  "reactivacion_ui_fixture": {
+    "primera": {
+      "entrega_id": "t093-fixture-reactivacion",
+      "operacion_id": "t093-bb7e8585-bc21-405a-bd9c-2cbb2114faac",
+      "ciclo": 1,
+      "inicio_ms": 1797774955922
+    },
+    "replay_http": 200,
+    "replay_cuerpo_distinto_http": 409,
+    "competencia": [
+      200,
+      409
+    ],
+    "peticiones": [
+      {
+        "entrega_id": "t093-fixture-reactivacion",
+        "clave": "bb7e8585-bc21-405a-bd9c-2cbb2114faac",
+        "datos": {
+          "motivo": "Recuperación docente con condición revisada.",
+          "ciclo": 0
+        }
+      },
+      {
+        "entrega_id": "t093-fixture-reactivacion",
+        "clave": "bb7e8585-bc21-405a-bd9c-2cbb2114faac",
+        "datos": {
+          "motivo": "Recuperación docente con condición revisada.",
+          "ciclo": 0
+        }
+      },
+      {
+        "entrega_id": "t093-fixture-reactivacion",
+        "clave": "bb7e8585-bc21-405a-bd9c-2cbb2114faac",
+        "datos": {
+          "ciclo": 0,
+          "motivo": "Cuerpo distinto con la misma clave."
+        }
+      },
+      {
+        "entrega_id": "t093-fixture-competencia",
+        "clave": "t093-competidor-a",
+        "datos": {
+          "ciclo": 0,
+          "motivo": "Competencia de dos solicitudes del mismo ciclo."
+        }
+      },
+      {
+        "entrega_id": "t093-fixture-competencia",
+        "clave": "t093-competidor-b",
+        "datos": {
+          "ciclo": 0,
+          "motivo": "Competencia de dos solicitudes del mismo ciclo."
+        }
+      }
+    ]
+  },
+  "post": {
+    "formulario": {
+      "intento_id": "c95ce1dddfb3a446c1b29790126588ba",
+      "version": "instrumento-ensayo-v1",
+      "momento": "post",
+      "forma": "B",
+      "estado": "pendiente",
+      "instante": null,
+      "items": [
+        {
+          "id": "P1",
+          "tipo": "percepcion",
+          "enunciado": "Me siento capaz de ordenar las preguntas de una entrevista sobre dificultad respiratoria.",
+          "opciones": [
+            "Muy en desacuerdo",
+            "En desacuerdo",
+            "Ni de acuerdo ni en desacuerdo",
+            "De acuerdo",
+            "Muy de acuerdo"
+          ]
+        },
+        {
+          "id": "P2",
+          "tipo": "percepcion",
+          "enunciado": "Al entrevistar sin supervisión directa a una persona con dificultad respiratoria, siento que puedo mantener la calma.",
+          "opciones": [
+            "Muy en desacuerdo",
+            "En desacuerdo",
+            "Ni de acuerdo ni en desacuerdo",
+            "De acuerdo",
+            "Muy de acuerdo"
+          ]
+        },
+        {
+          "id": "P3",
+          "tipo": "percepcion",
+          "enunciado": "Me siento preparado/a para justificar una hipótesis inicial con los hallazgos que recoja.",
+          "opciones": [
+            "Muy en desacuerdo",
+            "En desacuerdo",
+            "Ni de acuerdo ni en desacuerdo",
+            "De acuerdo",
+            "Muy de acuerdo"
+          ]
+        },
+        {
+          "id": "R1",
+          "tipo": "razonamiento",
+          "enunciado": "Ya se completó el triaje. Necesitas ubicar el inicio de un episodio de tos. ¿Qué pregunta responde a ese objetivo?",
+          "opciones": [
+            "¿En qué momento empezó a toser?",
+            "¿Qué le preocupa de la tos?",
+            "¿Qué actividades le dificulta hoy?"
+          ]
+        },
+        {
+          "id": "R2",
+          "tipo": "razonamiento",
+          "enunciado": "La persona dice que sintió palpitaciones al subir una escalera. El registro aún carece de un pulso medido en ese momento. ¿Qué afirmación puedes fundamentar?",
+          "opciones": [
+            "Se registró una frecuencia cardíaca elevada.",
+            "La persona refiere palpitaciones al subir la escalera.",
+            "Se identificó el mecanismo que las causó."
+          ]
+        },
+        {
+          "id": "U1",
+          "tipo": "utilidad",
+          "enunciado": "Después de esta simulación, me siento mejor preparado/a para entrevistar a una persona con un cuadro similar.",
+          "opciones": [
+            "Muy en desacuerdo",
+            "En desacuerdo",
+            "Ni de acuerdo ni en desacuerdo",
+            "De acuerdo",
+            "Muy de acuerdo"
+          ]
+        },
+        {
+          "id": "U2",
+          "tipo": "utilidad",
+          "enunciado": "El ejercicio me permitió identificar un aspecto concreto de mi valoración clínica que necesito reforzar.",
+          "opciones": [
+            "Muy en desacuerdo",
+            "En desacuerdo",
+            "Ni de acuerdo ni en desacuerdo",
+            "De acuerdo",
+            "Muy de acuerdo"
+          ]
+        }
+      ],
+      "revision": 3
+    },
+    "antes": {
+      "estado": "post_pendiente"
+    },
+    "resuelto": {
+      "intento_id": "c95ce1dddfb3a446c1b29790126588ba",
+      "version": "instrumento-ensayo-v1",
+      "momento": "post",
+      "forma": "B",
+      "estado": "omitido",
+      "instante": "2026-12-20T13:55:55.256Z"
+    },
+    "despues": {
+      "estado": "publicada",
+      "revision": 3,
+      "publicada_en": "2026-12-20T13:55:54.191Z",
+      "observaciones": [
+        {
+          "criterio_id": "entrevista",
+          "actuacion": "No se registraron preguntas.",
+          "evidencias": [],
+          "expectativa": "Precisar la cronología de la falta de aire con una pregunta que permita identificar su inicio.",
+          "juicio": "omision",
+          "explicacion": "Faltó precisar el inicio de la falta de aire.",
+          "mejora": "Pregunta cuándo empezó y si se agravó."
+        },
+        {
+          "criterio_id": "valoracion",
+          "actuacion": "Midió la presión arterial.",
+          "evidencias": [
+            "4547b56000d6a9ec3fc9f15d3cee3df6"
+          ],
+          "expectativa": "Completar una valoración inicial y distinguir el dato medido o el hallazgo observado de lo referido.",
+          "juicio": "acierto",
+          "explicacion": "La presión tiene un registro válido. Faltó completar la valoración inicial.",
+          "mejora": "Registra también la frecuencia respiratoria."
+        },
+        {
+          "criterio_id": "decisiones",
+          "actuacion": "No confirmó el ECG en esta oportunidad.",
+          "evidencias": [],
+          "expectativa": "Confirmar la orden de ECG inicial cuando corresponda y consultar su informe textual.",
+          "juicio": "omision",
+          "explicacion": "El registro íntegro carece de orden confirmada.",
+          "mejora": "Confirma la orden y consulta su informe cuando se habilite."
+        },
+        {
+          "criterio_id": "evidencias",
+          "actuacion": "Vinculó el registro de presión.",
+          "evidencias": [
+            "4547b56000d6a9ec3fc9f15d3cee3df6"
+          ],
+          "expectativa": "Distinguir declaración, medición e informe. Citar registros recuperables del propio intento.",
+          "juicio": "acierto",
+          "explicacion": "La cita de la medición es recuperable.",
+          "mejora": "Distingue además los datos de una declaración del paciente."
+        },
+        {
+          "criterio_id": "hipotesis",
+          "actuacion": "Guardó una hipótesis parcial.",
+          "evidencias": [
+            "4547b56000d6a9ec3fc9f15d3cee3df6"
+          ],
+          "expectativa": "Fundamentar la hipótesis principal y contrastarla con al menos una alternativa mediante evidencias que la apoyen o debiliten.",
+          "juicio": "omision",
+          "explicacion": "Falta explicar el vínculo y contrastar una alternativa.",
+          "mejora": "Compara la presión registrada con una hipótesis alternativa."
+        }
+      ],
+      "prioridad": null,
+      "puntaje": {
+        "peso_aplicable": 100,
+        "total_centesimas": 3000,
+        "criterios": [
+          {
+            "criterio_id": "entrevista",
+            "juicio": "omision",
+            "peso": 20,
+            "credito": 0,
+            "puntos_ponderados": 0
+          },
+          {
+            "criterio_id": "valoracion",
+            "juicio": "acierto",
+            "peso": 20,
+            "credito": 50,
+            "puntos_ponderados": 1000
+          },
+          {
+            "criterio_id": "decisiones",
+            "juicio": "omision",
+            "peso": 20,
+            "credito": 0,
+            "puntos_ponderados": 0
+          },
+          {
+            "criterio_id": "evidencias",
+            "juicio": "acierto",
+            "peso": 20,
+            "credito": 100,
+            "puntos_ponderados": 2000
+          },
+          {
+            "criterio_id": "hipotesis",
+            "juicio": "omision",
+            "peso": 20,
+            "credito": 0,
+            "puntos_ponderados": 0
+          }
+        ]
+      }
+    }
+  },
+  "respuestas": [
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/sesiones",
+      "http": 401
+    },
+    {
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8080/api/sesiones",
+      "http": 201
+    },
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/sesiones",
+      "http": 200
+    },
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/docente/actividades",
+      "http": 200
+    },
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/actividades/lr-ensayo/entregas",
+      "http": 200
+    },
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/evaluaciones/ab2f9b87b72f63e88cc7b75dd15a76c6",
+      "http": 200
+    },
+    {
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:8080/api/evaluaciones/ab2f9b87b72f63e88cc7b75dd15a76c6",
+      "http": 201
+    },
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/evaluaciones/ab2f9b87b72f63e88cc7b75dd15a76c6",
+      "http": 200
+    },
+    {
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8080/api/evaluaciones/ab2f9b87b72f63e88cc7b75dd15a76c6/publicacion",
+      "http": 201
+    },
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/sesiones",
+      "http": 200
+    },
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/docente/actividades",
+      "http": 200
+    },
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/actividades/lr-ensayo/entregas",
+      "http": 200
+    },
+    {
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8080/api/entregas/t093-fixture-reactivacion/reintentos",
+      "http": 200
+    },
+    {
+      "metodo": "GET",
+      "url": "http://127.0.0.1:8080/api/actividades/lr-ensayo/entregas",
+      "http": 200
+    },
+    {
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8080/api/entregas/t093-fixture-reactivacion/reintentos",
+      "http": 200
+    },
+    {
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8080/api/entregas/t093-fixture-reactivacion/reintentos",
+      "http": 409
+    },
+    {
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8080/api/entregas/t093-fixture-competencia/reintentos",
+      "http": 200
+    },
+    {
+      "metodo": "POST",
+      "url": "http://127.0.0.1:8080/api/entregas/t093-fixture-competencia/reintentos",
+      "http": 409
+    }
+  ]
+}

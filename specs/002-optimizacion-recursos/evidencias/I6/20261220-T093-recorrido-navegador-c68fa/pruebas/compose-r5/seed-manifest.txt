@@ -1,0 +1,7 @@
+seed_name=seed-T062.sqlite (legacy filename; not task attribution)
+generated_by=rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 with dobles-m02
+source_sha256=c6c666dff79401fb8c52d5a4aba4ce64a0aeb50d018c28ee5d11bfe561e5060b
+isolated_copy_sha256=c6c666dff79401fb8c52d5a4aba4ce64a0aeb50d018c28ee5d11bfe561e5060b
+integrity_check=ok
+foreign_key_check=empty
+sqlite_in_git=false

@@ -1,0 +1,3 @@
+﻿exit_code=0
+--- stdout/stderr ---
+{"listado":200,"detalle":200,"rectificada":3,"publicada":3,"post":"omitido","reactivacion":"fixture-ui"}

@@ -1,0 +1,4 @@
+﻿exit_code=0
+--- stdout/stderr ---
+[sircle-m02-t093-c68fa:local] sha256:8c8ae977630f87b09754c408a2e091e400b59a3261123e9e20624d9fbf4affa7 ["sircle-m02-t093-c68fa@sha256:8c8ae977630f87b09754c408a2e091e400b59a3261123e9e20624d9fbf4affa7"]
+[sircle-m02-t093-c68fa-frontend:local] sha256:2d038ce557a5c960afcec5f4e41993715daf2e7b23921c39ea1dda4cbf7afd98 ["sircle-m02-t093-c68fa-frontend@sha256:2d038ce557a5c960afcec5f4e41993715daf2e7b23921c39ea1dda4cbf7afd98"]
