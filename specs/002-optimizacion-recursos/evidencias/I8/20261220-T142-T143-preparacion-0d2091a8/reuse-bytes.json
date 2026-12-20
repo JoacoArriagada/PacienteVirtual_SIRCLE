@@ -1,0 +1,29 @@
+{
+  "candidato_actual": "0d2091a8857d054f381bc843e7dd4e71f591aeb8",
+  "T138": {
+    "revision_evidencia": "fcdd1eb58cf2e3a304f4cc33d70d0884c26fc653",
+    "resultado_preparacion": "rubricas 3/3; actividad_formal 2/2",
+    "paths_byte_identicos": 4,
+    "paths_totales": 4,
+    "blobs_actuales": ["f5091e522831d9106d818570910ef62cdba79bbc", "e564e8960010930a19fc04c43d8bbc000a08430f", "6802bf0376480de273d58efec378256887c3bc8c", "d809bd0e5f9711d38e58d07b13328e827d296533"],
+    "dependencia_pendiente": "T102"
+  },
+  "T139": {
+    "referencias_opacas": 17,
+    "claves_diagnosticas_distintas": 10,
+    "filas_que_coinciden_con_familia_y_hecho": 17,
+    "filas_que_coinciden_con_hecho_y_sha_fuente": 17,
+    "operacion_id_original_en_csv": false,
+    "decision": "no atribuir replay a Vxx; conservar abierta hasta crosswalk original V→traza"
+  },
+  "T140_T141": {
+    "revision_evidencia": "0610e8d2c8ac348d8db059a82ccda05ad4434a4f",
+    "resultado_preparacion": "versionado/reversion 1/1; regresiones 6/6; rectificacion 1/1",
+    "paths_byte_identicos": 9,
+    "paths_totales": 9,
+    "blobs_actuales": ["dc91ab441e5dede037189ae6238512fe5c4ed554", "66d1192b51de4b34d9e2b580829e070c42a9db8a", "29170b4ea8b3571422c5289045dc04c54ff8a92d", "7c7892e89eb8e3ee3462c35ffc607235d68adc83", "cb66ced14ff9f9a5bb03647450731166c62292ab", "43c1ba90b132b213695c73419ed1ec1bc112dd3f", "6b0fea68e813eb3dd134c27782f7ec8c34b119a9", "06ab4db97bb5b1cec2f557ec79530c623419a583", "759db3b690d8d55a6555799b57914959070068da"],
+    "dependencias_pendientes": ["T139", "T140"],
+    "pares": 6,
+    "candidato_actual_cerrado": false
+  }
+}

@@ -163,3 +163,5 @@ I8 · [T138 · preparación de autorización formal y actividad secundaria](I8/2
 I8 · [T139 · preparación de diagnóstico sanitizada](I8/20261219-T139-preparacion/informe.md). Referencias opacas sin contenido conversacional; falta vincular operaciones a las trazas del candidato.
 
 I8 · [T140/T141 · preparación de reversión y rectificación](I8/20261220-T140-T141-preparacion-0610e8d2/informe.md). Catálogo versionado 1/1, regresiones 6/6 y rectificación 1/1; cierre espera T139/T140.
+
+I8 · [T142/T143 · preparación de regresión transversal y escaneo público](I8/20261220-T142-T143-preparacion-0d2091a8/audit.md). Guiones `node --check` 3/3 y escaneo del frontend 86/86 sin testigos; recuperación, navegador y CHK090 backend se repetirán tras T141.

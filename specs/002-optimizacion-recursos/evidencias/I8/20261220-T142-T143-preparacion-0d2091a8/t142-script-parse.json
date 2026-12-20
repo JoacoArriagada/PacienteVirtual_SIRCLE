@@ -1,0 +1,38 @@
+{
+  "id": "T142",
+  "estado": "preparacion",
+  "candidato": "0d2091a8857d054f381bc843e7dd4e71f591aeb8",
+  "dependencia_pendiente": "T141",
+  "controles_independientes": [
+    {
+      "comando": "node --check frontend/scripts/verificar-recorrido-modulo01.mjs",
+      "resultado": "exit 0",
+      "oraculo": "El recorrido M01 se puede cargar sintácticamente en Node.",
+      "blob": "7d4b0c6ebf8542757ea4fe0f6de6bf815eb0f6a7"
+    },
+    {
+      "comando": "node --check frontend/scripts/verificar-chat-integrado.mjs",
+      "resultado": "exit 0",
+      "oraculo": "El recorrido de chat integrado se puede cargar sintácticamente en Node.",
+      "blob": "0a1d98c23e02ef0744bb662c3d35538ff66a42c9"
+    },
+    {
+      "comando": "node --check frontend/scripts/controles-entrevista-m02.mjs",
+      "resultado": "exit 0",
+      "oraculo": "Los controles M02 importados por el recorrido se pueden cargar sintácticamente en Node.",
+      "blob": "471918a278ad4281dff8c55eeda732bb248e021c"
+    }
+  ],
+  "diferidos": [
+    {
+      "control": "cargo test --offline --locked --manifest-path backend/Cargo.toml --test recuperacion_e22",
+      "causa": "requiere compilación Rust/fixtures SQLite; Docker está serializado con I5/I6 y T141 sigue abierto",
+      "reanudar": "después de T141, en DB clonada y candidato congelado"
+    },
+    {
+      "control": "frontend/scripts/verificar-recorrido-modulo01.mjs",
+      "causa": "requiere backend/DB de ensayo y Playwright; no sirve un build estático para acreditar el recorrido",
+      "reanudar": "después de T141, en el candidato congelado con fixture propio"
+    }
+  ]
+}

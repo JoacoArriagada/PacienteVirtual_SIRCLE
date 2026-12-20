@@ -1,0 +1,26 @@
+{
+  "id": "T143",
+  "estado": "preparacion",
+  "candidato": "0d2091a8857d054f381bc843e7dd4e71f591aeb8",
+  "build": {
+    "comando": "node scripts/build.mjs",
+    "directorio": "copia aislada frontend/",
+    "resultado": "exit 0"
+  },
+  "escaneo": {
+    "comando": "node C:\\Users\\jmarr\\.codex\\visualizations\\2026\\12\\19\\01a28e3a-2a96-7fa2-b550-62574dc7faf9\\m02-e-public-scan-0d2091a8\\scan_public.mjs C:\\Users\\jmarr\\.codex\\visualizations\\2026\\12\\19\\01a28e3a-2a96-7fa2-b550-62574dc7faf9\\m02-e-public-scan-0d2091a8\\frontend\\dist C:\\Users\\jmarr\\OneDrive\\Desktop\\2026-2\\Practicas\\PacienteVirtual_SIRCLE\\frontend\\tests\\fixtures\\reserva-publica.json",
+    "artefacto": "frontend/dist",
+    "archivos": 86,
+    "bytes": 809722,
+    "testigos_sinteticos": 8,
+    "coincidencias": 0,
+    "extensiones": [".css", ".html", ".js", ".svg", ".webp"],
+    "archivos_de_datos_prohibidos": 0,
+    "testigo_fuente_blob": "3f77da6e7d3928af920ab623cc536e0dcfefb274",
+    "dockerfile_blob": "32c25cbb0f3fd8838da6e27c7263a6ab88d637c7",
+    "build_script_blob": "7258e116308fcd77769e1df7351436861a85f184",
+    "nginx_config_blob": "b9a0d655f2a0e4d14d9d8686217692cb21fd1b96",
+    "dockerignore_blob": "e6bc5d62084f3bf1a76648623969517f9bfd2119"
+  },
+  "limite": "solo paquete frontend público y testigos sintéticos; no cubre datos runtime, trazas ni logs backend; no cierra T143"
+}
