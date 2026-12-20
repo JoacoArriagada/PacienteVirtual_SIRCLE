@@ -1,0 +1,19 @@
+{
+  "formato": "sircle-i8-T139-preparacion-v1",
+  "revision_documental": "e6a72a6e2dec9521274dd0626eff7fece7b8747b",
+  "referencias": {
+    "T068": "specs/002-optimizacion-recursos/evidencias/I4/20261219-validacion-fuera-de-c",
+    "T069": "backend/src/modules/entrevista/catalogo/intenciones.json",
+    "T137": "specs/002-optimizacion-recursos/evidencias/I8/reversion-catalogo"
+  },
+  "revision_ciega_sha256": "a61cf8d9b5aa6eb1e96c0d57ca8eb1da74d569f5c8ba717248779efcf79fa188",
+  "registros_sanitizados": 17,
+  "contenido_conversacional_incluido": false,
+  "corpus_C_sellado": true,
+  "alcance": "preparación parcial; no acredita traza-correspondencia del candidato ni activa catálogo",
+  "dependencias_abiertas": [
+    "T102",
+    "T138"
+  ],
+  "cierre_T139": false
+}

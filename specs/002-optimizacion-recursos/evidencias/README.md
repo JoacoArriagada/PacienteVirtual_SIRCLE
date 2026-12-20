@@ -149,3 +149,7 @@ I8 · [Controles aislados de T117, T118 y T137](I8/20261219-controles-aislados/i
 I8 · [Candidato limpio del ejecutor y oráculos T119](I8/20261219-ejecutor-oraculos/informe.md).
 
 I8 · [Preparación de navegador con doble para T120](I8/20261219-preparacion-navegador/informe.md).
+
+I8 · [T138 · preparación de autorización formal y actividad secundaria](I8/20261219-T138-preparacion/informe.md). Cinco controles dirigidos pasan; cierre condicionado a T102.
+
+I8 · [T139 · preparación de diagnóstico sanitizada](I8/20261219-T139-preparacion/informe.md). Referencias opacas sin contenido conversacional; falta vincular operaciones a las trazas del candidato.

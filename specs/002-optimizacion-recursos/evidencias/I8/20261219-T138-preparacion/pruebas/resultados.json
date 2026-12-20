@@ -1,0 +1,17 @@
+{
+  "formato": "sircle-i8-T138-resultados-v1",
+  "candidato": "fcdd1eb58cf2e3a304f4cc33d70d0884c26fc653",
+  "comando": "docker run --rm --mount \"type=bind,source=$((Get-Location).Path),target=/workspace\" --mount type=volume,source=sircle-m02-cargo-registry,target=/usr/local/cargo/registry --mount type=volume,source=sircle-m02-codex-target,target=/cargo-target -w /workspace -e CARGO_TARGET_DIR=/cargo-target/m02-t138 rust:1.100-bookworm cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test rubricas --test actividad_formal",
+  "oraculo": "La constancia formal exige hashes coincidentes y tres autorizaciones del docente responsable; una aprobación no se hereda a otra actividad. La actividad secundaria responde por catálogo sin Ollama ni workers, conserva la intención y las huellas del catálogo y no registra invocación.",
+  "resultado": {
+    "actividad_formal": "2/2 passed",
+    "rubricas": "3/3 passed",
+    "total": "5/5 passed"
+  },
+  "artefacto": "pruebas/rubricas-y-formal.log",
+  "dependencias": {
+    "T102": "abierta; T138 depende de T102 según tasks.md",
+    "T137": "cerrada; reversión aislada existente"
+  },
+  "limitacion": "No es cierre de T138 hasta resolver T102. No se habilita modelo real."
+}

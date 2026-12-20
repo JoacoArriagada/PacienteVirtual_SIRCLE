@@ -1,0 +1,19 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running tests/actividad_formal.rs (/cargo-target/m02-t138/debug/build/sircle/33b7246486b5dd25/out/actividad_formal-33b7246486b5dd25)
+
+running 2 tests
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"18f7541984deeb93d6e8db1ca56a3ef9","operacion_id":"7887fe87d711c439bcf55e2fdb69f746","recibido_unix_ms":1797725159561}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797725159568,"http":201,"intento_id":"18f7541984deeb93d6e8db1ca56a3ef9","operacion_id":"7887fe87d711c439bcf55e2fdb69f746","turno_id":"93ac3d6d61d34f206daf55a324908872"}
+test la_segunda_actividad_responde_por_catalogo_sin_modelo_ni_aprendizaje ... ok
+test habilita_lr_solo_con_tres_constancias_y_material_coincidente ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/rubricas.rs (/cargo-target/m02-t138/debug/build/sircle/c65d5b4d06084290/out/rubricas-c65d5b4d06084290)
+
+running 3 tests
+test la_autorizacion_de_rubrica_no_se_transfiere_a_otra_actividad ... ok
+test rechaza_constancia_desvinculada_o_de_docente_ajeno ... ok
+test carga_borrador_y_constancia_de_ensayo_sin_sustituir_version ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s

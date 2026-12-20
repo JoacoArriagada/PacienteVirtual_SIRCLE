@@ -1,0 +1,12 @@
+{
+  "formato": "sircle-i8-T138-preparacion-v1",
+  "candidato": "fcdd1eb58cf2e3a304f4cc33d70d0884c26fc653",
+  "commits_de_pruebas": [
+    "16d34be6af53e775fef808e2defcbf4c9946841f",
+    "2b164177a83ac33663a976216a4105cdefef0f57"
+  ],
+  "constitucion": "2.2.0",
+  "corpus_C_sellado": true,
+  "controles": 5,
+  "alcance": "preparación dirigida; T138 sigue abierta por dependencia T102"
+}
