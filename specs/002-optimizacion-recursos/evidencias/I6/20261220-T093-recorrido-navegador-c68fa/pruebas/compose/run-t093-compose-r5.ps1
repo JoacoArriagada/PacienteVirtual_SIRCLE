@@ -11,7 +11,7 @@ $seed = Join-Path $evidence 'pruebas\directed-recheck-c68fa\pruebas\seed-T062.sq
 $db = Join-Path $evidence 'pruebas\browser-test-c68fa-r5.sqlite'
 $nav = Join-Path $evidence 'pruebas\navegador-compose-r5'
 $logs = Join-Path $evidence 'pruebas\compose-r5'
-if (-not (Test-Path -LiteralPath $seed -PathType Leaf)) { throw "Missing fresh candidate T062 seed: $seed" }
+if (-not (Test-Path -LiteralPath $seed -PathType Leaf)) { throw "Missing fresh evaluation seed: $seed" }
 if (Test-Path -LiteralPath $db) { throw "Refusing to overwrite DB: $db" }
 if (Test-Path -LiteralPath $nav) { throw "Refusing to overwrite browser output: $nav" }
 if (Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue) { throw 'Loopback port 8080 is already in use.' }

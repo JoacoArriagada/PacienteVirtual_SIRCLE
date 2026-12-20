@@ -56,7 +56,7 @@
     {
       "intento": "rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 invocado al final de directed-recheck-runner-r1.log",
       "resultado": "FAILED por path de DB ausente dentro del contenedor; el bloque anterior de 27 controles ya había terminado 27/27 PASS",
-      "reintento": "ejecutado con SIRCLE_T062_DB a path aislado; 1/1 PASS y después Compose r5 0/1 fallos",
+      "reintento": "ejecutado con SIRCLE_T062_DB a path aislado; 1/1 PASS y después Compose r5 Playwright exit 0",
       "dictamen": "fallo de preparación aislado y resuelto; no se oculta ni se atribuye a la ruta de aplicación"
     }
   ],
