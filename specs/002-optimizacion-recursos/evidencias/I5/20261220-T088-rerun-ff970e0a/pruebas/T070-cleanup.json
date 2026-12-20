@@ -1,0 +1,26 @@
+{
+  "candidate_commit": "ff970e0a82f99035e1c86167a6f5930fd3fb6a8d",
+  "isolated_copy": "_tmp_m02_a_t070_ff970",
+  "source_sha256": "2b0267ad0fa5dd160741a77f764f9dd77ddaedcf487d8508891ec9a062261bf5",
+  "archive_sha256": "765a0acfa77382e89dea13ecdac9cd6b4378d09ff78143eef650e4f5033ad1ef",
+  "docker_run": "--rm",
+  "docker_ps_checked_utc": "2026-12-20T12:52:40.4433938Z",
+  "active_container_ids": [],
+  "active_count": 0,
+  "sqlite": "not used; unit test uses in-memory queue and synthetic Instant",
+  "cleanup_paths": [
+    "_tmp_m02_a_t070_ff970",
+    "_tmp_m02_a_t070_ff970.zip"
+  ],
+  "cleanup_action": "verified both paths are under workspace; removed after test log persisted",
+  "bind_source": "C:\\Users\\jmarr\\OneDrive\\Desktop\\2026-2\\Practicas\\PacienteVirtual_SIRCLE\\_tmp_m02_a_t070_ff970",
+  "image": "rust:1.100-bookworm",
+  "cargo_registry_volume": "sircle-m02-cargo-registry:/usr/local/cargo/registry",
+  "cargo_target_volume": "sircle-m02-codex-target:/cargo-target",
+  "cargo_target_dir": "/cargo-target/m02-t070-ff970",
+  "successful_log": "pruebas/T070-reproduce-nocapture-reintento.log",
+  "successful_log_sha256": "74d9e2fb3435da399895cfb69d9e7943fd8660c0ab86b060807b85fd38be6a4c",
+  "docker_ps_after_cleanup_utc": "2026-12-20T12:56:45.2534742Z",
+  "active_after_cleanup_count": 0,
+  "active_after_cleanup_ids": []
+}

@@ -1,0 +1,140 @@
+{
+  "campana": "20261220-T088-rerun-ff970e0a",
+  "rama": "feature/prototipo",
+  "commit_codigo_probado": "ff970e0a82f99035e1c86167a6f5930fd3fb6a8d",
+  "head_al_integrar_evidencia": "c68fa1768dcefddbd309e5c18034e1e06c346670",
+  "id": "T088",
+  "estado": "pares documentados; T070 --nocapture PASS; T088 lista para revisión, aún abierta",
+  "build": {
+    "comando": "cargo test --offline --locked --features dobles-m02 --test navegador_m02 --no-run",
+    "resultado": "PASS; ejecutable de prueba generado"
+  },
+  "ejecucion": {
+    "comando": "navegador_m02 --ignored --exact navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso --nocapture",
+    "harness": "Rust test ignorado habilitado explícitamente",
+    "resultado": "1/1 PASS; 8.70 s",
+    "modelo": "doble local; no Qwen real",
+    "chromium": "156.0.8078.80",
+    "base": "SQLite temporal separado por guion",
+    "puertos": "loopback efímeros"
+  },
+  "guiones": {
+    "chat": {
+      "script": "frontend/scripts/verificar-chat-integrado.mjs",
+      "autorizaciones": "1 despacho autorizado a LR",
+      "json": "pruebas/verificar-chat-integrado.mjs/intercambio-m02.json",
+      "oraculo": "rápida y contextual HTTP 201, foco y turno recuperado; traza de estudiante HTTP 403"
+    },
+    "recorrido": {
+      "script": "frontend/scripts/verificar-recorrido-modulo01.mjs",
+      "autorizaciones": "2 despachos autorizados: LR y Evaluador",
+      "json": "pruebas/verificar-recorrido-modulo01.mjs/recorrido.json",
+      "oraculo": "recorrido docente con entrega, evaluación única y publicación; captura de entrevista, presión, devolución y revisión docente"
+    }
+  },
+  "sources_sha256": {
+    "backend/tests/navegador_m02.rs": "de0ca31ed001d48081f6897c86519294690e24c7d12dfa65dbd07429fbf1b0cc",
+    "frontend/scripts/verificar-chat-integrado.mjs": "1558797c67806f722f84fcc177a34be28fa43f97c56a99c13f973c24a82e0bf2",
+    "frontend/scripts/verificar-recorrido-modulo01.mjs": "4c5fd6e5cdcdea66a2c9c2639ca0dd4cd4fc4cb0fa4f8d95b7ac8fa80b2703c3",
+    "frontend/scripts/dev-integrado.mjs": "83fcbe174a4e8ccd52e474a4b9dd6af2326038718e81251cf87954fc36243842"
+  },
+  "archivos": [
+    {
+      "path": "pruebas/T088-build-navegador.log",
+      "sha256": "8cc81d5c783f896b0e275f730d58e18b5f5b43b6a34ecd73db39430b41754af3",
+      "bytes": 247
+    },
+    {
+      "path": "pruebas/T088-navegador.log",
+      "sha256": "4f4b83f95f1f2bf2199712ae192c1e0e18a6e5421b1d64112b188dacd641be92",
+      "bytes": 6191
+    },
+    {
+      "path": "pruebas/verificar-chat-integrado.mjs/intercambio-m02.json",
+      "sha256": "5deac62315b2139d1f89cafba8fd88d29a9c415f5ef0d93d01c15bad189f7d7f",
+      "bytes": 131
+    },
+    {
+      "path": "pruebas/verificar-recorrido-modulo01.mjs/devolucion.png",
+      "sha256": "5b3887209f7bac61e83bbaab0cf2f0c9379386d1ce04c5b306023386b2ffdf3f",
+      "bytes": 565337
+    },
+    {
+      "path": "pruebas/verificar-recorrido-modulo01.mjs/entrevista.png",
+      "sha256": "77687599fff2ce490ddb4fd2df6bc8fd1a908d447fb667fe186f846cc22aab33",
+      "bytes": 420402
+    },
+    {
+      "path": "pruebas/verificar-recorrido-modulo01.mjs/presion.png",
+      "sha256": "cd6ac3d7053a3e726a5a42ff9bffe4bf1e79778512e23423ec1f0fa7f0fd5a59",
+      "bytes": 306068
+    },
+    {
+      "path": "pruebas/verificar-recorrido-modulo01.mjs/recorrido.json",
+      "sha256": "3d144a41ed85ee802268ba4c00cd6ca98bab3aa25ff5b9d3b720f3557d96bec0",
+      "bytes": 5612
+    },
+    {
+      "path": "pruebas/verificar-recorrido-modulo01.mjs/revision-docente.png",
+      "sha256": "e3f8782b2383e6eaf596e38dcd348a27bf0500720d5178eadbe736c3be8802bd",
+      "bytes": 185838
+    },
+    {
+      "path": "pruebas/T070-reproduce-nocapture.log",
+      "sha256": "311c512a5fa9d4108ca68f9cd769b347d954b51b786d865b737e1c33b4d7caba",
+      "bytes": 1025
+    },
+    {
+      "path": "pruebas/T070-reproduce-nocapture-reintento.log",
+      "sha256": "74d9e2fb3435da399895cfb69d9e7943fd8660c0ab86b060807b85fd38be6a4c",
+      "bytes": 6136
+    },
+    {
+      "path": "pruebas/T070-cleanup.json",
+      "sha256": "d8136011f87356bc86171375ff69ab5f7fd18ac4829f24061d2dd8fc36b49ee4",
+      "bytes": 1367
+    }
+  ],
+  "current_state": {
+    "funcionales_marcadas": 90,
+    "listas": [
+      "T088"
+    ],
+    "blocked": [
+      "T089"
+    ],
+    "rule": "T089 se mantiene abierta hasta integración/cierre de T088; no se modificó tasks.md"
+  },
+  "pares": {
+    "path": "datos/pares.csv",
+    "filas": 20,
+    "sha256": "b65b90076e87008950b29e4c7fcd41132931930eda8f4f4fd5c1f47669d1f93d",
+    "nota": "20 filas; varios controles en una celda se ejecutaron por separado y se identifican por test/log",
+    "fuentes_y_artefactos_sha256_verificados": true,
+    "referencias": {
+      "A08": "../../../spec.md#L54",
+      "EV10": "../../../evidence-plan.md#L42",
+      "T013": "../../../tasks.md#L87",
+      "dimension": "A08 · S focal T013 · EV10",
+      "nota": "solo se añadieron etiqueta y referencias; resultados sin cambios"
+    }
+  },
+  "addendum": {
+    "path": "addendum-T088-pares.md",
+    "sha256": "5058ba89401a0728ee8fd004375c2d85f53cbf5a3d4d50b412cdf5b02cd09348"
+  },
+  "t070_nocapture": {
+    "commit": "ff970e0a82f99035e1c86167a6f5930fd3fb6a8d",
+    "source": "backend/src/app/planificacion.rs",
+    "source_sha256": "2b0267ad0fa5dd160741a77f764f9dd77ddaedcf487d8508891ec9a062261bf5",
+    "command": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas::t070_reproduce_la_competencia_con_la_misma_oferta_costes_y_fallo -- --exact --nocapture",
+    "result": "1/1 PASS",
+    "metrics": "JSON stdout captured; synthetic fixture costs and clock",
+    "successful_log": "pruebas/T070-reproduce-nocapture-reintento.log",
+    "initial_failed_log": "pruebas/T070-reproduce-nocapture.log",
+    "cleanup": "pruebas/T070-cleanup.json",
+    "status": "only the retry with mounted Cargo volumes is valid",
+    "cleanup_sha256": "d8136011f87356bc86171375ff69ab5f7fd18ac4829f24061d2dd8fc36b49ee4"
+  },
+  "informe_sha256": "606213e4431f898e1e3c6fbb95c745cba6d35c03f514882fad8390fd31fd74c7"
+}

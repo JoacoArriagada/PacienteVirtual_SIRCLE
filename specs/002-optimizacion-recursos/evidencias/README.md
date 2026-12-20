@@ -167,3 +167,4 @@ I8 · [T139 · preparación de diagnóstico sanitizada](I8/20261219-T139-prepara
 I8 · [T140/T141 · preparación de reversión y rectificación](I8/20261220-T140-T141-preparacion-0610e8d2/informe.md). Catálogo versionado 1/1, regresiones 6/6 y rectificación 1/1; cierre espera T139/T140.
 
 I8 · [T142/T143 · preparación de regresión transversal y escaneo público](I8/20261220-T142-T143-preparacion-0d2091a8/audit.md). Guiones `node --check` 3/3 y escaneo del frontend 86/86 sin testigos; recuperación, navegador y CHK090 backend se repetirán tras T141.
+I5 · [T088 · recorridos, A08–A10/A14 y pares con doble](I5/20261220-T088-rerun-ff970e0a/informe.md). Dos guiones de navegador 1/1; S focal T013 y T070 pasan con métricas sintéticas. T089 puerta I5 sigue abierta.
