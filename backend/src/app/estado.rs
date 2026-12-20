@@ -11,7 +11,9 @@ use super::errores::ErrorApi;
 use super::planificacion::Planificador;
 
 const CONEXIONES_ORDINARIAS: usize = 7;
+const CONEXIONES_LECTURA: usize = 32;
 const ESPERA_CONEXION: Duration = Duration::from_millis(500);
+const ESPERA_LECTURA: Duration = Duration::from_secs(1);
 const MAX_ENTRADAS_HTTP: usize = 128;
 
 fn cuota_inferencia() -> Option<u64> {
@@ -69,6 +71,7 @@ pub(crate) struct Llegada {
 struct Base {
     ruta: PathBuf,
     ordinarias: Arc<Semaphore>,
+    lecturas: Arc<Semaphore>,
     reservada: Arc<Semaphore>,
 }
 
@@ -96,6 +99,7 @@ impl Estado {
             base: Some(Arc::new(Base {
                 ruta: db,
                 ordinarias: Arc::new(Semaphore::new(CONEXIONES_ORDINARIAS)),
+                lecturas: Arc::new(Semaphore::new(CONEXIONES_LECTURA)),
                 reservada: Arc::new(Semaphore::new(1)),
             })),
             ..Self::default()
@@ -353,7 +357,15 @@ impl Estado {
         T: Send + 'static,
         F: FnOnce(&mut Connection) -> Result<T, ErrorApi> + Send + 'static,
     {
-        self.consultar_acotada(operacion, false).await
+        self.consultar_acotada(operacion, false, false).await
+    }
+
+    pub(crate) async fn consultar_lectura<T, F>(&self, operacion: F) -> Result<T, ErrorApi>
+    where
+        T: Send + 'static,
+        F: FnOnce(&mut Connection) -> Result<T, ErrorApi> + Send + 'static,
+    {
+        self.consultar_acotada(operacion, false, true).await
     }
 
     pub(crate) async fn consultar_reservada<T, F>(&self, operacion: F) -> Result<T, ErrorApi>
@@ -361,10 +373,10 @@ impl Estado {
         T: Send + 'static,
         F: FnOnce(&mut Connection) -> Result<T, ErrorApi> + Send + 'static,
     {
-        self.consultar_acotada(operacion, true).await
+        self.consultar_acotada(operacion, true, false).await
     }
 
-    async fn consultar_acotada<T, F>(&self, operacion: F, critica: bool) -> Result<T, ErrorApi>
+    async fn consultar_acotada<T, F>(&self, operacion: F, critica: bool, lectura: bool) -> Result<T, ErrorApi>
     where
         T: Send + 'static,
         F: FnOnce(&mut Connection) -> Result<T, ErrorApi> + Send + 'static,
@@ -376,8 +388,14 @@ impl Estado {
         let espera = observacion.as_ref().map(|_| Instant::now());
         // El guardia vive en la tarea bloqueante. Cancelar al consumidor no
         // permite abrir otra conexión mientras la anterior siga trabajando.
-        let permiso = if critica { &base.reservada } else { &base.ordinarias };
-        let permiso = tokio::time::timeout(ESPERA_CONEXION, Arc::clone(permiso).acquire_owned()).await;
+        let (permiso, espera_limite) = if critica {
+            (&base.reservada, ESPERA_CONEXION)
+        } else if lectura {
+            (&base.lecturas, ESPERA_LECTURA)
+        } else {
+            (&base.ordinarias, ESPERA_CONEXION)
+        };
+        let permiso = tokio::time::timeout(espera_limite, Arc::clone(permiso).acquire_owned()).await;
         let permiso = match permiso {
             Ok(Ok(permiso)) => permiso,
             _ => {
@@ -457,6 +475,7 @@ mod tests {
             base: Some(Arc::new(Base {
                 ruta,
                 ordinarias: Arc::new(Semaphore::new(1)),
+                lecturas: Arc::new(Semaphore::new(1)),
                 reservada: Arc::new(Semaphore::new(1)),
             })),
             ..Estado::default()
@@ -482,5 +501,44 @@ mod tests {
 
         fin.send(()).unwrap();
         assert!(app.consultar(|_| Ok(())).await.is_ok());
+    }
+
+    #[tokio::test]
+    async fn la_lectura_autorizada_tiene_cupo_aislado_del_trabajo_y_la_reserva() {
+        let temporal = tempfile::tempdir().unwrap();
+        let ruta = temporal.path().join("lectura.sqlite");
+        sqlite::abrir(&ruta).unwrap();
+        let app = Estado {
+            base: Some(Arc::new(Base {
+                ruta,
+                ordinarias: Arc::new(Semaphore::new(1)),
+                lecturas: Arc::new(Semaphore::new(1)),
+                reservada: Arc::new(Semaphore::new(1)),
+            })),
+            ..Estado::default()
+        };
+        let (inicio, iniciada) = oneshot::channel();
+        let (fin, terminada) = oneshot::channel();
+        let clon = app.clone();
+        let escritura = tokio::spawn(async move {
+            clon.consultar(move |_| {
+                inicio.send(()).unwrap();
+                let _ = terminada.blocking_recv();
+                Ok(())
+            }).await
+        });
+        iniciada.await.unwrap();
+
+        let lectura = tokio::time::timeout(Duration::from_millis(100), app.consultar_lectura(|db| {
+            Ok(db.query_row("SELECT 1", [], |r| r.get::<_, i64>(0))?)
+        })).await.unwrap().unwrap();
+        assert_eq!(lectura, 1);
+        assert_eq!(app.consultar_reservada(|db| Ok(db.query_row("SELECT 2", [], |r| r.get::<_, i64>(0))?))
+            .await.unwrap(), 2);
+        assert_eq!(app.consultar::<(), _>(|_| panic!("la lectura no debe liberar el carril de escritura"))
+            .await.unwrap_err().codigo, Some("sqlite_ocupado"));
+
+        fin.send(()).unwrap();
+        escritura.await.unwrap().unwrap();
     }
 }

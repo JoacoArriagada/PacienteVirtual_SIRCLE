@@ -210,7 +210,7 @@ pub async fn leer(
     Path(id): Path<String>,
     cabeceras: HeaderMap,
 ) -> Result<Json<VistaIntento>, ErrorApi> {
-    app.consultar(move |db| {
+    app.consultar_lectura(move |db| {
         let tx = db.transaction()?;
         let (identidad, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
         let abierto = intento.pre != "pendiente";
