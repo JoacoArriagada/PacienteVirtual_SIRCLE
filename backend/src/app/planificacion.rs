@@ -947,6 +947,41 @@ mod pruebas {
     }
 
     #[tokio::test]
+    async fn apagado_suspende_admision_y_drena_hasta_fin_acreditado() {
+        use crate::app::estado::Estado;
+
+        let app = Estado::default();
+        let plan = &app.planificador;
+        plan.estado.lock().unwrap().colas.set_motor(DisposicionMotor::Operativo);
+        let ahora = Instant::now();
+        let llegada = |secuencia| LlegadaIa {
+            secuencia,
+            agente: Agente::Lr,
+            intento_id: format!("apagado-{secuencia}"),
+            ejecucion_id: format!("apagado-ejecucion-{secuencia}"),
+            recibido: ahora,
+            vence: ahora + Duration::from_secs(20),
+            coste: Duration::from_secs(5),
+        };
+        let activo = plan.solicitar(llegada(1)).await.unwrap();
+
+        let cerrar = app.clone();
+        let drenaje = tokio::spawn(async move { cerrar.drenar_inferencia().await });
+        for _ in 0..100 {
+            if plan.estado.lock().unwrap().colas.motor == DisposicionMotor::Protegido {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+        assert_eq!(plan.estado.lock().unwrap().colas.motor, DisposicionMotor::Protegido);
+        assert!(!drenaje.is_finished(), "el apagado no debe pasar por encima del permiso activo");
+        assert!(matches!(plan.solicitar(llegada(2)).await, Err(Rechazo::Proteccion)));
+
+        plan.fin_acreditado(activo).unwrap();
+        assert!(tokio::time::timeout(Duration::from_secs(1), drenaje).await.unwrap().unwrap());
+    }
+
+    #[tokio::test]
     async fn la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo() {
         let plan=Planificador::default();
         plan.estado.lock().unwrap().colas.set_motor(DisposicionMotor::Operativo);
