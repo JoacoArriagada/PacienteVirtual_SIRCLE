@@ -1,0 +1,10 @@
+{
+  "candidato_sha": "0610e8d2c8ac348d8db059a82ccda05ad4434a4f",
+  "estado": "preparacion",
+  "controles": [
+    {"id":"T140","control":"versionado-y-reversion","comando":"cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo_reversion","oraculo":"cambio y vuelta de selección solo afecta altas nuevas; fundamentos previos y trazas permanecen iguales","resultado":"1 passed","artefacto":"pruebas/catalogo-reversion.log"},
+    {"id":"T140","control":"regresiones-clinicas","comando":"cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo","oraculo":"seis controles de procedencia, selección, voz, cronología, límite y cita","resultado":"6 passed","artefacto":"pruebas/regresiones-catalogo.log"},
+    {"id":"T141","control":"rectificacion-aislada","comando":"cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test agente_evaluador rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 -- --exact","oraculo":"motivo obligatorio, docente/titular, citas propias, idempotencia y revisión anterior recuperable","resultado":"1 passed","artefacto":"pruebas/rectificacion-aislada.log"}
+  ],
+  "reanudacion": "capturar correlación opaca T139 y repetir el par contra la revisión vigente antes de cerrar T140/T141"
+}

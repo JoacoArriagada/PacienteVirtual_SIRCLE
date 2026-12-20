@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running tests/agente_evaluador.rs (/cargo-target/t140-prep/debug/build/sircle/d1a1e6024e58d623/out/agente_evaluador-d1a1e6024e58d623)
+
+running 1 test
+SIRCLE_EVALUACION_TOMA {"entrega_id":"87ed709d736b031076dde9fcbb5f7518","inicio_unix_ms":1797765269314,"toma_id":"fb8e5ca0120309803eff7211f1510311"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"87ed709d736b031076dde9fcbb5f7518","fin_unix_ms":1797765269327,"inicio_unix_ms":1797765269325,"operacion_id":"fb8e5ca0120309803eff7211f1510311"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"87ed709d736b031076dde9fcbb5f7518","evaluacion_id":"703c34f75fab21e9b72bf244a31676e5","toma_id":"fb8e5ca0120309803eff7211f1510311"}
+test rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.27s

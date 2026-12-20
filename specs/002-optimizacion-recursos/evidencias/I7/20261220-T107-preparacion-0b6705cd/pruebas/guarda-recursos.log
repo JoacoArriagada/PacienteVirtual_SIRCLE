@@ -1,0 +1,14 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running unittests src/lib.rs (/cargo-target/t107-prep/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 8 tests
+test app::recursos::pruebas::perder_la_fuente_durante_la_actividad_exige_dos_lecturas_para_reabrir ... ok
+test app::recursos::pruebas::exige_dos_muestras_nuevas_y_no_renueva_una_lectura_repetida ... ok
+test app::recursos::pruebas::acepta_solo_el_seudoarchivo_con_montaje_de_solo_lectura ... ok
+test app::recursos::pruebas::preflight_escala_el_margen_con_la_cuota_seleccionada ... ok
+test app::recursos::pruebas::preflight_rechaza_contadores_de_otra_instancia_y_margen_insuficiente ... ok
+test app::recursos::pruebas::protege_por_presion_consecutiva_y_aplica_la_puerta_termica ... ok
+test app::recursos::pruebas::una_fuente_ausente_futura_o_vencida_cierra_el_despacho ... ok
+test app::recursos::pruebas::rechaza_memoria_y_contadores_incompletos_o_ambiguos ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.00s

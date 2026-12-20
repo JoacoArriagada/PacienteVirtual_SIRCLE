@@ -1,0 +1,57 @@
+{
+  "campana": "20261220-T140-T141-preparacion-0610e8d2",
+  "fecha_utc": "2026-12-20",
+  "rama_codigo": "feature/prototipo",
+  "candidato_sha": "0610e8d2c8ac348d8db059a82ccda05ad4434a4f",
+  "modo": "preparacion_con_dobles_y_sqlite_temporal",
+  "entorno": {
+    "imagen": "rust:1.100-bookworm",
+    "cargo_offline": true,
+    "feature": "dobles-m02",
+    "target_aislado": "/cargo-target/t140-prep",
+    "bases": "fixtures SQLite temporales por test",
+    "activacion_en_B": false,
+    "corpus_c_sellado": true
+  },
+  "ids": [
+    "T140",
+    "T141"
+  ],
+  "dependencias_abiertas": [
+    "T139",
+    "T140"
+  ],
+  "controles": [
+    {
+      "id": "T140",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo_reversion",
+      "oraculo": "activar y revertir la versión en copia solo afecta altas nuevas; conserva el intento abierto, entrega, traza, rúbrica y respuesta anteriores",
+      "resultado": "1/1 aprobado",
+      "artefacto": "pruebas/catalogo-reversion.log"
+    },
+    {
+      "id": "T140",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo",
+      "oraculo": "rechaza huella/procedencia inválidas y mantiene regresiones clínicas por voz, cronología, límites y citas",
+      "resultado": "6/6 aprobados",
+      "artefacto": "pruebas/regresiones-catalogo.log"
+    },
+    {
+      "id": "T141",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test agente_evaluador rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 -- --exact",
+      "oraculo": "solo titularidad/docente asignado, motivo y citas propias; rechaza revisión obsoleta; reproduce el desglose de V1 tras V2",
+      "resultado": "1/1 aprobado",
+      "artefacto": "pruebas/rectificacion-aislada.log"
+    }
+  ],
+  "estado": "preparación; T140/T141 siguen abiertas por dependencias no satisfechas",
+  "fuentes_sha256": {
+    "backend/tests/catalogo_reversion.rs": "95d4cf4548632e1d388561d467835cef2172290182cd316640c8bd7896669470",
+    "backend/tests/catalogo.rs": "cc0ee0ffab0022b206b52d9dc34a0bbf67dccc297ee698084c38f800c4b6993a",
+    "backend/tests/agente_evaluador.rs": "c86163e116f02dd01b41e56425b2ff5072d5ea11f41934460d78a3c956439bb1",
+    "backend/src/modules/entrevista/catalogo.rs": "ce7f9b16b6d0ded7428ca2d42dda3a0dede40e33569a1c4a77f7e55e1e12428d",
+    "backend/src/modules/entrevista/catalogo/intenciones.json": "c9bce3698cfff9815e14263062722e1475bb546a4f3d9b13cf3c29c974f91e84",
+    "backend/src/modules/entrevista/catalogo/revisiones.json": "c0c18039396694daf3412d898222986fce9e5c3eb3b0e42057abfe9a9cd59a2a",
+    "backend/src/modules/evaluacion/revisiones.rs": "e0143c3c409da67d70f8f780ff70af9792d1261f45c8b577d57f4a7e0b097083"
+  }
+}

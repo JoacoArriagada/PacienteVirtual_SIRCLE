@@ -1,0 +1,6 @@
+id,candidato_sha,control,etapa,decision_observada,oraculo,artefacto
+T140,0610e8d2c8ac348d8db059a82ccda05ad4434a4f,catalogo_reversion,antes,ensayo_v1,la versión fijada conserva entrega e intento abierto,pruebas/catalogo-reversion.log
+T140,0610e8d2c8ac348d8db059a82ccda05ad4434a4f,catalogo_reversion,activacion,ensayo_v2,la variante nueva afecta solo altas nuevas; la respuesta histórica no cambia,pruebas/catalogo-reversion.log
+T140,0610e8d2c8ac348d8db059a82ccda05ad4434a4f,catalogo_reversion,reversion,ensayo_v1,la huella y respuesta de altas posteriores difieren según selección; la previa permanece intacta,pruebas/catalogo-reversion.log
+T140,0610e8d2c8ac348d8db059a82ccda05ad4434a4f,regresiones_catalogo,controles_clinicos,aceptar,6 controles de procedencia/voz/cronología/cita/límite pasan,pruebas/regresiones-catalogo.log
+T141,0610e8d2c8ac348d8db059a82ccda05ad4434a4f,rectificacion_aislada,revision,aceptar_con_motivo,1 de 1 decisiones aceptadas tiene motivo; ajeno/cita ajena/revisión obsoleta se rechazan,pruebas/rectificacion-aislada.log

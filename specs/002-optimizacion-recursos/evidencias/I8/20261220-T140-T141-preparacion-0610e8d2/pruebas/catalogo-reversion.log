@@ -1,0 +1,17 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running tests/catalogo_reversion.rs (/cargo-target/t140-prep/debug/build/sircle/22f7b68e18899c83/out/catalogo_reversion-22f7b68e18899c83)
+
+running 1 test
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"140ea3a61e8dca1c4acc89bd197bd2a5","operacion_id":"25b86fe57aa6a80d6845f3f3a247d7a7","recibido_unix_ms":1797765265804}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765265811,"http":201,"intento_id":"140ea3a61e8dca1c4acc89bd197bd2a5","operacion_id":"25b86fe57aa6a80d6845f3f3a247d7a7","turno_id":"063626ac3163e703dee0f4f125191849"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"1faf3e1660d9a36bb9e283ea134cc44e","operacion_id":"8c939f7c5a899210ede80456f910c9cb","recibido_unix_ms":1797765265852}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"30ab7d8216c03d015dd7830b95b32d61","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"fd938c0ea4b3c912dc42dab471810331","operacion_id":"20285b0769f5ca8207ae45e75e3a5495","recibido_unix_ms":1797765265862}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765265869,"http":201,"intento_id":"fd938c0ea4b3c912dc42dab471810331","operacion_id":"20285b0769f5ca8207ae45e75e3a5495","turno_id":"b373259f735a91ac2313a341dca94eff"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"e6301ce04a9bb30eff868ace8f9bcf8d","operacion_id":"d44eebb712ca3879156347cdb2d33446","recibido_unix_ms":1797765265891}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765265900,"http":201,"intento_id":"e6301ce04a9bb30eff868ace8f9bcf8d","operacion_id":"d44eebb712ca3879156347cdb2d33446","turno_id":"d3a85af3c7f6db46db2423a7e26aa191"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"1faf3e1660d9a36bb9e283ea134cc44e","operacion_id":"8c939f7c5a899210ede80456f910c9cb","recibido_unix_ms":1797765265900}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"afe438dba4e969762d408024a25f6a57","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+test cambiar_y_revertir_el_catalogo_solo_afecta_altas_nuevas ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s

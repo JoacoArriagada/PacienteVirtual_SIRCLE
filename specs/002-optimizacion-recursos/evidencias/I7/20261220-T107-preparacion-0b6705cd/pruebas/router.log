@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running tests/router.rs (/cargo-target/t107-prep/debug/build/sircle/3da4dfdead2505ff/out/router-3da4dfdead2505ff)
+
+running 3 tests
+test el_router_responde_json_sin_frontend_ni_inferencia ... ok
+test estado_detecta_la_perdida_y_recuperacion_de_sqlite_sin_inferencia ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"e23e07b6298ac27289c6fd290d15abdf","operacion_id":"36ab0c03c6c545a2be8d9708db8c63b4","recibido_unix_ms":1797726797229}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"805f500e69c3e2606b863f0d14e9e514","motivo":"proteccion_activa","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"e23e07b6298ac27289c6fd290d15abdf","operacion_id":"a447f2ad5c5192bdbf637318489e6755","recibido_unix_ms":1797726797246}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726797257,"http":201,"intento_id":"e23e07b6298ac27289c6fd290d15abdf","operacion_id":"a447f2ad5c5192bdbf637318489e6755","turno_id":"b4486bd76e3375785b00de27d995a5eb"}
+test arranque_sin_observador_preserva_la_ruta_segura_con_despacho_protegido ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.02s

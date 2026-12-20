@@ -1,0 +1,124 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running tests/catalogo.rs (/cargo-target/t140-prep/debug/build/sircle/314e3bc1a1c96fb6/out/catalogo-314e3bc1a1c96fb6)
+
+running 6 tests
+test el_deficit_habilita_el_subconjunto_sustentado_sin_certificarlo ... ok
+test el_importador_rechaza_version_con_otra_huella_o_regla_sin_procedencia ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"c37358194d1f6f55cf933afe9bceeda7","operacion_id":"40fd2e4211fb6406d250793c34cbb8ba","recibido_unix_ms":1797765267594}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267608,"http":201,"intento_id":"c37358194d1f6f55cf933afe9bceeda7","operacion_id":"40fd2e4211fb6406d250793c34cbb8ba","turno_id":"0280fff041a4c8b2cdf17ba7f5824aa3"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"1b2d629e6235ead9ad90e224f20253a1","recibido_unix_ms":1797765267599}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"c37358194d1f6f55cf933afe9bceeda7","operacion_id":"50784dd834c1e68afd0937057fd6f560","recibido_unix_ms":1797765267609}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"0c4e7c2ee2530a4737621122701662f8","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"d2414b8688fd0040e80f2b8b7cf0dbdc","operacion_id":"162c80903b18465ca32bd63eaa9f20a5","recibido_unix_ms":1797765267607}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267634,"http":201,"intento_id":"d2414b8688fd0040e80f2b8b7cf0dbdc","operacion_id":"162c80903b18465ca32bd63eaa9f20a5","turno_id":"9c35195d5be71cfaee79358f8111b0fd"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"9a894754a31c7fedf481d6070d5776b1","recibido_unix_ms":1797765267639}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"c37358194d1f6f55cf933afe9bceeda7","operacion_id":"47a8060a230798ce3d47c83fc35f9577","recibido_unix_ms":1797765267644}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"537e0236c7680d914b7afc41f50dec4e","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"d2414b8688fd0040e80f2b8b7cf0dbdc","operacion_id":"ea7114e2de71cb79d7686a00b63e186c","recibido_unix_ms":1797765267634}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267668,"http":201,"intento_id":"d2414b8688fd0040e80f2b8b7cf0dbdc","operacion_id":"ea7114e2de71cb79d7686a00b63e186c","turno_id":"8322e69264dd235a1256500ad145323a"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"d2414b8688fd0040e80f2b8b7cf0dbdc","operacion_id":"1717942d3b26d6372d5c529e36da3a47","recibido_unix_ms":1797765267669}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"nannu","ejecucion_id":"10993284a4f95b18bf8755ea88344960","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"521cbb83769af3b7c96a283b6f395c43","recibido_unix_ms":1797765267669}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"c37358194d1f6f55cf933afe9bceeda7","operacion_id":"165e0b8afc28757d106432c75b64e807","recibido_unix_ms":1797765267677}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267697,"http":201,"intento_id":"c37358194d1f6f55cf933afe9bceeda7","operacion_id":"165e0b8afc28757d106432c75b64e807","turno_id":"2e6a573cd3fc2058e080ad1d2e365693"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"c1fa6615e472cb64d86c83997b19de9f","operacion_id":"c8413af564ca9e914f741774ddfe108c","recibido_unix_ms":1797765267680}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"d2414b8688fd0040e80f2b8b7cf0dbdc","operacion_id":"b63aa82a9316152a14ec689ce03328d8","recibido_unix_ms":1797765267699}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"nannu","ejecucion_id":"f92a6879a3ad08e9c57d847023c345cb","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"97af137c891984898fb4bc2916e9f3cb","recibido_unix_ms":1797765267703}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"4de0e9e4d92b3d51800b97dc31668ebc","operacion_id":"d38cae161d5056cf5876a941555c44b5","recibido_unix_ms":1797765267723}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267740,"http":201,"intento_id":"4de0e9e4d92b3d51800b97dc31668ebc","operacion_id":"d38cae161d5056cf5876a941555c44b5","turno_id":"6779466c7a55bf84e5fa39522c9bef1b"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"c9e97d0ea5c9bcdd7fbe850bc8e8d2e3","operacion_id":"5f8717c5f8b5d8a1934ac34076427650","recibido_unix_ms":1797765267733}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"12e7c0249b9b1a8a352c08b29911d246","recibido_unix_ms":1797765267736}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267755,"http":201,"intento_id":"c9e97d0ea5c9bcdd7fbe850bc8e8d2e3","operacion_id":"5f8717c5f8b5d8a1934ac34076427650","turno_id":"f856a67866e7e01a9c3d3297a9294acd"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"c9e97d0ea5c9bcdd7fbe850bc8e8d2e3","operacion_id":"f5039fa3e487c09fd6176904b55b2403","recibido_unix_ms":1797765267756}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"nannu","ejecucion_id":"3a130b7d2c0e025ab7c06fbb54e83263","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"4de0e9e4d92b3d51800b97dc31668ebc","operacion_id":"9e9ef1e88bd9b407dd9986f02e3eeda3","recibido_unix_ms":1797765267762}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267781,"http":201,"intento_id":"4de0e9e4d92b3d51800b97dc31668ebc","operacion_id":"9e9ef1e88bd9b407dd9986f02e3eeda3","turno_id":"2b1f055fc52a5e31b6c8cbe28f1477f2"}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"e71eed8f27a6d7885e0172116ad1a0d8","operacion_id":"5a6cf6cba871cb5395d38b0b67373961","recibido_unix_ms":1797765267761}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267781,"http":201,"intento_id":"e71eed8f27a6d7885e0172116ad1a0d8","operacion_id":"5a6cf6cba871cb5395d38b0b67373961","turno_id":"e4c4ee7153f335e8800dcf1dc5b5bbbb"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"350bdaad66df96966b11628b44cae777","recibido_unix_ms":1797765267769}
+test el_catalogo_fijado_responde_sin_motor_y_no_cambia_al_revertir_el_despliegue ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"e71eed8f27a6d7885e0172116ad1a0d8","operacion_id":"31a43c5ab00575e446905de414c57b13","recibido_unix_ms":1797765267782}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"dan_sparks","ejecucion_id":"4b2093fa4f5df359d55e86223ed5f226","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"c9e97d0ea5c9bcdd7fbe850bc8e8d2e3","operacion_id":"bd77f829a671fb3227759a7e29b6b00f","recibido_unix_ms":1797765267782}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"nannu","ejecucion_id":"f8394f8acb19fb57431e33caab451b52","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"254dff2d48e53f3f25ed9f23a9ec4ea6","recibido_unix_ms":1797765267801}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"e71eed8f27a6d7885e0172116ad1a0d8","operacion_id":"68fcfce4803618c95ca6ed36521e8b58","recibido_unix_ms":1797765267814}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267827,"http":201,"intento_id":"e71eed8f27a6d7885e0172116ad1a0d8","operacion_id":"68fcfce4803618c95ca6ed36521e8b58","turno_id":"3405fc67c1ab163614416f37c5a11475"}
+test las_reglas_separan_ambas_voces_y_las_cronologias_de_nannu_y_dan ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"c9e97d0ea5c9bcdd7fbe850bc8e8d2e3","operacion_id":"19f89573883ae1646332ff122b469618","recibido_unix_ms":1797765267814}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267829,"http":201,"intento_id":"c9e97d0ea5c9bcdd7fbe850bc8e8d2e3","operacion_id":"19f89573883ae1646332ff122b469618","turno_id":"1db2f088741c7bb656349ba0f92c3785"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"0168467264eeac9b6b49a3cb2ea0db65","recibido_unix_ms":1797765267827}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"c9e97d0ea5c9bcdd7fbe850bc8e8d2e3","operacion_id":"8d55d4a54a13b1081a6725a3d50507fd","recibido_unix_ms":1797765267830}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"nannu","ejecucion_id":"86ace3a7003fbebbe837d08a57aff204","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"1f89854919b15eeb64ace64252eacd74","recibido_unix_ms":1797765267844}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6fd2c0982dc57c418bf331c4ed43ddbc","operacion_id":"50aca872a46340c3c655b717f3f1cf2a","recibido_unix_ms":1797765267860}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"882f00abceaefe7e3739bb0db1ea5162","operacion_id":"fcecf749c8cd9299429402f269337ebf","recibido_unix_ms":1797765267871}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765267880,"http":201,"intento_id":"882f00abceaefe7e3739bb0db1ea5162","operacion_id":"fcecf749c8cd9299429402f269337ebf","turno_id":"5d658fec9ce812e35400eb3e070c53d1"}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"882f00abceaefe7e3739bb0db1ea5162","operacion_id":"b86d771c3e2e53fd40df1d84811af27d","recibido_unix_ms":1797765267881}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"dan_sparks","ejecucion_id":"6a48124f345197f3334463d007c907e2","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"882f00abceaefe7e3739bb0db1ea5162","operacion_id":"aedcc8f3eca6943f3f120ee27cf0cf50","recibido_unix_ms":1797765267895}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"383a632c3b4d68d96075d3ab118d12f7","operacion_id":"d3dad5e74bf162e72e3b923f3dfc35ea","recibido_unix_ms":1797765267895}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"dan_sparks","ejecucion_id":"2bfa6d9e984d00577959832ac4428508","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+test valida_fronteras_ineditas_por_voz_sin_abrir_la_reserva ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"383a632c3b4d68d96075d3ab118d12f7","operacion_id":"aef0ff449ebb176e1b0e7a11190d89f5","recibido_unix_ms":1797765267936}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"383a632c3b4d68d96075d3ab118d12f7","operacion_id":"5d1ac8078c030462d8287da681d6dde5","recibido_unix_ms":1797765267960}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"383a632c3b4d68d96075d3ab118d12f7","operacion_id":"f659f81b7f0f92e8b17b0aab56102367","recibido_unix_ms":1797765267978}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"383a632c3b4d68d96075d3ab118d12f7","operacion_id":"1d2c860fb0c6169fd61200e2deb7a10c","recibido_unix_ms":1797765267991}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"383a632c3b4d68d96075d3ab118d12f7","operacion_id":"7d19f12e90f28fb128e94512c57abea1","recibido_unix_ms":1797765268016}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"383a632c3b4d68d96075d3ab118d12f7","operacion_id":"54924722001e43a6c798b92f6d87616e","recibido_unix_ms":1797765268028}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"383a632c3b4d68d96075d3ab118d12f7","operacion_id":"1ff1c88f82d330db289229e7edcdf7db","recibido_unix_ms":1797765268041}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"77ac6279b4582fd06fbd8ab1f15de8f5","operacion_id":"79d332f59f58f08586cff6ba6ffd1871","recibido_unix_ms":1797765268071}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"77ac6279b4582fd06fbd8ab1f15de8f5","operacion_id":"20f8c4bf9392b263fec85a09acdef9cd","recibido_unix_ms":1797765268083}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"77ac6279b4582fd06fbd8ab1f15de8f5","operacion_id":"49bde63588bbe89ad3376d1b9eb4b356","recibido_unix_ms":1797765268093}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"77ac6279b4582fd06fbd8ab1f15de8f5","operacion_id":"e46bb2e34882ec6f5af3dadca5b5b7f3","recibido_unix_ms":1797765268105}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"77ac6279b4582fd06fbd8ab1f15de8f5","operacion_id":"34f257dde8b20b76f3f5092feaa3bf91","recibido_unix_ms":1797765268116}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"02f10d3a113a6e50b452c72debcdaef8","recibido_unix_ms":1797765268206}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268214,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"02f10d3a113a6e50b452c72debcdaef8","turno_id":"4429e75289c74bae0a3d0869aae0448e"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"07bac548fb6e67b0d0f11e57c9de6db4","recibido_unix_ms":1797765268215}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268224,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"07bac548fb6e67b0d0f11e57c9de6db4","turno_id":"37a3e3aef23f91fa9027505f1b573975"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"269606876e854b88340858d774d0f568","recibido_unix_ms":1797765268225}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268232,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"269606876e854b88340858d774d0f568","turno_id":"fc89f67f655e6cbeb7a565fca1075760"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"77fcc1357bbdaefcf972f77538ab97d5","recibido_unix_ms":1797765268233}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268241,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"77fcc1357bbdaefcf972f77538ab97d5","turno_id":"93e5f0d6cf77c376941aefa9270fd14b"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"bbb8e32a3412ac3ee356a528e6aa640c","recibido_unix_ms":1797765268242}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268249,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"bbb8e32a3412ac3ee356a528e6aa640c","turno_id":"5266b5429f07418ea12c3ea2cd168b05"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"cbeb45b8a8d9f70775b52ff572ede963","recibido_unix_ms":1797765268250}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268257,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"cbeb45b8a8d9f70775b52ff572ede963","turno_id":"16318ce5513f78eaac6ac8e002c62a49"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"dc092b4da4d3b59b53b02127ef823eb6","recibido_unix_ms":1797765268258}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268265,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"dc092b4da4d3b59b53b02127ef823eb6","turno_id":"18a760dac660c600f9ba7d868397b75b"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"d7e4fa87bfc7223a241c0bfd30565324","recibido_unix_ms":1797765268266}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268273,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"d7e4fa87bfc7223a241c0bfd30565324","turno_id":"92ef6847cf59db4fd8f45af99ed389ff"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"3ea008c83bffa8b2ed8f88606478224e","recibido_unix_ms":1797765268274}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268282,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"3ea008c83bffa8b2ed8f88606478224e","turno_id":"ad82b4de55b78ed24cef7401c6fd07f6"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"33427cf97e6e384c04f41e01fd3c6458","recibido_unix_ms":1797765268282}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268290,"http":201,"intento_id":"2965b5f390a11dbe2a1447796c20bb83","operacion_id":"33427cf97e6e384c04f41e01fd3c6458","turno_id":"34c7dd1192dd5b4768c2adcc89ada01d"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"812c4ebdbec35b3d1ef3b5e102a42e62","recibido_unix_ms":1797765268310}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268318,"http":201,"intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"812c4ebdbec35b3d1ef3b5e102a42e62","turno_id":"313dcfc2c09aec4bd415177a23b2f425"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"879f6101d1a4781a7e6577075ec0508a","recibido_unix_ms":1797765268319}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268328,"http":201,"intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"879f6101d1a4781a7e6577075ec0508a","turno_id":"3c1e69bd1d318f96d4a3515a3a439e00"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"edaa587073d1071f3e08239a5a82cfc8","recibido_unix_ms":1797765268329}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268337,"http":201,"intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"edaa587073d1071f3e08239a5a82cfc8","turno_id":"c18002725902ea3107d53cacb752c5b3"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"0d12ca35b28daf68ff3caed9943ae59d","recibido_unix_ms":1797765268338}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268345,"http":201,"intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"0d12ca35b28daf68ff3caed9943ae59d","turno_id":"0d5b2a6d5b8c6edaa9cf6e87129b7338"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"e6dc1fa6cb2be4cc46e749628b6543fb","recibido_unix_ms":1797765268346}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268354,"http":201,"intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"e6dc1fa6cb2be4cc46e749628b6543fb","turno_id":"220a659fc1f4ae5739e7fd3a884507a7"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"548987265ab425de88ba6472cc17eda6","recibido_unix_ms":1797765268354}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268363,"http":201,"intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"548987265ab425de88ba6472cc17eda6","turno_id":"fa8bbf08e3f1f0aab75113d0b0fc6bf8"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"756952e277a6d45950ad0ce5f5a703e7","recibido_unix_ms":1797765268363}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268371,"http":201,"intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"756952e277a6d45950ad0ce5f5a703e7","turno_id":"f117e32e74f6a9fe37ad5308577ac91d"}
+SIRCLE_TURNO_RECIBIDO {"agente":"nannu","intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"8e1e2580ffb7b3c65b31a9a012fa0f88","recibido_unix_ms":1797765268372}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268379,"http":201,"intento_id":"a624a9876e8b72de4f753ab368ca7dfc","operacion_id":"8e1e2580ffb7b3c65b31a9a012fa0f88","turno_id":"a0a41ca919f17e44948a40e46a6963f5"}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"c33d50c8a8e88ca178ad5606bf010e9a","recibido_unix_ms":1797765268398}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268405,"http":201,"intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"c33d50c8a8e88ca178ad5606bf010e9a","turno_id":"9c9694bc53b2e866e21a0426e1491758"}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"a4595947b6af3af691d0de0223fe17a0","recibido_unix_ms":1797765268406}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268414,"http":201,"intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"a4595947b6af3af691d0de0223fe17a0","turno_id":"b1fcb5d351e012c44448a78801df83e7"}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"22d6d766878c385f59982ce15605470c","recibido_unix_ms":1797765268415}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268422,"http":201,"intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"22d6d766878c385f59982ce15605470c","turno_id":"e36762cce44ef16309ec5442b7159cb0"}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"7159b541628dbf814a80552ecbea6d6f","recibido_unix_ms":1797765268423}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268430,"http":201,"intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"7159b541628dbf814a80552ecbea6d6f","turno_id":"11cd85b0beb8e536cdc62a0a86368613"}
+SIRCLE_TURNO_RECIBIDO {"agente":"dan_sparks","intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"1d80de56ef406951c91c0b04d154d3d8","recibido_unix_ms":1797765268431}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797765268438,"http":201,"intento_id":"c91b2790d3e29110ebf8226127b669d0","operacion_id":"1d80de56ef406951c91c0b04d154d3d8","turno_id":"1c033469072f9ca8f8a36ef5cbcb4c1e"}
+test compara_variantes_de_desarrollo_con_el_catalogo_legado ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s
