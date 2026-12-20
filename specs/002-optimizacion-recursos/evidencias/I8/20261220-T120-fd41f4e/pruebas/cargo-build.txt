@@ -1,0 +1,2 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
+  Executable tests/navegador_m02.rs (backend/target/debug/build/sircle/ed50aee3496c0de1/out/navegador_m02-ed50aee3496c0de1)

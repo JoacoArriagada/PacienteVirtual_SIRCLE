@@ -1,0 +1,26 @@
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":83,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:43493","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"f1c8c7dd82856f957661ca39068a0f99","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":87,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:43493","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"d0f524124ea2cf6f087f12bc2c78d4c5","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":91,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:43493","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"f4b7696d9144bfb8adc81d28810956aa","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":95,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:43493","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"b87c1582384861c6fa1894429801bff0","protocolo":2}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"e21c60ac59dceb7aaa27e390b90cbb99","operacion_id":"05d9ce633ee527955a7519bcc004226d","recibido_unix_ms":1797778907822}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797778907829,"http":201,"intento_id":"e21c60ac59dceb7aaa27e390b90cbb99","operacion_id":"05d9ce633ee527955a7519bcc004226d","turno_id":"ed4b7361ce9af5b3e4f2982b08185579"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"e21c60ac59dceb7aaa27e390b90cbb99","operacion_id":"aacd9dfffbc32f6a2c0003c0a079e938","recibido_unix_ms":1797778907937}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797778907954,"intento_id":"e21c60ac59dceb7aaa27e390b90cbb99","operacion_id":"aacd9dfffbc32f6a2c0003c0a079e938","pid":83}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797778907957,"inicio_unix_ms":1797778907956,"modelo":"qwen3.5:4b","operacion_id":"aacd9dfffbc32f6a2c0003c0a079e938"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797778907965,"http":201,"intento_id":"e21c60ac59dceb7aaa27e390b90cbb99","operacion_id":"aacd9dfffbc32f6a2c0003c0a079e938","turno_id":"b58a3cb813398dd54094edeabdcc6729"}
+NAVEGADOR verificar-chat-integrado.mjs: 1 despachos autorizados al doble
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"3dd853ab671219a40c7025802037faee","operacion_id":"39b73fed4c0c804b46f99ef825075182","recibido_unix_ms":1797778910154}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797778910161,"http":201,"intento_id":"3dd853ab671219a40c7025802037faee","operacion_id":"39b73fed4c0c804b46f99ef825075182","turno_id":"61dd38c0abfe430a4c842c82417b6503"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"3dd853ab671219a40c7025802037faee","operacion_id":"040b972be1c85df3de2a4851566019df","recibido_unix_ms":1797778910253}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797778910269,"intento_id":"3dd853ab671219a40c7025802037faee","operacion_id":"040b972be1c85df3de2a4851566019df","pid":83}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797778910271,"inicio_unix_ms":1797778910270,"modelo":"qwen3.5:4b","operacion_id":"040b972be1c85df3de2a4851566019df"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797778910280,"http":201,"intento_id":"3dd853ab671219a40c7025802037faee","operacion_id":"040b972be1c85df3de2a4851566019df","turno_id":"0d50457d98d1123e6c7a756530bb53a5"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"04b5f79a89344c7abb50b1307c8894be","fin_unix_ms":1797778911937,"inicio_unix_ms":1797778911934,"operacion_id":"877a8ccbf204f0574ab5b998cb7ec7a0"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"04b5f79a89344c7abb50b1307c8894be","evaluacion_id":"ff7e56e0119d949539f4a7538abc183e","toma_id":"877a8ccbf204f0574ab5b998cb7ec7a0"}
+NAVEGADOR verificar-recorrido-modulo01.mjs: 2 despachos autorizados al doble
+test navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.37s
+

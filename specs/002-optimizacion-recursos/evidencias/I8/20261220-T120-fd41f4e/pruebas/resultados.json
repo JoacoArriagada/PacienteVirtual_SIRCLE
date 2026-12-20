@@ -1,0 +1,52 @@
+{
+  "tarea": "T120",
+  "oraculo": "Repetir ambos guiones T088 sin editar en T119, con aislamiento y doble; verificar flujo rápido/contextual, autorización, recorrido clínico, entrega, revisión y control A0 independiente de T037.",
+  "candidato": "fd41f4e6696ed06884312d950cb4e247775e704f",
+  "resultado": "cumple alcance funcional con doble; 1/1 pasó",
+  "pruebas": {
+    "frontend_build": {"comando": "npm run build", "resultado": "exit 0", "runtime": "Node 24.24.0"},
+    "harness": {"comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test navegador_m02 --no-run", "resultado": "compilado", "binario_sha256": "a2b976089cd106efe789996ca2b48ee7596d33aa47209db9a1d00dbc1fdbc3d0"},
+    "ejecucion": {"comando": "<navegador_m02> --ignored --exact navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso --nocapture", "resultado": "1 passed; 0 failed; 0 ignored", "network": "none"}
+  },
+  "recorrido_chat": {
+    "archivo": "browser/verificar-chat-integrado.mjs/intercambio-m02.json",
+    "modo": "doble",
+    "respuesta_rapida_http": 201,
+    "respuesta_contextual_http": 201,
+    "despachos": {"lr": 1, "evaluador": 0},
+    "foco": true,
+    "turno_recuperado": true,
+    "traza_para_estudiante_http": 403,
+    "digest_doble": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"
+  },
+  "recorrido_completo": {
+    "archivo": "browser/verificar-recorrido-modulo01.mjs/recorrido.json",
+    "despachos": {"lr": 1, "evaluador": 1},
+    "presion_mmHg": [148, 85],
+    "pulso_lpm": 102,
+    "entrega": "04b5f79a89344c7abb50b1307c8894be",
+    "evaluacion": "ff7e56e0119d949539f4a7538abc183e",
+    "publicacion": {"revision": 2, "docente_id": "docente-demo"},
+    "post": "omitido",
+    "traza_evaluacion": {"operacion": "877a8ccbf204f0574ab5b998cb7ec7a0", "cita_propia": "3571393658a8c2da5416271e9ef4ff59", "duracion_ns": null}
+  },
+  "controles_visuales": [
+    "entrevista.png",
+    "devolucion.png",
+    "presion.png",
+    "revision-docente.png"
+  ],
+  "accesibilidad_observada": {
+    "playwright_selectores": ["getByRole", "getByLabel", "radio", "checkbox", "region"],
+    "foco": true,
+    "acceso_estudiante_a_traza": 403,
+    "auditoria_integral_wcag": false
+  },
+  "control_T037_A0": {
+    "sha": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+    "evidencia": "../I2/20261217T154228Z-I2-T037",
+    "resultado_sha256": "293485c425f528e232b5d50c43abb419eb4e3c5c05b89390c5dfab70d8080a7b",
+    "estado": "reutilizada y cotejada como referencia histórica independiente; no mezclada con T119"
+  },
+  "limitaciones": ["El digest/modelo informado pertenece al doble local; Qwen real no se usó.", "No se midió latencia física, RAM, coste, SC-15 ni cupo."]
+}

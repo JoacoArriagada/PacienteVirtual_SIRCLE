@@ -1,0 +1,52 @@
+{
+  "campana": "20261220-T120-fd41f4e",
+  "tarea": "T120",
+  "resultado": "cumple alcance funcional con doble; 1 prueba pasada, 0 fallos",
+  "candidato": {
+    "sha": "fd41f4e6696ed06884312d950cb4e247775e704f",
+    "origen": "T119",
+    "snapshot_sha256": "79ea97038a691fbb325b99b1d82c2c4f6acdddce1693970c1ef5b4a11043d64d",
+    "rutas": ["backend/", "frontend/", "datos/"],
+    "guion_chat_git_blob": "0a1d98c23e02ef0744bb662c3d35538ff66a42c9",
+    "guion_recorrido_git_blob": "7d4b0c6ebf8542757ea4fe0f6de6bf815eb0f6a7",
+    "arnes_git_blob": "b3ef4a6149d05401e274f556e46fd9cf08462497",
+    "lockfile_git_blob": "44692813ba29971177b5f96da1c9a53b8d79b706"
+  },
+  "control_historico_T037_A0": {
+    "sha": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+    "evidencia": "../I2/20261217T154228Z-I2-T037",
+    "resultado_sha256": "293485c425f528e232b5d50c43abb419eb4e3c5c05b89390c5dfab70d8080a7b",
+    "motor_real": false,
+    "reutilizado_por_coincidir_revision_guion_y_alcance": true
+  },
+  "entorno": {
+    "network": "none",
+    "rust_image_id": "sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85",
+    "playwright_image_id": "sha256:59aadf90e3c99cb437149c45a8c7ba651646174f909ca1c8a7dad3f3c89edeaa",
+    "rust": "1.100.1",
+    "node": "24.24.0",
+    "npm": "11.20.0",
+    "typescript": "5.9.3",
+    "playwright_core": "1.64.1",
+    "chromium": "156.0.8078.80",
+    "datos": "bases SQLite nuevas por guion, creadas en directorios temporales independientes"
+  },
+  "comandos": {
+    "build_frontend": "npm run build",
+    "compile_harness": "cargo test --offline --locked --manifest-path /workspace/backend/Cargo.toml --features dobles-m02 --test navegador_m02 --no-run",
+    "run": "<navegador_m02> --ignored --exact navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso --nocapture"
+  },
+  "salida": {
+    "test": "1 passed; 0 failed; 0 ignored",
+    "chat": "1 despacho LR al doble; rápida/contextual HTTP 201; foco y recuperación; acceso estudiante a traza HTTP 403",
+    "recorrido": "despacho LR y Evaluador; entrega confirmada; post omitido; revisión docente 2 publicada",
+    "digest_doble": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "motor_real": false,
+    "latencias_y_costes_fisicos": null
+  },
+  "alcance": {
+    "visual": "capturas entrevista, devolución, presión y revisión docente",
+    "accesibilidad": "controles seleccionados por rol/nombre accesible y campos por etiqueta; foco/restauración observados; no es auditoría WCAG integral",
+    "fuera_de_este_cierre": ["Qwen real", "presupuesto físico", "SC-15", "cupo", "comparación de rendimiento"]
+  }
+}
