@@ -140,6 +140,8 @@ I5 · [T080 · permiso, toma y proyección contextual](I5/20261219-T080/informe.
 
 I5 · [T085 · preparación de drenaje protegido](I5/20261220-T085-preparacion-0b6705cd/informe.md). El cierre de admisión y espera de fin acreditado pasa 1/1; T085 conserva dependencia abierta en T084.
 
+I5 · [T081–T087 · permisos, recuperación, FIFO y guardas](I5/20261220-T081-T087-dirigido-ff970e0a/informe.md). Suite dirigida 52/52; filas T081–T087 integradas con hashes de 31 fuentes. T088 navegador y puerta T089 siguen abiertas.
+
 I6 · [Preparación de controles dirigidos T097–T098](I6/20261219-preparacion-T097-T098/informe.md). Cuatro bordes funcionales con dobles sobre `b3f42dc6`; las dependencias y la campaña M siguen abiertas.
 
 I7 · [Guardas, recursos y restauración con dobles](I7/20261219-guardas-copia/informe.md). Preparación; T105–T116 siguen abiertas por dependencias y controles posteriores.

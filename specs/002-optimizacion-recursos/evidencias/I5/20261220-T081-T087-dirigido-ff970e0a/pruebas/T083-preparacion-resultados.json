@@ -1,0 +1,14 @@
+{
+  "candidato_sha": "0b6705cde293d20e074447b09866fd460a6bf5e0",
+  "id": "T107",
+  "estado": "preparacion",
+  "dependencia_abierta": "T105",
+  "controles": [
+    {"control":"preflight/preparacion","comando":"cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test preparacion preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto -- --exact","oraculo":"20 escenarios simulados, digest discordante y demás condiciones inseguras rechazan antes de cargar; no se publica marca","resultado":"1 passed","artefacto":"pruebas/preparacion.log"},
+    {"control":"guarda-recursos","comando":"cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::recursos::pruebas","oraculo":"falta, repetición, futuro, vencimiento, origen incorrecto y presión mantienen bloqueado; recuperación requiere lecturas nuevas","resultado":"8 passed","artefacto":"pruebas/guarda-recursos.log"},
+    {"control":"503-antes-de-429","comando":"cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas::la_proteccion_precede_a_la_saturacion_con_dos_pendientes -- --exact","oraculo":"protección tiene precedencia sobre saturación","resultado":"1 passed","artefacto":"pruebas/precedencia-proteccion.log"},
+    {"control":"router-sqlite-y-rutas-rapidas","comando":"cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test router","oraculo":"estado público no espera canal; SQLite ausente/restaurada se informa; contextual protegida 503 y rápida 201","resultado":"3 passed","artefacto":"pruebas/router.log"},
+    {"control":"recuperacion-con-cupo","comando":"cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo -- --exact","oraculo":"retiene activo y pendientes bajo protección; reabre con dos muestras y admite el reintento solo con cupo","resultado":"1 passed","artefacto":"pruebas/recuperacion-cupo.log"}
+  ],
+  "pendiente": "repetir en la revisión que cierre T105; no marcar T107 todavía"
+}

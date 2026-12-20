@@ -1,0 +1,627 @@
+{
+  "campana": "20261220-T081-T089-review-720eb634",
+  "rama": "feature/prototipo",
+  "candidato_actual_sha": "e59f8db253aa96f4d5c88479d46f13ec8c94805f",
+  "origen_pruebas_I5_heredadas": {
+    "commit": "175768b0e4950ce5c0969591c85bdb8c0204adf3",
+    "snapshot": "C:\\Users\\jmarr\\.codex\\visualizations\\2026\\12\\19\\01a28e3a-2a96-7fa2-b550-62574dc7faf9\\m02-a-175768b0-source",
+    "nota": "logs sin manifest/comando de suite preservado; se retienen como evidencia histórica, no como rerun de 720"
+  },
+  "origen_preparacion_T083_T085": {
+    "commit": "0b6705cde293d20e074447b09866fd460a6bf5e0",
+    "nota": "cada control conserva el comando en su expediente original; los archivos fuente relevantes coinciden con HEAD 720"
+  },
+  "rerun_actual": {
+    "estado": "suite Rust I5 dirigida ejecutada; T088 de navegador pendiente",
+    "mount_fallo_inicial": "Docker no inició el bind bajo .codex/visualizations; se usó una copia aislada en la raíz del repo. El primer shell sh -lc dio cargo not found (127); conservado en pruebas/I5-rerun-ff970e0a.log.",
+    "reintento": {
+      "shell": "sh -c",
+      "PATH": "/usr/local/cargo/bin añadido explícitamente",
+      "rust_image": "rust:1.100-bookworm",
+      "cargo": "offline/locked",
+      "feature": "dobles-m02",
+      "resultados": "todos los controles ejecutados en el script retornaron exit 0",
+      "log": "pruebas/I5-rerun-ff970e0a-cargo.log",
+      "sha256": "9a2a0b49289136b0b5572abf156f63f576a4066018accdeeeb051b7e819e43ad"
+    },
+    "condicion_T088": "test en backend/tests/navegador_m02.rs es #[ignore], requiere Node, frontend compilado y SIRCLE_CHROMIUM; ejecutar ambos guiones en entorno Chromium sobre el candidato fijado y guardar JSON/capturas."
+  },
+  "scope": {
+    "ids_funcionales": 129,
+    "ids_totales": 146,
+    "funcionales_marcadas_en_estado_actual": 83,
+    "lista_actual": [
+      "T081"
+    ],
+    "abiertas_o_bloqueadas": [
+      "T081",
+      "T082",
+      "T083",
+      "T084",
+      "T085",
+      "T086",
+      "T087",
+      "T088",
+      "T089"
+    ],
+    "no_marca_tareas": true
+  },
+  "controles_previos": {
+    "suite_integracion": {
+      "logs": [
+        "pruebas/I5-integracion-dirigida.log"
+      ],
+      "totales": {
+        "mensajes": "4/4",
+        "planificacion": "10/10",
+        "recuperacion_e22": "21/21",
+        "router": "3/3",
+        "trabajadores": "9/9",
+        "turnos_reenvio": "5/5",
+        "total": "52/52"
+      },
+      "comando": "no preservado en el log; reconstrucción por bin: cargo test --offline --locked --features dobles-m02 --test mensajes --test planificacion --test recuperacion_e22 --test router --test trabajadores --test turnos_reenvio"
+    },
+    "planificador": "14/14; comando histórico no preservado",
+    "lectura_carril": "1/1; comando histórico no preservado",
+    "navegador": "1/1; comando histórico no preservado; no califica aceptación actual"
+  },
+  "ids": {
+    "T081": {
+      "dependencia": "T080 (marcada)",
+      "controles": [
+        "workers: el_reto_ipc_es_unico_y_cierra_ante_toda_divergencia",
+        "workers: cuatro_identidades_envian_un_post_solo_despues_de_consumir_su_reto"
+      ],
+      "resultado_previo": "9/9 trabajadores; comprobación adicional de protocolo y generación en cuatro identidades",
+      "estado_candidato_720": "pendiente de repetición dirigida; no se cierra con evidencia de 175768"
+    },
+    "T082": {
+      "dependencia": "T081",
+      "controles": [
+        "workers: cuatro_identidades_envian_un_post_solo_despues_de_consumir_su_reto",
+        "workers: reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador",
+        "workers: cancelación/EOF y rechazo de repetición"
+      ],
+      "resultado_previo": "9/9 trabajadores",
+      "estado_candidato_720": "pendiente por dependencia y repetición"
+    },
+    "T083": {
+      "dependencia": "T082",
+      "control_preparatorio": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test preparacion preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto -- --exact",
+      "resultado": "1/1; 20 escenarios con dobles, origen candidato 0b6705cd; fuente de prueba coincide con HEAD 720 por blob",
+      "estado_candidato_720": "preparación reutilizable; pendiente por T082"
+    },
+    "T084": {
+      "dependencia": "T083",
+      "controles": [
+        "workers: eof_antes_de_autorizar_no_emite_post_ni_reutiliza_reto",
+        "workers: eof_tras_autorizar_no_publica_fin_y_el_reto_no_sobrevive_al_hijo",
+        "recuperacion_e22: reinicio, pérdida SQLite y barrera incierta"
+      ],
+      "resultado_previo": "workers 9/9 y recuperacion_e22 21/21",
+      "estado_candidato_720": "pendiente de repetición dirigida y T083"
+    },
+    "T085": {
+      "dependencia": "T084",
+      "control_preparatorio": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas::apagado_suspende_admision_y_drena_hasta_fin_acreditado -- --exact",
+      "resultado": "1/1, origen 0b6705cd; fuentes planificacion.rs/estado.rs/sircle.rs con SHA actual idéntico",
+      "estado_candidato_720": "preparación válida por identidad de fuentes; abierta hasta T084"
+    },
+    "T086": {
+      "dependencia": "T085",
+      "controles": [
+        "planificacion 10/10: cola_llena_devuelve_429_operativo_y_503_si_se_activa_proteccion y cola/precedencia",
+        "router 3/3: estado, caída SQLite, ruta protegida/rápida"
+      ],
+      "resultado_previo": "13/13 en los dos bins; también T107 503-before-429 1/1 en 0b",
+      "estado_candidato_720": "pendiente de repetición dirigida"
+    },
+    "T087": {
+      "dependencia": "T086, T051, T071, T072",
+      "controles": [
+        "recuperacion_e22 21/21: renewal >30 s, pérdida de toma y barrera con motor vivo",
+        "planificador 14/14: coste, plazo y protección"
+      ],
+      "resultado_previo": "dobles cubren los cuatro pasos; sin motor real/Qwen",
+      "estado_candidato_720": "pendiente de repetición; control real queda para T121"
+    },
+    "T088": {
+      "dependencia": "T087",
+      "control_previo": "navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso",
+      "resultado": "1/1 con dobles; scripts chat y recorrido M01; snapshots/JSON incluidos, fuente igual en HEAD",
+      "estado_candidato_720": "pendiente de repetir navegador sobre candidato vigente"
+    },
+    "T089": {
+      "dependencia": "T081–T088",
+      "resultado": "sin evaluación de puerta en esta preparación",
+      "estado_candidato_720": "abierta; emitir dictamen solo tras reruns y cierre de dependencias"
+    }
+  },
+  "no_gap_code": "La inspección muestra ruta ordinaria ya conectada; no se identificó brecha de implementación en T081–T089. Se encontró solo falta de rerun actual y falta de test explícito del timeout de saludo a 5 s. El código hace timeout de 5 s y valida versión/generación. Cargo no habilita test-util y no hay fixture de hijo silencioso, por lo que un test de reloj pausado requiere seam/fixture adicional.",
+  "fuentes_legacy_175768_a_720eb634": [
+    {
+      "path": "backend/Cargo.toml",
+      "sha256_test_snapshot": "0db835be98355e7fc7a8ddf41115bd5c0b2a9be8ce7a368ec7326eed22150682",
+      "sha256_checkout_HEAD_720eb634": "0db835be98355e7fc7a8ddf41115bd5c0b2a9be8ce7a368ec7326eed22150682",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "576005d3e125e766934b486b54954fe35b9fa363",
+      "git_blob_HEAD_720eb634": "576005d3e125e766934b486b54954fe35b9fa363",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/Cargo.lock",
+      "sha256_test_snapshot": "5c9eed218d8e9ea46fa166df771732496da9fba7ea19e26a1f14cfeea11815ef",
+      "sha256_checkout_HEAD_720eb634": "5c9eed218d8e9ea46fa166df771732496da9fba7ea19e26a1f14cfeea11815ef",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "47732d46cc0932ec939662aa4d9208176a43275d",
+      "git_blob_HEAD_720eb634": "47732d46cc0932ec939662aa4d9208176a43275d",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/app/planificacion.rs",
+      "sha256_test_snapshot": "2b0267ad0fa5dd160741a77f764f9dd77ddaedcf487d8508891ec9a062261bf5",
+      "sha256_checkout_HEAD_720eb634": "2b0267ad0fa5dd160741a77f764f9dd77ddaedcf487d8508891ec9a062261bf5",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "87068ad64f2c0652aeaf5dc5e3003032aea47f39",
+      "git_blob_HEAD_720eb634": "87068ad64f2c0652aeaf5dc5e3003032aea47f39",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/app/estado.rs",
+      "sha256_test_snapshot": "ffee7f9762115851a8c1d97bf98cc924fd108b72c57f6da4ba95f165653ecf9f",
+      "sha256_checkout_HEAD_720eb634": "ffee7f9762115851a8c1d97bf98cc924fd108b72c57f6da4ba95f165653ecf9f",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "edce124aec2ad379f04456f26ab4640f7e7525d9",
+      "git_blob_HEAD_720eb634": "edce124aec2ad379f04456f26ab4640f7e7525d9",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/app/router.rs",
+      "sha256_test_snapshot": "4d8baf17ec1d4c655e1a7035df6ba9a997e10fb9439dd10cba02ed9447514716",
+      "sha256_checkout_HEAD_720eb634": "4d8baf17ec1d4c655e1a7035df6ba9a997e10fb9439dd10cba02ed9447514716",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "fff8b5aa902810da0a8b40088781b189d2f1e9f1",
+      "git_blob_HEAD_720eb634": "fff8b5aa902810da0a8b40088781b189d2f1e9f1",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/app/errores.rs",
+      "sha256_test_snapshot": "15c20d6f4d28e4c4abdc945f91295ea4414151e31f27040a521014fc7e26bd48",
+      "sha256_checkout_HEAD_720eb634": "15c20d6f4d28e4c4abdc945f91295ea4414151e31f27040a521014fc7e26bd48",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "454858685197e7f711cb899451657c147bb40c05",
+      "git_blob_HEAD_720eb634": "454858685197e7f711cb899451657c147bb40c05",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/app/trabajadores.rs",
+      "sha256_test_snapshot": "6ed268ec7b84167c8cd311a76f7da14e64820147a6736ec540ef27d5f8fa3314",
+      "sha256_checkout_HEAD_720eb634": "6ed268ec7b84167c8cd311a76f7da14e64820147a6736ec540ef27d5f8fa3314",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "ee6ef719901a71519dfda5fdb92a3b36c7726aa2",
+      "git_blob_HEAD_720eb634": "ee6ef719901a71519dfda5fdb92a3b36c7726aa2",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/agentes/supervisor.rs",
+      "sha256_test_snapshot": "80ca359f62c8007a28ac67f1abc05511401a19426e5b6a4411594a82460cd5d3",
+      "sha256_checkout_HEAD_720eb634": "80ca359f62c8007a28ac67f1abc05511401a19426e5b6a4411594a82460cd5d3",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "1de7ed181b7a6952c17f28bcfe7f5c2c3ebce7fe",
+      "git_blob_HEAD_720eb634": "1de7ed181b7a6952c17f28bcfe7f5c2c3ebce7fe",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/agentes/mensajes.rs",
+      "sha256_test_snapshot": "0f25986eef2c58f77799c9465cac59a750657095c8a6dd16008f9a484bd01b5c",
+      "sha256_checkout_HEAD_720eb634": "0f25986eef2c58f77799c9465cac59a750657095c8a6dd16008f9a484bd01b5c",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "6eabca53202fed4dfc4db2399226e9f254769ab7",
+      "git_blob_HEAD_720eb634": "6eabca53202fed4dfc4db2399226e9f254769ab7",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/agentes/autorizacion_ipc.rs",
+      "sha256_test_snapshot": "c5aa20c53196fe280f7d0aee1e80d2b0fc9d0f44de52a0c86b5e04da11279836",
+      "sha256_checkout_HEAD_720eb634": "c5aa20c53196fe280f7d0aee1e80d2b0fc9d0f44de52a0c86b5e04da11279836",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "edf9f2352b7caf40c091b2dfa4e6c3510f323b6f",
+      "git_blob_HEAD_720eb634": "edf9f2352b7caf40c091b2dfa4e6c3510f323b6f",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/agentes/evaluador/inferencia.rs",
+      "sha256_test_snapshot": "7ea9b2058682969f9de8ca0ffb82dba557a27b138464edec271f0322069518b9",
+      "sha256_checkout_HEAD_720eb634": "7ea9b2058682969f9de8ca0ffb82dba557a27b138464edec271f0322069518b9",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "0d73db5bede3c7275fea05edd5e9fa939fe513a2",
+      "git_blob_HEAD_720eb634": "0d73db5bede3c7275fea05edd5e9fa939fe513a2",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/modules/entrevista/ollama.rs",
+      "sha256_test_snapshot": "2a7fef83231a54adcbcc5a24ad0922bd419fc76f7c980fe05ac46b3e32b25753",
+      "sha256_checkout_HEAD_720eb634": "2a7fef83231a54adcbcc5a24ad0922bd419fc76f7c980fe05ac46b3e32b25753",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "0735c9ff73f64c0866d564ebca1f19c7ac9734d2",
+      "git_blob_HEAD_720eb634": "0735c9ff73f64c0866d564ebca1f19c7ac9734d2",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/modules/entrevista/turnos.rs",
+      "sha256_test_snapshot": "32585f9ad34cc9f84423ba1ec9e9b50c44dda6d3f772c7fff1af9c6d063a91e0",
+      "sha256_checkout_HEAD_720eb634": "32585f9ad34cc9f84423ba1ec9e9b50c44dda6d3f772c7fff1af9c6d063a91e0",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "e2a3ff488db16eccf360e0ddebfa34d3148cdfab",
+      "git_blob_HEAD_720eb634": "e2a3ff488db16eccf360e0ddebfa34d3148cdfab",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/modules/evaluacion/trabajos.rs",
+      "sha256_test_snapshot": "58ec9d4fd7e33ea4dfb1c456e0bb4ef35e7b4b12bb1b47c6d249a47fa909cd05",
+      "sha256_checkout_HEAD_720eb634": "58ec9d4fd7e33ea4dfb1c456e0bb4ef35e7b4b12bb1b47c6d249a47fa909cd05",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "31c671102547abd0c20628db157e0383c8e8f543",
+      "git_blob_HEAD_720eb634": "31c671102547abd0c20628db157e0383c8e8f543",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/shared/operaciones.rs",
+      "sha256_test_snapshot": "c55ee55564712af6b3412e901fcb534fa25d3f99f8fe2b5f114156debb33b90e",
+      "sha256_checkout_HEAD_720eb634": "c55ee55564712af6b3412e901fcb534fa25d3f99f8fe2b5f114156debb33b90e",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "bf7c05eb31f7e6acfe5b1637f58e358b4e840c2b",
+      "git_blob_HEAD_720eb634": "bf7c05eb31f7e6acfe5b1637f58e358b4e840c2b",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/src/bin/sircle.rs",
+      "sha256_test_snapshot": "f7dd7218fdb14202316c15d9daa4ee52b4fa9b83b8c52a0a4a0a7bc9bd5c9a4d",
+      "sha256_checkout_HEAD_720eb634": "f7dd7218fdb14202316c15d9daa4ee52b4fa9b83b8c52a0a4a0a7bc9bd5c9a4d",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "387f7d230b9ff79e3cc420d59fd6f900530f4f18",
+      "git_blob_HEAD_720eb634": "387f7d230b9ff79e3cc420d59fd6f900530f4f18",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/tests/trabajadores.rs",
+      "sha256_test_snapshot": "d0415633349cb883eee273c3161a1a4d41a9233b6bec333d3ed60cb0fdf7e9a9",
+      "sha256_checkout_HEAD_720eb634": "d0415633349cb883eee273c3161a1a4d41a9233b6bec333d3ed60cb0fdf7e9a9",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "7701698ca2a5fe024c018771bfec1cab183f46d3",
+      "git_blob_HEAD_720eb634": "7701698ca2a5fe024c018771bfec1cab183f46d3",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/tests/mensajes.rs",
+      "sha256_test_snapshot": "9cd98366060a5214a6bba9dba5757bb22bf385ea1957c5e7b88660e944b7d023",
+      "sha256_checkout_HEAD_720eb634": "9cd98366060a5214a6bba9dba5757bb22bf385ea1957c5e7b88660e944b7d023",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "4847e94eb883cb4b891c77c6d004eb20bd6cf2b2",
+      "git_blob_HEAD_720eb634": "4847e94eb883cb4b891c77c6d004eb20bd6cf2b2",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/tests/planificacion.rs",
+      "sha256_test_snapshot": "ac98e69185dd561ae7cec111c2eedaef9c858c0c1b987f88a498066321a3a06a",
+      "sha256_checkout_HEAD_720eb634": "ac98e69185dd561ae7cec111c2eedaef9c858c0c1b987f88a498066321a3a06a",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "3a0f4599165d8722eb6cbb1abef63f7b5110ca12",
+      "git_blob_HEAD_720eb634": "3a0f4599165d8722eb6cbb1abef63f7b5110ca12",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/tests/recuperacion_e22.rs",
+      "sha256_test_snapshot": "43b2907e2b63034e0c1b69ed2dbe37ef722fb4278ea2409ff934a7bc7ce13806",
+      "sha256_checkout_HEAD_720eb634": "43b2907e2b63034e0c1b69ed2dbe37ef722fb4278ea2409ff934a7bc7ce13806",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "400da0b31e262b5a81b73e740884de594ed223c2",
+      "git_blob_HEAD_720eb634": "400da0b31e262b5a81b73e740884de594ed223c2",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/tests/router.rs",
+      "sha256_test_snapshot": "36fb569a102f81c2382c397f555338003dfbab2f48064922fa481575b6ae8873",
+      "sha256_checkout_HEAD_720eb634": "36fb569a102f81c2382c397f555338003dfbab2f48064922fa481575b6ae8873",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "0154794f36cab7ff22453a2ba5e8e05501d1680c",
+      "git_blob_HEAD_720eb634": "0154794f36cab7ff22453a2ba5e8e05501d1680c",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/tests/turnos_reenvio.rs",
+      "sha256_test_snapshot": "7e8ffb8a214a0dc481dd4a8779ad89db253199b49880b08e7143ba269a4db3a0",
+      "sha256_checkout_HEAD_720eb634": "7e8ffb8a214a0dc481dd4a8779ad89db253199b49880b08e7143ba269a4db3a0",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "722adcd13ac173dc1e098e12eb72f71fd7e1a841",
+      "git_blob_HEAD_720eb634": "722adcd13ac173dc1e098e12eb72f71fd7e1a841",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/tests/preparacion.rs",
+      "sha256_test_snapshot": "004aace4c1b692380e28aa9d609708105873363898d108dbddd693d9e1577b52",
+      "sha256_checkout_HEAD_720eb634": "864d7681210eba235537cfe846ac05c4eb6dc93cb67bed8db5b6e945d9b66974",
+      "same_raw_bytes": false,
+      "git_blob_175768b0": "e8e59f09c818f802586ad1dca5121c2805f273a3",
+      "git_blob_HEAD_720eb634": "7bc74a11ae3096084048c6f302ef4ef92cda6062",
+      "same_git_blob_175768_to_HEAD": false,
+      "git_blob_0b6705cd": "7bc74a11ae3096084048c6f302ef4ef92cda6062",
+      "sha256_preparation_log_manifest": "864d7681210eba235537cfe846ac05c4eb6dc93cb67bed8db5b6e945d9b66974"
+    },
+    {
+      "path": "inferencia/preparar.sh",
+      "sha256_test_snapshot": "b723becd313d757572f4175a2cffa150ebd4cd1ae3511b11a163f98ba188f2bc",
+      "sha256_checkout_HEAD_720eb634": "b723becd313d757572f4175a2cffa150ebd4cd1ae3511b11a163f98ba188f2bc",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "17e24d6b6277af3c15ab5866d4b4386cb6244219",
+      "git_blob_HEAD_720eb634": "17e24d6b6277af3c15ab5866d4b4386cb6244219",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "inferencia/servidor.conf",
+      "sha256_test_snapshot": "32895959502cf91b22fbd4a060c5d9d29ec6767246024b2c56692efc6b57b6a2",
+      "sha256_checkout_HEAD_720eb634": "32895959502cf91b22fbd4a060c5d9d29ec6767246024b2c56692efc6b57b6a2",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "a542bfaf1eb5aaa46e71f2b749ba09eee5d1752a",
+      "git_blob_HEAD_720eb634": "a542bfaf1eb5aaa46e71f2b749ba09eee5d1752a",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "pruebas/capacidad/comparar.ts",
+      "sha256_test_snapshot": "c07dc89f111608ae16eab82a2f6ebee61d70755e92d902895e5f27049147907b",
+      "sha256_checkout_HEAD_720eb634": "c07dc89f111608ae16eab82a2f6ebee61d70755e92d902895e5f27049147907b",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "f4c7772ab70634daf4db3bbf0941c92a9bdc5354",
+      "git_blob_HEAD_720eb634": "f4c7772ab70634daf4db3bbf0941c92a9bdc5354",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "frontend/src/app/api.ts",
+      "sha256_test_snapshot": "fa8ff9785bafc009bbfcf88154a9d2bf69452de741f38a550669c8d2338e904a",
+      "sha256_checkout_HEAD_720eb634": "fa8ff9785bafc009bbfcf88154a9d2bf69452de741f38a550669c8d2338e904a",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "8438a6b8d4493f3d7a6e3e250d1b2562ffa9f1a3",
+      "git_blob_HEAD_720eb634": "8438a6b8d4493f3d7a6e3e250d1b2562ffa9f1a3",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "frontend/scripts/verificar-recorrido-modulo01.mjs",
+      "sha256_test_snapshot": "4c5fd6e5cdcdea66a2c9c2639ca0dd4cd4fc4cb0fa4f8d95b7ac8fa80b2703c3",
+      "sha256_checkout_HEAD_720eb634": "4c5fd6e5cdcdea66a2c9c2639ca0dd4cd4fc4cb0fa4f8d95b7ac8fa80b2703c3",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "7d4b0c6ebf8542757ea4fe0f6de6bf815eb0f6a7",
+      "git_blob_HEAD_720eb634": "7d4b0c6ebf8542757ea4fe0f6de6bf815eb0f6a7",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "frontend/scripts/verificar-chat-integrado.mjs",
+      "sha256_test_snapshot": "1558797c67806f722f84fcc177a34be28fa43f97c56a99c13f973c24a82e0bf2",
+      "sha256_checkout_HEAD_720eb634": "1558797c67806f722f84fcc177a34be28fa43f97c56a99c13f973c24a82e0bf2",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "0a1d98c23e02ef0744bb662c3d35538ff66a42c9",
+      "git_blob_HEAD_720eb634": "0a1d98c23e02ef0744bb662c3d35538ff66a42c9",
+      "same_git_blob_175768_to_HEAD": true
+    },
+    {
+      "path": "backend/tests/navegador_m02.rs",
+      "sha256_test_snapshot": "de0ca31ed001d48081f6897c86519294690e24c7d12dfa65dbd07429fbf1b0cc",
+      "sha256_checkout_HEAD_720eb634": "de0ca31ed001d48081f6897c86519294690e24c7d12dfa65dbd07429fbf1b0cc",
+      "same_raw_bytes": true,
+      "git_blob_175768b0": "b3ef4a6149d05401e274f556e46fd9cf08462497",
+      "git_blob_HEAD_720eb634": "b3ef4a6149d05401e274f556e46fd9cf08462497",
+      "same_git_blob_175768_to_HEAD": true
+    }
+  ],
+  "candidato_ejecucion": {
+    "commit_tested": "ff970e0a82f99035e1c86167a6f5930fd3fb6a8d",
+    "head_at_report": "e59f8db253aa96f4d5c88479d46f13ec8c94805f",
+    "delta_en_worktree_en_el_momento_de_prueba": [],
+    "sha256_supervisor_test_copy": "7327cab581666b28619b00fe33288778750a4bdc5546c9fab93109dd2399b417",
+    "patch_commit_diff_sha256": "1bd6e9043aa7298cb199ab17984665b19495c4ceac51bcb1dd0555961f576a94",
+    "patch": "T081-timeout-saludo.patch",
+    "copy_de_prueba": "_tmp_m02_a_i5_0d2091a8 (retirada tras la corrida)",
+    "fuentes_sha256": "fuentes_sha256_ejecucion.json",
+    "diff_de_codigo_despues_de_prueba": [
+      "specs/002-optimizacion-recursos/evidencias/I8/20261220-T142-T143-preparacion-0d2091a8/SHA256SUMS",
+      "specs/002-optimizacion-recursos/evidencias/I8/20261220-T142-T143-preparacion-0d2091a8/audit.md",
+      "specs/002-optimizacion-recursos/evidencias/I8/20261220-T142-T143-preparacion-0d2091a8/public-manifest.csv",
+      "specs/002-optimizacion-recursos/evidencias/I8/20261220-T142-T143-preparacion-0d2091a8/reuse-bytes.json",
+      "specs/002-optimizacion-recursos/evidencias/I8/20261220-T142-T143-preparacion-0d2091a8/scan_public.mjs",
+      "specs/002-optimizacion-recursos/evidencias/I8/20261220-T142-T143-preparacion-0d2091a8/t142-script-parse.json",
+      "specs/002-optimizacion-recursos/evidencias/I8/20261220-T142-T143-preparacion-0d2091a8/t143-public-scan.json",
+      "specs/002-optimizacion-recursos/evidencias/README.md",
+      "specs/002-optimizacion-recursos/evidencias/matriz.csv",
+      "specs/002-optimizacion-recursos/tasks.md"
+    ]
+  },
+  "controles_rerun": [
+    {
+      "ids": [
+        "T081"
+      ],
+      "comando": "cargo test --offline --locked --features dobles-m02 --lib agentes::supervisor::pruebas::inicio_rechaza_y_cierra_un_hijo_que_no_saluda_en_cinco_segundos -- --exact",
+      "oraculo": "un hijo Unix silencioso vence al saludo de 5 s, retorna error de inicio y kill_on_drop ya lo retiró",
+      "resultado": "1/1; 5.03 s; stderr `/bin/kill: (2024): No such process` acredita que PID ya no existe",
+      "fuentes": [
+        "backend/src/agentes/supervisor.rs",
+        "backend/Cargo.toml"
+      ]
+    },
+    {
+      "ids": [
+        "T081",
+        "T082",
+        "T084",
+        "T086",
+        "T087"
+      ],
+      "comando": "cargo test --offline --locked --features dobles-m02 --test mensajes --test planificacion --test recuperacion_e22 --test router --test trabajadores --test turnos_reenvio",
+      "oraculo": "correlación IPC, reto único, EOF/cancelación, cola/503-429, reinicio/SQLite, fin incierto, renovación de toma, reenvíos",
+      "resultado": "52/52: mensajes 4, planificacion 10, recuperacion_e22 21, router 3, trabajadores 9, turnos_reenvio 5",
+      "log": "pruebas/I5-rerun-ff970e0a-cargo.log",
+      "fuentes": [
+        "backend/src/agentes/supervisor.rs",
+        "backend/src/agentes/mensajes.rs",
+        "backend/src/app/trabajadores.rs",
+        "backend/src/app/planificacion.rs",
+        "backend/src/app/router.rs",
+        "backend/src/app/errores.rs",
+        "backend/src/modules/evaluacion/trabajos.rs",
+        "backend/tests/trabajadores.rs",
+        "backend/tests/recuperacion_e22.rs"
+      ]
+    },
+    {
+      "ids": [
+        "T083"
+      ],
+      "comando": "cargo test --offline --locked --features dobles-m02 --test preparacion preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto -- --exact",
+      "oraculo": "preparación sin generación, digest/carga/guardas; 20 escenarios con dobles",
+      "resultado": "1/1; 20 escenarios; 3.47 s",
+      "fuentes": [
+        "backend/tests/preparacion.rs",
+        "backend/src/app/recursos.rs",
+        "inferencia/preparar.sh",
+        "inferencia/servidor.conf"
+      ]
+    },
+    {
+      "ids": [
+        "T075",
+        "T076",
+        "T077",
+        "T085",
+        "T086"
+      ],
+      "comando": "cargo test --offline --locked --features dobles-m02 --lib app::planificacion::pruebas",
+      "oraculo": "planificador reactivo, FIFO/cupos, costes/vencimientos, precedencia, protección y drenaje",
+      "resultado": "14/14; 2.11 s",
+      "fuentes": [
+        "backend/src/app/planificacion.rs",
+        "backend/src/app/estado.rs"
+      ]
+    },
+    {
+      "ids": [
+        "T081",
+        "T084"
+      ],
+      "comando": "cargo test --offline --locked --features dobles-m02 --lib app::estado::tests::la_lectura_autorizada_tiene_cupo_aislado_del_trabajo_y_la_reserva -- --exact",
+      "oraculo": "lectura autorizada en carril aislado",
+      "resultado": "1/1; 0.50 s",
+      "fuentes": [
+        "backend/src/app/estado.rs"
+      ]
+    },
+    {
+      "ids": [
+        "T085"
+      ],
+      "comando": "cargo test --offline --locked --features dobles-m02 --lib app::planificacion::pruebas::apagado_suspende_admision_y_drena_hasta_fin_acreditado -- --exact",
+      "oraculo": "suspende admisión y drena solo tras fin acreditado",
+      "resultado": "1/1; 0.00 s",
+      "fuentes": [
+        "backend/src/app/planificacion.rs",
+        "backend/src/app/estado.rs"
+      ]
+    },
+    {
+      "ids": [
+        "T085"
+      ],
+      "comando": "cargo build --offline --locked --bin sircle",
+      "oraculo": "binario ordinario integrado compila con el coordinador único",
+      "resultado": "PASS; 17.43 s",
+      "fuentes": [
+        "backend/src/bin/sircle.rs",
+        "backend/src/app/planificacion.rs"
+      ]
+    }
+  ],
+  "estado_actual_tasks": {
+    "sha": "e59f8db253aa96f4d5c88479d46f13ec8c94805f",
+    "funcionales_marcadas": 83,
+    "listas": [
+      "T081"
+    ],
+    "bloqueadas_A": {
+      "T082": {
+        "dependencias_abiertas": [
+          "T081"
+        ],
+        "causas": {}
+      },
+      "T083": {
+        "dependencias_abiertas": [
+          "T081",
+          "T082"
+        ],
+        "causas": {}
+      },
+      "T084": {
+        "dependencias_abiertas": [
+          "T081",
+          "T082",
+          "T083"
+        ],
+        "causas": {}
+      },
+      "T085": {
+        "dependencias_abiertas": [
+          "T081",
+          "T082",
+          "T083",
+          "T084"
+        ],
+        "causas": {}
+      },
+      "T086": {
+        "dependencias_abiertas": [
+          "T081",
+          "T082",
+          "T083",
+          "T084",
+          "T085"
+        ],
+        "causas": {}
+      },
+      "T087": {
+        "dependencias_abiertas": [
+          "T081",
+          "T082",
+          "T083",
+          "T084",
+          "T085",
+          "T086"
+        ],
+        "causas": {}
+      },
+      "T088": {
+        "dependencias_abiertas": [
+          "T081",
+          "T082",
+          "T083",
+          "T084",
+          "T085",
+          "T086",
+          "T087"
+        ],
+        "causas": {}
+      },
+      "T089": {
+        "dependencias_abiertas": [
+          "T081",
+          "T082",
+          "T083",
+          "T084",
+          "T085",
+          "T086",
+          "T087",
+          "T088"
+        ],
+        "causas": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "campana": "20261220-T085-preparacion-0b6705cd",
+  "fecha_utc": "2026-12-20",
+  "rama_codigo": "feature/prototipo",
+  "candidato_sha": "0b6705cde293d20e074447b09866fd460a6bf5e0",
+  "id": "T085",
+  "modo": "preparacion_con_doble",
+  "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib app::planificacion::pruebas::apagado_suspende_admision_y_drena_hasta_fin_acreditado -- --exact",
+  "oraculo": "suspende admisión, retiene permiso activo y espera fin acreditado antes de concluir drenaje",
+  "resultado": "1/1 aprobado",
+  "dependencia_abierta": "T084",
+  "artefacto": "pruebas/drenaje.log",
+  "fuentes_sha256": {
+    "backend/src/app/planificacion.rs": "2b0267ad0fa5dd160741a77f764f9dd77ddaedcf487d8508891ec9a062261bf5",
+    "backend/src/app/estado.rs": "ffee7f9762115851a8c1d97bf98cc924fd108b72c57f6da4ba95f165653ecf9f",
+    "backend/src/bin/sircle.rs": "f7dd7218fdb14202316c15d9daa4ee52b4fa9b83b8c52a0a4a0a7bc9bd5c9a4d"
+  }
+}

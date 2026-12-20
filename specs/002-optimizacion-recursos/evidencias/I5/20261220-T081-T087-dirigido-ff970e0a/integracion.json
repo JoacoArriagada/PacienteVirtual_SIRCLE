@@ -1,0 +1,18 @@
+{
+  "candidato_codigo": "ff970e0a82f99035e1c86167a6f5930fd3fb6a8d",
+  "revision_ejecucion_documentada": "e59f8db253aa96f4d5c88479d46f13ec8c94805f",
+  "ids_marcados": ["T081", "T082", "T083", "T084", "T085", "T086", "T087"],
+  "ids_abiertos": ["T088", "T089"],
+  "justificacion_dependencias": {
+    "T081": ["T080"],
+    "T082": ["T081"],
+    "T083": ["T081", "T082"],
+    "T084": ["T083"],
+    "T085": ["T084"],
+    "T086": ["T085"],
+    "T087": ["T086", "T051", "T071", "T072"],
+    "T088": ["T087"],
+    "T089": ["T081", "T082", "T083", "T084", "T085", "T086", "T087", "T088"]
+  },
+  "nota": "Las tareas T088/T089 no se marcaron; falta el rerun de ambos recorridos de navegador."
+}
