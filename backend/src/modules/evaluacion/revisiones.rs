@@ -232,9 +232,13 @@ fn editar(contexto: &Contexto, actual: &Revision, peticion: Rectificacion) -> Re
         }
         let concede_credito = cambio.credito.is_some_and(|valor| valor > 0);
         let requiere_cita = concede_credito || matches!(observacion.juicio, Juicio::Acierto | Juicio::Error);
+        let mut citas = HashSet::new();
+        let citas_permitidas = observacion.evidencias.iter().all(|id| citas.insert(id)
+            && contexto.entrada.evidencias.iter()
+                .any(|e| &e.id == id && criterio.evidencias.contains(&e.tipo)));
         let cita_valida = observacion.evidencias.iter().any(|id| contexto.entrada.evidencias.iter()
             .any(|e| &e.id == id && criterio.evidencias.contains(&e.tipo)));
-        if !credito_valido(cambio.juicio, cambio.credito) || (requiere_cita && !cita_valida)
+        if !credito_valido(cambio.juicio, cambio.credito) || !citas_permitidas || (requiere_cita && !cita_valida)
             || [&observacion.actuacion, &observacion.explicacion, &observacion.mejora].into_iter().any(|s| s.chars().count() > 1400)
         {
             return Err(cambio_invalido());
@@ -378,4 +382,65 @@ fn omitida() -> ErrorApi {
 
 fn reservada() -> ErrorApi {
     ErrorApi::nuevo(StatusCode::FORBIDDEN, "Las entregas están reservadas al docente responsable.")
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    use crate::{
+        agentes::evaluador::perfil::{Criterio as CriterioFijado, Entrega, Evidencia, RubricaFijada, TipoEvidencia},
+        modules::evaluacion::rubricas::{Ambito, Regla},
+    };
+    use std::sync::Arc;
+
+    fn contexto() -> Contexto {
+        let criterio = super::super::rubricas::Criterio {
+            id: "valoracion".into(), ambito: Ambito::Valoracion, peso: 100,
+            evidencias: vec![TipoEvidencia::Medicion],
+            expectativa: "Cita la medición propia.".into(), hipotesis_posicion: None,
+        };
+        let entrada = perfil::Entrada {
+            entrega: Entrega { id: "entrega".into(), intento_id: "intento".into(), revision: 2,
+                caso: "P01".into(), version_caso: "v1".into(), confirmada: true },
+            rubrica: RubricaFijada { id: "1".into(), version: "1".into(), sha256: "a".repeat(64),
+                nivel: perfil::NIVEL.into(), criterios: vec![CriterioFijado { id: criterio.id.clone(), expectativa: criterio.expectativa.clone() }] },
+            evidencias: vec![
+                Evidencia { id: "medicion-propia".into(), intento_id: "intento".into(), tipo: TipoEvidencia::Medicion, resumen: "120/80".into() },
+                Evidencia { id: "turno-propio".into(), intento_id: "intento".into(), tipo: TipoEvidencia::Turno, resumen: "Relato".into() },
+            ],
+            hipotesis: Vec::new(),
+        };
+        Contexto { entrada: Arc::new(entrada), rubrica: super::super::rubricas::Rubrica {
+            codigo: "ensayo".into(), version: "1".into(), actividad: "actividad".into(), caso: "P01".into(),
+            nivel: perfil::NIVEL.into(), criterios: vec![criterio], regla: Regla::SumaPonderadaNormalizada,
+        }, acuses_sin_evento: Vec::new() }
+    }
+
+    fn revision_base(contexto: &Contexto) -> Revision {
+        let resultado = Borrador { entrega_id: "entrega".into(), rubrica_sha256: "a".repeat(64), prioridad: None,
+            observaciones: vec![Observacion { criterio_id: "valoracion".into(), actuacion: "Midió.".into(),
+                evidencias: vec!["medicion-propia".into()], expectativa: "Cita la medición propia.".into(),
+                juicio: Juicio::Acierto, explicacion: "La medición está registrada.".into(), mejora: "Relaciona el valor.".into(),
+                incidencia: None }],
+        };
+        Revision { revision: 1, anterior: None, autor_id: None, motivo: "Borrador".into(), momento: "".into(),
+            puntaje: calcular(&contexto.rubrica, &resultado, &HashMap::new()).unwrap(), resultado, diferencias: Vec::new() }
+    }
+
+    fn peticion(evidencias: Vec<&str>) -> Rectificacion {
+        Rectificacion { revision_esperada: 1, motivo: "Cotejo de cita".into(), cambios: vec![Cambio {
+            criterio_id: "valoracion".into(), actuacion: "Midió.".into(), evidencias: evidencias.into_iter().map(str::to_owned).collect(),
+            juicio: Juicio::Acierto, explicacion: "La medición está registrada.".into(),
+            mejora: "Relaciona la medición con la conclusión.".into(), credito: Some(100),
+        }] }
+    }
+
+    #[test]
+    fn rectificacion_rechaza_citas_duplicadas_y_tipos_no_permitidos() {
+        let contexto = contexto();
+        let actual = revision_base(&contexto);
+        assert!(editar(&contexto, &actual, peticion(vec!["medicion-propia", "medicion-propia"])).is_err());
+        assert!(editar(&contexto, &actual, peticion(vec!["medicion-propia", "turno-propio"])).is_err());
+        assert!(editar(&contexto, &actual, peticion(vec!["medicion-propia"])).is_ok());
+    }
 }
