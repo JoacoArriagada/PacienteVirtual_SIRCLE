@@ -1,0 +1,5 @@
+SIRCLE_TRABAJADOR {"agente":"lr","pid":642,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:39997","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"3fecef4940063b0897fb3eb36bfeab70","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":646,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:39997","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"bdc653690b701ff24e27891c399acbbe","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":650,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:39997","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"c9d2911da5c0a8cdb7834de966661783","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":654,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:39997","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"23a985e9ca8e2500f026c4ea15a0e92e","protocolo":2}
+SIRCLE API en http://127.0.0.1:18088

@@ -1,0 +1,42 @@
+{
+  "tarea": "T128",
+  "oraculo": "Dos ráfagas autenticadas de 100 lecturas propias, cero inferencias y p95 menor o igual a 1000 ms por ráfaga; 100 historiales propios y 100 accesos ajenos denegados.",
+  "candidato": "fd41f4e6696ed06884312d950cb4e247775e704f",
+  "resultado": "cumple cierre funcional B de lectura; 200/200 propias",
+  "rondas": [
+    {"ronda": 1, "ofrecidas": 100, "propias": 100, "completadas": 100, "errores": 0, "p95_ms": 402, "referencia_ms": 438, "diferencia_ms": -36},
+    {"ronda": 2, "ofrecidas": 100, "propias": 100, "completadas": 100, "errores": 0, "p95_ms": 386, "referencia_ms": 384, "diferencia_ms": 2}
+  ],
+  "autorizacion_y_aislamiento": {
+    "historiales_propios": 100,
+    "accesos_ajenos_denegados": 100,
+    "cruces": 0,
+    "duplicados": 0,
+    "estados_incompletos": 0,
+    "muestras": 200,
+    "acciones": ["abrir"],
+    "http": [200]
+  },
+  "inferencia": {
+    "modelo_disponible": false,
+    "recepciones_observadas": 0,
+    "intervalos_entrevista": 0,
+    "intervalos_evaluacion": 0,
+    "despachos_de_trabajador": 0,
+    "eventos_inferencia_en_log": 0,
+    "eventos_operacion_de_trabajador_en_log": 0,
+    "entregas": 0,
+    "pico_inferencias": null,
+    "interpretacion": "no hubo operaciones; pico null significa que no se midió inferencia, no que se midiera rendimiento cero"
+  },
+  "sqlite": {"eventos_ocupada": 0, "perdidos": 0, "persistidos_sin_acuse": 0},
+  "comparacion": "Las diferencias -36 ms y +2 ms frente a 438/384 ms son descriptivas entre ejecuciones; no acreditan mejora ni hardware.",
+  "controles_diferidos": ["serie R de diez ráfagas", "perfil físico de B", "Qwen real", "SC-15", "cupo"],
+  "artefactos": [
+    "lecturas.json",
+    "runner.txt",
+    "server.txt",
+    "preparar.txt",
+    "../datos/metricas.csv"
+  ]
+}

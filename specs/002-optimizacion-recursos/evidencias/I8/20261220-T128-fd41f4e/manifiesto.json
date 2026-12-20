@@ -1,0 +1,35 @@
+{
+  "campana": "20261220-T128-fd41f4e",
+  "tarea": "T128",
+  "resultado": "cierre funcional B de solo lectura con autorización y cero inferencias",
+  "candidato": {
+    "sha": "fd41f4e6696ed06884312d950cb4e247775e704f",
+    "origen": "T119 y mismo candidato que T120",
+    "snapshot_backend_frontend_datos_sha256": "79ea97038a691fbb325b99b1d82c2c4f6acdddce1693970c1ef5b4a11043d64d",
+    "snapshot_pruebas_capacidad_sha256": "1619f17f598b48ebe02806a73c311b52c9993be3ff46ceac15b53065a655e466",
+    "git_blob_sesiones_abiertas": "4154bc99a2e2326ec4a57ca4bbf3eaee80a827fc",
+    "git_blob_perfiles": "c78c76d0e6d971c9ec298c38f055d677392706db",
+    "git_blob_cli": "8fccd015b7966d3c5106a3f030c274dc9a4eb1f1",
+    "binario_sircle_sha256": "05dcbcd47ce989c9bff4e04cb8d96fb64c26a2f7c141a23b560f1283fbd938d6"
+  },
+  "entorno": {
+    "network": "none",
+    "node": "24.24.0",
+    "api": "127.0.0.1:18088",
+    "ollama_url": "http://127.0.0.1:39997 (sin servicio en el namespace)",
+    "modelo_disponible": false,
+    "base": "SQLite nueva, aislada dentro del contenedor en /d-data/lectura.sqlite",
+    "evidencia": "lecturas.json y trazas copiadas antes de detener el contenedor"
+  },
+  "comandos": {
+    "preparacion": "/workspace/backend/target/debug/sircle preparar --db /d-data/lectura.sqlite --fuentes /workspace/datos --rubrica-ensayo",
+    "servidor": "SIRCLE_CATALOGO_ENSAYO=1 OLLAMA_URL=http://127.0.0.1:39997 /workspace/backend/target/debug/sircle servir --direccion 127.0.0.1:18088 --db /d-data/lectura.sqlite",
+    "lecturas": "node --experimental-strip-types pruebas/capacidad/sesiones_abiertas.ts --modulo m02 --lectura-pura --usuarios 100 --url http://127.0.0.1:18088 --base /d-data/lectura.sqlite --salida /evidence/t128/lecturas.json --log /evidence/t128/server.log --espera-http 5"
+  },
+  "limites": {
+    "serie_R": "diferida hasta campaña posterior a T127",
+    "perfil_fisico_B": "diferido",
+    "qwen_real": false,
+    "comparacion_p95": "descriptiva; no es una declaración de mejora ni una medición física"
+  }
+}
