@@ -444,11 +444,15 @@ impl Estado {
             let inicio = Instant::now();
             let conexion = sqlite::abrir_existente(&base.ruta);
             let apertura_ns = trazas::nanos(inicio.elapsed());
+            let cpu_inicio_ns = trazas::cpu_hilo_ns();
             let resultado = conexion.map_err(ErrorApi::from).and_then(|mut db| operacion(&mut db));
+            let cpu_ns = cpu_inicio_ns.zip(trazas::cpu_hilo_ns())
+                .and_then(|(inicio, fin)| fin.checked_sub(inicio));
             observacion.registrar("sqlite", serde_json::json!({
                 "espera_admision_ns": trazas::nanos(lanzada.duration_since(espera)),
                 "espera_bloqueante_ns": trazas::nanos(inicio.duration_since(lanzada)),
                 "apertura_ns": apertura_ns, "total_ns": trazas::nanos(inicio.elapsed()),
+                "cpu_hilo_ns": cpu_ns,
                 "exito": resultado.is_ok(),
             }));
             resultado

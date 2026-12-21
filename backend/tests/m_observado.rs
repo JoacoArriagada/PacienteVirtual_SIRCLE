@@ -12,6 +12,7 @@ use std::{
 use axum::{Json, Router, extract::State, routing::{get, post}};
 use reqwest::{Client, StatusCode, header};
 use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
 use sircle::{
     agentes::supervisor::Supervisor,
     app::{estado::Estado, router::router},
@@ -259,10 +260,16 @@ async fn doble_http_marca_modo_y_atiende_entrevistas_y_entrega_por_rutas_ordinar
 async fn serie_m_observada_en_tres_ventanas() {
     let revision = std::env::var("SIRCLE_M02_SHA").unwrap();
     assert!(revision.len() == 40 && revision.bytes().all(|c| c.is_ascii_hexdigit()));
+    let escala_temporal: f64 = std::env::var("SIRCLE_M02_ESCALA_TIEMPO_PRUEBA")
+        .map(|valor| valor.parse().expect("SIRCLE_M02_ESCALA_TIEMPO_PRUEBA debe ser numérico"))
+        .unwrap_or(1.0);
+    assert!(escala_temporal.is_finite() && (0.01..=1.0).contains(&escala_temporal));
     let salida = PathBuf::from(std::env::var_os("SIRCLE_M02_SALIDA").unwrap()).canonicalize().unwrap();
     assert!(salida.is_dir() && fs::read_dir(&salida).unwrap().next().is_none(),
         "Indica un directorio de evidencia vacío.");
     let banco = Banco::iniciar().await;
+    assert_eq!(capturar_esquema(&banco.base, &salida), 29,
+        "T090 fija como referencia el esquema SQLite user_version 29");
     let lr = banco.abrir("estudiante-lr", LR).await;
     let dan = banco.abrir("estudiante-m-dan", DAN).await;
     let mut sesiones = Map::new();
@@ -279,6 +286,9 @@ async fn serie_m_observada_en_tres_ventanas() {
         "sesiones":sesiones, "logObservador":banco.observaciones,
         "docente":{"cookie":banco.sesion("docente-demo").await, "actividadesPorReferencia":{
             "m-1-entrega":LR,"m-2-entrega":LR,"m-3-entrega":LR}}});
+    if escala_temporal < 1.0 {
+        manifiesto["escalaTiempoPrueba"] = json!(escala_temporal);
+    }
     if Path::new("/sys/fs/cgroup/cpu.stat").is_file() {
         manifiesto["fuentesRecursos"] = json!({"servicios":[{"nombre":"banco_m_compartido",
             "cgroup":"/sys/fs/cgroup","procesos":[std::process::id()]}],"temperatura":[],"energia":[]});
@@ -297,10 +307,12 @@ async fn serie_m_observada_en_tres_ventanas() {
         .arg("--salida").arg(salida.join("medicion.json"))
         .arg("--metricas").arg(salida.join("metricas.csv"))
         .stdin(Stdio::null()).kill_on_drop(true);
-    let estado = timeout(Duration::from_secs(980), node.status()).await.unwrap().unwrap();
+    let timeout_s = if escala_temporal < 1.0 { 180 } else { 980 };
+    let estado = timeout(Duration::from_secs(timeout_s), node.status()).await.unwrap().unwrap();
     fs::copy(&banco.observaciones, salida.join("observador.txt")).unwrap();
     let llamadas = banco.llamadas.lock().unwrap().clone();
     guardar_json(&salida.join("llamadas-doble.json"), &json!(llamadas));
+    capturar_entregas(&banco.base, &salida);
     banco.cerrar().await;
     assert!(estado.success(), "el ejecutor M falló: {estado}");
     assert_eq!(llamadas.iter().filter(|a| **a == "lr").count(), 6);
@@ -314,10 +326,74 @@ async fn serie_m_observada_en_tres_ventanas() {
     let observadas = medicion["observacion"]["operaciones"].as_array().unwrap();
     assert_eq!(observadas.iter().filter(|o| o["accion"] == "entrega" &&
         o["visibilidad"]["deteccionMs"].as_f64().is_some()).count(), 3);
+    let metricas = fs::read_to_string(salida.join("metricas.csv")).unwrap();
+    let mut lineas = metricas.lines();
+    let encabezados: Vec<_> = lineas.next().unwrap().split(',').collect();
+    let indice_cpu = encabezados.iter().position(|campo| *campo == "cpu_sqlite_atribuible_usec")
+        .expect("el CSV debe exponer CPU SQLite atribuible");
+    let indice_copias = encabezados.iter().position(|campo| *campo == "copias_bytes").unwrap();
+    let indice_sondeos = encabezados.iter().position(|campo| *campo == "sondeos_internos_sqlite").unwrap();
+    let filas: Vec<Vec<_>> = lineas.map(|linea| linea.split(',').collect()).collect();
+    assert_eq!(filas.len(), 75, "el CSV debe conservar las 75 ofertas M");
+    assert!(filas.iter().all(|fila| fila[indice_cpu].parse::<u64>().is_ok()),
+        "cada operación M debe enlazar CPU de al menos una consulta SQLite");
+    assert!(filas.iter().any(|fila| fila[indice_cpu].parse::<u64>().is_ok_and(|cpu| cpu > 0)),
+        "la CPU de al menos una fase SQLite correlacionada debe ser observable");
+    assert!(filas.iter().all(|fila| fila[indice_copias].is_empty() && fila[indice_sondeos].is_empty()),
+        "copias profundas y sondeos internos permanecen ausentes, no se convierten en cero");
 }
 
 fn guardar_json(path: &Path, valor: &Value) {
     let mut archivo = fs::File::create_new(path).unwrap();
     serde_json::to_writer_pretty(&mut archivo, valor).unwrap();
     writeln!(archivo).unwrap();
+}
+
+fn capturar_esquema(base: &Path, salida: &Path) -> i64 {
+    let db = sqlite::abrir_existente(base).unwrap();
+    let user_version: i64 = db.pragma_query_value(None, "user_version", |fila| fila.get(0)).unwrap();
+    let mut consulta = db.prepare(
+        "SELECT type,name,tbl_name,sql FROM sqlite_master
+         WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name",
+    ).unwrap();
+    let objetos: Vec<Value> = consulta.query_map([], |fila| Ok(json!({
+        "tipo": fila.get::<_, String>(0)?,
+        "nombre": fila.get::<_, String>(1)?,
+        "tabla": fila.get::<_, String>(2)?,
+        "sql": fila.get::<_, Option<String>>(3)?,
+    }))).unwrap().map(Result::unwrap).collect();
+    let canonico = json!({"user_version":user_version,"objetos":objetos});
+    let bytes = serde_json::to_vec(&canonico).unwrap();
+    let sha256 = format!("{:x}", Sha256::digest(&bytes));
+    guardar_json(&salida.join("esquema.json"), &json!({
+        "user_version":user_version,"sha256_canonico":sha256,"objetos":objetos,
+    }));
+    user_version
+}
+
+fn capturar_entregas(base: &Path, salida: &Path) {
+    let db = sqlite::abrir_existente(base).unwrap();
+    let mut consulta = db.prepare(
+        "SELECT id,intento_id,revision,version_rubrica,rubrica_sha256,confirmada_en,instantanea
+         FROM entregas ORDER BY confirmada_en,id",
+    ).unwrap();
+    let filas: Vec<(String,String,i64,String,String,String,String)> = consulta.query_map([], |fila| Ok((
+        fila.get(0)?, fila.get(1)?, fila.get(2)?, fila.get(3)?, fila.get(4)?, fila.get(5)?, fila.get(6)?,
+    ))).unwrap().map(Result::unwrap).collect();
+    assert_eq!(filas.len(), 3, "la serie M debe dejar tres entregas durables");
+    let entregas: Vec<Value> = filas.iter().enumerate().map(|(indice, (entrega, intento, revision,
+        version_rubrica, rubrica_sha256, confirmada_en, instantanea))| json!({
+            "referencia":format!("m-{}-entrega",indice+1),
+            "entrega_sha256":format!("{:x}",Sha256::digest(entrega.as_bytes())),
+            "intento_sha256":format!("{:x}",Sha256::digest(intento.as_bytes())),
+            "revision":revision,
+            "version_rubrica":version_rubrica,
+            "rubrica_sha256":rubrica_sha256,
+            "confirmada_en":confirmada_en,
+            "instantanea_bytes":instantanea.len(),
+            "instantanea_sha256":format!("{:x}",Sha256::digest(instantanea.as_bytes())),
+        })).collect();
+    let bytes = serde_json::to_vec(&entregas).unwrap();
+    let sha256 = format!("{:x}", Sha256::digest(&bytes));
+    guardar_json(&salida.join("entregas.json"), &json!({"sha256_canonico":sha256,"entregas":entregas}));
 }

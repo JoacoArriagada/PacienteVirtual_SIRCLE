@@ -65,6 +65,24 @@ pub(crate) fn nanos(duracion: Duration) -> u64 {
     duracion.as_nanos().min(u64::MAX.into()) as u64
 }
 
+#[cfg(target_os = "linux")]
+pub(crate) fn cpu_hilo_ns() -> Option<u64> {
+    let mut tiempo = std::mem::MaybeUninit::<libc::timespec>::uninit();
+    let estado = unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, tiempo.as_mut_ptr()) };
+    if estado != 0 {
+        return None;
+    }
+    let tiempo = unsafe { tiempo.assume_init() };
+    let segundos = u64::try_from(tiempo.tv_sec).ok()?;
+    let nanosegundos = u64::try_from(tiempo.tv_nsec).ok()?;
+    segundos.checked_mul(1_000_000_000)?.checked_add(nanosegundos)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn cpu_hilo_ns() -> Option<u64> {
+    None
+}
+
 pub fn ahora_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64
 }

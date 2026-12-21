@@ -179,6 +179,7 @@ export function resumirObservacionM(entrada: {
       return a !== null && b !== null && b >= a ? [b - a] : [];
     });
     const ipc = eventosServidor.filter(e => e.etapa === "ipc");
+    const consultasSqlite = eventosServidor.filter(e => e.etapa === "sqlite");
     const escrituras = eventosServidor.filter(e => e.etapa === "sqlite_escritura");
     const commits = eventosServidor.filter(e => e.etapa === "sqlite_commit");
     const proyecciones = eventosServidor.filter(e => e.etapa === "proyeccion_contextual");
@@ -223,6 +224,7 @@ export function resumirObservacionM(entrada: {
       bytesIpcPeticion: suma(ipc, "peticion_bytes"),
       bytesIpcAcuse: suma(ipc, "acuse_bytes"),
       tiempoIpcNs: suma(ipc, "duracion_ns"),
+      cpuSqliteAtribuibleNs: suma(consultasSqlite, "cpu_hilo_ns"),
       esperasBeginImmediate: { cantidad: escrituras.length, ns: suma(escrituras, "espera_ns") },
       intentosEscrituraObservados: escrituras.length > 0 ? escrituras.length : null,
       commitsSqlite: { cantidad: commits.length, ns: suma(commits, "duracion_ns") },
@@ -262,6 +264,7 @@ export function resumirObservacionM(entrada: {
     metricasAusentes: [
       "sondeos individuales del escritor SQLite: se observa un BEGIN IMMEDIATE y su espera, no el número interno de sondeos",
       "copias profundas y bytes copiados: se cuentan proyecciones e instantáneas serializadas, sin instrumentar clonaciones/asignaciones",
+      "CPU total de cada operación: cpuSqliteAtribuibleNs cubre la CPU de hilo solo dentro de las consultas SQLite síncronas, no el trabajo del runtime, IPC ni el doble",
       "RSS del proceso backend: el observador conserva memoria cgroup y PSS atribuible, y su RSS propio; no recoge VmRSS del backend",
       "bytes HTTP de cable: el cliente registra bytes exactos de cuerpos JSON; no captura cabeceras, framing ni TCP",
       "tiempo de espera por entrevista atribuible a CPU: CPU/RSS son agregados del servicio y no se imputan a operaciones concurrentes",

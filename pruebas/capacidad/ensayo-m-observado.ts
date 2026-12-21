@@ -29,6 +29,7 @@ type ManifiestoM = {
   fuentesRecursos?: FuenteRecursosM;
   logObservador?: string;
   contenedorLogs?: string;
+  escalaTiempoPrueba?: number;
 };
 
 type Fetch = typeof fetch;
@@ -52,6 +53,11 @@ function validarManifiesto(manifiesto: ManifiestoM) {
       base.protocol !== "http:" || doble.protocol !== "http:" || Object.keys(manifiesto.sesiones).length === 0 ||
       Object.values(manifiesto.sesiones).some(cookie => !/^sircle_sesion=[A-Za-z0-9_-]+$/.test(cookie))) {
     throw new Error("Manifiesto M de ensayo inválido");
+  }
+  if (manifiesto.escalaTiempoPrueba !== undefined &&
+      (!Number.isFinite(manifiesto.escalaTiempoPrueba) || manifiesto.escalaTiempoPrueba < 0.01 ||
+        manifiesto.escalaTiempoPrueba > 1)) {
+    throw new Error("La escala de prueba M debe estar entre 0,01 y 1");
   }
   if (manifiesto.docente && !/^sircle_sesion=[A-Za-z0-9_-]+$/.test(manifiesto.docente.cookie)) {
     throw new Error("Sesión docente de ensayo inválida");
@@ -225,7 +231,8 @@ export async function ejecutarEnsayoMObservado(manifiesto: ManifiestoM, opciones
   if (!estadoBackend.ok || objeto(estado.base).disponible !== true || objeto(estado.modelo).disponible !== true ||
       objeto(estado.despacho).disponible !== true) throw new Error("El backend de ensayo no acredita base y despacho disponibles");
 
-  const calendario = calendarioConvivenciaM(manifiesto.ventanas);
+  const escalaTiempoPrueba = manifiesto.escalaTiempoPrueba ?? 1;
+  const calendario = calendarioConvivenciaM(manifiesto.ventanas, escalaTiempoPrueba);
   const rastreo = crearClienteMObservado({ origen: manifiesto.servidor, sesiones: manifiesto.sesiones,
     calendario, fetchImpl: hacerFetch, docente: manifiesto.docente });
   const inicio = performance.now();
@@ -256,7 +263,7 @@ export async function ejecutarEnsayoMObservado(manifiesto: ManifiestoM, opciones
   return {
     revision: manifiesto.revision,
     modoInferencia: "doble_local",
-    calendario: { serie: resultado.serie, t0MonotonoMs: resultado.t0, corteMonotonoMs: resultado.corte,
+    calendario: { serie: resultado.serie, escalaTiempoPrueba, t0MonotonoMs: resultado.t0, corteMonotonoMs: resultado.corte,
       corteMs: calendario.corteMs, ofertas: calendario.ofertas.length,
       entrevistas: calendario.ofertas.filter(o => o.accion === "entrevista").length,
       entregas: calendario.ofertas.filter(o => o.accion === "entrega").length },
@@ -272,7 +279,7 @@ export async function ejecutarEnsayoMObservado(manifiesto: ManifiestoM, opciones
       ? errorRecursos ? { disponible: false, causa: errorRecursos }
         : { disponible: muestrasRecursos.length > 0, muestras: muestrasRecursos.length }
       : { disponible: false, causa: "fuentes_recursos_no_configuradas" },
-    declaracion: "Ensayo con backend local y doble de inferencia. Datos locales de esta revisión únicamente; no acredita Qwen, SC-15, perfil físico ni mejora comparativa.",
+    declaracion: `Ensayo con backend local y doble de inferencia${escalaTiempoPrueba < 1 ? "; calendario comprimido para verificar instrumentación, no equivalente a la serie M" : ""}. Datos locales de esta revisión únicamente; no acredita Qwen, SC-15, perfil físico ni mejora comparativa.`,
   };
 }
 
@@ -284,7 +291,7 @@ export function metricasCsv(resultado: ResultadoObservado) {
     "http_solicitud_bytes", "http_respuesta_bytes", "ipc_peticion_bytes", "ipc_acuse_bytes", "ipc_ns",
     "begin_immediate_observados", "sqlite_espera_ns", "sqlite_commit_ns",
     "candidatos_proyectados", "antecedentes_proyectados", "instantanea_serializada_bytes",
-    "copias_bytes", "sondeos_internos_sqlite", "cpu_atribuible_usec",
+    "copias_bytes", "sondeos_internos_sqlite", "cpu_sqlite_atribuible_usec",
     "commit_entrega_a_seleccion_ms", "seleccion_a_toma_ms", "toma_a_borrador_ms", "commit_entrega_a_borrador_ms",
     "visibilidad_desde_acuse_ms", "cota_recepcion_docente_desde_commit_ms",
   ];
@@ -299,7 +306,8 @@ export function metricasCsv(resultado: ResultadoObservado) {
     o.bytesCuerpoHttpSolicitud, o.bytesCuerpoHttpRespuesta, valor(o.bytesIpcPeticion), valor(o.bytesIpcAcuse),
     valor(o.tiempoIpcNs), o.intentosEscrituraObservados, valor(o.esperasBeginImmediate.ns), valor(o.commitsSqlite.ns),
     valor(o.proyeccionesContextuales.candidatas), valor(o.proyeccionesContextuales.antecedentes),
-    valor(o.instantaneaEntregaSerializadaBytes), o.copiasBytes, o.sondeosEscritor, null,
+    valor(o.instantaneaEntregaSerializadaBytes), o.copiasBytes, o.sondeosEscritor,
+    valor(o.cpuSqliteAtribuibleNs) === null ? null : Math.round(valor(o.cpuSqliteAtribuibleNs)! / 1000),
     o.evaluacion?.desdeAcuseDurableHastaSeleccionMs, o.evaluacion?.seleccionHastaTomaMs,
     o.evaluacion?.tomaHastaCommitMs, o.evaluacion?.desdeAcuseDurableHastaBorradorMs,
     objeto(o.visibilidad).deteccionMs, o.visibilidad?.cotaRecepcionPositivaDesdeCommitMs,

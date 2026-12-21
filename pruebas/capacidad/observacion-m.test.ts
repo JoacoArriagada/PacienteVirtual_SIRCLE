@@ -6,6 +6,7 @@ test("correlaciona HTTP, IPC, SQLite y latencias por operación sin sacar métri
   const muestra = "0123456789abcdef0123456789abcdef";
   const log = [
     `backend | SIRCLE_OBSERVACION {"id":"arranque-1","etapa":"recepcion","muestra":"${muestra}","monotono_ns":1000000}`,
+    `backend | SIRCLE_OBSERVACION {"id":"arranque-1","etapa":"sqlite","cpu_hilo_ns":1700000,"monotono_ns":4000000}`,
     `backend | SIRCLE_OBSERVACION {"id":"arranque-1","etapa":"ipc","peticion_bytes":64,"acuse_bytes":32,"monotono_ns":6000000}`,
     `backend | SIRCLE_OBSERVACION {"id":"arranque-1","etapa":"sqlite_escritura","espera_ns":2000000,"exito":true,"monotono_ns":7000000}`,
     `backend | SIRCLE_OBSERVACION {"id":"arranque-1","etapa":"sqlite_commit","duracion_ns":3000000,"exito":true,"monotono_ns":9000000}`,
@@ -36,6 +37,7 @@ test("correlaciona HTTP, IPC, SQLite y latencias por operación sin sacar métri
   assert.equal(salida.operaciones[0].bytesIpcAcuse.suma, 32);
   assert.equal(salida.operaciones[0].esperasBeginImmediate.ns.suma, 2_000_000);
   assert.equal(salida.operaciones[0].commitsSqlite.ns.suma, 3_000_000);
+  assert.equal(salida.operaciones[0].cpuSqliteAtribuibleNs.suma, 1_700_000);
   assert.equal(salida.operaciones[0].sondeosEscritor, null);
   assert.equal(salida.operaciones[0].copiasBytes, null);
   assert.equal(salida.recursosServicio.porServicio[0].cpuDeltaObservadoUsec, 125);
@@ -79,6 +81,7 @@ test("vincula el trabajo asíncrono y la recepción docente al acuse durable de 
     logObservador: [
       evento("alta", "recepcion", 1, { muestra: alta }),
       evento("alta", "materializacion_entrega", 2, { instantanea_bytes: 45 }),
+      evento("alta", "sqlite", 3, { cpu_hilo_ns: 420_000 }),
       evento("alta", "commit_entrega", 4, { entrega }),
       evento("alta", "respuesta", 5, { http: 201 }),
       evento("evaluacion", "seleccion_evaluacion", 15, { entrega }),
@@ -93,6 +96,7 @@ test("vincula el trabajo asíncrono y la recepción docente al acuse durable de 
   });
   const operacion = salida.operaciones[0];
   assert.equal(operacion.instantaneaEntregaSerializadaBytes.suma, 45);
+  assert.equal(operacion.cpuSqliteAtribuibleNs.suma, 420_000);
   assert.equal(operacion.intentosEscrituraObservados, 1);
   assert.equal(operacion.bytesIpcPeticion.suma, 73);
   assert.equal(operacion.tiempoIpcNs.suma, 35);

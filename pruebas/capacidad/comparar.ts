@@ -187,8 +187,12 @@ export function calendarioPrimarioP(semilla:number,perfiles:readonly PerfilP[]):
   return calendario;
 }
 
-export function calendarioConvivenciaM(ventanas: readonly VentanaM[]): Calendario {
+export function calendarioConvivenciaM(ventanas: readonly VentanaM[], escalaTemporal = 1): Calendario {
+  if (!Number.isFinite(escalaTemporal) || escalaTemporal < 0.01 || escalaTemporal > 1) {
+    throw new Error("La escala temporal de M debe estar entre 0,01 y uno");
+  }
   if (ventanas.length !== 3) throw new Error("M requiere tres ventanas de cinco minutos");
+  const escalar = (ms: number) => Math.round(ms * escalaTemporal);
   const participantes = new Map<string, { identidad: string; intento: string; sesion: string }>();
   const entregas = new Set<string>();
   const ofertas: OfertaFocal[] = [];
@@ -211,15 +215,15 @@ export function calendarioConvivenciaM(ventanas: readonly VentanaM[]): Calendari
       participantes.set(agente, primera);
       for (const [n, entrada] of actor.rapidas.entries()) {
         const referencia = `m-${indice + 1}-${agente}-rapida-${n + 1}`;
-        const desdeMs = indice * 300000 + n * 30000;
+        const desdeMs = escalar(indice * 300000 + n * 30000);
         ofertas.push({ ...entrada, referencia, clave: referencia, accion: "entrevista", rutaEsperada: "rapida",
-          desdeMs, hastaMs: desdeMs + 40000 });
+          desdeMs, hastaMs: desdeMs + escalar(40000) });
       }
       for (const [n, entrada] of actor.contextuales.entries()) {
         const referencia = `m-${indice + 1}-${agente}-contextual-${n + 1}`;
-        const desdeMs = indice * 300000 + [5000, 225000][n];
+        const desdeMs = escalar(indice * 300000 + [5000, 225000][n]);
         ofertas.push({ ...entrada, referencia, clave: referencia, accion: "entrevista", rutaEsperada: "contextual",
-          desdeMs, hastaMs: desdeMs + 40000 });
+          desdeMs, hastaMs: desdeMs + escalar(40000) });
       }
     }
     const entrega = ventana.entrega;
@@ -229,8 +233,9 @@ export function calendarioConvivenciaM(ventanas: readonly VentanaM[]): Calendari
     entregas.add(entrega.intento);
     const { texto: _texto, esperado: _esperado, ...datos } = entrega;
     const referencia = `m-${indice + 1}-entrega`;
-    const desdeMs = indice * 300000 + 45000;
-    ofertas.push({ ...datos, referencia, clave: referencia, accion: "entrega", desdeMs, hastaMs: desdeMs + 240000 });
+    const desdeMs = escalar(indice * 300000 + 45000);
+    ofertas.push({ ...datos, referencia, clave: referencia, accion: "entrega", desdeMs,
+      hastaMs: desdeMs + escalar(240000) });
   }
   const intentos = [...participantes.values()].map(p => p.intento);
   if (new Set([...participantes.values()].map(p => p.identidad)).size !== 2 ||
@@ -238,7 +243,7 @@ export function calendarioConvivenciaM(ventanas: readonly VentanaM[]): Calendari
     throw new Error("M requiere titulares distintos y cada entrega debe usar un intento independiente");
   }
   ofertas.sort((a, b) => a.desdeMs - b.desdeMs);
-  const calendario: Calendario = { serie: "M", corteMs: 940000, ofertas };
+  const calendario: Calendario = { serie: "M", corteMs: escalar(940000), ofertas };
   validarCalendario(calendario);
   return calendario;
 }

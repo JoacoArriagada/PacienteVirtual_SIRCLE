@@ -340,9 +340,15 @@ test("M programa tres ventanas con dos entrevistas y entregas independientes", a
     entrega: { ...entrada("lr", `entrega-${n}`), identidad: `entrega-${n}` },
   }));
   const calendario = calendarioConvivenciaM(ventanas);
+  const corto = calendarioConvivenciaM(ventanas, 0.05);
   assert.equal(calendario.serie, "M");
   assert.equal(calendario.corteMs, 940000);
   assert.equal(calendario.ofertas.length, 75);
+  assert.equal(corto.corteMs, 47000);
+  assert.equal(corto.ofertas.length, 75);
+  assert.equal(corto.ofertas.filter(o => o.accion === "entrega").length, 3);
+  assert.deepEqual(corto.ofertas.map(o => o.referencia), calendario.ofertas.map(o => o.referencia));
+  assert.throws(() => calendarioConvivenciaM(ventanas, 0.001), /escala temporal/);
   assert.equal(new Set(calendario.ofertas.map(o => o.referencia)).size, 75);
   for (let ventana = 0; ventana < 3; ventana++) {
     const inicio = ventana * 300000;
