@@ -1,0 +1,21 @@
+CONTROL T081-timeout
+CONTROL_EXIT T081-timeout 127
+CONTROL I5-bins
+CONTROL_EXIT I5-bins 127
+sh: 8: cargo: not found
+sh: 8: cargo: not found
+CONTROL T083-preparacion
+CONTROL_EXIT T083-preparacion 127
+CONTROL I5-planificador-unitarios
+CONTROL_EXIT I5-planificador-unitarios 127
+CONTROL I5-lectura-carril
+CONTROL_EXIT I5-lectura-carril 127
+CONTROL T085-drenaje
+CONTROL_EXIT T085-drenaje 127
+CONTROL build-sircle
+CONTROL_EXIT build-sircle 127
+sh: 8: cargo: not found
+sh: 8: cargo: not found
+sh: 8: cargo: not found
+sh: 8: cargo: not found
+sh: 8: cargo: not found

@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/cargo-target/t107-prep/debug/build/sircle/9114dece73e0bbbe/out/sircle-9114dece73e0bbbe)
+
+running 1 test
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"apagado-ejecucion-1","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"apagado-ejecucion-1","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"apagado-ejecucion-1","espera_ns":291200,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"motivo":"proteccion_activa"},"etapa":"planificador_suspendido"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"apagado-ejecucion-2","motivo":"proteccion_activa","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"apagado-ejecucion-1","secuencia":1},"etapa":"liberacion_permiso"}
+test app::planificacion::pruebas::apagado_suspende_admision_y_drena_hasta_fin_acreditado ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.00s

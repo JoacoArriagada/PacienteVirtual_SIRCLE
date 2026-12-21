@@ -1,0 +1,38 @@
+
+running 1 test
+SIRCLE_TRABAJADOR {"agente":"lr","pid":8,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:43639","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"7c02488e50491a69ce9da3736b5df356","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":12,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:43639","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"565c175818f5755f774ec2690dfb0cd9","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":16,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:43639","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"538539bd43bc5791a713ddcc2db0ce7a","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":20,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:43639","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"ccfd3215b6a78e3916ccfebcf21195e7","protocolo":2}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"d43075d15e92d8f14636ad7085369aac","operacion_id":"e27e78e76ce899ff534a8aac6f621376","recibido_unix_ms":1797727063892}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797727063906,"http":201,"intento_id":"d43075d15e92d8f14636ad7085369aac","operacion_id":"e27e78e76ce899ff534a8aac6f621376","turno_id":"d0a6e64a18d0e28fab7d3a9cb80982b1"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"d43075d15e92d8f14636ad7085369aac","operacion_id":"010e82cea9d20625949765badc17a274","recibido_unix_ms":1797727064071}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"7feca8619c0c2d3ee9339aac9328e7bb","pendientes":0,"secuencia":4294967309},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"7feca8619c0c2d3ee9339aac9328e7bb","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"7feca8619c0c2d3ee9339aac9328e7bb","espera_ns":210500,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797727064094,"intento_id":"d43075d15e92d8f14636ad7085369aac","operacion_id":"010e82cea9d20625949765badc17a274","pid":8}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797727064098,"inicio_unix_ms":1797727064097,"modelo":"qwen3.5:4b","operacion_id":"010e82cea9d20625949765badc17a274"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797727064109,"http":201,"intento_id":"d43075d15e92d8f14636ad7085369aac","operacion_id":"010e82cea9d20625949765badc17a274","turno_id":"a908a54a2251159a36362bf03b168cb0"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"7feca8619c0c2d3ee9339aac9328e7bb","secuencia":4294967309},"etapa":"liberacion_permiso"}
+NAVEGADOR verificar-chat-integrado.mjs: 1 despachos autorizados al doble
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"845d7796bd3ee50eac3af6e2ba681c29","operacion_id":"9b1e2f984bc7c1d3984ba9dcb58a4608","recibido_unix_ms":1797727067172}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797727067184,"http":201,"intento_id":"845d7796bd3ee50eac3af6e2ba681c29","operacion_id":"9b1e2f984bc7c1d3984ba9dcb58a4608","turno_id":"da07dfc525762a64b28f744547e0f88d"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"845d7796bd3ee50eac3af6e2ba681c29","operacion_id":"91669654146041dee0ce1eb4d2763cd1","recibido_unix_ms":1797727067301}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"eff239131fb326733501343cae430a33","pendientes":0,"secuencia":4294967319},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"eff239131fb326733501343cae430a33","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"eff239131fb326733501343cae430a33","espera_ns":278000,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797727067324,"intento_id":"845d7796bd3ee50eac3af6e2ba681c29","operacion_id":"91669654146041dee0ce1eb4d2763cd1","pid":8}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797727067327,"inicio_unix_ms":1797727067326,"modelo":"qwen3.5:4b","operacion_id":"91669654146041dee0ce1eb4d2763cd1"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797727067336,"http":201,"intento_id":"845d7796bd3ee50eac3af6e2ba681c29","operacion_id":"91669654146041dee0ce1eb4d2763cd1","turno_id":"677f1a4e7826478f678ee33c36e3c9b2"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"eff239131fb326733501343cae430a33","secuencia":4294967319},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"f41c6eb2beebf7a001256eaa85427c7b","pendientes":0,"secuencia":4294967334},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"f41c6eb2beebf7a001256eaa85427c7b","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"f41c6eb2beebf7a001256eaa85427c7b","espera_ns":251400,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"e979f99e26c6ff68718aeab5d0638286","fin_unix_ms":1797727069335,"inicio_unix_ms":1797727069330,"operacion_id":"e0194ba57309b50e50482ae9ffc0eb1a"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"e979f99e26c6ff68718aeab5d0638286","evaluacion_id":"4e4fe4491af15dbc5ece49de513d437f","toma_id":"e0194ba57309b50e50482ae9ffc0eb1a"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"f41c6eb2beebf7a001256eaa85427c7b","secuencia":4294967334},"etapa":"liberacion_permiso"}
+NAVEGADOR verificar-recorrido-modulo01.mjs: 2 despachos autorizados al doble
+test navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.64s
+
