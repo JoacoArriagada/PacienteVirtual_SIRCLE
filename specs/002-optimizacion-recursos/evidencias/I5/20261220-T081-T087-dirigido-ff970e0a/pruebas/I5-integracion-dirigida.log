@@ -1,0 +1,460 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling stable_deref_trait v1.2.1
+   Compiling itoa v1.0.19
+   Compiling futures-core v0.3.34
+   Compiling bytes v1.12.2
+   Compiling pin-project-lite v0.2.18
+   Compiling smallvec v1.16.6
+   Compiling utf_types v1.0.0
+   Compiling once_cell v1.21.4
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling icu_normalizer_data v2.4.0
+   Compiling serde_core v1.0.229
+   Compiling icu_properties_data v2.4.0
+   Compiling version_check v0.9.5
+   Compiling log v0.4.35
+   Compiling percent-encoding v2.3.2
+   Compiling tracing-core v0.1.36
+   Compiling tower-service v0.3.3
+   Compiling futures-task v0.3.34
+   Compiling slab v0.4.12
+   Compiling utf8_iter v1.1.0
+   Compiling httparse v1.10.1
+   Compiling form_urlencoded v1.2.3
+   Compiling sync_wrapper v1.0.2
+   Compiling tower-layer v0.3.3
+   Compiling zmij v1.0.23
+   Compiling try-lock v0.2.5
+   Compiling bitflags v2.13.2
+   Compiling generic-array v0.14.7
+   Compiling typenum v1.20.1
+   Compiling futures-util v0.3.34
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling serde v1.0.229
+   Compiling want v0.3.2
+   Compiling httpdate v1.0.3
+   Compiling serde_json v1.0.154
+   Compiling cc v1.11.3
+   Compiling vcpkg v0.2.15
+   Compiling pkg-config v0.3.34
+   Compiling utf8parse v0.2.2
+   Compiling http v1.5.0
+   Compiling tracing v0.1.44
+   Compiling atomic-waker v1.1.2
+   Compiling anstyle-parse v1.0.0
+   Compiling futures-channel v0.3.34
+   Compiling colorchoice v1.0.5
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling memchr v2.8.3
+   Compiling ryu v1.0.23
+   Compiling anstyle v1.0.14
+   Compiling ipnet v2.12.2
+   Compiling getrandom v0.4.3
+   Compiling cfg-if v1.0.5
+   Compiling base64 v0.23.1
+   Compiling foldhash v0.1.5
+   Compiling syn v3.0.10
+   Compiling anstyle-query v1.1.5
+   Compiling clap_lex v1.1.2
+   Compiling mime v0.3.18
+   Compiling strsim v0.11.1
+   Compiling anstream v1.0.0
+   Compiling anyhow v1.0.105
+   Compiling hashbrown v0.15.5
+   Compiling heck v0.5.0
+   Compiling rustix v1.1.6
+   Compiling http-body v1.1.0
+   Compiling clap_builder v4.6.10
+   Compiling base64 v0.22.1
+   Compiling fallible-iterator v0.3.0
+   Compiling cpufeatures v0.2.17
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling http-body-util v0.1.5
+   Compiling matchit v0.8.4
+   Compiling linux-raw-sys v0.12.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling fastrand v2.5.0
+   Compiling axum-core v0.5.6
+   Compiling hashlink v0.10.0
+   Compiling digest v0.10.7
+   Compiling errno v0.3.15
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling libsqlite3-sys v0.35.0
+   Compiling sha2 v0.10.9
+   Compiling serde_path_to_error v0.1.20
+   Compiling tempfile v3.27.0
+   Compiling synstructure v0.14.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling clap_derive v4.6.9
+   Compiling tokio v1.54.1
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling clap v4.6.10
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling serde_urlencoded v0.7.1
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling tower v0.5.3
+   Compiling hyper v1.13.0
+   Compiling tower-http v0.6.11
+   Compiling rusqlite v0.37.0
+   Compiling hyper-util v0.1.21
+   Compiling axum v0.8.9
+   Compiling reqwest v0.12.28
+   Compiling sircle v0.1.0 (/workspace/backend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 45.88s
+     Running tests/mensajes.rs (/cargo-target/debug/build/sircle/38b3f04e6cfef562/out/mensajes-38b3f04e6cfef562)
+
+running 4 tests
+test el_prefill_de_ollama_no_acredita_entrada_integra_ni_fin_sin_recorte ... ok
+test aprobar_tokens_no_implica_que_el_sobre_quepa_y_viceversa ... ok
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"operacion_no_coincide","operacion_id":"t039-operacion_no_coincide"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"intento_no_coincide","operacion_id":"t039-intento_no_coincide"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"agente_no_coincide","operacion_id":"t039-agente_no_coincide"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"caso_no_coincide","operacion_id":"t039-caso_no_coincide"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"version_no_coincide","operacion_id":"t039-version_no_coincide"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"fase_no_coincide","operacion_id":"t039-fase_no_coincide"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"hablante_no_coincide","operacion_id":"t039-hablante_no_coincide"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"tipo_no_coincide","operacion_id":"t039-tipo_no_coincide"}
+SIRCLE_MENSAJE_RECHAZADO {"agente":"lr","motivo":"invocacion_no_coincide","operacion_id":"t039-invocacion_no_coincide"}
+EVIDENCIA {"cabecera_en_traza_docente":{"agente":"lr","caso":"P01","fase":"inicial","hablante":"LR","intento_id":"296bea5c059dd57e076ee9b8963c4616","operacion_id":"t039-valida","version":"ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"},"descartes":[{"campo":"/cabecera/operacion_id","motivo_guardado":"operacion_no_coincide","operacion_id":"t039-operacion_no_coincide","recibido":"otra-operacion","turnos":1},{"campo":"/cabecera/intento_id","motivo_guardado":"intento_no_coincide","operacion_id":"t039-intento_no_coincide","recibido":"otro-intento","turnos":1},{"campo":"/cabecera/agente","motivo_guardado":"agente_no_coincide","operacion_id":"t039-agente_no_coincide","recibido":"nannu","turnos":1},{"campo":"/cabecera/caso","motivo_guardado":"caso_no_coincide","operacion_id":"t039-caso_no_coincide","recibido":"P02","turnos":1},{"campo":"/cabecera/version","motivo_guardado":"version_no_coincide","operacion_id":"t039-version_no_coincide","recibido":"otra-revision","turnos":1},{"campo":"/cabecera/fase","motivo_guardado":"fase_no_coincide","operacion_id":"t039-fase_no_coincide","recibido":"posterior","turnos":1},{"campo":"/cabecera/hablante","motivo_guardado":"hablante_no_coincide","operacion_id":"t039-hablante_no_coincide","recibido":"acompañante","turnos":1},{"campo":"/tipo","motivo_guardado":"tipo_no_coincide","operacion_id":"t039-tipo_no_coincide","recibido":"evaluacion","turnos":1},{"campo":"/resultado/operacion_id","motivo_guardado":"invocacion_no_coincide","operacion_id":"t039-invocacion_no_coincide","recibido":"invocacion-ajena","turnos":1}],"respuesta":{"cabecera":{"agente":"lr","caso":"P01","fase":"inicial","hablante":"LR","intento_id":"296bea5c059dd57e076ee9b8963c4616","operacion_id":"t039-valida","version":"ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"},"resultado":{"carga_modelo_ns":null,"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","duracion_motor_ns":null,"fin_unix_ms":1001,"generacion_ns":null,"inicio_unix_ms":1000,"inventario_ns":null,"modelo":"qwen3.5:4b","operacion_id":"t039-valida","prefill_ns":null,"respuesta_cruda":"{\"hecho_id\":\"lr-inicio\"}","seleccion":{"hecho_id":"lr-inicio"},"solicitud":{"pregunta":"¿Desde cuándo te cuesta respirar?"},"tokens_entrada":null,"tokens_respuesta":null},"tipo":"seleccion"},"solicitud":{"cabecera":{"agente":"lr","caso":"P01","fase":"inicial","hablante":"LR","intento_id":"296bea5c059dd57e076ee9b8963c4616","operacion_id":"t039-valida","version":"ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"},"contenido":{"candidatos":[{"condicion":"Pregunta por enfermedades o antecedentes médicos de su familia biológica.","id":"lr-antecedentes-familiares"},{"condicion":"Pregunta sobre cuándo empezó la falta de aire o cuánto tiempo lleva.","id":"lr-inicio"}],"memoria":[],"texto":"¿Desde cuándo te cuesta respirar?"}},"total_descartes":9,"turno":{"agente":"lr","hablante":"LR","intento_id":"296bea5c059dd57e076ee9b8963c4616","operacion_id":"t039-valida","orden":1,"pregunta":"¿Desde cuándo te cuesta respirar?","respuesta":"Empecé a notar que me faltaba el aire hace dos días.","revision":2,"tipo_respuesta":"hecho","turno_id":"bd8cf1655b4ffc6af6269e755da2497b"},"turnos_antes":1}
+test correlaciona_el_mensaje_y_descarta_cruces_sin_cambiar_el_historial ... ok
+test el_encuadre_ipc_limita_el_sobre_completo_incluido_lf ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+
+     Running tests/planificacion.rs (/cargo-target/debug/build/sircle/5c82155f43161d52/out/planificacion-5c82155f43161d52)
+
+running 10 tests
+test cola_llena_devuelve_429_operativo_y_503_si_se_activa_proteccion ... ok
+test deniega_sin_calibracion_o_cuando_el_coste_impide_el_plazo ... ok
+test el_evaluador_usa_el_unico_permiso_sin_perder_la_entrevista_admitida ... ok
+test la_evaluacion_urgente_puede_ir_antes_si_ambos_plazos_siguen_siendoviables ... ok
+test las_dos_plazas_pendientes_suman_entrevistas_y_evaluacion_durable ... ok
+test retira_solo_la_espera_sin_holgura_y_reutiliza_su_cupo ... ok
+test respeta_fifo_entre_canales_y_preserva_antiguedad_de_un_canal_caido ... ok
+test sql_en_orden_inverso_y_empate_de_llegada_legada_conservan_la_secuencia ... ok
+test tras_el_plazo_alternan_evaluaciones_y_entrevistas_elegibles ... ok
+test una_llegada_que_termina_sql_antes_no_desplaza_a_una_espera_ya_admitida_fuera_de_plazo ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/recuperacion_e22.rs (/cargo-target/debug/build/sircle/6cc72e4c371573f9/out/recuperacion_e22-6cc72e4c371573f9)
+
+running 21 tests
+test la_marca_y_la_parada_deben_corresponder_a_la_instancia_previa ... ok
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3410,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:36987","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"edde792cd2fce7f91892a6950d4776bd","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3414,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:36987","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"00a64b6c35c8e9615c6950813578e86d","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3418,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:36987","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"7f98b4efd44ed24f0aa0f654a8cd4e9c","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3422,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:36987","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"cabb515f43d7c236f07de692d5876c2e","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3469,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:34789","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"f1d3554fa8d3343cfd827e1266b46494","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3474,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:34789","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"a99bb89b6f0b0aa73ec22241ac272816","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3480,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:34789","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"a56e30e78c68e56889936303f587c1b3","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3484,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:34789","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"5a2a0c072c1a23fb25dbcaa37e09613d","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3497,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:42117","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"c475e70ff0e6a18b992d525ebe8d1cfd","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3496,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:43919","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"3f0293adb7415918749ab03bb8050c6d","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3509,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:43919","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"214b48918933280063993d4ed7ad4097","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3508,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:42117","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"7d9685d3c4763736324b3237399d6ec1","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3515,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:43919","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"80aa015fc7e9b4c86433f66d8350fcff","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3517,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:42117","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"89bbf842972b38f1594841ce8d3b3ce2","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3522,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:44227","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"86ec137c64748b496e0fe44378b27b58","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3521,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:43919","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"9e36d1dc3a21a73d0f4a990ca6e235d0","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3533,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:44227","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"48c8fe27c41d3c4bb2ac367a48755fbc","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3532,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:42117","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"c4c9ddf1b36bccbf5bd513c63c9ab396","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3537,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:41183","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3541,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:44227","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"c1251046751b1c5c6340ff903dd2bdee","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3550,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:41183","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3552,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:44227","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"f93181a2334146a03c1e7ed4288db491","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3560,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:43619","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"4cfb45a9e726dd473dae0846dd1c9c70","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3559,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:41183","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3568,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:41183","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3567,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:43619","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"bfc9d0716e92662d96613b78e5c52429","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3576,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:43619","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"06501c53cf67dfab5f33a9cb504997e5","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3580,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:43619","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"d6b41ae094fbf802ca3120146b0816e6","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3584,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:43839","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"519ed7d0f316487a2a6fb9c57a8d2140","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3588,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:34879","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"5d1b6ae141fbe0e673daa3bd2d6ebba4","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3589,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:43839","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"288fd7b1d34b1b4fc4df769dfc56be84","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3600,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:43839","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"1f041323caa9fe6559a8727c628051aa","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3599,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:34879","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"5a92a45760393eeb8cb22feb810c4f14","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3607,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:43839","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"7a22f80df235479184a14a3036a31f36","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3608,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:34879","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"5c3c2ac86858d0b604d10c01e060c5c3","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3615,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:34879","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"65bc25e64c78314cbc5d92ab12821ffa","protocolo":2}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"b3747f20d99d8e75a72afaf1b430f71d","operacion_id":"fcf63c50e8e8e971974bcd7034bde04f","recibido_unix_ms":1797726387837}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"9820efbfc32de7753e0db7a7625f987b","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"20190e533f8b66db4e1e374bf4bfe9f3","operacion_id":"aed23247f8adc7cadafabb46d46b2948","recibido_unix_ms":1797726387860}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"entrevista","ejecucion_id":"fef2317ff5886f8fbeb7ffb1b5f9a39f","pendientes":0,"secuencia":4294967299},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"fef2317ff5886f8fbeb7ffb1b5f9a39f","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"fef2317ff5886f8fbeb7ffb1b5f9a39f","espera_ns":220600,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"coste_alcanza_240s":false,"coste_ms":35000,"ejecucion_id":"956a90dc6f81b199ce475e02b7e28baa","plazo_restante_ms":0,"secuencia":1,"sin_preempcion":true},"etapa":"evaluacion_plazo_inviable"}
+SIRCLE_PLANIFICADOR {"detalle":{"ejecucion_id":"956a90dc6f81b199ce475e02b7e28baa","secuencia":1},"etapa":"evaluacion_fuera_de_plazo"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"956a90dc6f81b199ce475e02b7e28baa","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"956a90dc6f81b199ce475e02b7e28baa","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"956a90dc6f81b199ce475e02b7e28baa","espera_ns":301500,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"397a0b7f3c09196be4e1840724aabe50","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"397a0b7f3c09196be4e1840724aabe50","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"397a0b7f3c09196be4e1840724aabe50","espera_ns":234800,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"277edc7967f0135fb2d1801518a2761f","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"277edc7967f0135fb2d1801518a2761f","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"277edc7967f0135fb2d1801518a2761f","espera_ns":248200,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"24b657f11641f776f2a628b88868eb21","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"24b657f11641f776f2a628b88868eb21","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"24b657f11641f776f2a628b88868eb21","espera_ns":233000,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_EVALUACION_TOMA {"entrega_id":"50126cadc04f21e6bb5797f756c56cb0","inicio_unix_ms":1797726388066,"toma_id":"df016149cc0ef95165f56f99f5e9045f"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"eed297fe384460839964f4ecd03cf306","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"eed297fe384460839964f4ecd03cf306","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"eed297fe384460839964f4ecd03cf306","espera_ns":261800,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"motivo":"proteccion_activa"},"etapa":"planificador_suspendido"}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726388097,"intento_id":"20190e533f8b66db4e1e374bf4bfe9f3","operacion_id":"aed23247f8adc7cadafabb46d46b2948","pid":3410}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"b3747f20d99d8e75a72afaf1b430f71d","operacion_id":"fcf63c50e8e8e971974bcd7034bde04f","recibido_unix_ms":1797726388030}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"9a497ca893477e25f67c0bc5aeaf6ed1","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797726388109,"inicio_unix_ms":1797726388103,"modelo":"qwen3.5:4b","operacion_id":"aed23247f8adc7cadafabb46d46b2948"}
+SIRCLE_PLANIFICADOR {"detalle":{"motivo":"fin_fisico_incierto"},"etapa":"planificador_inmovilizado"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"862ddd1227512b64e6b9d7656dc2807f","operacion_id":"cf1aa06d21730e2f65b6a3db06035f4f","recibido_unix_ms":1797726388091}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"d49baa8ce2bde2435632111f054f0527","motivo":"proteccion_activa","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"coste_alcanza_240s":false,"coste_ms":35000,"ejecucion_id":"370756c4bd670e3650c1438e98322f18","plazo_restante_ms":0,"secuencia":1,"sin_preempcion":true},"etapa":"evaluacion_plazo_inviable"}
+SIRCLE_PLANIFICADOR {"detalle":{"ejecucion_id":"370756c4bd670e3650c1438e98322f18","secuencia":1},"etapa":"evaluacion_fuera_de_plazo"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"370756c4bd670e3650c1438e98322f18","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"370756c4bd670e3650c1438e98322f18","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"370756c4bd670e3650c1438e98322f18","espera_ns":378900,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"bfee32e33b7a7e04503b254e633badde","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"bfee32e33b7a7e04503b254e633badde","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"bfee32e33b7a7e04503b254e633badde","espera_ns":338300,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"397a0b7f3c09196be4e1840724aabe50","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"motivo":"proteccion_activa"},"etapa":"planificador_suspendido"}
+test dos_reactivaciones_docentes_preservan_un_unico_ciclo_y_su_acuse ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"24b657f11641f776f2a628b88868eb21","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"862ddd1227512b64e6b9d7656dc2807f","operacion_id":"a887d3232bc46cbf18df9afe7516c9c4","recibido_unix_ms":1797726388276}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726388360,"http":201,"intento_id":"862ddd1227512b64e6b9d7656dc2807f","operacion_id":"a887d3232bc46cbf18df9afe7516c9c4","turno_id":"06d9f8e6194705abb348f0d2376964ec"}
+test error_permanente_deriva_a_manual_sin_reintento_automatico ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"b3747f20d99d8e75a72afaf1b430f71d","operacion_id":"fcf63c50e8e8e971974bcd7034bde04f","recibido_unix_ms":1797726388376}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"69d77178d6e1b1abacf3e611fc0f5e04","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"motivo":"proteccion_activa"},"etapa":"planificador_suspendido"}
+test reintentar_entrega_exige_docente_asignado_y_motor_y_no_duplica_trabajo ... ok
+test la_entrega_conserva_primera_llegada_y_secuencia_verificadas_al_reenviar_y_reiniciar ... ok
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"720e9b886e09ae33383fb406615c66b5","fin_unix_ms":1797726388592,"inicio_unix_ms":1797726388332,"operacion_id":"02075c135cb972316b5b8076bea852dc"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"720e9b886e09ae33383fb406615c66b5","evaluacion_id":"9839745859cc72fd40365b4274be5aa4","toma_id":"02075c135cb972316b5b8076bea852dc"}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3637,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:33361","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"d071d2b3ace98b3970fa082fadf0fbce","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3641,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:33361","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"314d3842fa2910bab10c13200c1783b4","protocolo":2}
+test el_reenvio_conserva_la_llegada_y_la_ventana_de_recuperacion ... ok
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3645,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:33361","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"286d317671cc4548235bdf5b41fa393a","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3649,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:33361","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"589648593831b14e9441ae237383d787","protocolo":2}
+test reiniciar_conserva_barrera_y_resuelve_solo_la_espera_sin_envio ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"277edc7967f0135fb2d1801518a2761f","secuencia":1},"etapa":"liberacion_permiso"}
+EVIDENCIA_T074_REINICIO_EVALUADOR {"antes_del_fin":"enviando","barrera_tras_reinicio":true,"evaluaciones":1,"invocaciones":1,"tras_el_fin":"confirmada"}
+test el_reinicio_del_evaluador_con_motor_vivo_conserva_la_barrera_hasta_el_fin ... ok
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3653,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:35193","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"0aeb80e1f66b32184fdecbd2bdf3997e","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3658,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:35193","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"77180a4787a14e7d61744c5f23751986","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3664,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:35193","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"4b96bcc2d37123df049d7557652e9d47","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3668,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:35193","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"d4e438c35ba6e4adccd627b13c9b0cdf","protocolo":2}
+SIRCLE_PLANIFICADOR {"detalle":{"coste_alcanza_240s":false,"coste_ms":35000,"ejecucion_id":"584232a7fd5b5fb1369c078d4a47072a","plazo_restante_ms":0,"secuencia":3,"sin_preempcion":true},"etapa":"evaluacion_plazo_inviable"}
+SIRCLE_PLANIFICADOR {"detalle":{"ejecucion_id":"584232a7fd5b5fb1369c078d4a47072a","secuencia":3},"etapa":"evaluacion_fuera_de_plazo"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"584232a7fd5b5fb1369c078d4a47072a","pendientes":0,"secuencia":3},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"584232a7fd5b5fb1369c078d4a47072a","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"584232a7fd5b5fb1369c078d4a47072a","espera_ns":329200,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"b03487b9ee71c5c98027d066c53a3e65","operacion_id":"b8f7c5a4f960dee4303dcfa810f05453","recibido_unix_ms":1797726388740}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726388800,"http":201,"intento_id":"b03487b9ee71c5c98027d066c53a3e65","operacion_id":"b8f7c5a4f960dee4303dcfa810f05453","turno_id":"67c2ff877c9cdc8cdb3d0009587b8c82"}
+EVIDENCIA_T074_SQLITE {"barrera_persistida":true,"invocaciones":1,"lectura":200,"primer_resultado":503,"rapida":201,"reanudar":409,"retorno_automatico":false}
+test sqlite_perdida_despues_de_autorizar_conserva_barrera_al_reiniciar ... ok
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"9322b6a0d6d432013bcc78d6f126a0df","fin_unix_ms":1797726388885,"inicio_unix_ms":1797726388882,"operacion_id":"dc3fec02206355b51da2e0d4a1d2b615"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"9322b6a0d6d432013bcc78d6f126a0df","evaluacion_id":"9baac39545dd458f72990f28b2bdacb9","toma_id":"dc3fec02206355b51da2e0d4a1d2b615"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"584232a7fd5b5fb1369c078d4a47072a","secuencia":3},"etapa":"liberacion_permiso"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"5afac7697530df646c1d4e6f3466ca4a","operacion_id":"9e2f4bf39830bedbdbb817ea6abd829c","recibido_unix_ms":1797726388939}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"5afac7697530df646c1d4e6f3466ca4a","operacion_id":"598cb022c882854d7e7d241e0f692274","recibido_unix_ms":1797726389023}
+test un_fin_persistido_sin_borrador_no_deja_una_toma_varada_al_reiniciar ... ok
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3680,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:33361","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"52487ad1cd525f27b923405a165a03c4","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3684,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:33361","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"813e78188960148820c42bb847b6b8e1","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3688,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:33361","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"34f7dd3c96a0b360181591c7da453ac2","protocolo":2}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726389119,"intento_id":"5afac7697530df646c1d4e6f3466ca4a","operacion_id":"598cb022c882854d7e7d241e0f692274","pid":3653}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3692,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:33361","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"387cc060f0edc6499ce02a5fadba32fc","protocolo":2}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797726389124,"inicio_unix_ms":1797726389122,"modelo":"qwen3.5:4b","operacion_id":"598cb022c882854d7e7d241e0f692274"}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3696,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:42789","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"80ea71377f8cc18af2fffcf20597632b","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3700,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:42789","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"90cecd065e23a2f4e23887947431904f","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3704,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:42789","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"403ffc066897259adb0eeb66d0f16183","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3709,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:42789","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"4c5eb2d14fd0eaef82ee326b979597bf","protocolo":2}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726389156,"http":201,"intento_id":"5afac7697530df646c1d4e6f3466ca4a","operacion_id":"598cb022c882854d7e7d241e0f692274","turno_id":"87d54599e1e7f302ed1c6999c8e9a75c"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"5afac7697530df646c1d4e6f3466ca4a","operacion_id":"c3cb86ebb5a0c25868ce2a10813838da","recibido_unix_ms":1797726389198}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3720,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:35935","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3725,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:35935","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+test una_entrevista_contextual_controlada_confirma_solo_una_invocacion ... ok
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3731,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:35935","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3735,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:35935","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"817393c153f830968d466c6ec1b3eeb1","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"817393c153f830968d466c6ec1b3eeb1","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"817393c153f830968d466c6ec1b3eeb1","espera_ns":761800,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"961b0089e318af20cb4a13cf89429028","operacion_id":"ea46c569fff3ffca121b2074bb900181","recibido_unix_ms":1797726389268}
+SIRCLE_EVALUACION_TOMA {"entrega_id":"61ddd1b4c054d9e9aeb3205bd950a67a","inicio_unix_ms":1797726389322,"toma_id":"ea880d0c094e64e3495d6800aee557e7"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"961b0089e318af20cb4a13cf89429028","operacion_id":"649c5508c76b4288d90e38707e7fee01","recibido_unix_ms":1797726389317}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"2cb4a46fd326464cca01b865ac8e123e","fin_unix_ms":1797726389339,"inicio_unix_ms":1797726389333,"operacion_id":"10e697583ccdc19ac9f0df044f657ae2"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"2cb4a46fd326464cca01b865ac8e123e","evaluacion_id":"12b2133802ea21afda1e05fe8981d609","toma_id":"10e697583ccdc19ac9f0df044f657ae2"}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726389373,"intento_id":"961b0089e318af20cb4a13cf89429028","operacion_id":"649c5508c76b4288d90e38707e7fee01","pid":3696}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"817393c153f830968d466c6ec1b3eeb1","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"bb12452a88f97df14581696ad759fc87","pendientes":0,"secuencia":2},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"bb12452a88f97df14581696ad759fc87","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"bb12452a88f97df14581696ad759fc87","espera_ns":239700,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_PLANIFICADOR {"detalle":{"motivo":"proteccion_activa"},"etapa":"planificador_suspendido"}
+test una_entrevista_sin_fin_acreditado_conserva_la_barrera_tras_reiniciar ... ok
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"a10dfb2d93bd886ac7659f79f360d85e","fin_unix_ms":1797726389415,"inicio_unix_ms":1797726389413,"operacion_id":"283fd60a8578948cab9829d0ec45197b"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"a10dfb2d93bd886ac7659f79f360d85e","evaluacion_id":"7a42ef704a54b90f0d3d3a7db0af292b","toma_id":"283fd60a8578948cab9829d0ec45197b"}
+test migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_recepcion ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"bb12452a88f97df14581696ad759fc87","secuencia":2},"etapa":"liberacion_permiso"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"c0193311733a2ca2b2d1167a874cc8ca","pendientes":0,"secuencia":8589934595},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"c0193311733a2ca2b2d1167a874cc8ca","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"c0193311733a2ca2b2d1167a874cc8ca","espera_ns":158400,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"efd7aa0e90f96aeaa72b898e527f2664","fin_unix_ms":1797726389443,"inicio_unix_ms":1797726388239,"operacion_id":"5d1e8878450322120a394d9b3012cef8"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"b243d03ce8b2fc1d7f9435abf6f6bed6","fin_unix_ms":1797726389451,"inicio_unix_ms":1797726389449,"operacion_id":"0998154d50ae8334512a695b07a66c8e"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"efd7aa0e90f96aeaa72b898e527f2664","evaluacion_id":"f637ade13011db076c465833015bd5f8","toma_id":"5d1e8878450322120a394d9b3012cef8"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"956a90dc6f81b199ce475e02b7e28baa","secuencia":1},"etapa":"liberacion_permiso"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"b243d03ce8b2fc1d7f9435abf6f6bed6","evaluacion_id":"5a094f0635827f5e3c63e7d2e5fbcef8","toma_id":"0998154d50ae8334512a695b07a66c8e"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"c0193311733a2ca2b2d1167a874cc8ca","secuencia":8589934595},"etapa":"liberacion_permiso"}
+test ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio ... ok
+test conserva_una_evaluacion_tardia_mientras_el_motor_sigue_ocupado ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"370756c4bd670e3650c1438e98322f18","secuencia":1},"etapa":"liberacion_permiso"}
+test salida_tardia_invalida_se_concilia_a_manual_sin_borrador_ni_reenvio ... ok
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"50126cadc04f21e6bb5797f756c56cb0","fin_unix_ms":1797726399201,"inicio_unix_ms":1797726388170,"operacion_id":"df016149cc0ef95165f56f99f5e9045f"}
+EVIDENCIA_R01 {"causa":"toma_perdida","controlado":false,"evaluaciones":0,"invocaciones":1,"perdida_forzada":true,"trabajo":"pendiente"}
+test perder_la_renovacion_conserva_el_despacho_y_evitar_repetir ... ok
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"bfee32e33b7a7e04503b254e633badde","secuencia":1},"etapa":"liberacion_permiso"}
+EVIDENCIA_R01 {"causa":"toma_perdida","controlado":true,"evaluaciones":0,"invocaciones":1,"perdida_forzada":true,"trabajo":"pendiente"}
+test el_planificador_retiene_la_ejecucion_ante_perdida_de_toma ... ok
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3743,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:43919","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"0505aa6e9664e386f6d4bce07c09e84c","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3747,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:43919","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"439d2ea645f2279a28273db39115ab3b","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3751,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:43919","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"169e5b756cd2757f1bd201034a49553d","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3755,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:43919","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"e80a19b1949ae82cea6ca0e78a86622d","protocolo":2}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"6a8dd892af951acb6de335680e99a5ab","pendientes":0,"secuencia":1},"etapa":"permiso_global_asignado"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"6a8dd892af951acb6de335680e99a5ab","motivo":null,"pendientes_totales":0},"etapa":"admision_planificador"}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"evaluador","ejecucion_id":"6a8dd892af951acb6de335680e99a5ab","espera_ns":381200,"motivo":null},"etapa":"salida_cola"}
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"ca74922a070cf02be3f5d03d4855a644","fin_unix_ms":1797726404425,"inicio_unix_ms":1797726404420,"operacion_id":"ac6f930591f443e30eea71b7679298ea"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"ca74922a070cf02be3f5d03d4855a644","evaluacion_id":"7d11352f95c16b4fbcd0f37ba75e3011","toma_id":"ac6f930591f443e30eea71b7679298ea"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"6a8dd892af951acb6de335680e99a5ab","secuencia":1},"etapa":"liberacion_permiso"}
+test reintento_seguro_libera_permiso_y_usa_toma_nueva ... ok
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"42d6c8ade4884713ffbe45ef64dafaaf","fin_unix_ms":1797726419314,"inicio_unix_ms":1797726388309,"operacion_id":"35651666c33df0f6019f49b49f9309ac"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"42d6c8ade4884713ffbe45ef64dafaaf","evaluacion_id":"55d124f06432998ffe5eaaf57d829d44","toma_id":"35651666c33df0f6019f49b49f9309ac"}
+SIRCLE_PLANIFICADOR {"detalle":{"clase":"evaluacion","ejecucion_id":"eed297fe384460839964f4ecd03cf306","secuencia":1},"etapa":"liberacion_permiso"}
+EVIDENCIA_R01 {"causa":null,"controlado":true,"evaluaciones":1,"invocaciones":1,"perdida_forzada":false,"trabajo":"terminado"}
+test el_planificador_renueva_la_toma_durante_la_llamada_controlada ... ok
+SIRCLE_INFERENCIA_EVALUACION {"entrega_id":"61ddd1b4c054d9e9aeb3205bd950a67a","fin_unix_ms":1797726420371,"inicio_unix_ms":1797726389363,"operacion_id":"ea880d0c094e64e3495d6800aee557e7"}
+SIRCLE_EVALUACION_CONFIRMADA {"entrega_id":"61ddd1b4c054d9e9aeb3205bd950a67a","evaluacion_id":"f13e3ef5e99d94008231d59dd1c86898","toma_id":"ea880d0c094e64e3495d6800aee557e7"}
+EVIDENCIA_R01 {"causa":null,"controlado":false,"evaluaciones":1,"invocaciones":1,"perdida_forzada":false,"trabajo":"terminado"}
+test una_toma_renovada_confirma_una_evaluacion_mayor_que_treinta_segundos ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.89s
+
+     Running tests/router.rs (/cargo-target/debug/build/sircle/3da4dfdead2505ff/out/router-3da4dfdead2505ff)
+
+running 3 tests
+test el_router_responde_json_sin_frontend_ni_inferencia ... ok
+test estado_detecta_la_perdida_y_recuperacion_de_sqlite_sin_inferencia ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2aba23a3eb3d8b5ce62f29e128fc5a75","operacion_id":"9f48150e9384ad2e208aeee4b539abaf","recibido_unix_ms":1797726420519}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"d8539d6f26454de0e568ff0430bc3a64","motivo":"proteccion_activa","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2aba23a3eb3d8b5ce62f29e128fc5a75","operacion_id":"467f0f7cf974b5c213e6cf4f2cf4d394","recibido_unix_ms":1797726420530}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726420537,"http":201,"intento_id":"2aba23a3eb3d8b5ce62f29e128fc5a75","operacion_id":"467f0f7cf974b5c213e6cf4f2cf4d394","turno_id":"a509f2d310009bb5d0876434dc21a68b"}
+test arranque_sin_observador_preserva_la_ruta_segura_con_despacho_protegido ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/trabajadores.rs (/cargo-target/debug/build/sircle/a8a206b41c4897ce/out/trabajadores-a8a206b41c4897ce)
+
+running 9 tests
+test el_reto_ipc_es_unico_y_cierra_ante_toda_divergencia ... ok
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3781,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:1","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"78e9c8039c985d3dcfa08647abd98485","protocolo":2}
+test el_trabajador_sin_canal_explicito_no_inicia ... ok
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3788,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:11434","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726420552,"intento_id":"intento","operacion_id":"t072-crash","pid":3786}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726420552,"intento_id":"intento","operacion_id":"t072-reto-unico","pid":3789}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726420553,"intento_id":"intento","operacion_id":"ensayo-0","pid":3783}
+test cancelar_antes_de_autorizar_cierra_el_reto_y_no_emite_post ... ok
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3817,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:11434","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3815,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:1","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"49ff174c8bc6523b131abd67733ff33e","protocolo":2}
+test reto_repetido_en_cola_no_solapa_dos_posts_del_trabajador ... ok
+test eof_antes_de_autorizar_no_emite_post_ni_reutiliza_reto ... ok
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3826,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:11434","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3828,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:1","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"6703bb5b4efa6fbc33cda73fb5d08533","protocolo":2}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"nannu","inicio_unix_ms":1797726420567,"intento_id":"intento","operacion_id":"ensayo-1","pid":3830}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3842,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:1","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"af309d65e557bd3cfaffa22311cf3f46","protocolo":2}
+test eof_tras_autorizar_no_publica_fin_y_el_reto_no_sobrevive_al_hijo ... ok
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3841,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:11434","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+test canal_controlado_rechaza_ipc_heredado_sin_permiso_del_planificador ... ok
+EVIDENCIA {"canal_equivocado":{"datos":{"mensaje":"El canal no corresponde a la entrevista"},"tipo":"error"},"inventario":[{"agente":"lr","canal":"stdin/stdout:lr","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","modelo":"qwen3.5:4b","ollama":"http://127.0.0.1:11434","pid":3788},{"agente":"nannu","canal":"stdin/stdout:nannu","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","modelo":"qwen3.5:4b","ollama":"http://127.0.0.1:11434","pid":3817},{"agente":"dan_sparks","canal":"stdin/stdout:dan_sparks","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","modelo":"qwen3.5:4b","ollama":"http://127.0.0.1:11434","pid":3826},{"agente":"evaluador","canal":"stdin/stdout:evaluador","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","modelo":"qwen3.5:4b","ollama":"http://127.0.0.1:11434","pid":3841}],"pruebas_de_enrutamiento":[{"agente":"lr","operacion_id":"t040-prueba-lr","pid":3788},{"agente":"nannu","operacion_id":"t040-prueba-nannu","pid":3817},{"agente":"dan_sparks","operacion_id":"t040-prueba-dan_sparks","pid":3826},{"agente":"evaluador","operacion_id":"t040-prueba-evaluador","pid":3841}],"trabajadores_tras_cierre":0}
+test inicia_cuatro_canales_y_cada_uno_responde_con_su_identidad ... ok
+SIRCLE_TRABAJADOR_OPERACION {"agente":"dan_sparks","inicio_unix_ms":1797726420579,"intento_id":"intento","operacion_id":"ensayo-2","pid":3851}
+test cuatro_identidades_envian_un_post_solo_despues_de_consumir_su_reto ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/turnos_reenvio.rs (/cargo-target/debug/build/sircle/df865f2a525c7017/out/turnos_reenvio-df865f2a525c7017)
+
+running 5 tests
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3881,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:33793","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3888,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:33793","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3894,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:33793","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"9ad3dc5635bc315e8cfb4aeef9204b7e","operacion_id":"6b62fded7131e499ee1a58fb9b0af39c","recibido_unix_ms":1797726420982}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726420993,"http":201,"intento_id":"9ad3dc5635bc315e8cfb4aeef9204b7e","operacion_id":"6b62fded7131e499ee1a58fb9b0af39c","turno_id":"35fc760a215c79a6ba8847c942ea1220"}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3898,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:38553","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3899,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:33793","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"lr","pid":3900,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:44835","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2db2dc13dfce9c50602ce031154d6808","operacion_id":"465847d4519b4c77ccc96a43808d6b8d","recibido_unix_ms":1797726420988}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"de75521e4d5f8e29e70f0cb2a7669979","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3909,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:38553","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":3911,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:44835","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3918,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:44835","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"75a7424dacdaa5cc1f2ecc8b1676017d","operacion_id":"b46f1fce11d7c306706e3e843af409cf","recibido_unix_ms":1797726420999}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726421013,"intento_id":"75a7424dacdaa5cc1f2ecc8b1676017d","operacion_id":"b46f1fce11d7c306706e3e843af409cf","pid":3881}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":3922,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:38553","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3923,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:44835","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":3929,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:38553","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"9ad3dc5635bc315e8cfb4aeef9204b7e","operacion_id":"1e2b4d9dacf78750238239adff553a5f","recibido_unix_ms":1797726421016}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"fc44e7ed706617e61147f78cd1c7e95b","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2db2dc13dfce9c50602ce031154d6808","operacion_id":"465847d4519b4c77ccc96a43808d6b8d","recibido_unix_ms":1797726421022}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"30ec95b9f78e4155e0ebd913c208c286","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"13b43d69c20f0a68aff41e10741e6b46","operacion_id":"89908b24733e97781a70befd8bf01538","recibido_unix_ms":1797726421029}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726421050,"intento_id":"13b43d69c20f0a68aff41e10741e6b46","operacion_id":"89908b24733e97781a70befd8bf01538","pid":3900}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"6b2851e802b5feca439d51ef958df8d6","operacion_id":"50e3ea39c0b1d264bafbc1fe48a69492","recibido_unix_ms":1797726421033}
+test dos_reenvios_de_la_ruta_rapida_convergen_en_un_solo_turno_sin_motor ... ok
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726421056,"intento_id":"6b2851e802b5feca439d51ef958df8d6","operacion_id":"50e3ea39c0b1d264bafbc1fe48a69492","pid":3898}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797726421060,"inicio_unix_ms":1797726421059,"modelo":"qwen3.5:4b","operacion_id":"50e3ea39c0b1d264bafbc1fe48a69492"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726421071,"http":201,"intento_id":"6b2851e802b5feca439d51ef958df8d6","operacion_id":"50e3ea39c0b1d264bafbc1fe48a69492","turno_id":"83d924b391e52bd14c0c15b8764c855a"}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797726421078,"inicio_unix_ms":1797726421016,"modelo":"qwen3.5:4b","operacion_id":"b46f1fce11d7c306706e3e843af409cf"}
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"2db2dc13dfce9c50602ce031154d6808","operacion_id":"465847d4519b4c77ccc96a43808d6b8d","recibido_unix_ms":1797726421077}
+SIRCLE_PLANIFICADOR {"detalle":{"agente":"lr","ejecucion_id":"8bcb198b53227cb8daf1515946bae9b3","motivo":"planificador_no_habilitado","pendientes_totales":null},"etapa":"admision_planificador"}
+EVIDENCIA_REVISION {"inicial":201,"llamadas_doble":1,"reenvio":200,"segunda_clave":409,"turnos":1}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726421097,"http":201,"intento_id":"75a7424dacdaa5cc1f2ecc8b1676017d","operacion_id":"b46f1fce11d7c306706e3e843af409cf","turno_id":"bebdf8ee45dbe92721a06023c790a832"}
+test una_clave_nueva_no_puede_reutilizar_una_revision_ya_confirmada ... ok
+test un_rechazo_sin_envio_vencido_exige_recuperacion_expresa_y_conserva_la_llegada ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"75a7424dacdaa5cc1f2ecc8b1676017d","operacion_id":"57d8351a5058ecc6cf037765e0bac3ef","recibido_unix_ms":1797726421118}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726421125,"intento_id":"75a7424dacdaa5cc1f2ecc8b1676017d","operacion_id":"57d8351a5058ecc6cf037765e0bac3ef","pid":3881}
+Ollama · 57d8351a5058ecc6cf037765e0bac3ef · inferencia no disponible
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"75a7424dacdaa5cc1f2ecc8b1676017d","operacion_id":"57d8351a5058ecc6cf037765e0bac3ef","recibido_unix_ms":1797726421137}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726421143,"intento_id":"75a7424dacdaa5cc1f2ecc8b1676017d","operacion_id":"57d8351a5058ecc6cf037765e0bac3ef","pid":3881}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797726421146,"inicio_unix_ms":1797726421144,"modelo":"qwen3.5:4b","operacion_id":"57d8351a5058ecc6cf037765e0bac3ef"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726421154,"http":201,"intento_id":"75a7424dacdaa5cc1f2ecc8b1676017d","operacion_id":"57d8351a5058ecc6cf037765e0bac3ef","turno_id":"a482dd910f98333476920d7b31c6a376"}
+test un_turno_en_curso_se_confirma_una_vez_y_la_clave_fallida_admite_reintento ... ok
+SIRCLE_TURNO_RECIBIDO {"agente":"lr","intento_id":"13b43d69c20f0a68aff41e10741e6b46","operacion_id":"89908b24733e97781a70befd8bf01538","recibido_unix_ms":1797726432088}
+SIRCLE_TRABAJADOR_OPERACION {"agente":"lr","inicio_unix_ms":1797726432094,"intento_id":"13b43d69c20f0a68aff41e10741e6b46","operacion_id":"89908b24733e97781a70befd8bf01538","pid":3900}
+SIRCLE_INFERENCIA {"digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","fin_unix_ms":1797726432097,"inicio_unix_ms":1797726432096,"modelo":"qwen3.5:4b","operacion_id":"89908b24733e97781a70befd8bf01538"}
+SIRCLE_TURNO_CONFIRMADO {"confirmado_unix_ms":1797726432107,"http":201,"intento_id":"13b43d69c20f0a68aff41e10741e6b46","operacion_id":"89908b24733e97781a70befd8bf01538","turno_id":"073c8fbb476a94db987cde7c300cca50"}
+test la_toma_vencida_sigue_incierta_hasta_el_fin_y_su_respuesta_no_se_confirma ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.52s
+

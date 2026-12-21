@@ -863,6 +863,73 @@ async fn comprobar_toma_larga(forzar_perdida: bool,controlado:bool) {
         "invocaciones":1,"trabajo":trabajo,"causa":error}));
 }
 
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn despachos_concurrentes_guardan_un_solo_borrador_revision_y_traza() {
+    use sircle::{agentes::mensajes::Agente, modules::entrevista::ollama::Ollama};
+
+    let servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    let intento=versiones_rubrica::abrir(&servidor,intento_lr::ESTUDIANTE_LR,rubrica).await;
+    intento_lr::resolver_pre(&servidor,&intento.id);
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",intento.id),Some(&intento.cookie),
+        Some("evaluacion-concurrente-unica"),Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED,"{:?}",acuse.cuerpo);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+
+    let control=Arc::new(Control::default());
+    let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(evaluar)).with_state(control.clone());
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    let vector=trabajos::vector_de_doble(&mut db,entrega).unwrap();
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+
+    let primera_app=app.clone();
+    let primera=tokio::spawn(async move { trabajos::procesar_siguiente(&primera_app).await.unwrap() });
+    timeout(Duration::from_secs(15),control.primera_llamada.notified()).await.unwrap();
+    assert_eq!(control.operaciones.lock().unwrap().len(),1);
+    let estado:String=db.query_row(
+        "SELECT estado FROM ejecuciones WHERE entrega_id=?1 AND clase='evaluacion'",[entrega],|r|r.get(0),
+    ).unwrap();
+    assert_eq!(estado,"enviando");
+
+    assert!(!timeout(Duration::from_secs(5),trabajos::procesar_siguiente(&app)).await.unwrap().unwrap(),
+        "un segundo despertar no adquiere otra toma mientras la primera inferencia está activa");
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get::<_,i64>(0)).unwrap(),0);
+    assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones WHERE entrega_id=?1 AND estado IN ('autorizada','enviando','incierta')",
+        [entrega],|r|r.get::<_,i64>(0)).unwrap(),1);
+    assert_eq!(control.operaciones.lock().unwrap().len(),1,"no se envía una segunda inferencia");
+
+    control.liberar.notify_one();
+    assert!(timeout(Duration::from_secs(15),primera).await.unwrap().unwrap());
+    let confirmadas:i64=db.query_row(
+        "SELECT count(*) FROM evaluaciones v
+         JOIN revisiones_evaluacion r ON r.evaluacion_id=v.id AND r.revision=1
+         JOIN trazas_evaluacion t ON t.evaluacion_id=v.id
+         JOIN trabajos_evaluacion w ON w.entrega_id=v.entrega_id AND w.estado='terminado'
+         WHERE v.entrega_id=?1",[entrega],|r|r.get(0),
+    ).unwrap();
+    assert_eq!(confirmadas,1,"borrador, revisión inicial, traza y finalización se confirman juntos");
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get::<_,i64>(0)).unwrap(),1);
+    assert_eq!(db.query_row("SELECT count(*) FROM revisiones_evaluacion r JOIN evaluaciones v ON v.id=r.evaluacion_id WHERE v.entrega_id=?1",
+        [entrega],|r|r.get::<_,i64>(0)).unwrap(),1);
+    assert_eq!(db.query_row("SELECT count(*) FROM trazas_evaluacion t JOIN evaluaciones v ON v.id=t.evaluacion_id WHERE v.entrega_id=?1",
+        [entrega],|r|r.get::<_,i64>(0)).unwrap(),1);
+    assert_eq!(db.query_row("SELECT count(*) FROM ejecuciones WHERE entrega_id=?1 AND estado='confirmada'",[entrega],|r|r.get::<_,i64>(0)).unwrap(),1);
+    assert_eq!(control.operaciones.lock().unwrap().len(),1);
+    assert!(!trabajos::procesar_siguiente(&app).await.unwrap());
+
+    supervisor.apagar().await;
+    http.abort();
+}
+
 #[tokio::test]
 async fn una_toma_renovada_confirma_una_evaluacion_mayor_que_treinta_segundos() {
     comprobar_toma_larga(false,false).await;
