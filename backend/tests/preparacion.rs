@@ -27,7 +27,11 @@ fn preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto() {
     };
     instalar("ollama", "#!/bin/sh\nexec /bin/sleep 1\n");
     instalar("sleep", "#!/bin/sh\nexit 0\n");
-    instalar("nginx", "#!/bin/sh\ncat \"$SIRCLE_MARCA_MOTOR_DIR/preparado.json\"\n");
+    instalar("nginx", r#"#!/bin/sh
+touch "$SIRCLE_MARCA_MOTOR_DIR/proxy"
+while [ ! -f "$SIRCLE_MARCA_MOTOR_DIR/preparado.json" ]; do /bin/sleep 0.01; done
+cat "$SIRCLE_MARCA_MOTOR_DIR/preparado.json"
+"#);
     instalar("df", r#"#!/bin/sh
 set -eu
 if [ "$DISCO_KIB" = "desciende" ]; then
@@ -97,7 +101,13 @@ while [ "$#" -gt 1 ]; do
     shift
 done
 case "$1" in
-    */_sircle/preflight-inferencia) [ "$PREFLIGHT" = "correcto" ] ;;
+    */_sircle/preflight-inferencia)
+        [ "$PREFLIGHT" = "correcto" ] || exit 1
+        for i in 1 2 3 4 5; do
+            [ ! -f "$SIRCLE_MARCA_MOTOR_DIR/proxy" ] || exit 0
+            /bin/sleep 0.01
+        done
+        exit 1 ;;
     */api/version) printf '{}' ;;
     */api/tags) printf '{"models":[{"name":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"}]}' ;;
     */api/generate)
@@ -194,6 +204,7 @@ esac
     ] {
         let _ = fs::remove_file(&contador_disco);
         let _ = fs::remove_file(&generaciones_archivo);
+        let _ = fs::remove_file(marca.join("proxy"));
         let salida = Command::new("/bin/sh").arg(&script).env_clear()
             .env("PATH",format!("{}:/usr/bin:/bin",bin.display()))
             .env("GENERA",genera).env("CUOTA",cuota).env("DISPONIBLE",disponible).env("TEMPERATURA",temperatura)

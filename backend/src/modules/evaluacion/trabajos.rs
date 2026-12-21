@@ -109,8 +109,12 @@ async fn procesar_controlada(app: &Estado, supervisor: &Supervisor) -> Result<bo
         recibido:ahora,vence,coste:Duration::ZERO,
     };
     let toma = Arc::new(Toma { entrega_id:cabeza.entrega_id.clone(),operacion_id:nonce().map_err(ErrorApi::interno)? });
+    let observacion = app.observador.as_ref().map(|observador| observador.peticion());
+    if let Some(observacion) = &observacion {
+        observacion.registrar("seleccion_evaluacion", json!({"entrega":toma.entrega_id,"operacion":toma.operacion_id}));
+    }
     let Ok(permiso) = app.planificador.solicitar(llegada).await else { return Ok(false) };
-    let resultado = ejecutar_controlada(app,supervisor,&permiso,&toma,cabeza,secuencia).await;
+    let resultado = trazas::observar(observacion, ejecutar_controlada(app,supervisor,&permiso,&toma,cabeza,secuencia)).await;
     let incierta = resultado.as_ref().err().is_some_and(|error| error.is::<FinFisicoIncierto>());
     let reintentar = resultado.as_ref().err().is_some_and(|error| error.is::<ReintentoSeguro>());
     let cancelado = resultado.as_ref().err().is_some_and(|error| error.is::<DespachoCancelado>());
@@ -158,8 +162,9 @@ async fn ejecutar_controlada(
     let previa = toma.clone();
     let ejecucion = permiso.ejecucion_id().to_owned();
     let revision = cabeza.revision;
+    let observacion = trazas::observacion();
     let tomada = app.consultar_reservada(move |db| {
-        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let tx = crate::sqlite::escritura(db, observacion.as_ref())?;
         let filas = tx.execute(
             "UPDATE trabajos_evaluacion SET estado='en_curso',toma_id=?1,vence=unixepoch()+?2,ultimo_error=NULL
              WHERE entrega_id=?3 AND estado='pendiente' AND manual=0 AND intentos<3 AND reintentar_desde<=unixepoch()
@@ -176,10 +181,13 @@ async fn ejecutar_controlada(
             params![ejecucion,previa.operacion_id,cabeza.intento_id,previa.entrega_id,revision,
                 secuencia,cabeza.llegada_ms],
         )?;
-        tx.commit()?;
+        crate::sqlite::commit(tx, observacion.as_ref())?;
         Ok(true)
     }).await.map_err(|error| anyhow!(error.mensaje))?;
     if !tomada { return Ok(false); }
+    if let Some(observacion) = trazas::observacion() {
+        observacion.registrar("toma_evaluacion", json!({"entrega":toma.entrega_id,"operacion":toma.operacion_id}));
+    }
     let propia = toma.clone();
     let (contexto,aplicables) = app.consultar(move |db| {
         preparar_contexto_vigente(db, &propia, revision)

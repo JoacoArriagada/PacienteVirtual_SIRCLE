@@ -77,6 +77,8 @@ struct Coordinacion {
     colas: Colas,
     receptores: BTreeMap<String, oneshot::Sender<Result<Permiso, Rechazo>>>,
     contraste: Option<ContrasteAutorizado>,
+    #[cfg(feature="dobles-m02")]
+    doble_http: Option<(u64, Duration)>,
     regimen: Option<Arc<Regimen>>,
     ensayo: Option<Arc<Ensayo>>,
     guardia: Option<Guardia>,
@@ -222,6 +224,13 @@ impl Planificador {
                     return Err(Rechazo::Indisponible);
                 }
                 llegada.coste=ensayo.plazo();
+            } else {
+                #[cfg(feature="dobles-m02")]
+                if let Some((_, coste)) = estado.doble_http
+                    && std::env::var("SIRCLE_M02_HTTP_DOBLE").as_deref() == Ok("1")
+                {
+                    llegada.coste=coste;
+                }
             }
             estado.colas.admitir(llegada,ahora)?;
             estado.receptores.insert(clave.clone(),entregar);
@@ -347,6 +356,17 @@ impl Planificador {
             return Ok(ControlDespacho { entrada_total:presupuesto.entrada(),presupuesto:Arc::new(presupuesto),
                 generacion_motor:ensayo.generacion,acotada:true });
         }
+        #[cfg(feature="dobles-m02")]
+        if let Some((generacion_motor, _))=estado.doble_http.filter(|_| {
+            std::env::var("SIRCLE_M02_HTTP_DOBLE").as_deref() == Ok("1")
+        }) {
+            use crate::shared::presupuesto::{self,Clase};
+            let clase=if permiso.agente()==Agente::Evaluador { Clase::Evaluacion } else { Clase::Entrevista };
+            let ventana=if permiso.agente()==Agente::Evaluador { 4096 } else { 2048 };
+            let presupuesto=presupuesto::comprobar(clase,Some(ventana),32,Some(80)).map_err(rechazo_presupuesto)?;
+            let _solicitud_doble=pedido();
+            return Ok(ControlDespacho { entrada_total:80,presupuesto:Arc::new(presupuesto),generacion_motor,acotada:false });
+        }
         let valido = estado.contraste.as_ref().is_some_and(|c| c.agente==permiso.agente() && c.huella==huella);
         if !valido {
             return Err(Rechazo::Indisponible);
@@ -362,8 +382,38 @@ impl Planificador {
         self.estado.lock().is_ok_and(|estado| estado.guardias(Instant::now()).is_ok() && estado.colas.comprobar_motor().is_ok()
             && (agente != Agente::Evaluador || estado.colas.evaluador_disponible)
             && (estado.contraste.as_ref().is_some_and(|c| c.agente==agente)
-                || estado.regimen.is_some() || estado.ensayo.as_ref().is_some_and(|e|e.agente==agente))
+                || estado.regimen.is_some() || estado.ensayo.as_ref().is_some_and(|e|e.agente==agente)
+                || {
+                    #[cfg(feature="dobles-m02")]
+                    { estado.doble_http.is_some()
+                        && std::env::var("SIRCLE_M02_HTTP_DOBLE").as_deref() == Ok("1") }
+                    #[cfg(not(feature="dobles-m02"))]
+                    { false }
+                })
             && estado.calibracion_vigente())
+    }
+
+    #[cfg(feature="dobles-m02")]
+    pub(crate) fn habilitar_doble_http(&self, generacion:u64, coste:Duration) -> Result<(),Rechazo> {
+        if std::env::var("SIRCLE_M02_HTTP_DOBLE").as_deref() != Ok("1") {
+            return Err(Rechazo::Indisponible);
+        }
+        if coste.is_zero() || coste >= Duration::from_secs(40) {
+            return Err(Rechazo::Plazo);
+        }
+        let mut estado=self.estado.lock().map_err(|_|Rechazo::Proteccion)?;
+        if estado.guardia.is_some() || estado.fin_incierto || estado.coste_excedido
+            || estado.colas.activo.is_some() || estado.contraste.is_some()
+            || estado.regimen.is_some() || estado.ensayo.is_some()
+            || estado.colas.motor==DisposicionMotor::Protegido
+        {
+            return Err(Rechazo::Proteccion);
+        }
+        estado.doble_http=Some((generacion, coste));
+        estado.colas.set_motor(DisposicionMotor::Operativo);
+        self.aviso.notify_one();
+        self.trabajo.notify_one();
+        Ok(())
     }
 
     pub(crate) fn disponible_para_reactivar(&self) -> bool {

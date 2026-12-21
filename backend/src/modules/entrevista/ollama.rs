@@ -178,6 +178,14 @@ impl Ollama {
         tokio::time::timeout(Duration::from_secs(2), self.modelo()).await.is_ok_and(|modelo| modelo.is_ok())
     }
 
+    #[cfg(feature="dobles-m02")]
+    pub(crate) async fn acredita_doble_http(&self) -> bool {
+        let Some(ruta)=self.direccion.join("/_sircle/ensayo/doble").ok() else { return false };
+        let Ok(marca)=self.cliente.get(ruta).timeout(Duration::from_secs(1)).send().await else { return false };
+        if !marca.status().is_success() { return false; }
+        json_acotado::<Value>(marca).await.is_ok_and(|valor| valor["modo"]=="doble")
+    }
+
     pub(crate) async fn verificar_generacion(&self, esperada: u64) -> bool {
         self.generacion().await==Some(esperada)
     }

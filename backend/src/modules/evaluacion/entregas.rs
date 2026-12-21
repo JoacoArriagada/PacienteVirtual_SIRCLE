@@ -6,7 +6,7 @@ use crate::{
     agentes::evaluador::perfil::AcuseSinEvento,
     app::{errores::ErrorApi, estado::{Estado,Llegada}},
     modules::{entrevista::turnos, examenes::ordenes, razonamiento::{evidencias, hipotesis}, valoracion::hallazgos},
-    shared::{autorizacion, operaciones::Operacion},
+    shared::{autorizacion, operaciones::Operacion, trazas},
 };
 use super::{integridad,trabajos};
 
@@ -47,8 +47,9 @@ pub(crate) async fn confirmar(
     Json(peticion): Json<Peticion>,
 ) -> Result<(StatusCode, Json<Acuse>), ErrorApi> {
     let (llegada_ms,llegada_verificada,secuencia)=(llegada.unix_ms,llegada.hora_confiable,llegada.secuencia);
+    let observacion = trazas::observacion();
     let respuesta = app.consultar(move |db| {
-        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let tx = crate::sqlite::escritura(db, observacion.as_ref())?;
         let (identidad, intento) = autorizacion::intento_propio(&tx, &cabeceras, &id)?;
         let operacion = Operacion::nueva(&identidad.id, &id, &cabeceras, "POST entrega", &peticion)?;
         if let Some(acuse) = operacion.recuperar(&tx)? {
@@ -79,6 +80,9 @@ pub(crate) async fn confirmar(
         };
         instantanea.acuses_sin_evento = Some(integridad::detectar(&tx, &id, intento.revision, &instantanea).map_err(ErrorApi::interno)?);
         let instantanea = serde_json::to_string(&instantanea).map_err(ErrorApi::interno)?;
+        if let Some(observacion) = &observacion {
+            observacion.registrar("materializacion_entrega", serde_json::json!({"instantanea_bytes":instantanea.len()}));
+        }
         let acuse = tx.query_row(
             "INSERT INTO entregas (id,intento_id,revision,caso,version_caso,rubrica_id,version_rubrica,rubrica_sha256,confirmada_en,instantanea)
              VALUES (lower(hex(randomblob(16))),?1,?2,?3,?4,?5,?6,?7,strftime('%Y-%m-%dT%H:%M:%fZ','now'),?8)
@@ -106,7 +110,10 @@ pub(crate) async fn confirmar(
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento cambió antes de confirmar la entrega."));
         }
         operacion.confirmar(&tx, &acuse)?;
-        tx.commit()?;
+        crate::sqlite::commit(tx, observacion.as_ref())?;
+        if let Some(observacion) = observacion {
+            observacion.registrar("commit_entrega", serde_json::json!({"entrega":acuse.entrega_id}));
+        }
         Ok((StatusCode::CREATED, Json(acuse)))
     }).await?;
     if respuesta.0==StatusCode::CREATED {

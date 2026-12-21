@@ -337,6 +337,27 @@ async fn ejecutar_planificada(
         memoria:std::mem::take(&mut proyeccion.contexto.memoria),
     };
     if contenido.candidatos.is_empty() {
+        let (motivo, forma) = match &pendiente.motivo {
+            MotivoContextual::Alusion => ("referente_sin_resolver", "alusion"),
+            MotivoContextual::Temporal => ("contexto_sin_candidatos", "temporal"),
+            MotivoContextual::Compuesta => ("contexto_sin_candidatos", "compuesta"),
+            MotivoContextual::Polaridad => ("contexto_sin_candidatos", "polaridad"),
+            MotivoContextual::SinRegla => ("contexto_sin_candidatos", "sin_regla"),
+        };
+        let vence = permiso.vence();
+        let observacion = trazas::observacion();
+        app.consultar_reservada(move |db| {
+            let tx = crate::sqlite::escritura(db, observacion.as_ref())?;
+            pendiente.vigente(&tx)?;
+            if vence <= std::time::Instant::now() {
+                return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "Se agotó el plazo antes de confirmar."));
+            }
+            mensajes::registrar_rechazo_con_evidencia(&tx, &cabecera, motivo, json!({
+                "forma_contextual": forma, "candidatos": 0, "envio": false,
+            }))?;
+            crate::sqlite::commit(tx, observacion.as_ref())?;
+            Ok(())
+        }).await?;
         return Err(ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY,
             "No hay antecedentes suficientes para esa pregunta. Precisa el referente.")
             .con_codigo("reformular_entrevista"));

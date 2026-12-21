@@ -1,7 +1,10 @@
 use std::{fs::File, io::{self, Read}, path::Path, time::{Duration, Instant}};
 
+use serde::Deserialize;
+
 const MIB: u64 = 1024 * 1024;
 const MAX_LECTURA: u64 = 65_536;
+const MAX_CGROUP_HTTP: u64 = 4096;
 const RUTA: &str = "/run/sircle/recursos";
 const FRESCURA: Duration = Duration::from_secs(2);
 const GRUPO_PROPIO: &str = "/sys/fs/cgroup";
@@ -28,6 +31,64 @@ impl Muestra {
     }
 }
 
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ContadoresCgroup {
+    #[serde(rename = "memory.current")]
+    memoria_actual: String,
+    #[serde(rename = "memory.max")]
+    memoria_max: String,
+    #[serde(rename = "memory.events")]
+    eventos: String,
+    #[serde(rename = "memory.swap.current")]
+    intercambio_actual: String,
+    #[serde(rename = "memory.swap.max")]
+    intercambio_max: String,
+}
+
+impl ContadoresCgroup {
+    fn verificar(&self, cuota: u64) -> Option<(u64, bool)> {
+        if entero(self.memoria_max.trim())? != cuota || entero(self.intercambio_max.trim())? != 0 {
+            return None;
+        }
+        let estable = entero(self.intercambio_actual.trim())? == 0 && eventos_sin_oom(&self.eventos)?;
+        Some((entero(self.memoria_actual.trim())?, estable))
+    }
+}
+
+pub(crate) async fn contadores_remotos(url: &str, instancia: &str) -> Option<ContadoresCgroup> {
+    use std::sync::OnceLock;
+
+    static CLIENTE: OnceLock<Option<reqwest::Client>> = OnceLock::new();
+    if !id_instancia(instancia) { return None; }
+    let cliente = CLIENTE.get_or_init(|| reqwest::Client::builder().no_proxy()
+        .redirect(reqwest::redirect::Policy::none()).timeout(Duration::from_millis(500)).build().ok()).as_ref()?;
+    let respuesta = cliente.get(url).header(reqwest::header::CACHE_CONTROL, "no-cache").send().await.ok()?;
+    let exitoso = respuesta.status().is_success();
+    let id = respuesta.headers().get("x-sircle-instancia").and_then(|v| v.to_str().ok());
+    let cache = respuesta.headers().get(reqwest::header::CACHE_CONTROL).and_then(|v| v.to_str().ok());
+    let tipo = respuesta.headers().get(reqwest::header::CONTENT_TYPE).and_then(|v| v.to_str().ok());
+    let longitud = validar_cabeceras_cgroup(exitoso, id, cache, tipo, respuesta.content_length(), instancia)?;
+    let cuerpo = respuesta.bytes().await.ok()?;
+    leer_cuerpo_cgroup(&cuerpo, longitud)
+}
+
+fn validar_cabeceras_cgroup(
+    exitoso: bool, id: Option<&str>, cache: Option<&str>, tipo: Option<&str>,
+    longitud: Option<u64>, esperado: &str,
+) -> Option<u64> {
+    if !exitoso || id != Some(esperado) || cache != Some("no-store") || tipo != Some("application/json")
+    {
+        return None;
+    }
+    longitud.filter(|n| (1..=MAX_CGROUP_HTTP).contains(n))
+}
+
+fn leer_cuerpo_cgroup(cuerpo: &[u8], longitud: u64) -> Option<ContadoresCgroup> {
+    if longitud != cuerpo.len() as u64 { return None; }
+    serde_json::from_slice(cuerpo).ok()
+}
+
 impl Muestra {
     pub(crate) fn permite_preparar(&self, pausado: bool) -> bool {
         self.permite_preparar_en(pausado, Instant::now())
@@ -51,7 +112,7 @@ pub(crate) fn registrar_cuota_init(db: &Path) -> io::Result<bool> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => (),
         Err(e) => return Err(e),
     }
-    if !cgroup(&leer("/proc/self/mountinfo")?, Path::new(GRUPO_PROPIO), 256 * MIB, false)
+    if !cgroup(&leer("/proc/self/mountinfo")?, Path::new(GRUPO_PROPIO), 256 * MIB)
         .is_some_and(|(_, estable)| estable)
     {
         return Ok(false);
@@ -149,8 +210,10 @@ fn consecutivas(anterior: u8, cumple: bool) -> u8 {
     if cumple { (anterior+1).min(2) } else { 0 }
 }
 
-pub(crate) fn adquirir(cuota_motor_mib: u64, red_requerida: bool, frontend_id: &str, motor_id: &str) -> Option<Muestra> {
-    let adquirida=Instant::now();
+pub(crate) fn adquirir(
+    adquirida: Instant, cuota_motor_mib: u64, red_requerida: bool,
+    frontend: &ContadoresCgroup, motor: &ContadoresCgroup,
+) -> Option<Muestra> {
     let mounts=leer("/proc/self/mountinfo").ok()?;
     let ruta=Path::new(RUTA);
     let disponible=memoria_disponible(&leer("/proc/meminfo").ok()?)?;
@@ -164,15 +227,9 @@ pub(crate) fn adquirir(cuota_motor_mib: u64, red_requerida: bool, frontend_id: &
         (16..=100).contains(&carga)
     };
     let cuota_motor=cuota_motor_mib.checked_mul(MIB)?;
-    let backend=cgroup(&mounts,Path::new(GRUPO_PROPIO),512*MIB,false)?;
-    let frontend_ruta = ruta.join("frontend");
-    let motor_ruta = ruta.join("inferencia");
-    if !grupo_de_instancia(&mounts, &frontend_ruta, frontend_id)
-        || !grupo_de_instancia(&mounts, &motor_ruta, motor_id) {
-        return None;
-    }
-    let frontend=cgroup(&mounts,&frontend_ruta,256*MIB,true)?;
-    let motor=cgroup(&mounts,&motor_ruta,cuota_motor,true)?;
+    let backend=cgroup(&mounts,Path::new(GRUPO_PROPIO),512*MIB)?;
+    let frontend=frontend.verificar(256*MIB)?;
+    let motor=motor.verificar(cuota_motor)?;
     Some(Muestra { adquirida,disponible,temperatura,psi,memoria_motor:motor.0,cuota_motor,energia,
         sin_intercambio_ni_oom:backend.1 && frontend.1 && motor.1 })
 }
@@ -181,39 +238,19 @@ pub(crate) fn id_instancia(id: &str) -> bool {
     id.len() == 12 && id.bytes().all(|c| c.is_ascii_hexdigit())
 }
 
-fn grupo_de_instancia(mounts: &str, destino: &Path, instancia: &str) -> bool {
-    id_instancia(instancia)
-        && origen(mounts, &destino.join("memory.max"), "cgroup2", "memory.max")
-            .and_then(Path::parent).and_then(Path::file_name).and_then(|s| s.to_str())
-            .is_some_and(|nombre| {
-                let id = nombre.strip_prefix("docker-").and_then(|s| s.strip_suffix(".scope")).unwrap_or(nombre);
-                id.len() == 64 && id.starts_with(instancia) && id.bytes().all(|b| b.is_ascii_hexdigit())
-            })
-}
-
-fn cgroup(mounts:&str,ruta:&Path,cuota:u64,ligado:bool) -> Option<(u64,bool)> {
-    let raiz=if ligado {
-        let archivo=ruta.join("memory.max");
-        origen(mounts,&archivo,"cgroup2","memory.max")?.parent()
-    } else {
-        origen(mounts,ruta,"cgroup2","")?;
-        None
-    };
+fn cgroup(mounts:&str,ruta:&Path,cuota:u64) -> Option<(u64,bool)> {
+    origen(mounts,ruta,"cgroup2","")?;
     let leer_campo=|nombre| {
         let archivo=ruta.join(nombre);
-        if ligado && origen(mounts,&archivo,"cgroup2",nombre)?.parent()!=raiz {
-            return None;
-        }
         leer(archivo).ok()
     };
-    let limite=leer_campo("memory.max")?;
-    let swap_max=leer_campo("memory.swap.max")?;
-    let swap=leer_campo("memory.swap.current")?;
-    let uso=leer_campo("memory.current")?;
-    if entero(limite.trim())?!=cuota || entero(swap_max.trim())?!=0 { return None; }
-    let eventos=leer_campo("memory.events")?;
-    let estable=entero(swap.trim())?==0 && eventos_sin_oom(&eventos)?;
-    Some((entero(uso.trim())?,estable))
+    ContadoresCgroup {
+        memoria_actual:leer_campo("memory.current")?,
+        memoria_max:leer_campo("memory.max")?,
+        eventos:leer_campo("memory.events")?,
+        intercambio_actual:leer_campo("memory.swap.current")?,
+        intercambio_max:leer_campo("memory.swap.max")?,
+    }.verificar(cuota)
 }
 
 fn sensor(mounts:&str,ruta:&Path,fs:&str,archivo:&str) -> Option<u64> {
@@ -387,6 +424,30 @@ mod pruebas {
     }
 
     #[test]
+    fn protege_por_cuota_sostenida_sobre_95_por_ciento_y_recupera_con_dos_muestras() {
+        let t=Instant::now();
+        let tiempo=|s| t+Duration::from_secs(s);
+        let cuota=100*MIB;
+        let muestra=|adquirida, memoria_motor| Muestra {
+            adquirida,memoria_motor,cuota_motor:cuota,..sana(adquirida)
+        };
+        let mut guardia=Guardia::nueva(false);
+        guardia.observar(Some(muestra(t,95*MIB)),t);
+        guardia.observar(Some(muestra(tiempo(1),95*MIB)),tiempo(1));
+        assert_eq!(guardia.impedimento(tiempo(1)),None,"exactamente 95 % no excede el umbral");
+
+        guardia.observar(Some(muestra(tiempo(2),95*MIB+1)),tiempo(2));
+        assert_eq!(guardia.impedimento(tiempo(2)),None,"la primera muestra alta no suspende");
+        guardia.observar(Some(muestra(tiempo(3),95*MIB+1)),tiempo(3));
+        assert_eq!(guardia.impedimento(tiempo(3)),Some("cuota_inferencia"));
+
+        guardia.observar(Some(muestra(tiempo(4),95*MIB)),tiempo(4));
+        assert_eq!(guardia.impedimento(tiempo(4)),Some("cuota_inferencia"),"una muestra normal no reabre");
+        guardia.observar(Some(muestra(tiempo(5),95*MIB)),tiempo(5));
+        assert_eq!(guardia.impedimento(tiempo(5)),None,"dos muestras válidas consecutivas permiten volver");
+    }
+
+    #[test]
     fn acepta_solo_el_seudoarchivo_con_montaje_de_solo_lectura() {
         let ruta=Path::new("/run/sircle/recursos/temperatura");
         let valido="41 40 0:23 /devices/virtual/thermal/thermal_zone0/temp /run/sircle/recursos/temperatura ro,nosuid - sysfs sysfs rw";
@@ -398,18 +459,45 @@ mod pruebas {
 
     #[test]
     fn preflight_rechaza_contadores_de_otra_instancia_y_margen_insuficiente() {
-        let id = "0123456789ab";
-        let destino = Path::new("/run/sircle/recursos/inferencia");
-        let mounts = format!(
-            "41 40 0:23 /system.slice/docker-{id}{}.scope/memory.max {}/memory.max ro - cgroup2 cgroup rw",
-            "0".repeat(52), destino.display(),
-        );
-        assert!(grupo_de_instancia(&mounts, destino, id));
-        assert!(!grupo_de_instancia(&mounts, destino, "1123456789ab"));
         assert!(!Muestra::sana(Instant::now()).permite_preparar(false));
         let apta = Muestra { disponible: 10240 * MIB, ..Muestra::sana(Instant::now()) };
         assert!(apta.permite_preparar(false));
         assert!(!Muestra { disponible: apta.disponible - 1, ..apta }.permite_preparar(false));
+    }
+
+    #[test]
+    fn contadores_remotos_exigen_identidad_cache_longitud_y_cuerpo_exactos() {
+        let id="0123456789ab";
+        let cuerpo=serde_json::to_vec(&serde_json::json!({
+            "memory.current":"1024\n","memory.max":"268435456\n","memory.events":"oom 0\noom_kill 0\n",
+            "memory.swap.current":"0\n","memory.swap.max":"0\n",
+        })).unwrap();
+        let longitud = Some(cuerpo.len() as u64);
+        let valido = validar_cabeceras_cgroup(true, Some(id), Some("no-store"),
+            Some("application/json"), longitud, id).unwrap();
+        assert!(leer_cuerpo_cgroup(&cuerpo, valido).is_some());
+        assert!(leer_cuerpo_cgroup(&cuerpo, valido + 1).is_none());
+        assert!(validar_cabeceras_cgroup(true, Some("1123456789ab"), Some("no-store"),
+            Some("application/json"), longitud, id).is_none());
+        assert!(validar_cabeceras_cgroup(true, Some(id), Some("max-age=0"),
+            Some("application/json"), longitud, id).is_none());
+        assert!(validar_cabeceras_cgroup(true, Some(id), Some("no-store"),
+            Some("application/json"), Some(MAX_CGROUP_HTTP + 1), id).is_none());
+        assert!(validar_cabeceras_cgroup(true, Some(id), Some("no-store"),
+            Some("text/plain"), longitud, id).is_none());
+        assert!(validar_cabeceras_cgroup(false, Some(id), Some("no-store"),
+            Some("application/json"), longitud, id).is_none());
+    }
+
+    #[test]
+    fn preflight_rechaza_motor_por_encima_del_95_por_ciento_de_su_cuota() {
+        let ahora=Instant::now();
+        let cuota=7168*MIB;
+        let base=Muestra { adquirida:ahora,disponible:10_240*MIB,cuota_motor:cuota,
+            memoria_motor:cuota*95/100,..sana(ahora) };
+        assert!(base.permite_preparar_en(false,ahora),"la frontera del 95 % sigue dentro del presupuesto");
+        assert!(!Muestra { memoria_motor:base.memoria_motor+1,..base }.permite_preparar_en(false,ahora),
+            "una lectura superior al 95 % no permite cargar ni despachar");
     }
 
     #[test]

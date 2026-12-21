@@ -9,6 +9,9 @@ COPY frontend/recursos/semana5 ./recursos/semana5
 RUN npm run build
 
 FROM nginx:stable-alpine
+RUN test -r /usr/lib/nginx/modules/ngx_http_js_module.so \
+    && sed -i '1i load_module /usr/lib/nginx/modules/ngx_http_js_module.so;' /etc/nginx/nginx.conf
 COPY frontend/servidor.conf /etc/nginx/conf.d/default.conf
+COPY inferencia/recursos.mjs /etc/nginx/sircle-recursos.mjs
 COPY --from=compilacion /app/dist/ /srv/sircle/
 EXPOSE 8080

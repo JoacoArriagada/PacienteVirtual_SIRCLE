@@ -2,6 +2,7 @@ name: sircle
 
 services:
   frontend:
+    cgroup: private
     build:
       context: .
       dockerfile: frontend/Dockerfile
@@ -14,6 +15,7 @@ services:
         condition: service_healthy
 
   sqlite-init:
+    cgroup: private
     image: sircle-backend:local
     build:
       context: .
@@ -25,6 +27,7 @@ services:
       - sircle-datos:/var/lib/sircle
 
   backend:
+    cgroup: private
     image: sircle-backend:local
     pull_policy: never
     mem_limit: 512m
@@ -47,6 +50,7 @@ services:
       retries: 12
 
   inferencia:
+    cgroup: private
     build:
       context: .
       dockerfile: inferencia/Dockerfile

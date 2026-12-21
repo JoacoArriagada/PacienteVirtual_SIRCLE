@@ -226,6 +226,24 @@ impl Estado {
         self.planificador.armar_doble(agente,huella,entrada_total,generacion)
     }
 
+    /// Habilita el motor doble de campaña solo en compilaciones de prueba y
+    /// después de acreditar los cuatro canales IPC y la generación de Ollama.
+    #[cfg(feature="dobles-m02")]
+    pub async fn habilitar_doble_http(&self, coste: std::time::Duration) -> Result<()> {
+        ensure!(std::env::var("SIRCLE_M02_HTTP_DOBLE").as_deref() == Ok("1"),
+            "El doble HTTP requiere SIRCLE_M02_HTTP_DOBLE=1.");
+        let trabajadores=self.trabajadores.as_ref().context("Falta el supervisor controlado")?;
+        ensure!(trabajadores.es_controlado(), "El doble HTTP requiere canales IPC controlados.");
+        ensure!(trabajadores.inventario().await.len()==4, "No están disponibles los cuatro canales IPC del ensayo.");
+        let motor=self.ollama.as_ref().context("Falta configurar la fixture HTTP del doble")?;
+        ensure!(motor.acredita_doble_http().await, "El motor no acredita la marca HTTP de doble local.");
+        let generacion=motor.generacion().await.context("El doble no publicó una generación válida")?;
+        ensure!(motor.disponible().await, "El doble no acredita el modelo de ensayo esperado");
+        self.planificador.habilitar_doble_http(generacion, coste)
+            .map_err(|error| anyhow::anyhow!("No se pudo habilitar el planificador de doble: {error:?}"))?;
+        Ok(())
+    }
+
     pub fn con_observador(mut self, observador: trazas::Observador) -> Self {
         self.observador = Some(observador);
         self
@@ -249,11 +267,16 @@ impl Estado {
         if !super::recursos::id_instancia(&instancia) { return false; }
         let (Some(cuota), Some(base), Some(frontend)) = (cuota_inferencia(), &self.base, instancia_frontend().await)
         else { return false; };
+        let adquirida = Instant::now();
+        let (Some(frontend_cgroup), Some(motor_cgroup)) = tokio::join!(
+            super::recursos::contadores_remotos("http://frontend:8082/_sircle/recursos/cgroup", &frontend),
+            super::recursos::contadores_remotos("http://inferencia:11434/sircle/recursos/cgroup", &instancia),
+        ) else { return false; };
         let ruta = base.ruta.clone();
         tokio::task::spawn_blocking(move || {
             super::recursos::cuota_init_verificada(&ruta)
                 && super::recursos::espacio_sqlite(&ruta)
-                && super::recursos::adquirir(cuota, requiere_red(), &frontend, &instancia)
+                && super::recursos::adquirir(adquirida, cuota, requiere_red(), &frontend_cgroup, &motor_cgroup)
                     .is_some_and(|muestra| muestra.permite_preparar(regimen_pausado()))
         }).await.unwrap_or(false)
     }
@@ -282,15 +305,23 @@ impl Estado {
                         planificador.generacion_requerida().is_none_or(|esperada| esperada == generacion)
                             .then_some(id)
                     };
-                    let (frontend, instancia) = tokio::join!(instancia_frontend(), instancia);
-                    let muestra = if let (Some(cuota), Some(ruta), Some(frontend), Some(instancia)) =
-                        (cuota, ruta_base.clone(), frontend, instancia)
+                    let (frontend_id, motor_id) = tokio::join!(instancia_frontend(), instancia);
+                    let muestra = if let (Some(cuota), Some(ruta), Some(frontend_id), Some(motor_id)) =
+                        (cuota, ruta_base.clone(), frontend_id, motor_id)
                     {
-                        tokio::task::spawn_blocking(move || {
-                            super::recursos::cuota_init_verificada(&ruta).then(|| {
-                                super::recursos::adquirir(cuota, requiere_red, &frontend, &instancia)
-                            }).flatten()
-                        }).await.ok().flatten()
+                        let adquirida = Instant::now();
+                        let (frontend_cgroup, motor_cgroup) = tokio::join!(
+                            super::recursos::contadores_remotos("http://frontend:8082/_sircle/recursos/cgroup", &frontend_id),
+                            super::recursos::contadores_remotos("http://inferencia:11434/sircle/recursos/cgroup", &motor_id),
+                        );
+                        match (frontend_cgroup, motor_cgroup) {
+                            (Some(frontend_cgroup), Some(motor_cgroup)) => tokio::task::spawn_blocking(move || {
+                                super::recursos::cuota_init_verificada(&ruta).then(|| {
+                                    super::recursos::adquirir(adquirida, cuota, requiere_red, &frontend_cgroup, &motor_cgroup)
+                                }).flatten()
+                            }).await.ok().flatten(),
+                            _ => None,
+                        }
                     } else { None };
                     planificador.observar_recursos(muestra);
                 }

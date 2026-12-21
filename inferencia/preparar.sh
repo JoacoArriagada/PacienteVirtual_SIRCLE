@@ -77,6 +77,10 @@ degradar() {
 
 recursos_para_cargar || degradar "${causa:-La cuota, el margen, el espacio en disco o los sensores del anfitrión no se pueden verificar.}"
 instancia=$(cat /etc/hostname) || degradar 'La instancia del motor no se puede verificar.'
+# El backend consulta el cgroup a través de este proxy durante el preflight.
+# Las rutas hacia Ollama requieren la marca que se publica al finalizar la preparación.
+nginx -c /etc/nginx/sircle.conf -g 'daemon off;' &
+proxy=$!
 esperas=0
 until verificar_presupuesto_con_backend; do
     esperas=$((esperas + 1))
@@ -146,8 +150,6 @@ for intento in 1 2 3; do
     printf 'inferencia %s · intento %s/3\n' "$modelo" "$intento"
     if preparar; then
         printf 'inferencia %s · disponible · sha256 %s\n' "$modelo" "$digest"
-        nginx -c /etc/nginx/sircle.conf -g 'daemon off;' &
-        proxy=$!
         wait "$proxy"
         exit $?
     else
@@ -159,4 +161,4 @@ for intento in 1 2 3; do
 done
 
 printf 'inferencia %s · no disponible. Verifica el acceso a registry.ollama.ai y que sircle-pesos contenga la versión indicada. Después ejecuta docker compose restart inferencia.\n' "$modelo" >&2
-wait "$motor"
+exit 0
