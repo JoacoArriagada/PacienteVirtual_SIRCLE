@@ -185,6 +185,14 @@ mod pruebas {
         let mut entrada_larga=pedido.clone();
         entrada_larga["messages"][1]["content"]=json!("á".repeat(1500));
         assert_eq!(regimen.presupuesto(Agente::Lr,&entrada_larga),Err(ErrorPresupuesto::EntradaExcesiva));
+        let evaluacion_larga=json!({"model":crate::modules::entrevista::ollama::MODELO,"think":false,
+            "truncate":false,"shift":false,"messages":[
+                {"role":"system","content":"Evalúa sin completar datos ausentes."},
+                {"role":"user","content":"evidencia sintética ".repeat(300)}]});
+        assert_eq!(regimen.presupuesto(Agente::Evaluador,&evaluacion_larga),Err(ErrorPresupuesto::EntradaExcesiva));
+        assert_eq!(ErrorPresupuesto::EntradaExcesiva.resolucion(Clase::Evaluacion),
+            presupuesto::ResultadoSinPresupuesto::RevisarEvaluacion,
+            "una entrada evaluadora excedida requiere revisión y no un borrador parcial");
         descriptor["control"]["entrevista_completa"]["frio_ms"]=json!(vec![2000;9]);
         let sha=escribir(&descriptor);
         assert!(Configuracion::leer(&ruta,&sha,"fixture:red:pausado",8192,1,1000).is_err());

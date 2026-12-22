@@ -81,8 +81,12 @@ async fn reconstruye_desde_una_entrega_y_su_rubrica_congeladas() {
                       INSERT INTO claves_educativas_t057 VALUES ('TESTIGO_CLAVE_PRIVADA_T057');").unwrap();
     db.execute("INSERT INTO encuestas_t057 VALUES (?1,'TESTIGO_ENCUESTA_PROPIA_T057'), (?2,'TESTIGO_ENCUESTA_AJENA_T057')",
         params![a, b]).unwrap();
+    let antes_post = serde_json::to_value(evidencia::construir(&db, &entrega).unwrap().unwrap().entrada).unwrap();
+    db.execute("INSERT INTO post_ensayo (intento_id,estado,momento) VALUES (?1,'respondido','2026-12-21T00:00:00.000Z')", [&a]).unwrap();
     let contexto = evidencia::construir(&db, &entrega).unwrap().unwrap();
     let entrada = serde_json::to_value(&contexto.entrada).unwrap();
+    assert_eq!(entrada, antes_post, "el post registrado tras la entrega no se incorpora al juicio");
+    assert!(entrada.get("post").is_none(), "la entrada congelada no proyecta campos de post");
     assert_eq!(entrada["entrega"], json!({"id":entrega,"intento_id":a,"revision":revision,
         "caso":caso,"version_caso":version_caso,"confirmada":true}));
     assert_eq!(entrada["rubrica"]["id"], rubrica.to_string());

@@ -40,6 +40,9 @@ async fn proyecta_solo_registros_de_la_fase_y_el_propietario() {
     let observada = servidor.consultar("GET", &archivo_traza, Some(&docente), None).await;
     assert_eq!(observada.estado, StatusCode::OK);
     assert!(observada.cuerpo["hecho"]["pasaje"].as_str().unwrap().contains(testigos["traza"].as_str().unwrap()));
+    let mut testigos_no_autorizados = testigos.clone();
+    testigos_no_autorizados.as_object_mut().unwrap().remove("traza");
+    sin_material_reservado(&observada.cuerpo, &testigos_no_autorizados);
 
     let atencion = servidor.consultar("GET", &ruta, Some(&cookie), None).await;
     assert_eq!(atencion.cuerpo["introduccion"]["paciente"], "LR");

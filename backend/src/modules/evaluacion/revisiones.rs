@@ -266,11 +266,11 @@ fn editar(contexto: &Contexto, actual: &Revision, peticion: Rectificacion) -> Re
 }
 
 pub(crate) fn ultima(db: &Connection, evaluacion: &str) -> Result<Revision, ErrorApi> {
-    let ultima: Option<i64> = db.query_row(
-        "SELECT max(revision) FROM revisiones_evaluacion WHERE evaluacion_id=?1",
-        [evaluacion], |fila| fila.get(0),
-    )?;
-    buscar(db, evaluacion, ultima.ok_or_else(omitida)?)?.ok_or_else(omitida)
+    db.query_row(
+        "SELECT revision,anterior,autor_id,motivo,momento,resultado,puntaje,diferencias
+         FROM revisiones_evaluacion WHERE evaluacion_id=?1 ORDER BY revision DESC LIMIT 1",
+        [evaluacion], desde_fila,
+    ).optional()?.ok_or_else(omitida)
 }
 
 pub(crate) fn buscar(db: &Connection, evaluacion: &str, revision: i64) -> Result<Option<Revision>, ErrorApi> {

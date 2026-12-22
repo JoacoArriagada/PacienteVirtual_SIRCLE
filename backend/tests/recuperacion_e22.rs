@@ -73,6 +73,24 @@ async fn migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_rec
         .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
     assert_eq!(estados_restaurados,estados_heredados);
     assert!(original.prepare("SELECT llegada_verificada FROM trabajos_evaluacion").is_err());
+    drop(original);
+
+    let restaurada=servidor.db.with_extension("restauracion-v28.sqlite");
+    std::fs::copy(&copia,&restaurada).unwrap();
+    let vuelta=sqlite::abrir_existente(&restaurada).unwrap();
+    assert_eq!(vuelta.pragma_query_value(None,"user_version",|r|r.get::<_,i64>(0)).unwrap(),28,
+        "restaurar el respaldo v28 no ejecuta ni altera la migración del candidato v29");
+    assert_eq!(vuelta.query_row("PRAGMA integrity_check",[],|r|r.get::<_,String>(0)).unwrap(),"ok");
+    assert_eq!(vuelta.query_row("SELECT count(*) FROM pragma_foreign_key_check",[],|r|r.get::<_,i64>(0)).unwrap(),0);
+    assert!(vuelta.prepare("SELECT llegada_verificada FROM trabajos_evaluacion").is_err(),
+        "la copia restaurada mantiene intacto el esquema v28");
+    let estados_vuelta=vuelta.prepare("SELECT entrega_id,estado FROM trabajos_evaluacion ORDER BY creado_en,entrega_id").unwrap()
+        .query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?)))
+        .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(estados_vuelta,estados_heredados,"la restauración conserva los estados de los trabajos legados");
+    if let Ok(destino)=std::env::var("SIRCLE_T094_V28_RESTORED") {
+        std::fs::copy(&restaurada,destino).unwrap();
+    }
 }
 
 #[tokio::test]
@@ -861,6 +879,65 @@ async fn comprobar_toma_larga(forzar_perdida: bool,controlado:bool) {
     http.abort();
     println!("EVIDENCIA_R01 {}", json!({"controlado":controlado,"perdida_forzada":forzar_perdida,"evaluaciones":evaluaciones,
         "invocaciones":1,"trabajo":trabajo,"causa":error}));
+}
+
+#[cfg(feature="dobles-m02")]
+#[tokio::test]
+async fn fallo_de_traza_revierte_evaluacion_revision_y_finalizacion_t100() {
+    use sircle::{agentes::mensajes::Agente, modules::entrevista::ollama::Ollama};
+
+    let servidor=Servidor::nuevo();
+    let mut db=sqlite::abrir_existente(&servidor.db).unwrap();
+    let rubrica=versiones_rubrica::cargar(&mut db,V1);
+    rubricas::habilitar_ensayo(&db,rubrica.id).unwrap();
+    let intento=versiones_rubrica::abrir(&servidor,intento_lr::ESTUDIANTE_LR,rubrica).await;
+    intento_lr::resolver_pre(&servidor,&intento.id);
+    let acuse=servidor.peticion("POST",&format!("/api/intentos/{}/entrega",intento.id),Some(&intento.cookie),
+        Some("t100-fallo-persistencia"),Some(json!({"revision_esperada":1}))).await;
+    assert_eq!(acuse.estado,StatusCode::CREATED,"{:?}",acuse.cuerpo);
+    let entrega=acuse.cuerpo["entrega_id"].as_str().unwrap();
+
+    let control=Arc::new(Control::default());
+    let motor=Router::new().route("/api/tags",get(inventario)).route("/sircle/motor/preparado",get(marca_motor))
+        .route("/api/chat",post(evaluar)).with_state(control.clone());
+    let listener=TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url=format!("http://{}",listener.local_addr().unwrap());
+    let http=tokio::spawn(async move { axum::serve(listener,motor).await.unwrap() });
+    let supervisor=Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")),&url).await.unwrap();
+    let app=Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
+        .con_trabajadores(supervisor.clone()).con_ollama(Ollama::nueva(&url).unwrap());
+    let vector=trabajos::vector_de_doble(&mut db,entrega).unwrap();
+    app.autorizar_vector_de_doble(Agente::Evaluador,&vector,80).await.unwrap();
+    db.execute_batch("CREATE TRIGGER inyectar_fallo_traza_t100 BEFORE INSERT ON trazas_evaluacion
+        BEGIN SELECT RAISE(ABORT,'fallo controlado de persistencia de traza'); END;").unwrap();
+
+    let app_procesar=app.clone();
+    let procesamiento=tokio::spawn(async move { trabajos::procesar_siguiente(&app_procesar).await });
+    timeout(Duration::from_secs(15),control.primera_llamada.notified()).await.unwrap();
+    control.liberar.notify_one();
+    let resultado=timeout(Duration::from_secs(15),procesamiento).await.unwrap().unwrap();
+    assert_eq!(resultado.unwrap(),false,"el fallo de persistencia concilia la ejecución y deja el trabajo en revisión manual");
+    assert_eq!(control.operaciones.lock().unwrap().len(),1,"la falla ocurre después de una única inferencia controlada");
+
+    for tabla in ["evaluaciones","revisiones_evaluacion","trazas_evaluacion"] {
+        let cantidad:i64=match tabla {
+            "evaluaciones"=>db.query_row("SELECT count(*) FROM evaluaciones WHERE entrega_id=?1",[entrega],|r|r.get(0)).unwrap(),
+            "revisiones_evaluacion"=>db.query_row("SELECT count(*) FROM revisiones_evaluacion",[],|r|r.get(0)).unwrap(),
+            _=>db.query_row("SELECT count(*) FROM trazas_evaluacion",[],|r|r.get(0)).unwrap(),
+        };
+        assert_eq!(cantidad,0,"no queda persistencia parcial en {tabla}");
+    }
+    let (estado_trabajo,manual,causa,estado_ejecucion):(String,bool,String,String)=db.query_row(
+        "SELECT w.estado,w.manual,w.ultimo_error,x.estado FROM trabajos_evaluacion w JOIN ejecuciones x ON x.entrega_id=w.entrega_id
+         WHERE w.entrega_id=?1 AND x.clase='evaluacion' ORDER BY x.secuencia DESC LIMIT 1",[entrega],
+        |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
+    ).unwrap();
+    assert_eq!((estado_trabajo.as_str(),manual,causa.as_str()),("pendiente",true,"revision_tecnica"),
+        "el error conciliado deriva a revisión sin marcar el trabajo terminado");
+    assert_ne!(estado_ejecucion,"confirmada","el resultado no se confirma si no persistieron revisión y traza");
+
+    supervisor.apagar().await;
+    http.abort();
 }
 
 #[cfg(feature="dobles-m02")]

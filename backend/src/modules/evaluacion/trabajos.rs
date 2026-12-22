@@ -710,6 +710,35 @@ pub(crate) fn autorizar(db: &Connection, id: &str, cabeceras: &HeaderMap) -> Res
 mod pruebas {
     use super::*;
 
+    #[test]
+    fn conserva_la_entrada_arc_de_la_entrega_sin_copiarla() {
+        use crate::{
+            agentes::evaluador::perfil::{Entrada, Entrega, RubricaFijada},
+            modules::evaluacion::rubricas::{Ambito, Criterio, Regla, Rubrica},
+        };
+
+        let entrada=Arc::new(Entrada {
+            entrega:Entrega { id:"entrega".into(),intento_id:"intento".into(),revision:1,
+                caso:"P01".into(),version_caso:"v1".into(),confirmada:true },
+            rubrica:RubricaFijada { id:"rubrica".into(),version:"1".into(),sha256:"a".repeat(64),
+                nivel:perfil::NIVEL.into(),criterios:vec![] },
+            evidencias:vec![],hipotesis:vec![],
+        });
+        let rubrica=Rubrica { codigo:"ensayo".into(),version:"1".into(),actividad:"actividad".into(),
+            caso:"P01".into(),nivel:perfil::NIVEL.into(),criterios:vec![Criterio {
+                id:"valoracion".into(),ambito:Ambito::Valoracion,peso:100,
+                evidencias:vec![perfil::TipoEvidencia::Medicion],expectativa:"Medir".into(),hipotesis_posicion:None,
+            }],regla:Regla::SumaPonderadaNormalizada };
+        let contexto=Contexto { entrada:Arc::clone(&entrada),rubrica,acuses_sin_evento:vec![] };
+
+        let evaluacion=contenido_evaluacion(&contexto,&["valoracion".into()]);
+
+        assert!(Arc::ptr_eq(&entrada,&contexto.entrada));
+        assert!(Arc::ptr_eq(&entrada,&evaluacion.entrada),
+            "la ruta de compactación comparte el Arc de la entrada, sin clonar profundamente la entrega");
+        assert_eq!(Arc::strong_count(&entrada),3,"solo existen las referencias del fixture, contexto y solicitud");
+    }
+
     fn esquema() -> Connection {
         let db=Connection::open_in_memory().unwrap();
         db.execute_batch(
@@ -766,5 +795,51 @@ mod pruebas {
         let (llegada,aviso,manual)=db.query_row("SELECT llegada_ms,aviso_tardio_ms,manual FROM trabajos_evaluacion WHERE entrega_id='uno'",[],
             |r| Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get::<_,bool>(2)?))).unwrap();
         assert_eq!((llegada,aviso,manual),(1000,241000,true));
+    }
+
+    #[test]
+    fn el_ciclo_inicial_pasa_a_manual_al_cumplir_480_segundos() {
+        let mut db=esquema();
+        db.execute(
+            "INSERT INTO trabajos_evaluacion(entrega_id,estado,llegada_ms,inicio_ciclo_ms,secuencia,ciclo)
+             VALUES('inicial','pendiente',1000,1000,1,0)",[],
+        ).unwrap();
+
+        gestionar_plazos(&mut db,480_999,true).unwrap();
+        let estado:(bool,Option<String>)=db.query_row(
+            "SELECT manual,ultimo_error FROM trabajos_evaluacion WHERE entrega_id='inicial'",[],
+            |r|Ok((r.get(0)?,r.get(1)?)),
+        ).unwrap();
+        assert_eq!(estado,(false,None),"479999 ms de ciclo inicial todavía no vence");
+
+        gestionar_plazos(&mut db,481_000,true).unwrap();
+        let estado:(bool,Option<String>)=db.query_row(
+            "SELECT manual,ultimo_error FROM trabajos_evaluacion WHERE entrega_id='inicial'",[],
+            |r|Ok((r.get(0)?,r.get(1)?)),
+        ).unwrap();
+        assert_eq!(estado,(true,Some("plazo_de_espera".into())),"480000 ms exactos cierra el ciclo inicial");
+    }
+
+    #[test]
+    fn el_ciclo_reactivado_pasa_a_manual_al_cumplir_240_segundos() {
+        let mut db=esquema();
+        db.execute(
+            "INSERT INTO trabajos_evaluacion(entrega_id,estado,llegada_ms,inicio_ciclo_ms,secuencia,ciclo,aviso_tardio_ms)
+             VALUES('reactivado','pendiente',1000,200000,1,1,241000)",[],
+        ).unwrap();
+
+        gestionar_plazos(&mut db,439_999,true).unwrap();
+        let estado:(bool,Option<String>)=db.query_row(
+            "SELECT manual,ultimo_error FROM trabajos_evaluacion WHERE entrega_id='reactivado'",[],
+            |r|Ok((r.get(0)?,r.get(1)?)),
+        ).unwrap();
+        assert_eq!(estado,(false,None),"239999 ms del ciclo reactivado todavía no vence");
+
+        gestionar_plazos(&mut db,440_000,true).unwrap();
+        let estado:(bool,Option<String>)=db.query_row(
+            "SELECT manual,ultimo_error FROM trabajos_evaluacion WHERE entrega_id='reactivado'",[],
+            |r|Ok((r.get(0)?,r.get(1)?)),
+        ).unwrap();
+        assert_eq!(estado,(true,Some("plazo_de_espera".into())),"240000 ms exactos cierra el ciclo reactivado");
     }
 }

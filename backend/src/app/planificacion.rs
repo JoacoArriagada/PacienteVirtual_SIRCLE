@@ -1144,6 +1144,51 @@ mod pruebas {
     }
 
     #[tokio::test]
+    async fn exceso_evaluador_se_detecta_bajo_permiso_y_no_produce_control_de_envio() {
+        use crate::{
+            app::calibracion::Configuracion,
+            shared::presupuesto::{Clase,ErrorPresupuesto,ResultadoSinPresupuesto},
+        };
+        use sha2::{Digest,Sha256};
+        use serde_json::json;
+
+        let ahora_ms=crate::shared::trazas::ahora_ms();
+        let carpeta=tempfile::tempdir().unwrap();
+        let ruta=carpeta.path().join("calibracion-evaluacion.json");
+        let banda=|ventana| json!({"ventana_efectiva":ventana,"margen":32,"frio_ms":vec![100;10],
+            "residente_ms":vec![100;10],"incertidumbre_ms":25});
+        let archivo=json!({"digest":crate::modules::entrevista::ollama::DIGEST_MODELO,
+            "plantilla_gguf_sha256":crate::shared::presupuesto::PLANTILLA_GGUF_QWEN35_SHA256,
+            "entorno":"fixture:red:pausado","presupuesto_mib":8192,"vigente_hasta_ms":ahora_ms+60_000,
+            "evidencia_sha256":"c".repeat(64),"control":{"modo":"ordinario",
+                "entrevista_corta":banda(2048),"entrevista_completa":banda(2048),"evaluacion":banda(4096)}});
+        let bytes=serde_json::to_vec(&archivo).unwrap();
+        std::fs::write(&ruta,&bytes).unwrap();
+        let huella=format!("{:x}",Sha256::digest(&bytes));
+        let Configuracion::Ordinaria(regimen)=Configuracion::leer(
+            &ruta,&huella,"fixture:red:pausado",8192,9,ahora_ms).unwrap() else { panic!("Régimen esperado") };
+
+        let plan=Planificador::default();
+        {
+            let mut estado=plan.estado.lock().unwrap();
+            estado.colas.set_motor(DisposicionMotor::Operativo);
+            estado.regimen=Some(Arc::new(regimen));
+        }
+        let ahora=Instant::now();
+        let permiso=plan.solicitar(LlegadaIa { secuencia:1,agente:Agente::Evaluador,
+            intento_id:"entrega-sintetica".into(),ejecucion_id:"toma-sintetica".into(),
+            recibido:ahora,vence:ahora+Duration::from_secs(240),coste:Duration::ZERO }).await.unwrap();
+        let salida=plan.consumir_control(&permiso,"huella-entrega",|| json!({
+            "model":crate::modules::entrevista::ollama::MODELO,"think":false,"truncate":false,"shift":false,
+            "messages":[{"role":"system","content":"Evalúa sin completar datos ausentes."},
+                {"role":"user","content":"evidencia clínica sintética ".repeat(160)}]}));
+        assert!(matches!(salida,Err(Rechazo::EntradaExcesiva)),
+            "la cota se evalúa después de conceder el permiso y no autoriza un despacho excesivo");
+        assert_eq!(ErrorPresupuesto::EntradaExcesiva.resolucion(Clase::Evaluacion),ResultadoSinPresupuesto::RevisarEvaluacion);
+        plan.fin_acreditado(permiso).unwrap();
+    }
+
+    #[tokio::test]
     async fn deniega_presupuesto_desconocido_y_calibracion_caducada() {
         use crate::{
             app::calibracion::Configuracion,

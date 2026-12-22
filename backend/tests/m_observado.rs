@@ -293,12 +293,17 @@ async fn serie_m_observada_en_tres_ventanas() {
         manifiesto["fuentesRecursos"] = json!({"servicios":[{"nombre":"banco_m_compartido",
             "cgroup":"/sys/fs/cgroup","procesos":[std::process::id()]}],"temperatura":[],"energia":[]});
     }
-    guardar_json(&salida.join("oferta-fijada.json"), &json!({
-        "revision":revision, "ventanas":manifiesto["ventanas"], "latencia_doble_ms":LATENCIA_DOBLE_MS,
-        "coste_reservado_doble_ms":COSTE_DOBLE_MS,
-        "entregas_preparadas":"LR, pre resuelto y presión registrada por HTTP en cada intento independiente",
-        "recursos":"cgroup del banco compartido por servidor, doble, trabajadores y observador",
-    }));
+    let oferta_fijada = resumen_oferta_m(&manifiesto["ventanas"], &revision);
+    assert_eq!(oferta_fijada["total_entrevistas"], 72);
+    assert_eq!(oferta_fijada["total_entregas"], 3);
+    assert_eq!(oferta_fijada["sha256_oferta_logica"],
+        "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be");
+    let texto_oferta = serde_json::to_string(&oferta_fijada).unwrap();
+    for campo in ["texto", "respuesta", "identidad", "intento", "sesion", "cookie"] {
+        assert!(!texto_oferta.contains(&format!("\"{campo}\":")),
+            "la oferta pública no puede contener el campo {campo}");
+    }
+    guardar_json(&salida.join("oferta-fijada.json"), &oferta_fijada);
     let privado = banco.temporal.path().join("manifiesto-local.json");
     guardar_json(&privado, &manifiesto);
     let mut node = Command::new(std::env::var_os("SIRCLE_NODE").unwrap_or_else(|| "node".into()));
@@ -347,6 +352,69 @@ fn guardar_json(path: &Path, valor: &Value) {
     let mut archivo = fs::File::create_new(path).unwrap();
     serde_json::to_writer_pretty(&mut archivo, valor).unwrap();
     writeln!(archivo).unwrap();
+}
+
+fn sha256_json(valor: &Value) -> String {
+    format!("{:x}", Sha256::digest(serde_json::to_vec(valor).unwrap()))
+}
+
+fn resumen_oferta_m(ventanas: &Value, revision: &str) -> Value {
+    let ventanas = ventanas.as_array().expect("M debe declarar tres ventanas");
+    assert_eq!(ventanas.len(), 3);
+    let mut resumen = Vec::new();
+    let mut total_entrevistas = 0;
+    let mut total_entregas = 0;
+    for (indice, ventana) in ventanas.iter().enumerate() {
+        let actores = ventana["actores"].as_array().expect("faltan actores M");
+        let mut actores_resumidos = Vec::new();
+        for actor in actores {
+            let rapidas = actor["rapidas"].as_array().expect("faltan ofertas rápidas");
+            let contextuales = actor["contextuales"].as_array().expect("faltan ofertas contextuales");
+            let textos = |ofertas: &[Value]| {
+                let mut valores: Vec<String> = ofertas.iter().map(|oferta| {
+                    oferta["texto"].as_str().expect("la pregunta debe tener texto").to_owned()
+                }).collect();
+                valores.sort();
+                valores
+            };
+            let preguntas_rapidas = textos(rapidas);
+            let preguntas_contextuales = textos(contextuales);
+            let mut oraculos: Vec<Value> = rapidas.iter().chain(contextuales.iter())
+                .map(|oferta| oferta["esperado"].clone()).collect();
+            oraculos.sort_by(|a, b| serde_json::to_vec(a).unwrap().cmp(&serde_json::to_vec(b).unwrap()));
+            actores_resumidos.push(json!({
+                "agente":actor["agente"],
+                "rapidas":rapidas.len(),
+                "contextuales":contextuales.len(),
+                "sha256_preguntas_rapidas":sha256_json(&json!(preguntas_rapidas)),
+                "sha256_preguntas_contextuales":sha256_json(&json!(preguntas_contextuales)),
+                "sha256_oraculo":sha256_json(&json!(oraculos)),
+            }));
+            total_entrevistas += rapidas.len() + contextuales.len();
+        }
+        let entrega_agente = ventana["entrega"]["agente"].as_str().expect("falta actor de entrega");
+        resumen.push(json!({
+            "ventana":indice+1,
+            "actores":actores_resumidos,
+            "entregas":1,
+            "entrega_agente":entrega_agente,
+        }));
+        total_entregas += 1;
+    }
+    let sha256_oferta_original_canonica = sha256_json(&json!(ventanas));
+    let sha256_oferta_logica = sha256_json(&json!(resumen));
+    json!({
+        "revision":revision,
+        "modo_inferencia":"doble_local",
+        "sha256_oferta_original_canonica":sha256_oferta_original_canonica,
+        "ventanas":resumen,
+        "total_entrevistas":total_entrevistas,
+        "total_entregas":total_entregas,
+        "latencia_doble_ms":LATENCIA_DOBLE_MS,
+        "coste_reservado_doble_ms":COSTE_DOBLE_MS,
+        "saneamiento":"Sin prompts, respuestas, IDs de intento, cookies ni identidades; se conservan conteos y huellas canónicas para cotejar la oferta.",
+        "sha256_oferta_logica":sha256_oferta_logica,
+    })
 }
 
 fn capturar_esquema(base: &Path, salida: &Path) -> i64 {
