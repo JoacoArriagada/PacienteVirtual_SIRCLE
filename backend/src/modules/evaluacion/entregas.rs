@@ -78,7 +78,7 @@ pub(crate) async fn confirmar(
             ordenes: ordenes::historico(&tx, &id)?,
             acuses_sin_evento: None,
         };
-        instantanea.acuses_sin_evento = Some(integridad::detectar(&tx, &id, intento.revision, &instantanea).map_err(ErrorApi::interno)?);
+        instantanea.acuses_sin_evento = Some(integridad::detectar_observado(&tx, &id, intento.revision, &instantanea, observacion.as_ref()).map_err(ErrorApi::interno)?);
         let instantanea = serde_json::to_string(&instantanea).map_err(ErrorApi::interno)?;
         if let Some(observacion) = &observacion {
             observacion.registrar("materializacion_entrega", serde_json::json!({"instantanea_bytes":instantanea.len()}));

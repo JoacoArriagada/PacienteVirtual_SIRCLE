@@ -39,6 +39,7 @@ test("correlaciona HTTP, IPC, SQLite y latencias por operación sin sacar métri
   assert.equal(salida.operaciones[0].commitsSqlite.ns.suma, 3_000_000);
   assert.equal(salida.operaciones[0].cpuSqliteAtribuibleNs.suma, 1_700_000);
   assert.equal(salida.operaciones[0].sondeosEscritor, null);
+  assert.equal(salida.operaciones[0].sondeosSqliteObservados, null);
   assert.equal(salida.operaciones[0].copiasBytes, null);
   assert.equal(salida.recursosServicio.porServicio[0].cpuDeltaObservadoUsec, 125);
   assert.equal(salida.recursosServicio.porServicio[0].memoriaActualMaxMuestreadaBytes, 3072);
@@ -81,14 +82,21 @@ test("vincula el trabajo asíncrono y la recepción docente al acuse durable de 
     logObservador: [
       evento("alta", "recepcion", 1, { muestra: alta }),
       evento("alta", "materializacion_entrega", 2, { instantanea_bytes: 45 }),
-      evento("alta", "sqlite", 3, { cpu_hilo_ns: 420_000 }),
+      evento("alta", "sqlite", 3, { cpu_hilo_ns: 420_000, cpu_bloqueante_ns: 450_000,
+        sondeos_busy_callback: 6, copias_sqlite_transient_bytes: 41 }),
+      evento("alta", "cpu_tarea", 4, { cpu_ns: 120_000 }),
+      evento("alta", "copias_integridad_entrega", 3, { bytes_copiados: 27 }),
       evento("alta", "commit_entrega", 4, { entrega }),
       evento("alta", "respuesta", 5, { http: 201 }),
       evento("evaluacion", "seleccion_evaluacion", 15, { entrega }),
       evento("evaluacion", "sqlite_escritura", 20, { espera_ns: 100 }),
       evento("evaluacion", "toma_evaluacion", 25, { entrega }),
-      evento("evaluacion", "ipc", 50, { peticion_bytes: 73, duracion_ns: 35 }),
+      evento("evaluacion", "ipc", 50, { peticion_bytes: 73, duracion_ns: 35, cpu_trabajador_ns: 710_000 }),
+      evento("evaluacion", "sqlite", 60, { sondeos_busy_callback: 0, copias_sqlite_transient_bytes: 9,
+        cpu_bloqueante_ns: 23_000 }),
+      evento("evaluacion", "copia_aplicacion", 80, { bytes_copiados: 5 }),
       evento("evaluacion", "commit_evaluacion", 100, { entrega }),
+      evento("evaluacion", "cpu_tarea", 101, { cpu_ns: 17_000 }),
       evento("detalle", "recepcion", 1010, { muestra: detalle }),
       evento("detalle", "respuesta", 1020, { http: 200 }),
     ].join("\n"),
@@ -97,6 +105,14 @@ test("vincula el trabajo asíncrono y la recepción docente al acuse durable de 
   const operacion = salida.operaciones[0];
   assert.equal(operacion.instantaneaEntregaSerializadaBytes.suma, 45);
   assert.equal(operacion.cpuSqliteAtribuibleNs.suma, 420_000);
+  assert.equal(operacion.sondeosSqliteObservados, 6);
+  assert.equal(operacion.sondeosEscritor, 6);
+  assert.equal(operacion.copiasIntegridadEntregaBytes.suma, 27);
+  assert.equal(operacion.copiasSqliteTransientBytes, 50);
+  assert.equal(operacion.copiasAplicacionBytes, 32);
+  assert.equal(operacion.copiasBytes, 82);
+  assert.equal(operacion.cpuAplicacionNs, 610_000);
+  assert.equal(operacion.cpuAtribuibleOperacionNs, 1_320_000);
   assert.equal(operacion.intentosEscrituraObservados, 1);
   assert.equal(operacion.bytesIpcPeticion.suma, 73);
   assert.equal(operacion.tiempoIpcNs.suma, 35);

@@ -6,6 +6,7 @@ publish = false
 
 [features]
 dobles-m02 = []
+sondeos-sqlite-experimental = []
 
 [dependencies]
 anyhow = "1"

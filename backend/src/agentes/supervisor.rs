@@ -292,12 +292,16 @@ impl Proceso {
     async fn intercambiar(&mut self, peticion: &Peticion) -> Result<Acuse> {
         let observacion = trazas::observacion();
         let inicio = observacion.as_ref().map(|_| Instant::now());
+        let cpu = observacion.as_ref().and_then(|_| trazas::cpu_proceso_ns(self.ficha.pid));
         let enviados = escribir_con_longitud(&mut self.entrada, peticion).await?;
         let acuse = leer_respuesta_unica(&mut self.salida).await;
         if let (Some(observacion), Some(inicio)) = (observacion, inicio) {
             observacion.registrar("ipc", serde_json::json!({
                 "agente": self.ficha.agente, "peticion_bytes": enviados,
                 "acuse_bytes": acuse.as_ref().ok().map(|(_, bytes)| *bytes),
+                "cpu_trabajador_ns": cpu.and_then(|inicio| trazas::delta_cpu(
+                    Some(inicio), trazas::cpu_proceso_ns(self.ficha.pid),
+                )),
                 "duracion_ns": trazas::nanos(inicio.elapsed()), "exito": acuse.is_ok(),
             }));
         }
@@ -356,6 +360,7 @@ pub async fn leer<R: AsyncBufRead + Unpin, T: DeserializeOwned>(entrada: &mut R)
 async fn leer_con_longitud<R: AsyncBufRead + Unpin, T: DeserializeOwned>(entrada: &mut R) -> Result<(T, usize)> {
     let mut bytes = Vec::new();
     let leidos = entrada.take(LIMITE_MENSAJE).read_until(b'\n', &mut bytes).await?;
+    trazas::registrar_copia("ipc_lectura_trama", leidos);
     if leidos == 0 {
         return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "Canal cerrado").into());
     }

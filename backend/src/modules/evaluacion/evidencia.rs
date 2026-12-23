@@ -36,6 +36,9 @@ pub fn construir(db: &Connection, entrega_id: &str) -> Result<Option<Contexto>> 
     let Some((entrega, rubrica_id, version, sha256, instantanea, bytes_rubrica)) = fila else {
         return Ok(None);
     };
+    crate::shared::trazas::registrar_copia(
+        "sqlite_a_instantanea_y_rubrica", instantanea.len() + bytes_rubrica.len(),
+    );
     ensure!(format!("{:x}", Sha256::digest(&bytes_rubrica)) == sha256, "La huella de la rúbrica congelada no coincide");
     let rubrica: Rubrica = serde_json::from_slice(&bytes_rubrica).context("Rúbrica congelada inválida")?;
     super::rubricas::validar(&rubrica).context("La rúbrica congelada incumple sus invariantes")?;

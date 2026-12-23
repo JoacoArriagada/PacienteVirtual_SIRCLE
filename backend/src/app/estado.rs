@@ -442,17 +442,28 @@ impl Estado {
                 return operacion(&mut sqlite::abrir_existente(&base.ruta)?);
             };
             let inicio = Instant::now();
+            #[cfg(m02_sqlite_sondeos)]
+            unsafe { m02_busy_take(); m02_copias_take(); }
+            let cpu_inicio = trazas::cpu_hilo_ns();
             let conexion = sqlite::abrir_existente(&base.ruta);
             let apertura_ns = trazas::nanos(inicio.elapsed());
-            let cpu_inicio_ns = trazas::cpu_hilo_ns();
-            let resultado = conexion.map_err(ErrorApi::from).and_then(|mut db| operacion(&mut db));
-            let cpu_ns = cpu_inicio_ns.zip(trazas::cpu_hilo_ns())
-                .and_then(|(inicio, fin)| fin.checked_sub(inicio));
+            let cpu_apertura = trazas::cpu_hilo_ns();
+            let resultado = trazas::observar_bloqueante(observacion.clone(), || {
+                conexion.map_err(ErrorApi::from).and_then(|mut db| operacion(&mut db))
+            });
+            let cpu_fin = trazas::cpu_hilo_ns();
+            #[cfg(m02_sqlite_sondeos)]
+            let (sondeos, copias_sqlite) = unsafe { (Some(m02_busy_take()), Some(m02_copias_take())) };
+            #[cfg(not(m02_sqlite_sondeos))]
+            let (sondeos, copias_sqlite): (Option<u64>, Option<u64>) = (None, None);
             observacion.registrar("sqlite", serde_json::json!({
                 "espera_admision_ns": trazas::nanos(lanzada.duration_since(espera)),
                 "espera_bloqueante_ns": trazas::nanos(inicio.duration_since(lanzada)),
                 "apertura_ns": apertura_ns, "total_ns": trazas::nanos(inicio.elapsed()),
-                "cpu_hilo_ns": cpu_ns,
+                "cpu_hilo_ns": trazas::delta_cpu(cpu_apertura, cpu_fin),
+                "cpu_bloqueante_ns": trazas::delta_cpu(cpu_inicio, cpu_fin),
+                "sondeos_busy_callback": sondeos,
+                "copias_sqlite_transient_bytes": copias_sqlite,
                 "exito": resultado.is_ok(),
             }));
             resultado
@@ -576,4 +587,9 @@ mod tests {
         fin.send(()).unwrap();
         escritura.await.unwrap().unwrap();
     }
+}
+#[cfg(m02_sqlite_sondeos)]
+unsafe extern "C" {
+    fn m02_busy_take() -> u64;
+    fn m02_copias_take() -> u64;
 }

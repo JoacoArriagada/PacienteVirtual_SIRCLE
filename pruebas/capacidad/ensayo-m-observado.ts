@@ -292,6 +292,8 @@ export function metricasCsv(resultado: ResultadoObservado) {
     "begin_immediate_observados", "sqlite_espera_ns", "sqlite_commit_ns",
     "candidatos_proyectados", "antecedentes_proyectados", "instantanea_serializada_bytes",
     "copias_bytes", "sondeos_internos_sqlite", "cpu_sqlite_atribuible_usec",
+    "copias_sqlite_transient_bytes", "copias_aplicacion_bytes",
+    "cpu_backend_ns", "cpu_trabajador_ns", "cpu_atribuible_operacion_ns",
     "commit_entrega_a_seleccion_ms", "seleccion_a_toma_ms", "toma_a_borrador_ms", "commit_entrega_a_borrador_ms",
     "visibilidad_desde_acuse_ms", "cota_recepcion_docente_desde_commit_ms",
   ];
@@ -308,6 +310,8 @@ export function metricasCsv(resultado: ResultadoObservado) {
     valor(o.proyeccionesContextuales.candidatas), valor(o.proyeccionesContextuales.antecedentes),
     valor(o.instantaneaEntregaSerializadaBytes), o.copiasBytes, o.sondeosEscritor,
     valor(o.cpuSqliteAtribuibleNs) === null ? null : Math.round(valor(o.cpuSqliteAtribuibleNs)! / 1000),
+    o.copiasSqliteTransientBytes, o.copiasAplicacionBytes,
+    o.cpuAplicacionNs, o.cpuTrabajadorNs, o.cpuAtribuibleOperacionNs,
     o.evaluacion?.desdeAcuseDurableHastaSeleccionMs, o.evaluacion?.seleccionHastaTomaMs,
     o.evaluacion?.tomaHastaCommitMs, o.evaluacion?.desdeAcuseDurableHastaBorradorMs,
     objeto(o.visibilidad).deteccionMs, o.visibilidad?.cotaRecepcionPositivaDesdeCommitMs,

@@ -1,5 +1,5 @@
 use std::{
-    future::Future,
+    future::{Future, poll_fn},
     io::{self, Write},
     sync::{Arc, atomic::{AtomicU64, Ordering}},
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
@@ -56,9 +56,41 @@ pub(crate) fn observacion() -> Option<Observacion> {
 
 pub(crate) async fn observar<T>(observacion: Option<Observacion>, f: impl Future<Output = T>) -> T {
     match observacion {
-        Some(observacion) => OBSERVACION.scope(observacion, f).await,
+        Some(observacion) => {
+            let mut futuro = std::pin::pin!(OBSERVACION.scope(observacion.clone(), f));
+            let mut cpu = Some(0_u64);
+            let salida = poll_fn(|cx| {
+                let inicio = cpu_hilo_ns();
+                let salida = futuro.as_mut().poll(cx);
+                cpu = cpu.zip(delta_cpu(inicio, cpu_hilo_ns()))
+                    .and_then(|(total, parcial)| total.checked_add(parcial));
+                salida
+            }).await;
+            observacion.registrar("cpu_tarea", json!({"cpu_ns": cpu}));
+            salida
+        }
         None => f.await,
     }
+}
+
+pub(crate) fn observar_bloqueante<T>(observacion: Observacion, f: impl FnOnce() -> T) -> T {
+    OBSERVACION.sync_scope(observacion, f)
+}
+
+pub(crate) fn registrar_copia(frontera: &'static str, bytes: usize) {
+    let _ = OBSERVACION.try_with(|o| o.registrar(
+        "copia_aplicacion", json!({"frontera": frontera, "bytes_copiados": bytes}),
+    ));
+}
+
+pub(crate) fn copiar_texto(frontera: &'static str, texto: &str) -> String {
+    let copia = texto.to_owned();
+    registrar_copia(frontera, copia.len());
+    copia
+}
+
+pub(crate) fn delta_cpu(inicio: Option<u64>, fin: Option<u64>) -> Option<u64> {
+    fin?.checked_sub(inicio?)
 }
 
 pub(crate) fn nanos(duracion: Duration) -> u64 {
@@ -67,8 +99,28 @@ pub(crate) fn nanos(duracion: Duration) -> u64 {
 
 #[cfg(target_os = "linux")]
 pub(crate) fn cpu_hilo_ns() -> Option<u64> {
+    leer_reloj_cpu(libc::CLOCK_THREAD_CPUTIME_ID)
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn cpu_proceso_ns(pid: u32) -> Option<u64> {
+    let mut reloj = 0;
+    let pid = libc::pid_t::try_from(pid).ok()?;
+    if unsafe { libc::clock_getcpuclockid(pid, &mut reloj) } != 0 {
+        return None;
+    }
+    leer_reloj_cpu(reloj)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn cpu_proceso_ns(_pid: u32) -> Option<u64> {
+    None
+}
+
+#[cfg(target_os = "linux")]
+fn leer_reloj_cpu(reloj: libc::clockid_t) -> Option<u64> {
     let mut tiempo = std::mem::MaybeUninit::<libc::timespec>::uninit();
-    let estado = unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, tiempo.as_mut_ptr()) };
+    let estado = unsafe { libc::clock_gettime(reloj, tiempo.as_mut_ptr()) };
     if estado != 0 {
         return None;
     }

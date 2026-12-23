@@ -184,6 +184,21 @@ export function resumirObservacionM(entrada: {
     const commits = eventosServidor.filter(e => e.etapa === "sqlite_commit");
     const proyecciones = eventosServidor.filter(e => e.etapa === "proyeccion_contextual");
     const materializaciones = eventosServidor.filter(e => e.etapa === "materializacion_entrega");
+    const copiasIntegridad = eventosServidor.filter(e => e.etapa === "copias_integridad_entrega");
+    const copiasAplicacion = eventosServidor.filter(e => e.etapa === "copia_aplicacion");
+    const tareasCpu = eventosServidor.filter(e => e.etapa === "cpu_tarea");
+    const sumaCompleta = (filas: readonly EventoObservado[], campo: string) => {
+      const valores = filas.map(e => entero(e[campo]));
+      return valores.some(v => v === null) ? null : valores.reduce<number>((total, v) => total + v!, 0);
+    };
+    const coberturaSqlite = consultasSqlite.length > 0;
+    const sondeos = coberturaSqlite ? sumaCompleta(consultasSqlite, "sondeos_busy_callback") : null;
+    const copiasSqlite = coberturaSqlite ? sumaCompleta(consultasSqlite, "copias_sqlite_transient_bytes") : null;
+    const copiasPropias = sumaCompleta([...copiasAplicacion, ...copiasIntegridad], "bytes_copiados");
+    const cpuAsincrona = tareasCpu.length ? sumaCompleta(tareasCpu, "cpu_ns") : null;
+    const cpuBloqueante = coberturaSqlite ? sumaCompleta(consultasSqlite, "cpu_bloqueante_ns") : null;
+    const cpuTrabajador = sumaCompleta(ipc, "cpu_trabajador_ns");
+    const cpuAplicacion = cpuAsincrona === null || cpuBloqueante === null ? null : cpuAsincrona + cpuBloqueante;
     const momento = (etapa: string) => {
       const marcas = eventosServidor.filter(e => e.etapa === etapa);
       return marcas.length === 1 ? entero(marcas[0].monotono_ns) : null;
@@ -228,8 +243,15 @@ export function resumirObservacionM(entrada: {
       esperasBeginImmediate: { cantidad: escrituras.length, ns: suma(escrituras, "espera_ns") },
       intentosEscrituraObservados: escrituras.length > 0 ? escrituras.length : null,
       commitsSqlite: { cantidad: commits.length, ns: suma(commits, "duracion_ns") },
-      sondeosEscritor: null,
-      copiasBytes: null,
+      sondeosSqliteObservados: sondeos,
+      sondeosEscritor: sondeos,
+      copiasBytes: copiasSqlite === null || copiasPropias === null ? null : copiasSqlite + copiasPropias,
+      copiasSqliteTransientBytes: copiasSqlite,
+      copiasAplicacionBytes: copiasPropias,
+      cpuAplicacionNs: cpuAplicacion,
+      cpuTrabajadorNs: cpuTrabajador,
+      cpuAtribuibleOperacionNs: cpuAplicacion === null || cpuTrabajador === null ? null : cpuAplicacion + cpuTrabajador,
+      copiasIntegridadEntregaBytes: suma(copiasIntegridad, "bytes_copiados"),
       proyeccionesContextuales: { candidatas: suma(proyecciones, "candidatos"), antecedentes: suma(proyecciones, "antecedentes") },
       instantaneaEntregaSerializadaBytes: suma(materializaciones, "instantanea_bytes"),
       evaluacion: operacion.accion === "entrega" ? {
@@ -261,10 +283,15 @@ export function resumirObservacionM(entrada: {
       eventosSinReferencia: eventos.filter(e => !idAReferencia.has(e.id)).length,
     },
     recursosServicio: resumirRecursos(entrada.muestrasRecursos ?? []),
+    alcanceMetricas: {
+      sondeosEscritor: "Entradas al callback nativo busy_timeout en las conexiones correlacionadas, desde apertura hasta cierre.",
+      copiasBytes: "Bytes copiados en SQLITE_TRANSIENT, materialización de turnos, instantánea y rúbrica, preparación de texto y claves IPC, lectura de tramas e integridad de entrega. Serialización y bytes transferidos se informan aparte.",
+      cpuAtribuibleOperacionNs: "Suma de CPU de polls del backend, clausuras bloqueantes y del proceso trabajador durante el IPC exclusivo. El doble y los servicios de fondo no se prorratean.",
+    },
     metricasAusentes: [
-      "sondeos individuales del escritor SQLite: se observa un BEGIN IMMEDIATE y su espera, no el número interno de sondeos",
-      "copias profundas y bytes copiados: se cuentan proyecciones e instantáneas serializadas, sin instrumentar clonaciones/asignaciones",
-      "CPU total de cada operación: cpuSqliteAtribuibleNs cubre la CPU de hilo solo dentro de las consultas SQLite síncronas, no el trabajo del runtime, IPC ni el doble",
+      ...(porOperacion.some(o => o.sondeosEscritor === null) ? ["sondeos nativos: cobertura SQLite incompleta o binario ordinario"] : []),
+      ...(porOperacion.some(o => o.copiasBytes === null) ? ["copias en las fronteras declaradas: cobertura SQLite incompleta o binario ordinario"] : []),
+      ...(porOperacion.some(o => o.cpuAtribuibleOperacionNs === null) ? ["CPU de aplicación: faltan muestras por operación"] : []),
       "RSS del proceso backend: el observador conserva memoria cgroup y PSS atribuible, y su RSS propio; no recoge VmRSS del backend",
       "bytes HTTP de cable: el cliente registra bytes exactos de cuerpos JSON; no captura cabeceras, framing ni TCP",
       "tiempo de espera por entrevista atribuible a CPU: CPU/RSS son agregados del servicio y no se imputan a operaciones concurrentes",

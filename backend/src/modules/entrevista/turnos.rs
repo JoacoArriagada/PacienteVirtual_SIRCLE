@@ -331,11 +331,13 @@ async fn ejecutar_planificada(
         agente,caso:pendiente.intento.caso.clone(),version:pendiente.intento.version_caso.clone(),
         fase:pendiente.intento.fase.clone(),hablante:pendiente.hablante.into(),
     };
+    let texto = pendiente.pregunta.texto.trim();
     let contenido = mensajes::Pregunta {
-        texto:pendiente.pregunta.texto.trim().into(),
+        texto:texto.into(),
         candidatos:proyeccion.contexto.candidatos.iter().map(Into::into).collect(),
         memoria:std::mem::take(&mut proyeccion.contexto.memoria),
     };
+    trazas::registrar_copia("entrevista_pregunta_ipc", texto.len());
     if contenido.candidatos.is_empty() {
         let (motivo, forma) = match &pendiente.motivo {
             MotivoContextual::Alusion => ("referente_sin_resolver", "alusion"),
@@ -373,12 +375,13 @@ async fn ejecutar_planificada(
         Peticion::Entrevistar(Solicitud { cabecera:cabecera.clone(),contenido }),
         |correlacion| async move {
             if !app.planificador.autorizar_canal(permiso) || !app.generacion_vigente(generacion_motor).await { return false; }
+            let observacion = trazas::observacion();
             let registrada=app.consultar_reservada(move |db| {
-                let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+                let tx = crate::sqlite::escritura(db, observacion.as_ref())?;
                 let actual = para_despacho.vigente(&tx)?;
                 let autorizada = para_despacho.operacion()?.autorizar_ejecucion(&tx,&correlacion.ejecucion_id,
                     &para_despacho.toma_id,actual.revision,correlacion.orden_canal,generacion_motor)?;
-                tx.commit()?;
+                crate::sqlite::commit(tx, observacion.as_ref())?;
                 Ok(autorizada)
             }).await.unwrap_or(false);
             registrada && app.planificador.autorizar_canal(permiso)
@@ -806,11 +809,16 @@ pub(crate) fn historico(db: &Connection, id: &str) -> Result<Vec<Turno>, ErrorAp
 }
 
 pub(crate) fn desde_fila(fila: &Row<'_>) -> rusqlite::Result<Turno> {
-    Ok(Turno {
+    let turno = Turno {
         turno_id: fila.get(0)?, intento_id: fila.get(1)?, orden: fila.get(2)?, agente: fila.get(3)?,
         hablante: fila.get(4)?, pregunta: fila.get(5)?, respuesta: fila.get(6)?, tipo_respuesta: fila.get(7)?,
         operacion_id: fila.get(8)?, revision: fila.get(9)?,
-    })
+    };
+    trazas::registrar_copia("sqlite_a_turno", [
+        &turno.turno_id, &turno.intento_id, &turno.agente, &turno.hablante,
+        &turno.pregunta, &turno.respuesta, &turno.tipo_respuesta, &turno.operacion_id,
+    ].into_iter().map(String::len).sum());
+    Ok(turno)
 }
 
 fn inferencia_indisponible() -> ErrorApi {

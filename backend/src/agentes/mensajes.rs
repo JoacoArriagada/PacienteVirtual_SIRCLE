@@ -80,7 +80,8 @@ pub struct Candidato {
 
 impl From<&Hecho> for Candidato {
     fn from(hecho: &Hecho) -> Self {
-        Self { id: hecho.id.clone(), condicion: Arc::clone(&hecho.condicion) }
+        Self { id: crate::shared::trazas::copiar_texto("entrevista_candidato_ipc", &hecho.id),
+            condicion: Arc::clone(&hecho.condicion) }
     }
 }
 

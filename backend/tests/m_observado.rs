@@ -338,14 +338,25 @@ async fn serie_m_observada_en_tres_ventanas() {
         .expect("el CSV debe exponer CPU SQLite atribuible");
     let indice_copias = encabezados.iter().position(|campo| *campo == "copias_bytes").unwrap();
     let indice_sondeos = encabezados.iter().position(|campo| *campo == "sondeos_internos_sqlite").unwrap();
+    let indice_cpu_total = encabezados.iter().position(|campo| *campo == "cpu_atribuible_operacion_ns").unwrap();
     let filas: Vec<Vec<_>> = lineas.map(|linea| linea.split(',').collect()).collect();
     assert_eq!(filas.len(), 75, "el CSV debe conservar las 75 ofertas M");
     assert!(filas.iter().all(|fila| fila[indice_cpu].parse::<u64>().is_ok()),
         "cada operación M debe enlazar CPU de al menos una consulta SQLite");
     assert!(filas.iter().any(|fila| fila[indice_cpu].parse::<u64>().is_ok_and(|cpu| cpu > 0)),
         "la CPU de al menos una fase SQLite correlacionada debe ser observable");
-    assert!(filas.iter().all(|fila| fila[indice_copias].is_empty() && fila[indice_sondeos].is_empty()),
-        "copias profundas y sondeos internos permanecen ausentes, no se convierten en cero");
+    if cfg!(target_os = "linux") {
+        assert!(filas.iter().all(|fila| fila[indice_cpu_total].parse::<u64>().is_ok_and(|cpu| cpu > 0)));
+    }
+    if cfg!(m02_sqlite_sondeos) {
+        assert!(filas.iter().all(|fila| fila[indice_copias].parse::<u64>().is_ok_and(|bytes| bytes > 0)
+            && fila[indice_sondeos].parse::<u64>().is_ok()));
+        assert!(observadas.iter().all(|o| o["sondeosEscritor"].as_u64().is_some()
+            && o["copiasSqliteTransientBytes"].as_u64().is_some()));
+    } else {
+        assert!(filas.iter().all(|fila| fila[indice_copias].is_empty() && fila[indice_sondeos].is_empty()),
+            "un binario ordinario no debe producir ceros para señales nativas ausentes");
+    }
 }
 
 fn guardar_json(path: &Path, valor: &Value) {

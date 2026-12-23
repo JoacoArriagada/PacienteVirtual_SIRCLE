@@ -113,46 +113,49 @@ async fn procesar_controlada(app: &Estado, supervisor: &Supervisor) -> Result<bo
     if let Some(observacion) = &observacion {
         observacion.registrar("seleccion_evaluacion", json!({"entrega":toma.entrega_id,"operacion":toma.operacion_id}));
     }
-    let Ok(permiso) = app.planificador.solicitar(llegada).await else { return Ok(false) };
-    let resultado = trazas::observar(observacion, ejecutar_controlada(app,supervisor,&permiso,&toma,cabeza,secuencia)).await;
-    let incierta = resultado.as_ref().err().is_some_and(|error| error.is::<FinFisicoIncierto>());
-    let reintentar = resultado.as_ref().err().is_some_and(|error| error.is::<ReintentoSeguro>());
-    let cancelado = resultado.as_ref().err().is_some_and(|error| error.is::<DespachoCancelado>());
-    let fallo = resultado.is_err();
-    let conciliacion = toma.clone();
-    let persistido = app.consultar_reservada(move |db| {
-        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        Operacion::resolver_reserva_en(&tx, &conciliacion.operacion_id, !incierta, false)?;
-        if incierta {
-            tx.execute(
-                    "UPDATE trabajos_evaluacion SET ultimo_error='ejecucion_incierta'
+    trazas::observar(observacion, async move {
+        let Ok(permiso) = app.planificador.solicitar(llegada).await else { return Ok(false) };
+        let resultado = ejecutar_controlada(app,supervisor,&permiso,&toma,cabeza,secuencia).await;
+        let incierta = resultado.as_ref().err().is_some_and(|error| error.is::<FinFisicoIncierto>());
+        let reintentar = resultado.as_ref().err().is_some_and(|error| error.is::<ReintentoSeguro>());
+        let cancelado = resultado.as_ref().err().is_some_and(|error| error.is::<DespachoCancelado>());
+        let fallo = resultado.is_err();
+        let conciliacion = toma.clone();
+        let observacion = trazas::observacion();
+        let persistido = app.consultar_reservada(move |db| {
+            let tx = crate::sqlite::escritura(db, observacion.as_ref())?;
+            Operacion::resolver_reserva_en(&tx, &conciliacion.operacion_id, !incierta, false)?;
+            if incierta {
+                tx.execute(
+                        "UPDATE trabajos_evaluacion SET ultimo_error='ejecucion_incierta'
+                         WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso'",
+                        params![conciliacion.entrega_id,conciliacion.operacion_id],
+                )?;
+            } else if reintentar {
+                reintento_seguro(&tx, &conciliacion)?;
+            } else if cancelado {
+                tx.execute(
+                    "UPDATE trabajos_evaluacion
+                     SET estado='pendiente',toma_id=NULL,vence=NULL,reintentar_desde=unixepoch()+1,
+                         intentos=intentos-EXISTS(SELECT 1 FROM ejecuciones WHERE toma_id=?2 AND generacion_canal IS NOT NULL),
+                         ultimo_error=NULL
                      WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso'",
-                    params![conciliacion.entrega_id,conciliacion.operacion_id],
-            )?;
-        } else if reintentar {
-            reintento_seguro(&tx, &conciliacion)?;
-        } else if cancelado {
-            tx.execute(
-                "UPDATE trabajos_evaluacion
-                 SET estado='pendiente',toma_id=NULL,vence=NULL,reintentar_desde=unixepoch()+1,
-                     intentos=intentos-EXISTS(SELECT 1 FROM ejecuciones WHERE toma_id=?2 AND generacion_canal IS NOT NULL),
-                     ultimo_error=NULL
-                 WHERE entrega_id=?1 AND toma_id=?2 AND estado='en_curso'",
-                params![conciliacion.entrega_id, conciliacion.operacion_id],
-            )?;
-        } else if fallo {
-            pasar_a_manual(&tx, &conciliacion, "revision_tecnica")?;
+                    params![conciliacion.entrega_id, conciliacion.operacion_id],
+                )?;
+            } else if fallo {
+                pasar_a_manual(&tx, &conciliacion, "revision_tecnica")?;
+            }
+            crate::sqlite::commit(tx, observacion.as_ref())?;
+            Ok(())
+        }).await;
+        if persistido.is_ok() && !incierta {
+            app.planificador.fin_acreditado(permiso).map_err(|_| ErrorApi::interno("No se pudo liberar el planificador."))?;
+        } else {
+            app.planificador.inmovilizar();
         }
-        tx.commit()?;
-        Ok(())
-    }).await;
-    if persistido.is_ok() && !incierta {
-        app.planificador.fin_acreditado(permiso).map_err(|_| ErrorApi::interno("No se pudo liberar el planificador."))?;
-    } else {
-        app.planificador.inmovilizar();
-    }
-    persistido?;
-    Ok(resultado.unwrap_or(false))
+        persistido?;
+        Ok(resultado.unwrap_or(false))
+    }).await
 }
 
 async fn ejecutar_controlada(
@@ -207,8 +210,9 @@ async fn ejecutar_controlada(
             Peticion::Evaluar(Solicitud { cabecera:cabecera.clone(),contenido }),
             |correlacion| async move {
                 if !app.planificador.autorizar_canal(permiso) || !app.generacion_vigente(generacion_motor).await { return false; }
+                let observacion = trazas::observacion();
                 let registrada=app.consultar_reservada(move |db| {
-                    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+                    let tx = crate::sqlite::escritura(db, observacion.as_ref())?;
                     if !mandato_vigente(&tx, &para_envio, revision)? {
                         return Ok(false);
                     }
@@ -229,7 +233,7 @@ async fn ejecutar_controlada(
                         params![para_envio.entrega_id,para_envio.operacion_id],
                     )?;
                     if contada!=1 { return Ok(false); }
-                    tx.commit()?;
+                    crate::sqlite::commit(tx, observacion.as_ref())?;
                     Ok(true)
                 }).await.unwrap_or(false);
                 registrada && app.planificador.autorizar_canal(permiso)
@@ -561,12 +565,16 @@ fn cabecera_evaluacion(toma: &Toma, contexto: &Contexto) -> Cabecera {
 }
 
 fn contenido_evaluacion(ctx: &Contexto, aplicables: &[String]) -> Evaluar {
+    let aplicables = aplicables.iter().map(|id| trazas::copiar_texto("evaluacion_criterio_aplicable", id)).collect::<Vec<_>>();
     Evaluar {
-        entrada:Arc::clone(&ctx.entrada),aplicables:aplicables.to_vec(),
-        fuentes_permitidas:ctx.rubrica.criterios.iter().map(|c| (c.id.clone(),c.evidencias.clone())).collect(),
-        posiciones:ctx.rubrica.criterios.iter().filter_map(|c| c.hipotesis_posicion.map(|n| (c.id.clone(),n))).collect(),
+        entrada:Arc::clone(&ctx.entrada),
+        fuentes_permitidas:ctx.rubrica.criterios.iter()
+            .map(|c| (trazas::copiar_texto("evaluacion_clave_fuentes", &c.id), c.evidencias.clone())).collect(),
+        posiciones:ctx.rubrica.criterios.iter().filter_map(|c| c.hipotesis_posicion
+            .map(|n| (trazas::copiar_texto("evaluacion_clave_posicion", &c.id),n))).collect(),
         hipotesis_generales:ctx.rubrica.criterios.iter().any(|c| c.hipotesis_posicion.is_none()
             && c.ambito==super::rubricas::Ambito::Hipotesis && aplicables.contains(&c.id)),
+        aplicables,
     }
 }
 
