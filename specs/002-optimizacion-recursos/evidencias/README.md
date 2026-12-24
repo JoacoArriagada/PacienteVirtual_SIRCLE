@@ -1,5 +1,7 @@
 # Índice de evidencias · Módulo 02
 
+**T090 · referencia M del 23 dic.** [Expediente de cierre](I6/20261223-T090-cierre/informe.md) y [CSV de cobertura](I6/20261223-T090-cierre/datos/metricas.csv). Se midió la serie íntegra con doble local sobre el candidato de instrumentación, con 75/75 operaciones conciliadas y tres devoluciones detectadas por el docente. T091–T093 quedan listas para cotejar sus controles.
+
 **Alcance vigente.** T146 decide la entrega funcional según la Constitución 2.2.0. Los expedientes históricos preservan el alcance de sus pruebas. Las pruebas controladas de perfiles acreditan su configuración. La aceptación con motor real y la campaña comparativa tienen sus propios resultados pendientes.
 
 **Estado actual.** I1 tiene una referencia A0 verificada y controles previos registrados. El perfil de 8 GiB sigue pendiente de validación efectiva. Los asientos siguientes conservan las decisiones de sus fechas. El [ajuste de presupuestos](../informe-ajuste-presupuestos-ram.md) separa ese contraste del avance técnico. Los resultados históricos de [Semana 17](../research.md#evidencia-que-condiciona-el-diseño) corresponden a M01.

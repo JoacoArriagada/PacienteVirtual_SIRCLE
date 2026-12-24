@@ -1,0 +1,39 @@
+{
+  "tarea": "T090",
+  "revision": "b1ea50f686295b125718547f0e5f825601408bab",
+  "padre": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "arbol": "f14c5efeaa3493d6a4341935286248e589349eb2",
+  "worktree_antes": "limpio",
+  "calendario_ms": 940000,
+  "ventanas": 3,
+  "modo": "doble local",
+  "escala": 1,
+  "oferta_logica_sha256": "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be",
+  "esquema_esperado_sha256": "07ebecde79bd9493fc39a9386f61277dd26501ccfa1e998dd8c7977fe6593b84",
+  "sqlite_amalgamacion_sha256": "56bb04a11ef5fa71e3bf7b9cb5de1c9583adf3d83488161ed361e6e11e801584",
+  "lock_experimental_sha256": "a7e139640f38ee9ec0ab48a62cde5b710def3d76cfe784f3c9bfab0ec3a6ea61",
+  "node": "v24.18.0",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25) (Fedora 1.100.1-1.fc45)",
+  "id": "20261223-T090-cierre",
+  "revision_original_m01": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "fecha": "2026-12-23",
+  "fecha_dictamen": "2026-12-24",
+  "inicio_local": "2026-12-23T10:11:06-03:00",
+  "fin_local": "2026-12-23T10:26:47-03:00",
+  "duracion_s": 940.6,
+  "worktree_despues": "limpio",
+  "entorno": {
+    "sistema": "Linux 7.3.9-300.fc45.x86_64 x86_64",
+    "cpu": "Intel Core i5-12500H",
+    "cgroup": "compartido por procesos locales"
+  },
+  "compilacion": "Copia cotejada del checkout limpio. Cargo resolvió libsqlite3-sys 0.35.0 en una copia parcheada y ejecutó la serie con el lockfile experimental fijo.",
+  "controles": [
+    "T089",
+    "sondeos_sqlite",
+    "referencia_de_espera_y_commit_sqlite",
+    "M completa",
+    "M focal ordinaria/instrumentada"
+  ],
+  "vinculo": "EV06, EV11. El dictamen de rendimiento real se mantiene en las series correspondientes."
+}

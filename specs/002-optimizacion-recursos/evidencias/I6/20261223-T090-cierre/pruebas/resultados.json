@@ -1,0 +1,331 @@
+{
+  "tarea": "T090",
+  "revision": "b1ea50f686295b125718547f0e5f825601408bab",
+  "resultado": "aprobado",
+  "modo": "serie_integral",
+  "confirmadas": 75,
+  "entrevistas_utiles": 72,
+  "entregas_visibles": {
+    "m-1-entrega": {
+      "desde_acuse_ms": 1022.8116309999969,
+      "cota_desde_commit_ms": 1033.9769059999985,
+      "cota_desde_primera_llegada_ms": 1036.5991600000052
+    },
+    "m-2-entrega": {
+      "desde_acuse_ms": 1020.082098999992,
+      "cota_desde_commit_ms": 1031.6428479999593,
+      "cota_desde_primera_llegada_ms": 1030.5555469999672
+    },
+    "m-3-entrega": {
+      "desde_acuse_ms": 1021.1199569999008,
+      "cota_desde_commit_ms": 1031.6151789999574,
+      "cota_desde_primera_llegada_ms": 1034.6518309999956
+    }
+  },
+  "llamadas_doble": {
+    "lr": 6,
+    "dan_sparks": 6,
+    "evaluador": 3
+  },
+  "observabilidad": {
+    "eventosAnalizados": 1206,
+    "registrosInvalidos": 0,
+    "solicitudesCorrelacionadas": 81,
+    "solicitudesHttpRegistradas": 81,
+    "recepcionesSinMuestra": 21,
+    "eventosSinReferencia": 105
+  },
+  "alcance": {
+    "sondeosEscritor": "Entradas al callback nativo busy_timeout en las conexiones correlacionadas, desde apertura hasta cierre.",
+    "copiasBytes": "Bytes copiados en SQLITE_TRANSIENT, materialización de turnos, instantánea y rúbrica, preparación de texto y claves IPC, lectura de tramas e integridad de entrega. Serialización y bytes transferidos se informan aparte.",
+    "cpuAtribuibleOperacionNs": "Suma de CPU de polls del backend, clausuras bloqueantes y del proceso trabajador durante el IPC exclusivo. El doble y los servicios de fondo no se prorratean."
+  },
+  "validez": {
+    "calendarioYFlujo": true,
+    "rendimientoFisico": false,
+    "qwenReal": false
+  },
+  "intervalo_cgroup_observado": [
+    224.390427,
+    940225.199008
+  ],
+  "recursos": {
+    "disponible": true,
+    "muestras": 941
+  },
+  "metricas": {
+    "copias_bytes": {
+      "n": 75,
+      "suma": 654400,
+      "minimo": 5323,
+      "mediana": 5591,
+      "maximo": 39304,
+      "positivos": 75
+    },
+    "copias_sqlite_transient_bytes": {
+      "n": 75,
+      "suma": 559735,
+      "minimo": 5131,
+      "mediana": 5355,
+      "maximo": 26261,
+      "positivos": 75
+    },
+    "copias_aplicacion_bytes": {
+      "n": 75,
+      "suma": 94665,
+      "minimo": 192,
+      "mediana": 236,
+      "maximo": 13043,
+      "positivos": 75
+    },
+    "sondeos_internos_sqlite": {
+      "n": 75,
+      "suma": 123,
+      "minimo": 0,
+      "mediana": 0,
+      "maximo": 4,
+      "positivos": 36
+    },
+    "cpu_sqlite_atribuible_usec": {
+      "n": 75,
+      "suma": 1091692,
+      "minimo": 7611,
+      "mediana": 10505,
+      "maximo": 45066,
+      "positivos": 75
+    },
+    "cpu_backend_ns": {
+      "n": 75,
+      "suma": 1238824226,
+      "minimo": 8292294,
+      "mediana": 11400118,
+      "maximo": 54566080,
+      "positivos": 75
+    },
+    "cpu_trabajador_ns": {
+      "n": 75,
+      "suma": 116971411,
+      "minimo": 0,
+      "mediana": 0,
+      "maximo": 9624848,
+      "positivos": 15
+    },
+    "cpu_atribuible_operacion_ns": {
+      "n": 75,
+      "suma": 1355795637,
+      "minimo": 8292294,
+      "mediana": 11400118,
+      "maximo": 63083980,
+      "positivos": 75
+    }
+  },
+  "por_clase": {
+    "rapida": {
+      "copias_bytes": {
+        "n": 60,
+        "suma": 327516,
+        "minimo": 5323,
+        "mediana": 5460.5,
+        "maximo": 5598,
+        "positivos": 60
+      },
+      "copias_sqlite_transient_bytes": {
+        "n": 60,
+        "suma": 314676,
+        "minimo": 5131,
+        "mediana": 5246.5,
+        "maximo": 5362,
+        "positivos": 60
+      },
+      "copias_aplicacion_bytes": {
+        "n": 60,
+        "suma": 12840,
+        "minimo": 192,
+        "mediana": 214.0,
+        "maximo": 236,
+        "positivos": 60
+      },
+      "sondeos_internos_sqlite": {
+        "n": 60,
+        "suma": 105,
+        "minimo": 0,
+        "mediana": 1.5,
+        "maximo": 4,
+        "positivos": 30
+      },
+      "cpu_sqlite_atribuible_usec": {
+        "n": 60,
+        "suma": 600652,
+        "minimo": 7611,
+        "mediana": 10000.0,
+        "maximo": 14315,
+        "positivos": 60
+      },
+      "cpu_backend_ns": {
+        "n": 60,
+        "suma": 654470550,
+        "minimo": 8292294,
+        "mediana": 10935001.0,
+        "maximo": 15170534,
+        "positivos": 60
+      },
+      "cpu_trabajador_ns": {
+        "n": 60,
+        "suma": 0,
+        "minimo": 0,
+        "mediana": 0.0,
+        "maximo": 0,
+        "positivos": 0
+      },
+      "cpu_atribuible_operacion_ns": {
+        "n": 60,
+        "suma": 654470550,
+        "minimo": 8292294,
+        "mediana": 10935001.0,
+        "maximo": 15170534,
+        "positivos": 60
+      }
+    },
+    "contextual": {
+      "copias_bytes": {
+        "n": 12,
+        "suma": 208972,
+        "minimo": 16675,
+        "mediana": 17231.0,
+        "maximo": 17859,
+        "positivos": 12
+      },
+      "copias_sqlite_transient_bytes": {
+        "n": 12,
+        "suma": 166276,
+        "minimo": 13399,
+        "mediana": 13754.0,
+        "maximo": 14145,
+        "positivos": 12
+      },
+      "copias_aplicacion_bytes": {
+        "n": 12,
+        "suma": 42696,
+        "minimo": 3276,
+        "mediana": 3477.0,
+        "maximo": 3714,
+        "positivos": 12
+      },
+      "sondeos_internos_sqlite": {
+        "n": 12,
+        "suma": 18,
+        "minimo": 0,
+        "mediana": 1.5,
+        "maximo": 3,
+        "positivos": 6
+      },
+      "cpu_sqlite_atribuible_usec": {
+        "n": 12,
+        "suma": 363500,
+        "minimo": 28229,
+        "mediana": 30395.5,
+        "maximo": 33484,
+        "positivos": 12
+      },
+      "cpu_backend_ns": {
+        "n": 12,
+        "suma": 429726211,
+        "minimo": 33669408,
+        "mediana": 35708899.0,
+        "maximo": 38771185,
+        "positivos": 12
+      },
+      "cpu_trabajador_ns": {
+        "n": 12,
+        "suma": 90831891,
+        "minimo": 6247792,
+        "mediana": 7493668.5,
+        "maximo": 9001858,
+        "positivos": 12
+      },
+      "cpu_atribuible_operacion_ns": {
+        "n": 12,
+        "suma": 520558102,
+        "minimo": 41125003,
+        "mediana": 43021328.0,
+        "maximo": 47108102,
+        "positivos": 12
+      }
+    },
+    "entrega": {
+      "copias_bytes": {
+        "n": 3,
+        "suma": 117912,
+        "minimo": 39304,
+        "mediana": 39304,
+        "maximo": 39304,
+        "positivos": 3
+      },
+      "copias_sqlite_transient_bytes": {
+        "n": 3,
+        "suma": 78783,
+        "minimo": 26261,
+        "mediana": 26261,
+        "maximo": 26261,
+        "positivos": 3
+      },
+      "copias_aplicacion_bytes": {
+        "n": 3,
+        "suma": 39129,
+        "minimo": 13043,
+        "mediana": 13043,
+        "maximo": 13043,
+        "positivos": 3
+      },
+      "sondeos_internos_sqlite": {
+        "n": 3,
+        "suma": 0,
+        "minimo": 0,
+        "mediana": 0,
+        "maximo": 0,
+        "positivos": 0
+      },
+      "cpu_sqlite_atribuible_usec": {
+        "n": 3,
+        "suma": 127540,
+        "minimo": 40043,
+        "mediana": 42431,
+        "maximo": 45066,
+        "positivos": 3
+      },
+      "cpu_backend_ns": {
+        "n": 3,
+        "suma": 154627465,
+        "minimo": 48276673,
+        "mediana": 51784712,
+        "maximo": 54566080,
+        "positivos": 3
+      },
+      "cpu_trabajador_ns": {
+        "n": 3,
+        "suma": 26139520,
+        "minimo": 7996772,
+        "mediana": 8517900,
+        "maximo": 9624848,
+        "positivos": 3
+      },
+      "cpu_atribuible_operacion_ns": {
+        "n": 3,
+        "suma": 180766985,
+        "minimo": 56273445,
+        "mediana": 61409560,
+        "maximo": 63083980,
+        "positivos": 3
+      }
+    }
+  },
+  "sha256_brutos": {
+    "entregas.json": "a587c67ef9839614d787484a2b0c1464afd554694a1b1b6bc40c74179f807cd0",
+    "esquema.json": "4f2f4980d624cba79f1bf083c07c84a21e0c78ebc1578e9290159268a2c1443e",
+    "llamadas-doble.json": "5e2eee276f398f2ce18b6c35330140e7c596c38edcdbb639ea7d881065eec06e",
+    "medicion.json": "89be7fe99f8e3cd4b1b0be7a41672c293d06df03acf4d3a6afd980d63351b8bc",
+    "metricas.csv": "874d274527c94d7f163a133d6b89761ee09bd0cb38f64749bb8ab3878b46ffd7",
+    "observador.txt": "20b65a537eb5208af0a366c1b6244c455285a536b904086979870ab49714c360",
+    "oferta-fijada.json": "64c12deda2a688eda16ea5bb01fe7a9234e480a57c919a546fee9f17665de550"
+  }
+}

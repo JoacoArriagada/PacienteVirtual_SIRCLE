@@ -1,0 +1,112 @@
+{
+  "revision": "b1ea50f686295b125718547f0e5f825601408bab",
+  "fecha": "2026-12-24",
+  "corte_ms": 47000,
+  "escala": 0.05,
+  "operaciones_equivalentes": 75,
+  "oferta_logica_sha256": "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be",
+  "cpu_y_tiempo": {
+    "latencia_cliente_ms": {
+      "ordinario": {
+        "n": 75,
+        "mediana": 19.432284999999865,
+        "suma": 4544.349919000011
+      },
+      "instrumentado": {
+        "n": 75,
+        "mediana": 15.477420999999595,
+        "suma": 4264.372842999977
+      },
+      "cambio_mediana": -3.9548640000002706
+    },
+    "sqlite_espera_ns": {
+      "ordinario": {
+        "n": 75,
+        "mediana": 3197793.0,
+        "suma": 316895481.0
+      },
+      "instrumentado": {
+        "n": 75,
+        "mediana": 143173.0,
+        "suma": 297834094.0
+      },
+      "cambio_mediana": -3054620.0
+    },
+    "sqlite_commit_ns": {
+      "ordinario": {
+        "n": 75,
+        "mediana": 123779.0,
+        "suma": 9954528.0
+      },
+      "instrumentado": {
+        "n": 75,
+        "mediana": 88044.0,
+        "suma": 9049492.0
+      },
+      "cambio_mediana": -35735.0
+    },
+    "cpu_backend_ns": {
+      "ordinario": {
+        "n": 75,
+        "mediana": 9517129.0,
+        "suma": 1037755578.0
+      },
+      "instrumentado": {
+        "n": 75,
+        "mediana": 8118703.0,
+        "suma": 781017725.0
+      },
+      "cambio_mediana": -1398426.0
+    },
+    "cpu_trabajador_ns": {
+      "ordinario": {
+        "n": 15,
+        "mediana": 5366642.0,
+        "suma": 88988971.0
+      },
+      "instrumentado": {
+        "n": 15,
+        "mediana": 5267043.0,
+        "suma": 77137344.0
+      },
+      "cambio_mediana": -99599.0
+    },
+    "cpu_atribuible_operacion_ns": {
+      "ordinario": {
+        "n": 75,
+        "mediana": 9517129.0,
+        "suma": 1126744549.0
+      },
+      "instrumentado": {
+        "n": 75,
+        "mediana": 8118703.0,
+        "suma": 858155069.0
+      },
+      "cambio_mediana": -1398426.0
+    }
+  },
+  "observaciones": {
+    "ordinario": {
+      "eventosAnalizados": 1206,
+      "registrosInvalidos": 0,
+      "solicitudesCorrelacionadas": 81,
+      "solicitudesHttpRegistradas": 81,
+      "recepcionesSinMuestra": 21,
+      "eventosSinReferencia": 105
+    },
+    "instrumentado": {
+      "eventosAnalizados": 1206,
+      "registrosInvalidos": 0,
+      "solicitudesCorrelacionadas": 81,
+      "solicitudesHttpRegistradas": 81,
+      "recepcionesSinMuestra": 21,
+      "eventosSinReferencia": 105
+    }
+  },
+  "sondeos_sqlite_native_probe": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s",
+  "sqlite_espera_ordinario": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.06s",
+  "rust_unitarios_instrumentados": "test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.06s",
+  "node_controles_correlacion_y_obs": "4 aprobados; 0 fallidos",
+  "control_publicacion": "75 filas verificadas; ausencia inyectada en sondeos rechazada sin exportar datos",
+  "dictamen": "Un par de preflight verifica equivalencia funcional y cuantifica diferencias descriptivas del instrumento. La dispersión de campaña no se estima con este par."
+}
