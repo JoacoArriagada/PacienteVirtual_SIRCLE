@@ -265,7 +265,11 @@ fn origen<'a>(mounts:&'a str,ruta:&Path,sistema:&str,archivo:&str) -> Option<&'a
         let raiz=Path::new(campos.next()?);
         let destino=Path::new(campos.next()?);
         let opciones=campos.next()?;
-        (destino==ruta && (archivo.is_empty() || raiz.file_name()?.to_str()?==archivo)
+        let nombre=raiz.file_name()?.to_str()?;
+        let archivo_valido=archivo.is_empty() || nombre==archivo || (archivo=="temp"
+            && nombre.strip_prefix("temp").and_then(|n| n.strip_suffix("_input"))
+                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b|b.is_ascii_digit())));
+        (destino==ruta && archivo_valido
             && origen.split_whitespace().next()?==sistema && opciones.split(',').any(|opcion| opcion=="ro")).then_some(raiz)
     })
 }
@@ -452,6 +456,9 @@ mod pruebas {
         let ruta=Path::new("/run/sircle/recursos/temperatura");
         let valido="41 40 0:23 /devices/virtual/thermal/thermal_zone0/temp /run/sircle/recursos/temperatura ro,nosuid - sysfs sysfs rw";
         assert!(origen(valido,ruta,"sysfs","temp").is_some());
+        let hwmon="41 40 0:23 /devices/platform/coretemp.0/hwmon/hwmon5/temp1_input /run/sircle/recursos/temperatura ro,nosuid - sysfs sysfs rw";
+        assert!(origen(hwmon,ruta,"sysfs","temp").is_some());
+        assert!(origen(&hwmon.replace("temp1_input", "temp1_label"),ruta,"sysfs","temp").is_none());
         assert!(origen(valido,ruta,"cgroup2","temp").is_none());
         assert!(origen(&valido.replace(" ro,"," rw,"),ruta,"sysfs","temp").is_none());
         assert!(origen(valido,ruta,"sysfs","capacity").is_none());

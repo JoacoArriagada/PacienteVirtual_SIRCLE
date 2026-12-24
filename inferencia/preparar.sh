@@ -60,7 +60,8 @@ recursos_para_cargar() {
 sensor_local() {
     archivo="/run/sircle/recursos/$1"
     awk -v archivo="$archivo" -v tipo="$2" '
-        $5==archivo && $4 ~ ("/" tipo "$") && $6 ~ /(^|,)ro(,|$)/ && / - sysfs / {ok=1}
+        $5==archivo && ($4 ~ ("/" tipo "$") || (tipo=="temp" && $4 ~ /\/temp[0-9]+_input$/))
+            && $6 ~ /(^|,)ro(,|$)/ && / - sysfs / {ok=1}
         END {exit !ok}' /proc/self/mountinfo || return 1
     cat "$archivo"
 }
