@@ -20,7 +20,7 @@ function capturarCgroup(leer, instancia) {
     const montaje = partes[0].split(/\s+/);
     const fuente = partes[1].split(/\s+/);
     return montaje[4] === "/sys/fs/cgroup"
-      && montaje[5]?.split(",").includes("ro") === true
+      && montaje[5] !== undefined && montaje[5].split(",").includes("ro")
       && fuente[0] === "cgroup2";
   });
   if (!cgroupSoloLectura) throw new Error("cgroup2 no verificable en solo lectura");
