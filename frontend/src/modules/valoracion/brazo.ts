@@ -1,8 +1,8 @@
 import { abrirDialogo } from "../../app/dialogo.js";
 
-export const escenaBrazo = "/recursos/simulacion/lr-presion.webp";
-export const escenaColocada = "/recursos/simulacion/lr-presion-colocada.webp";
-export const retratoLR = "/recursos/simulacion/retrato-de-lr-865a70387a.webp";
+export const escenaBrazo = "/recursos/semana5/lr-presion.webp";
+export const escenaColocada = "/recursos/semana5/lr-presion-colocada.webp";
+export const retratoLR = "/recursos/semana5/retrato-de-lr-865a70387a.webp";
 
 export function montarExtremidad(
   contenedor: HTMLElement, abrirPresion: () => void,
@@ -47,7 +47,7 @@ export function montarExtremidad(
 }
 
 export function iconoValoracion(archivo: string, tamano: number): string {
-  return `<img class="asset-icon collection-icon" src="/recursos/simulacion/${archivo}.svg" alt="" width="${tamano}" height="${tamano}" aria-hidden="true">`;
+  return `<img class="asset-icon collection-icon" src="/recursos/semana5/${archivo}.svg" alt="" width="${tamano}" height="${tamano}" aria-hidden="true">`;
 }
 
 function abrirImagen(brazo: boolean): void {

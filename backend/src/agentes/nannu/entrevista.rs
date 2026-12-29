@@ -15,3 +15,13 @@ pub fn elegir<'a>(contexto: &'a ContextoEntrevista, seleccion: &str) -> Result<&
         && hecho.hablante == contexto.hablante && matches!(hecho.hablante.as_str(), perfil::PACIENTE | perfil::ACOMPANANTE)
     ).ok_or_else(|| ErrorApi::nuevo(StatusCode::SERVICE_UNAVAILABLE, "La selección no corresponde al hablante autorizado de P02."))
 }
+
+pub(crate) fn pertinente(id: &str, pregunta: &str) -> bool {
+    let palabras = pregunta.split(|caracter: char| !caracter.is_alphabetic()).map(str::to_lowercase);
+    let permitidas: &[&str] = match id {
+        "p02-dolor" => &["dolor", "duele", "molest"],
+        "p02-tos-productiva" => &["tos", "flema", "expector"],
+        _ => &[],
+    };
+    palabras.into_iter().any(|palabra| permitidas.iter().any(|raiz| palabra.starts_with(raiz)))
+}

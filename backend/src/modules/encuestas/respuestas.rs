@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     app::{errores::ErrorApi, estado::Estado},
     modules::intentos::intento::Intento,
-    shared::{autorizacion, operaciones::Operacion},
+    shared::{autorizacion, operaciones::{self, Operacion}},
 };
 
 use super::{formas, instrumento::{self, Item}};
@@ -61,6 +61,7 @@ pub struct Formulario {
     #[serde(flatten)]
     acuse: Acuse,
     items: Vec<Item>,
+    revision: i64,
 }
 
 impl Acuse {
@@ -104,7 +105,7 @@ pub async fn leer(
         momento.disponible(&intento)?;
         let acuse = Acuse::leer(&tx, &intento, momento)?;
         let items = if acuse.estado == "pendiente" { items(&tx, &acuse)? } else { Vec::new() };
-        Ok(Json(Formulario { acuse, items }))
+        Ok(Json(Formulario { acuse, items, revision: intento.revision }))
     }).await
 }
 
@@ -125,6 +126,10 @@ pub async fn confirmar(
         if acuse.estado != "pendiente" {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "Esta encuesta ya está cerrada."));
         }
+        operaciones::verificar_revision(intento.revision, operaciones::revision_esperada(&cabeceras)?)?;
+        if matches!(momento, Momento::Pre) {
+            operaciones::verificar_exclusion(&tx, &id)?;
+        }
         let items = items(&tx, &acuse)?;
         let estado = match peticion.estado {
             Decision::Respondido if !peticion.respuestas.is_empty() => "respondido",
@@ -143,7 +148,14 @@ pub async fn confirmar(
             params![id, momento.texto(), estado, respuestas], |fila| fila.get(0),
         )?;
         if matches!(momento, Momento::Pre) {
-            tx.execute("UPDATE intentos SET pre=?2, estado='atencion', revision=revision+1 WHERE id=?1", params![id, estado])?;
+            let filas = tx.execute(
+                "UPDATE intentos SET pre=?2,estado='atencion',revision=revision+1
+                 WHERE id=?1 AND revision=?3 AND pre='pendiente'",
+                params![id, estado, intento.revision],
+            )?;
+            if filas != 1 {
+                return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento cambió al confirmar la encuesta."));
+            }
         }
         acuse.estado = estado.into();
         acuse.instante = Some(instante);

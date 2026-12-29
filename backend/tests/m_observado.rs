@@ -1,0 +1,252 @@
+#![cfg(feature = "dobles-m02")]
+
+use std::{
+    fs,
+    io::Write,
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex},
+    time::Duration,
+};
+
+use axum::{Json, Router, extract::State, routing::{get, post}};
+use reqwest::{Client, StatusCode, header};
+use serde_json::{Map, Value, json};
+use sircle::{
+    agentes::supervisor::Supervisor,
+    app::{estado::Estado, router::router},
+    modules::{
+        entrevista::ollama::{DIGEST_MODELO, MODELO, Ollama},
+        escenarios::importacion,
+        evaluacion::trabajos,
+        intentos::intento,
+    },
+    shared::trazas::Observador,
+    sqlite,
+};
+use tokio::{net::TcpListener, task::JoinHandle, time::{sleep, timeout}};
+
+const LR: &str = "lr-ensayo";
+const DAN: &str = "dan-ensayo";
+const LR_DICE: &str = "Empecé a notar que me faltaba el aire hace dos días.";
+const DAN_DICE: &str = "Me empezó a faltar el aire hace cuatro horas, mientras trabajaba en el jardín.";
+const LATENCIA_DOBLE_MS: u64 = 150;
+const COSTE_DOBLE_MS: u64 = 2_000;
+
+type Llamadas = Arc<Mutex<Vec<&'static str>>>;
+
+async fn doble(State(llamadas): State<Llamadas>, Json(pedido): Json<Value>) -> Json<Value> {
+    let criterios = &pedido["format"]["properties"]["resultados"]["properties"];
+    let (agente, salida) = if let Some(criterios) = criterios.as_object() {
+        let resultados: Map<_, _> = criterios.iter().map(|(id, esquema)| {
+            let citas: Vec<_> = esquema["properties"]["e"]["items"]["enum"].get(0)
+                .into_iter().cloned().collect();
+            let juicio = if citas.is_empty() { "omision" } else { "acierto" };
+            (id.clone(), json!({"a":"Se cotejó el registro.","e":citas,"j":juicio,
+                "x":"El registro se limita a los actos documentados.","m":"Vincula el hallazgo con una decisión."}))
+        }).collect();
+        ("evaluador", json!({"resultados":resultados}))
+    } else {
+        let candidatos = pedido["format"]["properties"]["hecho_id"]["enum"].as_array().unwrap();
+        let dan = candidatos.iter().any(|hecho| hecho == "p03-inicio");
+        let (agente, hecho) = if dan { ("dan_sparks", "p03-inicio") } else { ("lr", "lr-inicio") };
+        (agente, json!({"hecho_id":hecho}))
+    };
+    llamadas.lock().unwrap().push(agente);
+    sleep(Duration::from_millis(LATENCIA_DOBLE_MS)).await;
+    Json(json!({"model":MODELO,"done":true,"done_reason":"stop","prompt_eval_count":80,"eval_count":12,
+        "message":{"content":salida.to_string()}}))
+}
+
+struct Banco {
+    _temporal: tempfile::TempDir,
+    base: PathBuf,
+    origen: String,
+    llamadas: Llamadas,
+    cliente: Client,
+    supervisor: Supervisor,
+    servicios: [JoinHandle<()>; 3],
+}
+
+impl Banco {
+    async fn iniciar() -> Self {
+        assert_eq!(std::env::var("SIRCLE_M02_HTTP_DOBLE").as_deref(), Ok("1"));
+        let llamadas = Llamadas::default();
+        let motor = Router::new()
+            .route("/api/tags", get(|| async { Json(json!({"models":[{"name":MODELO,"digest":DIGEST_MODELO}]})) }))
+            .route("/sircle/motor/preparado", get(|| async { Json(json!({"modelo":MODELO,"digest":DIGEST_MODELO,
+                "generacion":"67bae062-17d1-44c5-90ba-ff31262edb99","carga_sin_generacion":true})) }))
+            .route("/_sircle/ensayo/doble", get(|| async { Json(json!({"modo":"doble"})) }))
+            .route("/api/chat", post(doble)).with_state(llamadas.clone());
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let motor_url = format!("http://{}", listener.local_addr().unwrap());
+        let motor = tokio::spawn(async move { axum::serve(listener, motor).await.unwrap() });
+
+        let temporal = tempfile::tempdir().unwrap();
+        let base = temporal.path().join("prueba.sqlite");
+        let observaciones = temporal.path().join("observador.jsonl");
+        let registro = Mutex::new(fs::File::create_new(&observaciones).unwrap());
+        let observador = Observador::nuevo(move |evento| {
+            writeln!(registro.lock().unwrap(), "SIRCLE_OBSERVACION {evento}").unwrap();
+        });
+        importacion::preparar_con_material(&base, &raiz().join("dataset"), true, None).unwrap();
+        preparar_asignaciones(&base);
+        let supervisor = Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")), &motor_url)
+            .await.unwrap();
+        let estado = Estado::con_base(base.clone()).unwrap().con_epoca_persistida().unwrap()
+            .con_catalogo_ensayo().con_trabajadores(supervisor.clone())
+            .con_ollama(Ollama::nueva(&motor_url).unwrap()).con_observador(observador);
+        estado.habilitar_doble_http(Duration::from_millis(COSTE_DOBLE_MS)).await.unwrap();
+        let cola = tokio::spawn(trabajos::cola(estado.clone()));
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let origen = format!("http://{}", listener.local_addr().unwrap());
+        let api = tokio::spawn(async move { axum::serve(listener, router(estado)).await.unwrap() });
+        let cliente = Client::builder().no_proxy().timeout(Duration::from_secs(10)).build().unwrap();
+
+        let marca = cliente.get(format!("{motor_url}/_sircle/ensayo/doble")).send().await.unwrap();
+        assert_eq!(marca.error_for_status().unwrap().json::<Value>().await.unwrap()["modo"], "doble");
+        let readiness = cliente.get(format!("{origen}/api/estado")).send().await.unwrap();
+        let readiness = readiness.error_for_status().unwrap().json::<Value>().await.unwrap();
+        for campo in ["base", "modelo", "despacho"] {
+            assert_eq!(readiness[campo]["disponible"], true, "{readiness}");
+        }
+        Self { _temporal: temporal, base, origen, llamadas, cliente, supervisor,
+            servicios: [cola, api, motor] }
+    }
+
+    async fn sesion(&self, identidad: &str) -> String {
+        let respuesta = self.cliente.post(format!("{}/api/sesiones", self.origen))
+            .json(&json!({"identidad":identidad})).send().await.unwrap();
+        assert_eq!(respuesta.status(), StatusCode::CREATED);
+        respuesta.headers()[header::SET_COOKIE].to_str().unwrap().split(';').next().unwrap().to_owned()
+    }
+
+    async fn abrir(&self, identidad: &str, actividad: &str) -> Alumno {
+        let cookie = self.sesion(identidad).await;
+        let alta = self.post("/api/intentos", &cookie, "m-alta", json!({"actividad_id":actividad})).await;
+        let id = alta["intento_id"].as_str().unwrap();
+        {
+            let mut db = sqlite::abrir_existente(&self.base).unwrap();
+            intento::resolver_pre_ensayo(&mut db, id).unwrap();
+        }
+        let revision = self.cliente.get(format!("{}/api/intentos/{id}", self.origen))
+            .header(header::COOKIE, &cookie).send().await.unwrap().error_for_status().unwrap()
+            .json::<Value>().await.unwrap()["revision"].as_i64().unwrap();
+        Alumno { identidad: identidad.into(), cookie, intento: id.into(), revision }
+    }
+
+    async fn post(&self, ruta: &str, cookie: &str, clave: &str, cuerpo: Value) -> Value {
+        let respuesta = self.cliente.post(format!("{}{ruta}", self.origen))
+            .header(header::COOKIE, cookie).header("idempotency-key", clave)
+            .json(&cuerpo).send().await.unwrap();
+        let estado = respuesta.status();
+        let salida = respuesta.json::<Value>().await.unwrap();
+        assert_eq!(estado, StatusCode::CREATED, "{ruta}: {salida}");
+        salida
+    }
+
+    async fn preparar_entrega(&self, identidad: &str) -> Alumno {
+        let mut alumno = self.abrir(identidad, LR).await;
+        let medicion = self.post(&format!("/api/intentos/{}/mediciones", alumno.intento), &alumno.cookie,
+            "m-presion", json!({"instrumento":"presion","accion":"toma_completa"})).await;
+        alumno.revision = medicion["revision"].as_i64().unwrap();
+        alumno
+    }
+
+    async fn cerrar(self) {
+        for tarea in self.servicios { tarea.abort(); }
+        self.supervisor.apagar().await;
+    }
+}
+
+fn raiz() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_owned()
+}
+
+fn preparar_asignaciones(base: &Path) {
+    let mut db = sqlite::abrir_existente(base).unwrap();
+    let tx = db.transaction().unwrap();
+    tx.execute("UPDATE actividades SET habilitada=1 WHERE id=?1", [DAN]).unwrap();
+    for (identidad, actividad) in [
+        ("estudiante-m-dan", DAN),
+        ("estudiante-m-entrega-1", LR),
+        ("estudiante-m-entrega-2", LR),
+        ("estudiante-m-entrega-3", LR),
+    ] {
+        tx.execute("INSERT INTO identidades VALUES (?1,'estudiante')", [identidad]).unwrap();
+        tx.execute("INSERT INTO asignaciones VALUES (?1,?2,'docente-demo')",
+            rusqlite::params![actividad, identidad]).unwrap();
+    }
+    tx.commit().unwrap();
+}
+
+struct Alumno {
+    identidad: String,
+    cookie: String,
+    intento: String,
+    revision: i64,
+}
+
+impl Alumno {
+    fn oferta(&self, agente: &str) -> Value {
+        json!({"identidad":self.identidad, "intento":self.intento,
+            "sesion":self.identidad, "agente":agente, "revision":self.revision})
+    }
+
+    fn pregunta(&self, agente: &str, texto: &str) -> Value {
+        let mut entrada = self.oferta(agente);
+        let (hablante, respuesta) = if agente == "lr" { ("LR", LR_DICE) } else { ("Dan Sparks", DAN_DICE) };
+        entrada["texto"] = json!(texto);
+        entrada["esperado"] = json!({"hablante":hablante,"tipo_respuesta":"hecho","respuesta":respuesta});
+        entrada
+    }
+}
+
+fn ofertas_entrevista(lr: &Alumno, dan: &Alumno) -> Value {
+    json!([
+        {"agente":"lr",
+            "rapidas":vec![lr.pregunta("lr","¿Desde cuándo le falta el aire?");10],
+            "contextuales":vec![lr.pregunta("lr","¿Cuándo empezaste a notar que te faltaba el aire?");2]},
+        {"agente":"dan_sparks",
+            "rapidas":vec![dan.pregunta("dan_sparks","¿Cuándo empezó la falta de aire?");10],
+            "contextuales":vec![dan.pregunta("dan_sparks","¿Recuerda cuándo comenzaron los síntomas respiratorios en el jardín?");2]},
+    ])
+}
+
+#[tokio::test]
+#[ignore = "Requiere SIRCLE_M02_HTTP_DOBLE=1"]
+async fn doble_http_marca_modo_y_atiende_entrevistas_y_entrega_por_rutas_ordinarias() {
+    let banco = Banco::iniciar().await;
+    let lr = banco.abrir("estudiante-lr", LR).await;
+    let dan = banco.abrir("estudiante-m-dan", DAN).await;
+    let actores = ofertas_entrevista(&lr, &dan);
+    let comprobar_turno = |alumno: &Alumno, indice: usize, clase: &'static str| {
+        let banco_ref = &banco;
+        let pregunta = actores[indice][clase][0].clone();
+        let ruta = format!("/api/intentos/{}/turnos", alumno.intento);
+        let cookie = alumno.cookie.clone();
+        async move {
+            let turno = banco_ref.post(&ruta, &cookie, clase, json!({"texto":pregunta["texto"]})).await;
+            for campo in ["hablante", "tipo_respuesta", "respuesta"] {
+                assert_eq!(turno[campo], pregunta["esperado"][campo], "{clase}: {turno}");
+            }
+        }
+    };
+    for clase in ["rapidas", "contextuales"] {
+        tokio::join!(comprobar_turno(&lr, 0_usize, clase), comprobar_turno(&dan, 1_usize, clase));
+    }
+    let alumno = banco.preparar_entrega("estudiante-m-entrega-1").await;
+    banco.post(&format!("/api/intentos/{}/entrega", alumno.intento), &alumno.cookie,
+        "m-entrega", json!({"revision_esperada":alumno.revision})).await;
+    timeout(Duration::from_secs(10), async {
+        loop {
+            let db = sqlite::abrir_existente(&banco.base).unwrap();
+            let borradores: i64 = db.query_row("SELECT count(*) FROM evaluaciones", [], |fila| fila.get(0)).unwrap();
+            if borradores == 1 { break; }
+            sleep(Duration::from_millis(20)).await;
+        }
+    }).await.expect("la cola debe publicar un borrador para el docente");
+    let mut llamadas = banco.llamadas.lock().unwrap().clone();
+    llamadas.sort_unstable();
+    assert_eq!(llamadas, ["dan_sparks", "evaluador", "lr"]);
+    banco.cerrar().await;
+}

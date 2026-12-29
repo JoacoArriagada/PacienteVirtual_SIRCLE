@@ -1,17 +1,16 @@
-import { api, escribir } from "../../app/api.js";
-import type { Turno } from "../entrevista/chat.js";
+import { api, escribir, type RevisionIntento } from "../../app/api.js";
 import { iconoValoracion, retratoLR } from "./brazo.js";
 
 export interface Medicion {
   instrumento: string;
   medicion_id: string;
   intento_id: string;
-  valor: Record<string, number | string>;
+  valor: Record<string, number>;
   unidad: string;
   origen?: string;
   momento: string;
   en_ficha: boolean;
-  reaccion?: Turno;
+  revision?: number;
 }
 
 export interface Instrumento {
@@ -34,14 +33,11 @@ export function textoMedicion(medicion: Pick<Medicion, "instrumento" | "valor" |
   const { valor, unidad } = medicion;
   if (medicion.instrumento === "presion") return `${valor.sistolica}/${valor.diastolica} ${unidad}`;
   if ("ciclos" in valor) return `${valor.frecuencia} ${unidad} · ${valor.ciclos} ciclos marcados`;
-  if (valor.banda === "habitual") return "En rango habitual";
-  const lectura = valor.frecuencia ?? valor.lectura;
-  return typeof lectura === "number" ? `${lectura.toLocaleString("es-CL")} ${unidad}` : "Lectura no disponible";
+  return `${(valor.frecuencia ?? valor.lectura).toLocaleString("es-CL")} ${unidad}`;
 }
 
-export function mostrarInstrumento(main: HTMLElement, intento: string, config: Instrumento, volver: () => void, paciente = "LR"): void {
+export function mostrarInstrumento(main: HTMLElement, intento: string, config: Instrumento, volver: () => void, revision: RevisionIntento): void {
   const ruta = "/intentos/" + encodeURIComponent(intento) + "/mediciones";
-  const escenaLR = paciente === "LR";
   main.dataset.view = "procedure";
   main.innerHTML = `
     <section class="view procedure-view" aria-labelledby="page-title">
@@ -53,14 +49,13 @@ export function mostrarInstrumento(main: HTMLElement, intento: string, config: I
       </div>
       <div class="procedure-grid">
         <div class="panel">
-          <div class="procedure-portrait">${escenaLR ? `<img class="portrait" src="${retratoLR}" alt="" width="38" height="38">` : ""}
-            <strong data-paciente></strong><span class="muted">· +00 min</span>
+          <div class="procedure-portrait"><img class="portrait" src="${retratoLR}" alt="" width="38" height="38">
+            <strong>LR</strong><span class="muted">· +00 min</span>
           </div>
           <figure class="stack tight">
             <div id="device-art" class="device-art" data-phase="initial" data-positioned="false">
-              ${escenaLR ? `<img class="procedure-photo" src="${config.imagen}" alt="Escena clínica de LR" width="756" height="504">`
-                : iconoValoracion(config.icono, 72)}
-              ${escenaLR && config.escenaColocada
+              <img class="procedure-photo" src="${config.imagen}" alt="Escena clínica de LR" width="756" height="504">
+              ${config.escenaColocada
                 ? `<img class="procedure-photo positioned-photo" src="${config.escenaColocada.archivo}" alt="" width="756" height="504">`
                 : ""}
             </div>
@@ -74,8 +69,7 @@ export function mostrarInstrumento(main: HTMLElement, intento: string, config: I
       </div>
     </section>`;
   const escena = main.querySelector<HTMLElement>("#device-art")!;
-  const foto = escena.querySelector("img");
-  main.querySelector("[data-paciente]")!.textContent = paciente;
+  const foto = escena.querySelector("img")!;
   const titulo = main.querySelector<HTMLElement>("#page-title")!;
   const estado = main.querySelector<HTMLElement>("[data-estado]")!;
   const controles = main.querySelector<HTMLElement>("[data-controles]")!;
@@ -83,13 +77,13 @@ export function mostrarInstrumento(main: HTMLElement, intento: string, config: I
   let confirmando = false;
   let ciclos = 0;
 
-  const ubicacion = escenaLR ? config.sensor ?? config.conteo : undefined;
+  const ubicacion = config.sensor ?? config.conteo;
   const pasoColocacion = config.sensor?.paso ?? config.escenaColocada?.paso;
   if (ubicacion) {
     escena.style.setProperty("--target-x", ubicacion.x + "%");
     escena.style.setProperty("--target-y", ubicacion.y + "%");
   }
-  if (escenaLR && config.sensor) {
+  if (config.sensor) {
     const sensor = new Image();
     sensor.alt = "";
     sensor.src = config.sensor.archivo;
@@ -183,7 +177,7 @@ export function mostrarInstrumento(main: HTMLElement, intento: string, config: I
     let ultimoMarcado = 0;
     let completados = 0;
     const comienzo = performance.now();
-    if (config.conteo && foto) {
+    if (config.conteo) {
       const movimiento = foto.cloneNode(true) as HTMLImageElement;
       movimiento.alt = "";
       movimiento.classList.add("chest-motion");
@@ -236,15 +230,18 @@ export function mostrarInstrumento(main: HTMLElement, intento: string, config: I
     }, 200);
   }
 
-  async function confirmar(clave: string): Promise<void> {
+  async function confirmar(clave: string, esperada = revision.actual): Promise<void> {
     if (confirmando) return;
     confirmando = true;
     estado.textContent = "Guardando la lectura";
     const cuerpo = { instrumento: config.id, accion: "toma_completa", ...(config.conteo ? { ciclos } : {}) };
     try {
-      mostrarResultado(await api<Medicion>(ruta, escribir("POST", cuerpo, clave)));
+      const medicion = await api<Medicion>(ruta, escribir("POST", cuerpo, clave, esperada));
+      if (!controles.isConnected) return;
+      revision.observar(medicion.revision);
+      mostrarResultado(medicion);
     } catch (error) {
-      mostrarError(error, () => { void confirmar(clave); });
+      if (controles.isConnected) mostrarError(error, () => { void confirmar(clave, esperada); });
     } finally {
       confirmando = false;
     }
@@ -262,11 +259,14 @@ export function mostrarInstrumento(main: HTMLElement, intento: string, config: I
     controles.querySelector("[data-origen]")!.textContent = [medicion.origen, medicion.momento].filter(Boolean).join(" · ");
     const registro = controles.querySelector("[data-registro]")!;
     const clave = crypto.randomUUID();
+    const esperada = revision.actual;
     const registrar = boton("Registrar en ficha", async () => {
       registrar.disabled = true;
       try {
         const dato = await api<Medicion>(
-          ruta + "/" + encodeURIComponent(medicion.medicion_id) + "/ficha", escribir("PUT", {}, clave));
+          ruta + "/" + encodeURIComponent(medicion.medicion_id) + "/ficha", escribir("PUT", {}, clave, esperada));
+        if (!registrar.isConnected) return;
+        revision.observar(dato.revision);
         registro.textContent = dato.en_ficha ? "Registrada en ficha" : "";
       } catch (error) {
         registro.textContent = error instanceof Error ? error.message : "No se pudo guardar la lectura.";
@@ -275,27 +275,7 @@ export function mostrarInstrumento(main: HTMLElement, intento: string, config: I
       }
     }, "button primary");
     registro.textContent = medicion.en_ficha ? "Registrada en ficha" : "";
-    const acciones = controles.querySelector(".button-row")!;
-    acciones.append(registrar);
-    if (config.id === "temperatura") {
-      const reaccion = document.createElement("p");
-      reaccion.setAttribute("role", "status");
-      if (medicion.reaccion) reaccion.textContent = `${medicion.reaccion.hablante}: ${medicion.reaccion.respuesta}`;
-      acciones.before(reaccion);
-      const compartir = boton("Comunicar resultado", async () => {
-        compartir.disabled = true;
-        try {
-          const turno = await api<Turno>(
-            ruta + "/" + encodeURIComponent(medicion.medicion_id) + "/compartir", { method: "POST" });
-          reaccion.textContent = `${turno.hablante}: ${turno.respuesta}`;
-        } catch (error) {
-          reaccion.textContent = error instanceof Error ? error.message : "No se pudo comunicar el resultado.";
-          compartir.disabled = false;
-        }
-      });
-      acciones.append(compartir);
-    }
-    acciones.append(boton("Histórico", mostrarHistorico), boton("Preparar otra toma", inicial));
+    controles.querySelector(".button-row")!.append(registrar, boton("Histórico", mostrarHistorico), boton("Preparar otra toma", inicial));
   }
 
   async function mostrarHistorico(): Promise<void> {

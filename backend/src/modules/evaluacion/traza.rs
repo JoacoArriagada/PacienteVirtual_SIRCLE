@@ -38,12 +38,15 @@ pub async fn criterio(
             .filter(|dato| observacion.evidencias.contains(&dato.id))
             .map(|dato| Ok(json!({ "evidencia": dato, "procedencia": procedencia(&tx, dato)? })))
             .collect::<Result<Vec<Value>, ErrorApi>>()?;
-        let detalle: Option<Value> = detalle.map(|detalle| serde_json::from_str(&detalle)).transpose().map_err(ErrorApi::interno)?;
+        let mut detalle: Option<Value> = detalle.map(|detalle| serde_json::from_str(&detalle)).transpose().map_err(ErrorApi::interno)?;
+        let aplicable_al_generar = detalle.as_ref().and_then(|valor| valor.get("aplicables"))
+            .and_then(Value::as_array).map(|ids| ids.iter().any(|id| id.as_str() == Some(criterio.as_str())));
         let credito = revision.puntaje.criterios.iter().find(|credito| credito.criterio_id == criterio);
         Ok(Json(json!({
             "evaluacion_id": id, "operacion_id": operacion, "revision": revision.revision, "credito": credito,
             "entrega": contexto.entrada.entrega, "rubrica": contexto.entrada.rubrica,
-            "observacion": observacion, "citas": citas, "invocacion": detalle.and_then(|mut detalle| detalle.get_mut("invocacion").map(Value::take)),
+            "observacion": observacion, "citas": citas, "aplicable_al_generar": aplicable_al_generar,
+            "invocacion": detalle.as_mut().and_then(|valor| valor.get_mut("invocacion").map(Value::take)),
             "nucleo": "backend/src/agentes/evaluador/08_observabilidad_regresion/README.md",
             "regresion": "backend/tests/agente_evaluador.rs::rastrear_criterio_a_evidencia_y_regresion",
         })))

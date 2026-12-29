@@ -6,7 +6,7 @@
     <meta name="description" content="SIRCLE · práctica clínica con pacientes virtuales.">
     <title>SIRCLE · Paciente virtual</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%234c84e8'/%3E%3Cpath d='M44 20c-4-6-20-6-20 4 0 9 17 5 17 14 0 11-16 12-24 5' fill='none' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/app/styles.css">
+    <link rel="stylesheet" href="/app/semana5.css">
   </head>
   <body>
     <a href="#main" class="skip-link">Saltar al contenido</a>
@@ -16,11 +16,11 @@
           <a class="brand" href="#pacientes" data-do="home" aria-label="SIRCLE, volver a mis pacientes">SIRCLE</a>
           <div class="account">
             <button type="button" class="head-button account-role" data-do="roles" id="role-button" aria-label="Cambiar rol. Rol actual: Estudiante">
-              <span data-icon="account"><img class="asset-icon" src="/recursos/simulacion/account-26c5a8f3ba.svg" alt="" width="18" height="18" aria-hidden="true"></span>
+              <span data-icon="account"><img class="asset-icon" src="/recursos/semana5/account-26c5a8f3ba.svg" alt="" width="18" height="18" aria-hidden="true"></span>
               <span id="role-label">Estudiante</span>
             </button>
             <button type="button" class="head-button exit-button" data-do="exit">
-              <span data-icon="logout"><img class="asset-icon" src="/recursos/simulacion/logout-aa2fefee96.svg" alt="" width="16" height="16" aria-hidden="true"></span>
+              <span data-icon="logout"><img class="asset-icon" src="/recursos/semana5/logout-aa2fefee96.svg" alt="" width="16" height="16" aria-hidden="true"></span>
               <span>Salir</span>
             </button>
           </div>
@@ -30,8 +30,8 @@
           Módulos
         </button>
         <nav id="module-nav" class="module-nav" aria-label="Navegación clínica de SIRCLE" data-expanded="false">
-          <div id="clinical-nav-primary" class="module-row"><button type="button" class="module-button" data-do="module" data-value="admission"><img class="asset-icon" src="/recursos/simulacion/icono-2657f2a2d6.svg" alt="" width="20" height="20" aria-hidden="true"><span>Ingreso</span></button><button type="button" class="module-button" data-do="module" data-value="iaas"><img class="asset-icon" src="/recursos/simulacion/icono-65720ceb75.svg" alt="" width="20" height="20" aria-hidden="true"><span>IAAS</span></button><button type="button" class="module-button" data-do="module" data-value="invasive"><img class="asset-icon" src="/recursos/simulacion/icono-635c127665.svg" alt="" width="20" height="20" aria-hidden="true"><span>Invasivos</span></button><button type="button" class="module-button" data-do="module" data-value="instructions"><img class="asset-icon" src="/recursos/simulacion/icono-44143830e7.svg" alt="" width="20" height="20" aria-hidden="true"><span>Indicaciones</span></button><button type="button" class="module-button" data-do="module" data-value="exams"><img class="asset-icon collection-icon" data-collection-icon="examenes" src="/recursos/simulacion/examenes-09e7adc493.svg" alt="" width="20" height="20" aria-hidden="true"><span>Exámenes</span></button><button type="button" class="module-button" data-do="module" data-value="signs"><img class="asset-icon collection-icon" data-collection-icon="signos-vitales" src="/recursos/simulacion/signos-vitales-2aafb5e9fd.svg" alt="" width="20" height="20" aria-hidden="true"><span>Control de Signos</span></button><button type="button" class="module-button" data-do="module" data-value="balance"><img class="asset-icon" src="/recursos/simulacion/icono-2a92072f82.svg" alt="" width="20" height="20" aria-hidden="true"><span>Balance Hídrico</span></button><button type="button" class="module-button" data-do="module" data-value="physical"><img class="asset-icon" src="/recursos/simulacion/icono-bdf2965940.svg" alt="" width="20" height="20" aria-hidden="true"><span>Examen Físico</span></button><button type="button" class="module-button" data-do="module" data-value="plan"><img class="asset-icon" src="/recursos/simulacion/icono-d9c7c127d3.svg" alt="" width="20" height="20" aria-hidden="true"><span>Plan de Enfermería</span></button></div>
-          <div id="clinical-nav-secondary" class="module-row"><button type="button" class="module-button" data-do="module" data-value="nursing"><img class="asset-icon" src="/recursos/simulacion/icono-f8099d20f0.svg" alt="" width="20" height="20" aria-hidden="true"><span>Atención de Enfermería</span></button><button type="button" class="module-button" data-do="module" data-value="prevention"><img class="asset-icon" src="/recursos/simulacion/icono-04a6e2ffa2.svg" alt="" width="20" height="20" aria-hidden="true"><span>Prevención IAAS</span></button><button type="button" class="module-button" data-do="module" data-value="evolution"><img class="asset-icon collection-icon" data-collection-icon="evolucion" src="/recursos/simulacion/evolucion-79080282c5.svg" alt="" width="20" height="20" aria-hidden="true"><span>Evolución</span></button><button type="button" class="module-button" data-do="module" data-value="indicators"><img class="asset-icon" src="/recursos/simulacion/icono-b7ba201924.svg" alt="" width="20" height="20" aria-hidden="true"><span>Indicadores HHHA</span></button><button type="button" class="module-button" data-do="module" data-value="virtual" aria-current="page"><img class="asset-icon" src="/recursos/simulacion/icono-4d600703b7.svg" alt="" width="20" height="20" aria-hidden="true"><span>Paciente virtual</span></button></div>
+          <div id="clinical-nav-primary" class="module-row"><button type="button" class="module-button" data-do="module" data-value="admission"><img class="asset-icon" src="/recursos/semana5/icono-2657f2a2d6.svg" alt="" width="20" height="20" aria-hidden="true"><span>Ingreso</span></button><button type="button" class="module-button" data-do="module" data-value="iaas"><img class="asset-icon" src="/recursos/semana5/icono-65720ceb75.svg" alt="" width="20" height="20" aria-hidden="true"><span>IAAS</span></button><button type="button" class="module-button" data-do="module" data-value="invasive"><img class="asset-icon" src="/recursos/semana5/icono-635c127665.svg" alt="" width="20" height="20" aria-hidden="true"><span>Invasivos</span></button><button type="button" class="module-button" data-do="module" data-value="instructions"><img class="asset-icon" src="/recursos/semana5/icono-44143830e7.svg" alt="" width="20" height="20" aria-hidden="true"><span>Indicaciones</span></button><button type="button" class="module-button" data-do="module" data-value="exams"><img class="asset-icon collection-icon" data-collection-icon="examenes" src="/recursos/semana5/examenes-09e7adc493.svg" alt="" width="20" height="20" aria-hidden="true"><span>Exámenes</span></button><button type="button" class="module-button" data-do="module" data-value="signs"><img class="asset-icon collection-icon" data-collection-icon="signos-vitales" src="/recursos/semana5/signos-vitales-2aafb5e9fd.svg" alt="" width="20" height="20" aria-hidden="true"><span>Control de Signos</span></button><button type="button" class="module-button" data-do="module" data-value="balance"><img class="asset-icon" src="/recursos/semana5/icono-2a92072f82.svg" alt="" width="20" height="20" aria-hidden="true"><span>Balance Hídrico</span></button><button type="button" class="module-button" data-do="module" data-value="physical"><img class="asset-icon" src="/recursos/semana5/icono-bdf2965940.svg" alt="" width="20" height="20" aria-hidden="true"><span>Examen Físico</span></button><button type="button" class="module-button" data-do="module" data-value="plan"><img class="asset-icon" src="/recursos/semana5/icono-d9c7c127d3.svg" alt="" width="20" height="20" aria-hidden="true"><span>Plan de Enfermería</span></button></div>
+          <div id="clinical-nav-secondary" class="module-row"><button type="button" class="module-button" data-do="module" data-value="nursing"><img class="asset-icon" src="/recursos/semana5/icono-f8099d20f0.svg" alt="" width="20" height="20" aria-hidden="true"><span>Atención de Enfermería</span></button><button type="button" class="module-button" data-do="module" data-value="prevention"><img class="asset-icon" src="/recursos/semana5/icono-04a6e2ffa2.svg" alt="" width="20" height="20" aria-hidden="true"><span>Prevención IAAS</span></button><button type="button" class="module-button" data-do="module" data-value="evolution"><img class="asset-icon collection-icon" data-collection-icon="evolucion" src="/recursos/semana5/evolucion-79080282c5.svg" alt="" width="20" height="20" aria-hidden="true"><span>Evolución</span></button><button type="button" class="module-button" data-do="module" data-value="indicators"><img class="asset-icon" src="/recursos/semana5/icono-b7ba201924.svg" alt="" width="20" height="20" aria-hidden="true"><span>Indicadores HHHA</span></button><button type="button" class="module-button" data-do="module" data-value="virtual" aria-current="page"><img class="asset-icon" src="/recursos/semana5/icono-4d600703b7.svg" alt="" width="20" height="20" aria-hidden="true"><span>Paciente virtual</span></button></div>
         </nav>
       </div>
     </header>
@@ -44,7 +44,7 @@
       <h1 id="page-title" tabindex="-1">Mis pacientes</h1>
       
     </div>
-    <div class="heading-actions"><button type="button" class="button " data-do="catalog-filter" data-value=""><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18l-7 8v6l-4 2v-8z"></path></svg><span>Filtros</span></button><button type="button" class="button danger small" disabled data-do="cases-reset" data-value=""><img class="asset-icon collection-icon" data-collection-icon="deshacer" src="/recursos/simulacion/deshacer-977cf98cdd.svg" alt="" width="20" height="20" aria-hidden="true"><span>Reiniciar todos los casos</span></button></div>
+    <div class="heading-actions"><button type="button" class="button " data-do="catalog-filter" data-value=""><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h18l-7 8v6l-4 2v-8z"></path></svg><span>Filtros</span></button><button type="button" class="button danger small" disabled data-do="cases-reset" data-value=""><img class="asset-icon collection-icon" data-collection-icon="deshacer" src="/recursos/semana5/deshacer-977cf98cdd.svg" alt="" width="20" height="20" aria-hidden="true"><span>Reiniciar todos los casos</span></button></div>
   </div>
     <div class="catalog-toolbar">
       <div class="tabs catalog-tabs" role="group" aria-label="Estado de los casos">
@@ -61,15 +61,15 @@
     <div class="catalog-cards" id="catalog-cards"></div>
   </section></template>
     <template id="plantilla-lr"><article class="patient-card" aria-labelledby="card-lr">
-    <img class="portrait " src="/recursos/simulacion/retrato-de-lr-865a70387a.webp" alt="Retrato de LR" decoding="async">
+    <img class="portrait " src="/recursos/semana5/retrato-de-lr-865a70387a.webp" alt="Retrato de LR" decoding="async">
     <div class="patient-name-line">
       <h2 id="card-lr">LR</h2>
       
-      <button type="button" class="icon-button bare" data-do="patient-info" data-value="lr" aria-label="Información de LR" title="Información de LR"><img class="asset-icon collection-icon" data-collection-icon="informacion" src="/recursos/simulacion/informacion-bf3b68e942.svg" alt="" width="20" height="20" aria-hidden="true"></button>
+      <button type="button" class="icon-button bare" data-do="patient-info" data-value="lr" aria-label="Información de LR" title="Información de LR"><img class="asset-icon collection-icon" data-collection-icon="informacion" src="/recursos/semana5/informacion-bf3b68e942.svg" alt="" width="20" height="20" aria-hidden="true"></button>
     </div>
     <span class="state" data-tone="neutral">Sin iniciar</span>
     <div class="card-cta">
-      <button type="button" class="icon-button reason" data-do="reason" data-value="lr" disabled aria-label="Motivo de consulta de LR" title="Motivo de consulta de LR"><img class="asset-icon collection-icon" data-collection-icon="respiracion" src="/recursos/simulacion/respiracion-8e093006df.svg" alt="" width="28" height="28" aria-hidden="true"></button>
+      <button type="button" class="icon-button reason" data-do="reason" data-value="lr" disabled aria-label="Motivo de consulta de LR" title="Motivo de consulta de LR"><img class="asset-icon collection-icon" data-collection-icon="respiracion" src="/recursos/semana5/respiracion-8e093006df.svg" alt="" width="28" height="28" aria-hidden="true"></button>
       <button type="button" class="button primary" data-do="patient-open" data-value="lr"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg><span>Iniciar caso</span></button>
     </div>
     
@@ -77,7 +77,7 @@
   </article></template>
     <template id="plantilla-atencion">
       <header class="session-bar">
-        <img src="/recursos/simulacion/retrato-de-lr-865a70387a.webp" class="portrait" alt="" width="44" height="44">
+        <img src="/recursos/semana5/retrato-de-lr-865a70387a.webp" class="portrait" alt="" width="44" height="44">
         <div class="patient-name-line"><h2 data-paciente></h2><span class="age" data-edad></span></div>
         <div class="session-buttons"><span class="state" data-tone="active">En curso</span></div>
       </header>
@@ -98,24 +98,24 @@
           <div class="clinic-actions-footer">
             <div class="action-pair">
               <button class="button small" type="button" data-abrir-ficha>
-                <img class="asset-icon" src="/recursos/simulacion/ficha-clinica.svg" alt="" width="20" height="20"><span>Ficha clínica</span>
+                <img class="asset-icon" src="/recursos/semana5/ficha-clinica.svg" alt="" width="20" height="20"><span>Ficha clínica</span>
               </button>
               <button class="button quiet small" type="button" data-abrir-evolucion>
-                <img class="asset-icon" src="/recursos/simulacion/evolucion-79080282c5.svg" alt="" width="20" height="20"><span>Evolución</span>
+                <img class="asset-icon" src="/recursos/semana5/evolucion-79080282c5.svg" alt="" width="20" height="20"><span>Evolución</span>
               </button>
             </div>
             <div class="action-pair">
               <button class="button small" type="button" data-abrir-indicaciones>
-                <img class="asset-icon" src="/recursos/simulacion/icono-44143830e7.svg" alt="" width="20" height="20"><span>Indicaciones</span>
+                <img class="asset-icon" src="/recursos/semana5/icono-44143830e7.svg" alt="" width="20" height="20"><span>Indicaciones</span>
               </button>
               <button class="button small" type="button" data-abrir-ayuda>
-                <img class="asset-icon" src="/recursos/simulacion/informacion-bf3b68e942.svg" alt="" width="20" height="20"><span>Pedir ayuda</span>
+                <img class="asset-icon" src="/recursos/semana5/informacion-bf3b68e942.svg" alt="" width="20" height="20"><span>Pedir ayuda</span>
               </button>
             </div>
           </div>
         </section>
         <figure class="clinic-card clinic-portrait" id="panel-paciente" data-mobile-section="portrait">
-          <img src="/recursos/simulacion/retrato-de-lr-865a70387a.webp" class="portrait" alt="Paciente LR">
+          <img src="/recursos/semana5/retrato-de-lr-865a70387a.webp" class="portrait" alt="Paciente LR">
           <figcaption class="portrait-caption">Box 01 · Preocupación</figcaption>
           <button class="button small portrait-shortcut" type="button" data-ir-cuaderno>Ir al chat</button>
         </figure>
@@ -149,7 +149,7 @@
         <div class="dialog-head">
           <h2 id="dialog-title"></h2>
           <button type="button" data-do="close" class="icon-button" aria-label="Cerrar ventana">
-            <span data-icon="close"><img class="asset-icon collection-icon" data-collection-icon="cancelar" src="/recursos/simulacion/cancelar-d939d1e1f0.svg" alt="" width="20" height="20" aria-hidden="true"></span>
+            <span data-icon="close"><img class="asset-icon collection-icon" data-collection-icon="cancelar" src="/recursos/semana5/cancelar-d939d1e1f0.svg" alt="" width="20" height="20" aria-hidden="true"></span>
           </button>
         </div>
         <div id="dialog-body" class="dialog-body"></div>
@@ -161,7 +161,7 @@
       <span id="toast-message"></span>
       <button type="button" id="toast-action" hidden=""></button>
       <button type="button" class="toast-close" data-do="dismiss-toast" aria-label="Cerrar aviso">
-        <span data-icon="close"><img class="asset-icon collection-icon" data-collection-icon="cancelar" src="/recursos/simulacion/cancelar-d939d1e1f0.svg" alt="" width="20" height="20" aria-hidden="true"></span>
+        <span data-icon="close"><img class="asset-icon collection-icon" data-collection-icon="cancelar" src="/recursos/semana5/cancelar-d939d1e1f0.svg" alt="" width="20" height="20" aria-hidden="true"></span>
       </button>
     </div>
     <div id="announcer" class="visually-hidden" role="status" aria-atomic="true"></div>
@@ -295,5 +295,5 @@ SOFTWARE.
     
   
 
-    <script type="module" src="/app/inicio-simulacion.js"></script>
+    <script type="module" src="/app/semana5.js"></script>
   </body></html>

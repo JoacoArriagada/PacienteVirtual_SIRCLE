@@ -1,4 +1,4 @@
-import { api, ErrorHttp, escribir } from "../../app/api.js";
+import { api, ErrorHttp, escribir, type RevisionIntento } from "../../app/api.js";
 import { iconoValoracion } from "../valoracion/brazo.js";
 import { textoMedicion } from "../valoracion/instrumento.js";
 
@@ -36,6 +36,7 @@ export function mostrarDato(evidencia: Evidencia): string {
 
 export function montarApuntes(
   panel: HTMLElement, intento: string, registros: Registros, consultarEvidencia: () => void, alGuardar: () => void,
+  revision: RevisionIntento,
 ): void {
   const ruta = "/intentos/" + encodeURIComponent(intento);
   panel.innerHTML = `
@@ -90,11 +91,15 @@ export function montarApuntes(
     try {
       if (envio?.apunte !== apunte) {
         const actual = await api<Registros>(ruta);
+        if (!panel.isConnected) return;
+        revision.observar(actual.revision);
         envio = { apunte, revision_esperada: actual.revision, clave: crypto.randomUUID() };
         apuntes = actual.apuntes ?? [];
       }
       const { clave, ...datos } = envio;
       const confirmado = await api<Apunte>(ruta + "/razonamiento", escribir("PUT", datos, clave));
+      if (!panel.isConnected) return;
+      revision.observar(confirmado.revision);
       apuntes = [...apuntes.filter((item) => item.apunte_id !== confirmado.apunte_id), confirmado];
       pintarApuntes();
       entrada.value = "";

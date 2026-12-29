@@ -1,6 +1,6 @@
-import { api } from "../../app/api.js";
+import { api, RevisionIntento } from "../../app/api.js";
 import { abrirDialogo } from "../../app/dialogo.js";
-import { montarChat, type Turno, type VozEntrevista } from "../entrevista/chat.js";
+import { montarChat, type OperacionEntrevista, type Turno } from "../entrevista/chat.js";
 import type { Sugerencia } from "../entrevista/sugerencias.js";
 import { montarExtremidad, retratoLR } from "../valoracion/brazo.js";
 import { mostrarPreparacionBrazalete } from "../valoracion/brazalete.js";
@@ -36,12 +36,12 @@ export interface VistaIntento {
   rubrica_id?: number;
   entrega?: AcuseEntrega;
   introduccion?: { paciente: string; edad: number; motivo: string; contexto: string };
-  entrevista_tecnica?: { paciente: string; motivo: string; voces: VozEntrevista[]; temperatura: boolean };
   ficha?: { fuente: string; fase: string; datos: { etiqueta: string; valor: string }[]; hallazgos?: Medicion[] };
   indicaciones?: string[];
   ayuda?: { origen: string; texto: string };
   sugerencias?: Sugerencia[];
   turnos?: Turno[];
+  operaciones?: OperacionEntrevista[];
   ordenes?: Orden[];
   mediciones?: Medicion[];
   apuntes?: Apunte[];
@@ -59,7 +59,6 @@ function tieneFicha(intento: VistaIntento): intento is VistaClinica {
 export function mostrarFicha(main: HTMLElement, intento: VistaIntento, volver: () => void, vigente: () => boolean): void {
   if (!vigente()) return;
   const enAtencion = intento.pre !== "pendiente" && intento.estado === "atencion" && tieneFicha(intento);
-  const entrevista = intento.entrevista_tecnica;
   main.dataset.view = "intento";
   main.innerHTML = `
     <section class="view${enAtencion ? " atencion-view" : ""}" aria-labelledby="page-title">
@@ -67,7 +66,7 @@ export function mostrarFicha(main: HTMLElement, intento: VistaIntento, volver: (
         <div class="heading-back"><button class="${enAtencion ? "text-button" : "button"}" type="button" data-volver>
           ${enAtencion ? '<span aria-hidden="true">←</span> ' : ""}Volver a mis pacientes
         </button></div>
-        <div class="heading-copy"><h1 id="page-title" tabindex="-1">${enAtencion || entrevista ? "Atender y conversar" : "Práctica clínica"}</h1></div>
+        <div class="heading-copy"><h1 id="page-title" tabindex="-1">${enAtencion ? "Atender y conversar" : "Práctica de LR"}</h1></div>
       </div>
       <div class="panel" data-contenido-intento></div>
     </section>`;
@@ -75,31 +74,9 @@ export function mostrarFicha(main: HTMLElement, intento: VistaIntento, volver: (
   const vista = main.querySelector<HTMLElement>(".view")!;
   const panel = main.querySelector<HTMLElement>("[data-contenido-intento]")!;
   if (intento.pre === "pendiente") {
-    mostrarPre(panel, intento.intento_id, (actual) => mostrarFicha(main, actual, volver, vigente));
+    mostrarPre(panel, intento.intento_id, intento.revision, (actual) => mostrarFicha(main, actual, volver, vigente));
   } else if (enAtencion) {
     montarAtencion(main, vista, panel, intento, volver, vigente);
-  } else if (entrevista) {
-    const ruta = "/intentos/" + encodeURIComponent(intento.intento_id);
-    const nombre = document.createElement("h2");
-    nombre.textContent = entrevista.paciente;
-    const chat = document.createElement("div");
-    panel.append(nombre, chat);
-    if (entrevista.temperatura) {
-      const medir = document.createElement("button");
-      medir.className = "button";
-      medir.type = "button";
-      medir.textContent = "Medir temperatura";
-      medir.addEventListener("click", () => {
-        mostrarInstrumento(main, intento.intento_id, temperatura, () => {
-          void api<VistaIntento>(ruta).then(
-            (actual) => mostrarFicha(main, actual, volver, vigente),
-            () => { if (vigente()) volver(); },
-          );
-        }, entrevista.paciente);
-      });
-      chat.before(medir);
-    }
-    montarChat(chat, intento.intento_id, intento.turnos ?? [], [], entrevista, () => {}, entrevista.voces);
   } else if (tieneFicha(intento)) {
     montarFichaInicial(panel, intento);
   } else {
@@ -116,6 +93,7 @@ function montarAtencion(
   const id = intento.intento_id;
   const ruta = "/intentos/" + encodeURIComponent(id);
   const { introduccion } = intento;
+  const revision = new RevisionIntento(intento.revision);
   panel.classList.add("session-frame");
   const plantilla = document.querySelector<HTMLTemplateElement>("#plantilla-atencion")!;
   panel.append(plantilla.content.cloneNode(true));
@@ -150,15 +128,15 @@ function montarAtencion(
   };
   const ciclos = intento.respiraciones_simuladas;
   const instrumentos = [pulso, temperatura, respiracion(ciclos ?? 0), saturacion, peso];
-  montarExtremidad(buscar("#panel-general"), () => mostrarPreparacionBrazalete(main, id, volverAtencion), [
+  montarExtremidad(buscar("#panel-general"), () => mostrarPreparacionBrazalete(main, id, volverAtencion, revision), [
     ...instrumentos.map((config) => ({
       ...config,
       etiqueta: config === pulso ? "Signos vitales" : undefined,
-      abrir: config.id === "respiracion" && !ciclos ? undefined : () => mostrarInstrumento(main, id, config, volverAtencion),
+      abrir: config.id === "respiracion" && !ciclos ? undefined : () => mostrarInstrumento(main, id, config, volverAtencion, revision),
     })),
     ...[inspeccion, palpacion, auscultacion].map((config) => ({
       ...config, exploracion: true,
-      abrir: () => mostrarExploracion(main, id, config, volverAtencion),
+      abrir: () => mostrarExploracion(main, id, config, volverAtencion, revision),
     })),
   ]);
 
@@ -174,15 +152,16 @@ function montarAtencion(
   const actualizarSiVisible = () => {
     if (!panelEvidencia.hidden && panelEvidencia.isConnected) void recargarEvidencias();
   };
-  const irAlTurno = montarChat(buscar("#cuaderno-chat"), id, intento.turnos ?? [], intento.sugerencias ?? [], introduccion, actualizarSiVisible);
-  const hipotesis = montarHipotesis(buscar("#cuaderno-hipotesis"), id, intento);
-  montarApuntes(buscar("#cuaderno-notas"), id, intento, () => elegirCuaderno("cuaderno-evidencia", true), actualizarSiVisible);
+  const irAlTurno = montarChat(buscar("#cuaderno-chat"), id, intento.turnos ?? [], intento.sugerencias ?? [],
+    introduccion, actualizarSiVisible, { revision, operaciones: intento.operaciones ?? [], vigente });
+  const hipotesis = montarHipotesis(buscar("#cuaderno-hipotesis"), id, intento, revision);
+  montarApuntes(buscar("#cuaderno-notas"), id, intento, () => elegirCuaderno("cuaderno-evidencia", true), actualizarSiVisible, revision);
   const recargarEvidencias = montarEvidencias(panelEvidencia, id, introduccion.motivo, intento,
     () => elegirCuaderno("cuaderno-chat", true),
     () => { elegirCuaderno("cuaderno-hipotesis"); hipotesis.abrir(); },
     abrirFicha,
     (turno) => { elegirCuaderno("cuaderno-chat", true); irAlTurno(turno); });
-  montarAdicionales(buscar("#panel-adicionales"), id, intento.ordenes ?? [], actualizarSiVisible);
+  montarAdicionales(buscar("#panel-adicionales"), id, intento.ordenes ?? [], actualizarSiVisible, revision);
   if (intento.rubrica_id) {
     montarEntrega(buscar("[data-revisar-entrega]"), vista, id, hipotesis.cambiosSinGuardar,
       (actual) => mostrarFicha(main, actual, volver, vigente));
