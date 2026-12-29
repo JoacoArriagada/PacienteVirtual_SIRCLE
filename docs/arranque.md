@@ -20,6 +20,8 @@ docker compose logs sqlite-init inferencia
 
 Si la preparación de Ollama queda protegida, consulta `despacho.motivo` y `docker compose logs inferencia`. Las acciones independientes del modelo siguen disponibles con la base lista. `docker compose stop` detiene la aplicación y conserva los volúmenes `sircle-datos` y `sircle-pesos`.
 
+Compose activa el catálogo versionado para las nuevas prácticas de ensayo compatibles. Puedes seleccionar el recorrido legado con SIRCLE_CATALOGO_ENSAYO=0. Los intentos previos conservan el catálogo que tenían fijado.
+
 ## Perfil con inferencia
 
 El perfil de referencia reserva 6 GiB para servicios y exige 2 GiB de margen. Comprueba la memoria disponible desde el motor Docker y conserva espacio para la descarga y la reserva del volumen de pesos. Configura `SIRCLE_SENSOR_TEMPERATURA` y `SIRCLE_SENSOR_ALIMENTACION` con archivos de sensores verificables del anfitrión Linux. En batería configura además `SIRCLE_SENSOR_BATERIA` y la alimentación correspondiente. Para habilitar el despacho, proporciona un archivo de calibración vigente en `SIRCLE_ARCHIVO_CALIBRACION`, su SHA-256 en `SIRCLE_CALIBRACION_SHA256` y el identificador `SIRCLE_ENTORNO_CALIBRADO` que corresponde al archivo y al perfil.
