@@ -1,0 +1,10 @@
+{
+  "servicios": [
+    {"nombre":"frontend","cgroup":"/sys/fs/cgroup/system.slice/docker-5a9a77bb5f3c20642066aab328adc530cb034b31890c48636785a0f9acfd4bcb.scope"},
+    {"nombre":"backend","cgroup":"/sys/fs/cgroup/system.slice/docker-d9bd205e71ce6eef200caf5de9973f2c5964969130898915af14e22a2482f434.scope"},
+    {"nombre":"inferencia","cgroup":"/sys/fs/cgroup/system.slice/docker-7d087ee1837a55755488a40a0c2636195696a8daaa6562cd39b6b6fc8612123c.scope"}
+  ],
+  "temperatura":[{"nombre":"cpu_miligrados","archivo":"/sys/class/hwmon/hwmon5/temp1_input"}],
+  "energia":[{"nombre":"ac_online","archivo":"/sys/class/power_supply/AC0/online"},{"nombre":"bateria_pct","archivo":"/sys/class/power_supply/BAT0/capacity"}],
+  "logMotor":"/var/lib/docker/containers/7d087ee1837a55755488a40a0c2636195696a8daaa6562cd39b6b6fc8612123c-json.log"
+}

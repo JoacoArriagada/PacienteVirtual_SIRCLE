@@ -1,0 +1,16 @@
+R4 ID,R4 line,requirement,related M02 tasks,evidence/current status,resumption condition
+T01,1316,Contexto de 30–50 turnos y antecedentes antiguos,"T045–T048, T122",Implementación y pruebas anteriores registradas; sin revalidación individual en SHA 3579dbc5,Repetir control de contexto por build en aceptación real
+T02,1317,Entradas frontera de tokens,"T049–T051, T087, T122",Presupuesto/dobles cubiertos antes; calibración real pendiente,Completar ventanas/tokens con Qwen vigente
+T03,1318,Preguntas alusivas en todas las voces,"T063–T066, T139, T142","T139 agrega diagnóstico de entrevista y evaluación con referencias nuevas, fuentes, familias y motivos; IDs históricos no correlacionados",Completar revisión de calidad y corpus independiente
+T04,1319,Cinco intentos con marcadores únicos,"T017, T027, T030, T143",CHK090 focal pasa 1/1 con ocho testigos sintéticos; no sustituye los 20 pares A01,Repetir matriz completa por build/campaña
+T05,1320,Dos solicitudes del mismo intento,"T021–T025, T030, T142",E22 23/23 y pruebas de carrera funcionales,Conciliar por responsabilidad para comparación A/B
+T06,1321,Misma clave y contenido repetidos,"T023–T025, T030, T142",Cobertura funcional en suite y E22,Medir campaña A/B cuando sea apta
+T07,1322,Misma clave con otro contenido,"T023–T025, T030, T142",Caracterizaciones funcionales anteriores y suite del candidato,Repetir por responsabilidad en la auditoría integrada
+T08,1323,Cola llena y plazo insuficiente,"T075–T087, T107, T112, T131",Controles dobles existentes; aceptación física pendiente,Revalidar Qwen con host y calibración aptos
+T09,1324,Motor detenido y recuperado,"T109–T114, T116, T142","T116 funcional anterior, con dobles/configuración; root revalidará en candidato con perfil 6+2",Repetir T116 tras integrar perfil
+T10,1325,Evaluación y entrevistas,"T087, T095–T103, T120, T129",Recorrido Chromium con doble 1/1; no mide plazo físico,Repetir convivencia Qwen y medir p95/visibilidad
+T11,1326,"Carga de 1, 2, 3, 4 y 5 alumnos",T123–T136,Campaña sin ejecutar; escalón 4 señalado por R4,Ejecutar perfiles bajo puertas SC-15
+T12,1327,"Resistencia de 15, 30 y 60 min","T127, T132–T136",Campaña física pendiente,Ejecutar ciclos y métricas de estabilidad
+T13,1328,Lecturas de 100 sesiones,"T128, T129",T128 funcional anterior registró 200/200; root revalidará con perfil integrado,Repetir T128 tras integrar perfil
+T14,1329,Corrección docente y cambio de versión,T138–T141,T140/T141 focales 1/1 sobre candidato final; T139 incluye traza Evaluador,Cotejar cierre SC-16 en integración
+T15,1330,Instalación limpia y reinicio Compose,T114–T116,T116 funcional con configuración/dobles; T115 física pendiente,Repetir despliegue cuando host apto

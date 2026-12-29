@@ -1,0 +1,15 @@
+{
+  "tarea": "T146",
+  "estado": "pendiente_dictamen_joaquin",
+  "sha_producto": "b87a49e278c0a10577399dcbfc98f487ed6cc5f2",
+  "sha_arbol_producto": "bba53bc9fa67215d083e2ce855b8afa8a4345fef",
+  "alcance": "entrega_funcional",
+  "decision": null,
+  "decision_qwen_real": "pendiente_separada",
+  "decision_sc15": "pendiente_separada",
+  "t005": "preliminar_abierta",
+  "t115": "parcial_abierta",
+  "c": "sellada_43_objetivos_preliminares",
+  "huella_inventario_evidencia_sha256": "15ea4319cf641085f59cee59b4ecedd66d755889a465e30d0a74221a283a2903",
+  "inventario_evidencia": "evidence-shas.txt"
+}

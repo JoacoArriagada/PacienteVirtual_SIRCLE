@@ -1,0 +1,61 @@
+{
+  "control": "P seed and public contextual prompts; static/read-only",
+  "result": "PASS_FIXTURE_AND_SOURCE_SHAPE",
+  "arms": {
+    "A0": "legacy recent own-turn query scoped by attempt, actor, case, version, phase, speaker; no references_turno provenance query",
+    "A": "same legacy seed row required; runtime artifact must identify exact A revision and preserve same row/text",
+    "B": "same logical turn bytes plus references_turno link to same case-version/phase/speaker/fact; runtime control must verify projection"
+  },
+  "same_seed_fields": [
+    "case",
+    "source sha256",
+    "fact id",
+    "speaker",
+    "phase",
+    "logical turn id",
+    "prompt",
+    "response"
+  ],
+  "questions": [
+    {
+      "actor": "LR",
+      "antecedent_id": "lr-inicio",
+      "question": "¿Desde cuándo tiene esa falta de aire que comentó?",
+      "oracle_response": "Empecé a notar que me faltaba el aire hace dos días.",
+      "origin_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+      "fixture_sha256": "3b35c610608ecd43dfab2650b2cdb305d4e8f80fc3bad09c036151d0340f931b",
+      "classifier": "SinRegla",
+      "pertinent": true
+    },
+    {
+      "actor": "Nannu",
+      "antecedent_id": "p02-dolor",
+      "question": "¿En qué lado está ese dolor de pecho que mencionó?",
+      "oracle_response": "Me duele el lado derecho del pecho cuando respiro.",
+      "origin_sha256": "2d66213b06e33e3263043d252fcebbde478904e10b7be743e0574431ac3821cb",
+      "fixture_sha256": "d0f68d0b8fe8df4c6d4049740c33fc35b2f7f681528725d9fadd60821ccc5834",
+      "classifier": "SinRegla",
+      "pertinent": true
+    },
+    {
+      "actor": "Dan Sparks",
+      "antecedent_id": "p03-inicio",
+      "question": "¿Qué actividad estaba haciendo cuando empezó la falta de aire que mencionó?",
+      "oracle_response": "Me empezó a faltar el aire hace cuatro horas, mientras trabajaba en el jardín.",
+      "origin_sha256": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257",
+      "fixture_sha256": "b7181846ae14d3a1eab7cf8fbf4fc89f32929b64a037004ef1ec53de23a71e2c",
+      "classifier": "SinRegla",
+      "pertinent": true
+    }
+  ],
+  "limits": [
+    "No DB was created or mutated.",
+    "No product binary or HTTP server was run.",
+    "This validates fixture/oracle and static source shape, not runtime import, model answer, or A/B latency."
+  ],
+  "equivalencia_focal_rs": {
+    "path": "pruebas/capacidad/fixtures/equivalencia_focal.rs",
+    "use": "reference only: it is an in-process mock HTTP equivalence test for LR, with an unrelated question; it does not cover the three P actors or preseeded context.",
+    "executed": false
+  }
+}

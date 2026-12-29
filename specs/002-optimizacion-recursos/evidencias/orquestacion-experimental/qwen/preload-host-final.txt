@@ -1,0 +1,10 @@
+2026-12-28T12:01:54Z
+0
+51
+Discharging
+40000
+MemTotal:       16035908 kB
+MemAvailable:   12195708 kB
+SwapFree:        7275676 kB
+some avg10=0.00 avg60=0.00 avg300=0.04 total=840681
+full avg10=0.00 avg60=0.00 avg300=0.03 total=780404

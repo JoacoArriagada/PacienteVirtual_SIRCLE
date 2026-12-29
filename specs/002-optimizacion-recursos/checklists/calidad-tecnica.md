@@ -4,7 +4,7 @@
 
 **Creado** — 2026-12-16 con `$speckit-checklist`.
 
-**Funcionalidad** — [002-optimizacion-recursos](../spec.md) · Paciente Virtual SIRCLE · [Constitución 2.2.0](../../../.specify/memory/constitution.md).
+**Funcionalidad** — [002-optimizacion-recursos](../spec.md) · Paciente Virtual SIRCLE · [Constitución 2.3.0](../../../.specify/memory/constitution.md).
 
 **Responsabilidad de revisión.** Joaquín Arriagada decide el avance técnico. Quien revise cada pregunta marcará `[x]` solo tras justificar la suficiencia del requisito con su fuente y versión. La marca acredita exclusivamente calidad documental. El cumplimiento del software y las mejoras de rendimiento requieren evidencia independiente.
 
@@ -148,12 +148,12 @@
 
 ## 9. Configuración de recursos mediante Docker Compose
 
-- [x] CHK057 ¿Se identifica para cada presupuesto de 8, 10, 12, 14, 16, 18, 20 GiB o superior su reparto en MiB, incluidos hijos e inicializador temporal, y el método de elección al desplegar sin interfaz adicional? [Cobertura] [FR-027](../spec.md#L175) · [Rec L5–17](../contracts/recursos.md#L5-L17) · [Selección en Compose](../quickstart.md#3-levantar-y-comprobar-compose) · [I7](../plan.md#L217)
+- [x] CHK057 ¿Se identifica para cada presupuesto de 6, 8, 10, 12, 14, 16, 18, 20 GiB o superior su reparto en MiB, incluidos hijos e inicializador temporal, y el método de elección al desplegar sin interfaz adicional? [Cobertura] [FR-027](../spec.md#L175) · [Rec L5–17](../contracts/recursos.md#L5-L17) · [Selección en Compose](../quickstart.md#3-levantar-y-comprobar-compose) · [I7](../plan.md#L217)
   - **Suficiente** · [Guía L60](../quickstart.md#L60) · El contrato fija los repartos de ejemplo y el cálculo de cuotas superiores. Un archivo de entorno permite elegir el presupuesto al desplegar.
 - [x] CHK058 ¿La verificación distingue límites pedidos, efectivos y consumo real por servicio, incluido intercambio nulo, eventos OOM y la decisión ante una cuota ignorada? [Medición] [SC-12](../spec.md#L222) · [Rec L17](../contracts/recursos.md#L17) · [Val L48](../contracts/validacion.md#L48) · [EV13](../evidence-plan.md#L42)
   - **Suficiente** · [Rec L17](../contracts/recursos.md#L17) · La inspección contrasta cuotas, intercambio y eventos. Cualquier límite inaplicado excluye el perfil.
-- [x] CHK059 ¿Está fijada la comparación del hito futuro a 8 GiB con CPU, identidad del modelo, cuantización, hilos, ventana, prefijos y residencia equivalentes, distinguiendo configuración solicitada y observada? [Consistencia] [FR-029](../spec.md#L177) · [Rec L19](../contracts/recursos.md#L19) · [Val L9](../contracts/validacion.md#L9) · [EV L59](../evidence-plan.md#L59)
-  - **Suficiente** · [Val L9](../contracts/validacion.md#L9) · Los dos brazos usan el mismo límite externo de 8 GiB y se contrastan parámetros pedidos y efectivos del motor.
+- [x] CHK059 ¿Está fijada la comparación del hito futuro a 6 GiB con CPU, identidad del modelo, cuantización, hilos, ventana, prefijos y residencia equivalentes, distinguiendo configuración solicitada y observada? [Consistencia] [FR-029](../spec.md#L177) · [Rec L19](../contracts/recursos.md#L19) · [Val L9](../contracts/validacion.md#L9) · [EV L59](../evidence-plan.md#L59)
+  - **Suficiente** · [Val L9](../contracts/validacion.md#L9) · Los dos brazos usan el mismo límite externo de 6 GiB y se contrastan parámetros pedidos y efectivos del motor.
 - [x] CHK060 ¿Queda inequívoco el descarte previo de perfiles inviables por recursos del anfitrión o de la máquina virtual, margen de 2 GiB, disco y consumos externos pendientes? [Claridad] [FR-027](../spec.md#L175) · [Rec L23](../contracts/recursos.md#L23) · [EV L94–99](../evidence-plan.md#L94-L99)
   - **Suficiente** · [Rec L23](../contracts/recursos.md#L23) · El cálculo previo incluye margen del sistema, otras cargas, disco, Docker y límites de la máquina virtual.
 - [x] CHK061 ¿Se define la antigüedad máxima de una lectura válida y qué decisión corresponde a datos vencidos, incompletos o inaccesibles en campaña y en arranque degradado? [Medición] [Origen Gap] [FR-027](../spec.md#L175) · [Rec L24–26](../contracts/recursos.md#L24-L26) · [SC-12](../spec.md#L222)
@@ -282,7 +282,7 @@ Para la futura descomposición por historia, asociar las comprobaciones al [incr
 
 | Incremento y evidencia | Comprobación experimental pendiente | Controles de referencia |
 |---|---|---|
-| I1 · EV01 | En equipo apto reproducir M01 a 8 GiB. Determinar coste de observar, resolución, dispersión A/A y equivalencia de relojes. Registrar el contraste físico pendiente si falta margen. Preservar la reserva final de C. | CHK048, CHK069, CHK091, CHK098–CHK100 |
+| I1 · EV01 | En equipo apto medir M01 a 6 GiB de servicios. Determinar coste de observar, resolución, dispersión A/A y equivalencia de relojes. Registrar el contraste físico pendiente si falta margen. Preservar la reserva final de C. | CHK048, CHK069, CHK091, CHK098–CHK100 |
 | I2 · EV02, EV03, EV06, EV14 | Contrastar cierres antes y después del commit, conciliación sin clave, carreras de ECG y entrega, accesos cruzados, restauración y reversión. | CHK036–CHK042, CHK050–CHK054, CHK092 |
 | I3 · EV04–EV06 | Medir media y residual, comprobar atribución y posibles fugas, calibrar tokens, oráculos L, fronteras IPC, consultas e índices. Documentar cualquier contador inaccesible. | CHK007–CHK021, CHK083, CHK093 |
 | I4 · EV07–EV09 | Verificar que las fuentes sostienen 50–100 intenciones comunes. Contrastar familias de desarrollo y validación, abstención y reversión sin ajustar contra C. | CHK022–CHK028, CHK084–CHK085, CHK094–CHK095 |

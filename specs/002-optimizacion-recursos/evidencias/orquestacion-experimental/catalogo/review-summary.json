@@ -1,0 +1,20 @@
+{
+  "source_rows": 61,
+  "anchors_matching": 61,
+  "preliminary_targets": 43,
+  "strong_batch": [
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15"
+  ],
+  "strong_batch_count": 7,
+  "new_targets_added": 0,
+  "existing_fixture_rows": 5,
+  "sealed_C_opened": false,
+  "a_logic_changed": false,
+  "clinical_adjudication_claimed": false
+}

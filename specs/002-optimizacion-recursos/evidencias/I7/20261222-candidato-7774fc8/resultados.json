@@ -1,0 +1,92 @@
+{
+  "id": "I7-T105-T116-candidato-funcional",
+  "fecha": "2026-12-22",
+  "candidato": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "suite_backend": {
+    "referencia": "../../I6/20261222-candidato-7774fc8/pruebas/resultados.json",
+    "suites": 39,
+    "aprobadas": 214,
+    "fallidas": 0,
+    "ignoradas": 11,
+    "qwen_real": false
+  },
+  "controles_reutilizados_y_vigentes": {
+    "candidato_base": "2fd35868ec2e1490220b9ce17950930320db37b9",
+    "expediente": "../20261222-T105-T116-auditoria-limpia-2fd/resultados.json",
+    "cambio_entre_sha_y_candidato": "Los archivos de perfiles, Compose, inferencia/preparar.sh, servidor.conf, recursos.mjs y guiones de recursos no cambian. Los únicos cambios I7 relacionados en backend/src/app/{calibracion,planificacion}.rs añaden pruebas bajo mod pruebas; la lógica de producto queda igual.",
+    "pruebas": {
+      "rust_dirigido": "preparacion 3/3; recuperacion_e22 23/23 en 777; router 3/3; restauracion 5/5; unitarias 47/47",
+      "node_recursos": "preflight-8g.test.ts y recursos.test.ts, 2/2 archivos aprobados; la versión de Node no se registró en el expediente reutilizado",
+      "compose": "default y siete perfiles: 8/8; overlays de sensores válidos; servicios iniciados 0",
+      "fuentes": "14 fuentes: 4/4/6; base SQLite temporal",
+      "sintaxis": "preparar.sh y recursos.mjs válidos"
+    }
+  },
+  "t114_retorno": {
+    "prueba": "backend/tests/t114_retorno.rs::t114_caida_reactivacion_y_retorno_confirman_una_evaluacion",
+    "sha256_fuente": "8ade1bdb4e150b3f6f4c1c1575d1cacda9e24ca677da2a3df02b60bd4676ef35",
+    "resultado_en_candidato": "1/1 dentro de la suite limpia",
+    "observado": [
+      "rápida y lectura segura durante caída controlada",
+      "cero evaluaciones antes de restaurar el doble",
+      "acuse de reactivación docente y ciclo siguiente",
+      "una invocación, evaluación, revisión inicial, traza y confirmación"
+    ],
+    "limite": "La intervención manual se prepara en la fila SQLite de ensayo; no se esperó el umbral de pared. Se complementa con los bordes de reloj de T097 y la restauración 5/5."
+  },
+  "preflight_fisico": {
+    "medicion_t105": false,
+    "resultado": "No elegible",
+    "causas": [
+      "Docker/cgroups no verificables",
+      "disco no verificado",
+      "RAM disponible 9.82 GiB < 10 GiB requeridos con margen"
+    ],
+    "condicion_reanudacion": "Host Linux con Docker/cgroups legibles, almacenamiento verificado y al menos 10 GiB disponibles más otros consumos declarados."
+  },
+  "alcance": {
+    "cierres_permitidos": "T105–T114 y T116 en lógica/configuración funcional con dobles, restauración y degradación",
+    "hito_fisico_pendiente": "T115 (opcional)",
+    "no_afirmado": [
+      "Qwen real disponible",
+      "cuotas efectivas medidas",
+      "arranque Compose físico",
+      "mejora de RAM o capacidad"
+    ]
+  },
+  "t114_secuencia_degradada": {
+    "comando": "cargo test --offline --locked --manifest-path /tmp/m02-candidate-7774fc8/backend/Cargo.toml --features dobles-m02 --test t114_secuencia_degradada t114_secuencia_completa_durante_caida_y_retorno -- --exact --nocapture",
+    "resultado": "1 aprobada, 0 fallidas, 0.31 s",
+    "hash_harness": "dda21700a380b5457ef5dd65485702078e35d590a7289df4504b0ac0ec891050",
+    "harness_archivado": "pruebas/t114-secuencia-degradada.rs",
+    "observado": [
+      "pregunta rápida durante caída",
+      "lectura del intento",
+      "medición de presión",
+      "registro de medición en ficha",
+      "guardado de apunte",
+      "lectura del apunte guardado",
+      "entrega durable",
+      "cierre del post como omitido",
+      "cero evaluaciones antes del retorno",
+      "reactivación docente y una evaluación/revisión/traza/acuso después del retorno"
+    ],
+    "entorno": "doble local; sin Qwen real ni Compose; archivo temporal retirado del worktree, que quedó limpio"
+  },
+  "fallos_y_reanudacion": [
+    {
+      "comando": "primer cargo test de t114_secuencia_degradada",
+      "expectativa": "compilar la sonda y ejecutar la secuencia completa 1/1",
+      "resultado": "error E0618: la variable local post ocultó la función axum::routing::post; no llegaron a correr pruebas",
+      "causa": "colisión de nombre solo en el harness temporal",
+      "condicion_reanudacion": "renombrar la variable de respuesta a cierre_post y repetir"
+    },
+    {
+      "comando": "repetición cargo test t114_secuencia_degradada tras renombrar cierre_post",
+      "expectativa": "secuencia degradada/retorno aprobada 1/1",
+      "resultado": "1/1 aprobada en 0.29 s",
+      "causa": "harness corregido; sin fallo funcional",
+      "condicion_reanudacion": "no aplica"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "CHK090-T143-preparacion-backend-ampliada",
+  "fecha": "2026-12-21",
+  "head_referencia": "2fd35868ec2e1490220b9ce17950930320db37b9",
+  "arbol_limpio": false,
+  "fuentes": {
+    "prueba": "backend/tests/observabilidad.rs",
+    "sha256_prueba": "ad6efe069ae1da968ff30b377cb521476882d27eebd52e9de107676d7ce6a2d2",
+    "fixture": "frontend/tests/fixtures/reserva-publica.json",
+    "sha256_fixture": "c9240f57a9e667da9b9acf37587bc2b348bd558461e72e6d998847bd94b0e3e1"
+  },
+  "comandos": [
+    {
+      "comando": "cargo test --features dobles-m02 --test observabilidad chk090_busca_los_ocho_testigos_en_entrada_salida_traza_y_registros -- --nocapture",
+      "resultado": "1 passed; 0 failed",
+      "alcance": "prueba aislada de ocho testigos sintéticos en una base temporal"
+    },
+    {
+      "comando": "cargo test --features dobles-m02 --test observabilidad --test visibilidad",
+      "resultado": "3 passed; 0 failed",
+      "detalle": {
+        "observabilidad": "2/2",
+        "visibilidad": "1/1"
+      }
+    }
+  ],
+  "chk090_backend": {
+    "testigos_sinteticos": 8,
+    "testigos_incluidos_en_entrada_denegada": 8,
+    "estado_entrada_denegada": 403,
+    "respuestas_api_revisadas": 5,
+    "traza_estudiante_http": 403,
+    "traza_docente_http": 200,
+    "testigos_no_autorizados_ausentes_en_traza_docente": 7,
+    "testigo_traza_autorizado_presente": true,
+    "eventos_observados_revisados": 55,
+    "coincidencias_no_autorizadas": 0,
+    "valores_de_testigos_publicados": false
+  },
+  "entorno": {
+    "base": "SQLite temporal ficticia",
+    "inferencia": "doble local del test",
+    "qwen_real": false,
+    "corpus_c_abierto": false,
+    "originales_sellados_consultados": false
+  },
+  "estado_t143": "preparación; pendiente T142 y repetición sobre candidato limpio con paquete público y regresión integral",
+  "informe": "informe.md"
+}

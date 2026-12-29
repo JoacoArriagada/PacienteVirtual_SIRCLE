@@ -1,0 +1,66 @@
+{
+  "checked": 3,
+  "results": [
+    {
+      "actor": "LR",
+      "question": "¿Desde cuándo tiene esa falta de aire que comentó?",
+      "classifier": "SinRegla",
+      "first_token_is_y": false,
+      "rapid_exact_match": false,
+      "oracle_fact_id": "lr-inicio",
+      "pertinent_filter_passes": true,
+      "antecedent_id": "lr-inicio"
+    },
+    {
+      "actor": "Nannu",
+      "question": "¿En qué lado está ese dolor de pecho que mencionó?",
+      "classifier": "SinRegla",
+      "first_token_is_y": false,
+      "rapid_exact_match": false,
+      "oracle_fact_id": "p02-dolor",
+      "pertinent_filter_passes": true,
+      "antecedent_id": "p02-dolor"
+    },
+    {
+      "actor": "Dan Sparks",
+      "question": "¿Qué actividad estaba haciendo cuando empezó la falta de aire que mencionó?",
+      "classifier": "SinRegla",
+      "first_token_is_y": false,
+      "rapid_exact_match": false,
+      "oracle_fact_id": "p03-inicio",
+      "pertinent_filter_passes": true,
+      "antecedent_id": "p03-inicio"
+    }
+  ],
+  "previous_y_initial_questions": {
+    "LR": {
+      "question": "¿Y desde cuándo le pasa eso?",
+      "classifier": "Compuesta",
+      "pertinent": false
+    },
+    "Nannu": {
+      "question": "¿Y en qué lado le duele?",
+      "classifier": "Compuesta",
+      "pertinent": true
+    },
+    "Dan Sparks": {
+      "question": "¿Y qué estaba haciendo cuando empezó?",
+      "classifier": "Compuesta",
+      "pertinent": false
+    }
+  },
+  "weak_nannu_question": "¿En qué lado le duele?",
+  "weak_nannu_p02_dolor_passes": true,
+  "interpretation": "Current Nannu pertinence is any-of dolor/duele/molest. P wording contains explicit “dolor”; existing product predicate still permits a question containing only “duele”.",
+  "source_sha256": {
+    "classifier": "c90f64b35e95a86dc6cd76571bb599829ff08ea48885b06948b68afe673498e6",
+    "LR predicate": "2fabce5f1ecd63b447de02fdfbcdd25916c92d1b9ce61636fd46517112e55b03",
+    "Nannu predicate": "8985920c1d80426582fb5cbeb502e900e118d42986df58f5ef795f315e0f6444",
+    "Dan predicate": "fee0a6dc1c1ff19a81b8b760819472a1b0d709c86c9ee79a1dc6a21a93a43553",
+    "contextual candidate filter": "270f17393a8f51e9f73742e2682cb39e9cde8f1294baf199cf26fd2ad9648c3c",
+    "A0 history reader": "8ccc0cc3d81dbe1e15b207d8077a85c811efe7b9f58ed1fc2b6557a3bf3a5ab1"
+  },
+  "compiled": false,
+  "product_changed": false,
+  "C_used": false
+}

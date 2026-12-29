@@ -1,0 +1,6 @@
+frontend_build_exit=1
+navegador_exit=not_run_build_failed
+npm_ci_exit=0
+frontend_build_retry_exit=0
+navegador_retry_exit=0
+chk090_exit=0

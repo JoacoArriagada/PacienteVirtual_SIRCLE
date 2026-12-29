@@ -1,0 +1,6 @@
+6320770c515e1029ce88a11546c0857b00becb3333ad98c08bd0f3a8ae7f139d  manifiesto.json
+d29477fdef4c668e6480290d00a9cff8943a51cc66881180bf200e084ffeece2  informe.md
+37366fd5ef924d4c0bc1ef7017715b43a74a3c22cfacecac00a1044dc8b041db  datos/correlacion-replay.csv
+d49ab1aec338a8ccd2c9341e3b572f745c0f5f415481b08f1ef071ef54b9e480  datos/correlacion-replay.jsonl
+9e82cebc467bc8dd423c9e96bd544126aead518aa25635ce91f41793b092e799  ../../../../../backend/tests/diagnostico_trazas.rs
+b1136485b7afc13f8614b98d49c80a65dc67178a7e63475af124e2af7de3c8ac  ../20261219-T139-preparacion/datos/diagnosticos.csv

@@ -1,0 +1,20 @@
+{
+  "tarea": "T139",
+  "resultado": "cerrada_funcional",
+  "candidato_commit": "ca18f78e45f8ab6e4256d07d182e7520daa06110",
+  "candidato_tree": "b841abcd1a396daed2a2ac5fb438af322e576009",
+  "comando": "cargo test --offline --locked --features dobles-m02 --test diagnostico_trazas correlaciona_referencias_opacas_con_replay_aislado_sin_exportar_conversacion -- --nocapture",
+  "exit_code": 0,
+  "tests_aprobadas": 1,
+  "tests_fallidas": 0,
+  "referencias_opacas": 17,
+  "operaciones_nuevas_unicas": 17,
+  "selecciones_catalogo": 10,
+  "rechazos_sin_despacho": 7,
+  "fuentes_confirmadas_en_traza_de_seleccion": 10,
+  "filas_sin_exportacion_conversacional": 17,
+  "b_modificado": false,
+  "correlacion_historica_operacion_id": "no_disponible_y_no_afirmada",
+  "fuente": "I8/20261219-T139-preparacion/datos/diagnosticos.csv",
+  "replay_anterior": "I8/20261221-T139-replay/datos/correlacion-replay.csv"
+}

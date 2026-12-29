@@ -1,0 +1,83 @@
+{
+  "id": "20261222-T090-completa-7774fc8",
+  "tarea": "T090",
+  "tipo": "serie M íntegra con doble local y observador",
+  "fecha": "2026-12-22",
+  "revision": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "fuente": {
+    "worktree": "/tmp/m02-candidate-7774fc8",
+    "estado_git_porcelain_antes": "vacío",
+    "estado_git_porcelain_despues": "vacío",
+    "modo_inferencia": "doble HTTP local",
+    "node": "24.18.0",
+    "sistema": "Linux",
+    "cgroup": "compartido por backend de prueba, doble, trabajadores y observador"
+  },
+  "comando": "SIRCLE_M02_HTTP_DOBLE=1 SIRCLE_M02_SHA=7774fc8fe3e386bf955eb730e66d44507e214cba SIRCLE_M02_SALIDA=<T090-completa> SIRCLE_NODE=<Node-24> cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test m_observado serie_m_observada_en_tres_ventanas -- --ignored --exact --nocapture",
+  "resultado": {
+    "estado": "aprobada",
+    "codigo": 0,
+    "pruebas_aprobadas": 1,
+    "duracion_s": 940.54,
+    "corte_calendario_ms": 940000,
+    "ofertas": 75,
+    "confirmadas": 75,
+    "entrevistas_utiles": 72,
+    "entregas": 3,
+    "entregas_visibles": 3,
+    "solicitudes_http_correlacionadas": 81,
+    "observaciones_servidor": 810,
+    "observaciones_invalidas": 0,
+    "muestras_recursos": 941
+  },
+  "referencias_fijadas": {
+    "sqlite_user_version": 29,
+    "objetos_esquema": 78,
+    "sha256_canonico_esquema": "07ebecde79bd9493fc39a9386f61277dd26501ccfa1e998dd8c7977fe6593b84",
+    "sha256_oferta_original_canonica": "c8700f362a350c64839f47cd9d402e14b212e1871cd9730d50b822a8ff407ffb",
+    "sha256_oferta_logica": "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be",
+    "sha256_entregas_saneadas_canonico": "4bb798253de67d2caeca384f9308b624a853e46aab21db9377ccfd80b9b0e3b1"
+  },
+  "cpu_sqlite_atribuible": {
+    "unidad_csv": "usec",
+    "filas_con_valor": 75,
+    "suma_usec": 1195899,
+    "minimo_usec": 4345,
+    "maximo_usec": 48620,
+    "eventos_sqlite": 162,
+    "eventos_con_cpu": 162,
+    "alcance": "CPU del hilo durante clausuras SQLite síncronas dentro de spawn_blocking; excluye apertura de conexión, runtime e inferencia. No representa CPU total por operación."
+  },
+  "otros_contadores": {
+    "begin_immediate_observados": 81,
+    "sqlite_espera_total_ns": 1681948295,
+    "sqlite_commit_total_ns": 1518121836,
+    "visibilidad_desde_acuse_ms": [1021.433, 1017.774, 1021.844],
+    "cota_recepcion_docente_desde_commit_ms": [1032.939, 1027.741, 1032.283]
+  },
+  "ausencias": {
+    "copias_bytes": "null en las 75 filas; no hay contador exhaustivo de clonación/asignación. Instantánea, proyecciones, HTTP e IPC son señales separadas.",
+    "sondeos_internos_sqlite": "null en las 75 filas; busy_timeout usa el callback nativo sin contador expuesto. BEGIN IMMEDIATE y su espera sí se observan.",
+    "cpu_total_operacion": "no atribuida; no se reparte CPU concurrente del runtime, inferencia u otros servicios.",
+    "motor_real_y_capacidad": "no medidos; doble HTTP local, sin Qwen real ni perfil físico"
+  },
+  "saneamiento": {
+    "archivos": ["medicion.json", "observador.txt"],
+    "regla": "tokens hexadecimales de 32 caracteres se convierten establemente a ref- + SHA-256(token)[0:16]",
+    "referencias_unicas_reemplazadas": 174,
+    "oferta": "conteos y hashes canónicos; sin preguntas, respuestas, IDs de intento, cookies ni identidades"
+  },
+  "archivos": [
+    "informe.md",
+    "manifiesto.json",
+    "oferta-fijada.json",
+    "esquema.json",
+    "entregas.json",
+    "medicion.json",
+    "metricas.csv",
+    "observador.txt",
+    "llamadas-doble.json",
+    "sanear.py",
+    "sanitizacion.json"
+  ]
+}

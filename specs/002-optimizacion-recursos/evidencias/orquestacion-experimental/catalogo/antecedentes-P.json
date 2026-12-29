@@ -1,0 +1,24 @@
+{
+  "scope": "public workload; context antecedents are prepared before each measured window and do not depend on the previous offered query",
+  "LR": {
+    "hecho_id": "lr-inicio",
+    "voz": "LR",
+    "fuente": "P01 sp_actor, line 7",
+    "respuesta_fixture": "Empecé a notar que me faltaba el aire hace dos días.",
+    "oraculo_status": "fixture response exists; clinical owner must approve use as pre-window context"
+  },
+  "Nannu": {
+    "hecho_id": "p02-dolor",
+    "voz": "Nannu",
+    "fuente": "P02 sp_actor, line 5",
+    "respuesta_fixture": "Me duele el lado derecho del pecho cuando respiro.",
+    "oraculo_status": "fixture response exists; clinical owner must approve use as pre-window context"
+  },
+  "Dan Sparks": {
+    "hecho_id": "p03-inicio",
+    "voz": "Dan Sparks",
+    "fuente": "P03 sp_actor, line 29",
+    "respuesta_fixture": "Me empezó a faltar el aire hace cuatro horas, mientras trabajaba en el jardín.",
+    "oraculo_status": "fixture response exists; clinical owner must approve use as pre-window context"
+  }
+}

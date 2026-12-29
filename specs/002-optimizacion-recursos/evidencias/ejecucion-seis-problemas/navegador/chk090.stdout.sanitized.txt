@@ -1,0 +1,4 @@
+CHK090 focal
+Cargo test observabilidad chk090_busca_los_ocho_testigos_en_entrada_salida_traza_y_registros: exit 0.
+Resultado Rust: 1 passed, 0 failed, 0 ignored; 0.21 s.
+EVIDENCIA_CHK090: coincidencias no autorizadas=0; entradas con testigos=1; marcador de traza docente autorizado=true; registros observados=81; salidas revisadas=5; testigos sintéticos=8; traza docente=200; traza estudiante=403.

@@ -1,0 +1,52 @@
+{
+  "proyecto": "m02-recursos-cierre-20261224",
+  "perfil": {
+    "totalBytes": 8589934592,
+    "volumenes": [
+      "m02-recursos-cierre-20261224_sircle-datos",
+      "m02-recursos-cierre-20261224_sircle-pesos"
+    ]
+  },
+  "opciones": {
+    "energia": "red",
+    "extraBytes": 0,
+    "discoMinBytes": 1073741824
+  },
+  "motor": {
+    "memoriaBytes": 16420806656,
+    "cgroup": "2",
+    "cuotas": true,
+    "swap": true,
+    "version": "29.10.2"
+  },
+  "discoBytes": 361531961344,
+  "muestras": [
+    {
+      "momento": "2026-12-24T16:11:38.765Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 8719151104,
+      "cpuMiligrados": 46000,
+      "psiFull10": 0.03,
+      "red": true,
+      "bateriaPct": 100
+    },
+    {
+      "momento": "2026-12-24T16:11:39.774Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 8733093888,
+      "cpuMiligrados": 47000,
+      "psiFull10": 0.03,
+      "red": true,
+      "bateriaPct": 100
+    }
+  ],
+  "causas": [
+    "margen_de_ram"
+  ],
+  "problemaDocker": null,
+  "problemaDisco": null,
+  "margenMinimoBytes": 2147483648,
+  "preparacion": "rechazada",
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

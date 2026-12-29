@@ -1,0 +1,26 @@
+{
+  "candidate_commit": "ab7e582f3186e4d8ca548102e5922d1f6e7d3b07",
+  "tree": "0ee81176ccd8f5e30c3a1b31f9f2e3ca268b0680",
+  "worktree": "../PacienteVirtual_M02_candidato_ab7e582",
+  "detached": true,
+  "status_porcelain": "",
+  "compose_project": "sircle-m02-i9-20261224-red",
+  "compose_files": [
+    "compose.yaml",
+    "pruebas/capacidad/compose-8g.yaml"
+  ],
+  "compose_config_static": "passed",
+  "compose_sha256": "8a1f521e061e9e1a8eec4cfc287a46e2a0adbc1ea4ed4d874735e19be0ce5402",
+  "profile_sha256": "346c6cae6d66e32e74a26df603e6782c83759a43dc998fe9d0d8f19563ff0e73",
+  "inference_prepare_sha256": "623d11009ad3049dc4d54fffab81ab53a2f0d5cb896246baf58f68216741edd1",
+  "qwen_model": "qwen3.5:4b",
+  "contract_digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "real_model_present": false,
+  "calibration_present": false,
+  "dispatch_authorized": false,
+  "preflight": "20261224-preflight-reanudacion/preflight-candidato.json",
+  "preflight_result": "rechazada: temperatura_previa (68 C y 87 C; umbral del preflight 65 C)",
+  "legacy_volume_model_present": true,
+  "legacy_volume_model_digest_verified_read_only": true,
+  "candidate_instance_verified": false
+}

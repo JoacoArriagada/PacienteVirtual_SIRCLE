@@ -1,0 +1,4 @@
+1b8a037b1dae8823d1b436117a692413266806daf7236ab1324fbeb179952cc4  frontend/scripts/verificar-revision-docente.mjs
+eff6e15ec7bcf929442db83870415cc12da4b9dd2e548763e548f74981b6c3fc  backend/tests/visibilidad.rs
+28ffbecf1f9d5ee0c58aecdb0646d7e6bff34a411dbba8c6b96787ee6a67be22  backend/tests/agente_evaluador.rs
+0f285535ada66b203f1b7c565bdf99b2b1cb8d1b300fa038d7775798ad2b712d  specs/002-optimizacion-recursos/evidencias/I9/20261224-T093/pruebas/seed.sqlite

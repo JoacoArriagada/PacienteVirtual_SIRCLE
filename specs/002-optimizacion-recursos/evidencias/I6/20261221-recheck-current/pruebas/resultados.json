@@ -1,0 +1,34 @@
+{
+  "revision": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+  "fecha": "2026-12-21",
+  "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 --test agente_evaluador --test version_rubrica --test visibilidad -- --quiet",
+  "codigo_salida": 0,
+  "suites": {
+    "recuperacion_e22": {
+      "aprobadas": 22,
+      "fallidas": 0,
+      "ignoradas": 0
+    },
+    "agente_evaluador": {
+      "aprobadas": 18,
+      "fallidas": 0,
+      "ignoradas": 2,
+      "causa_ignoradas": "requieren Ollama local y Qwen real"
+    },
+    "version_rubrica": {
+      "aprobadas": 1,
+      "fallidas": 0,
+      "ignoradas": 0
+    },
+    "visibilidad": {
+      "aprobadas": 1,
+      "fallidas": 0,
+      "ignoradas": 0
+    }
+  },
+  "limites": [
+    "la prueba visibilidad es backend y no sustituye el recorrido del guion docente",
+    "el recorrido docente existente fue sobre c68fa1768dcefddbd309e5c18034e1e06c346670, no la revision de este rerun",
+    "no acredita la tabla E12 A/B ni el plazo real SC-10"
+  ]
+}

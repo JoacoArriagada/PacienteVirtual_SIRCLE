@@ -1,0 +1,493 @@
+[
+  {
+    "objetivo_preliminar": "agravamiento-esfuerzo",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "alcohol",
+    "casos_con_ancla": [
+      "P01",
+      "P03"
+    ],
+    "apariciones": 2,
+    "anclas_verificadas": 2,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "alergias-conocidas",
+    "casos_con_ancla": [
+      "P01",
+      "P02",
+      "P03"
+    ],
+    "apariciones": 3,
+    "anclas_verificadas": 3,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": true,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "alergias-estacionales",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "antecedentes-familiares",
+    "casos_con_ancla": [
+      "P01",
+      "P02",
+      "P03"
+    ],
+    "apariciones": 3,
+    "anclas_verificadas": 3,
+    "regla_existente_fixture": true,
+    "objetivo_comun_en_tres_casos": true,
+    "decision": "conservar solo como fixture actual"
+  },
+  {
+    "objetivo_preliminar": "asma-previa",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "cannabis",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "cefalea",
+    "casos_con_ancla": [
+      "P02"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "cirugias",
+    "casos_con_ancla": [
+      "P01",
+      "P03"
+    ],
+    "apariciones": 2,
+    "anclas_verificadas": 2,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "desencadenantes",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "disnea-paroxistica-nocturna",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "disnea-reposo",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "dolor-pantorrilla",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "dolor-pleuritico",
+    "casos_con_ancla": [
+      "P02",
+      "P03"
+    ],
+    "apariciones": 2,
+    "anclas_verificadas": 2,
+    "regla_existente_fixture": true,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "conservar solo como fixture actual"
+  },
+  {
+    "objetivo_preliminar": "edad",
+    "casos_con_ancla": [
+      "P01",
+      "P02",
+      "P03"
+    ],
+    "apariciones": 3,
+    "anclas_verificadas": 3,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": true,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "eficacia-broncodilatador",
+    "casos_con_ancla": [
+      "P01",
+      "P03"
+    ],
+    "apariciones": 2,
+    "anclas_verificadas": 2,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "escalofrios",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "evolucion-confusion",
+    "casos_con_ancla": [
+      "P02"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "evolucion-debilidad",
+    "casos_con_ancla": [
+      "P02"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "evolucion-disnea",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "farmacos-habituales",
+    "casos_con_ancla": [
+      "P01",
+      "P02",
+      "P03"
+    ],
+    "apariciones": 3,
+    "anclas_verificadas": 3,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": true,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "fiebre",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "flujo-pico-habitual",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "frecuencia-broncodilatador",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "hipertension",
+    "casos_con_ancla": [
+      "P01",
+      "P02"
+    ],
+    "apariciones": 2,
+    "anclas_verificadas": 2,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "hospitalizaciones",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "ingresos-uci",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "inicio-disnea",
+    "casos_con_ancla": [
+      "P01",
+      "P03"
+    ],
+    "apariciones": 2,
+    "anclas_verificadas": 2,
+    "regla_existente_fixture": true,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "conservar solo como fixture actual"
+  },
+  {
+    "objetivo_preliminar": "inicio-fiebre-y-tos",
+    "casos_con_ancla": [
+      "P02"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "intensidad-disnea",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "intubacion-previa",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "medicacion-del-episodio",
+    "casos_con_ancla": [
+      "P02"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "motivo-respiratorio",
+    "casos_con_ancla": [
+      "P01",
+      "P02",
+      "P03"
+    ],
+    "apariciones": 3,
+    "anclas_verificadas": 3,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": true,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "ortopnea",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "palpitaciones",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "rigidez-nucal",
+    "casos_con_ancla": [
+      "P02"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "rinorrea-inicial",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "tabaco",
+    "casos_con_ancla": [
+      "P01",
+      "P03"
+    ],
+    "apariciones": 2,
+    "anclas_verificadas": 2,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "tolerancia-ejercicio",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "tos",
+    "casos_con_ancla": [
+      "P01",
+      "P03"
+    ],
+    "apariciones": 2,
+    "anclas_verificadas": 2,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "tos-productiva",
+    "casos_con_ancla": [
+      "P02"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": true,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "conservar solo como fixture actual"
+  },
+  {
+    "objetivo_preliminar": "uso-previo-corticoides",
+    "casos_con_ancla": [
+      "P01"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  },
+  {
+    "objetivo_preliminar": "viajes",
+    "casos_con_ancla": [
+      "P03"
+    ],
+    "apariciones": 1,
+    "anclas_verificadas": 1,
+    "regla_existente_fixture": false,
+    "objetivo_comun_en_tres_casos": false,
+    "decision": "no activar; revisión humana requerida"
+  }
+]

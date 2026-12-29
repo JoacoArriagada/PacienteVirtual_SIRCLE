@@ -1,0 +1,16 @@
+{
+  "t0_epoch_ms": 1798479318275,
+  "t0_utc": "2026-12-28T17:35:18.275591+00:00",
+  "http": 201,
+  "ack": {
+    "entrega_id": "ad637d5449babf49f0f0dee0dfc42181",
+    "intento_id": "a8a0e2df8812c18bee568a1297e87462",
+    "revision": 6,
+    "rubrica_id": 2,
+    "version_rubrica": "1",
+    "rubrica_sha256": "20ff3e9b8cf0afc3c3ef0d47b8766319eea392b98af4c889c56815d3c6b0728b",
+    "confirmada_en": "2026-12-28T17:35:18.281Z",
+    "estado_evaluacion": "pendiente",
+    "post": "pendiente"
+  }
+}

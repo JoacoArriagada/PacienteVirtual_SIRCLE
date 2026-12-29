@@ -1,0 +1,57 @@
+{
+  "id": "I8-T144-auditoria",
+  "fecha": "2026-12-22",
+  "revision_producto": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "archivos_auditados": {
+    "crosswalk_T003": "I1/20261217T124202Z-I1-1501dea0/pruebas/correspondencias.csv",
+    "responsabilidades_T003": "I1/20261217T124202Z-I1-1501dea0/pruebas/responsabilidades.csv",
+    "matriz_actual": "matriz.csv",
+    "tareas_actuales": "../tasks.md"
+  },
+  "registros": {
+    "controles_A": 23,
+    "controles_E": 24,
+    "controles_R4": 15,
+    "responsabilidades": 32,
+    "filas_total": 94
+  },
+  "estado_de_control": {
+    "pasa_funcional_con_doble": 2,
+    "parcial": 36,
+    "pendiente_campana": 9,
+    "no_comparable_por_fuente_R4_ausente": 15
+  },
+  "cobertura_de_tareas_previstas_no_es_aprobacion": {
+    "A": {"completas": 16, "parciales": 6, "sin_marca": 1},
+    "E": {"completas": 22, "parciales": 2, "sin_marca": 0},
+    "R4": {"completas": 8, "parciales": 6, "sin_marca": 1}
+  },
+  "responsabilidades": {
+    "A0_verdes_historicas": 30,
+    "A0_pendientes": 2,
+    "A_pendientes": 32,
+    "B_pendientes": 32,
+    "suite_candidato": "39 suites; 214 passed; 0 failed; 11 ignored; no atribución individual por responsabilidad"
+  },
+  "integridad_matriz": {
+    "filas": 147,
+    "enlaces_informe_o_archivo_inexistentes": 0,
+    "reparaciones": [
+      "T002: enlace a informe disponible; constancia de depósito privado ausente",
+      "T090: ruta del CSV histórico corregida",
+      "T138/T139: evidencia actualizada",
+      "T140/T141: filas actuales añadidas",
+      "T142/T143: evidencias del candidato incorporadas"
+    ]
+  },
+  "ausencias": {
+    "R4_fuente": "no disponible en el workspace; las 15 filas quedan no comparables",
+    "responsabilidades_A_B": "pendientes en las 32 filas",
+    "Qwen_real": "no ejecutado",
+    "Compose_real": "no iniciado",
+    "SC15_capacidad_mejoras_cupo": "sin demostrar",
+    "C_sellado": true,
+    "originales_custodiados_consultados": false
+  },
+  "resultado": "Auditoría completa; el CSV distingue resultados observados, preparación, evidencia parcial y faltantes. No atribuye pases a partir de marcas de tareas."
+}

@@ -1,0 +1,13 @@
+compose.yaml:67:      OLLAMA_NUM_PARALLEL: "1"
+compose.yaml:68:      OLLAMA_MAX_LOADED_MODELS: "1"
+compose.yaml:69:      OLLAMA_MAX_QUEUE: "4"
+compose.yaml:72:      LLAMA_ARG_CACHE_RAM: "256"
+backend/src/agentes/evaluador/inferencia.rs:117:        "options": {"temperature":0,"num_ctx":4096,"num_predict":1400,"num_thread":4},
+inferencia/preparar.sh:4:modelo=qwen3.5:4b
+inferencia/preparar.sh:5:digest=d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04
+inferencia/preparar.sh:126:        -d "{\"model\":\"$modelo\",\"prompt\":\"\",\"stream\":false,\"keep_alive\":\"10m\",\"options\":{\"num_ctx\":2048,\"num_thread\":4}}" \
+backend/src/shared/presupuesto.rs:52:    "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715";
+backend/src/modules/entrevista/ollama.rs:15:pub const MODELO: &str = "qwen3.5:4b";
+backend/src/modules/entrevista/ollama.rs:16:pub const DIGEST_MODELO: &str = "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04";
+backend/src/modules/entrevista/ollama.rs:314:            .context("El inventario local no contiene qwen3.5:4b")?;
+backend/src/modules/entrevista/ollama.rs:487:        "options": { "temperature": 0, "num_ctx": CONTEXTO, "num_predict": 72, "num_thread": 4 },

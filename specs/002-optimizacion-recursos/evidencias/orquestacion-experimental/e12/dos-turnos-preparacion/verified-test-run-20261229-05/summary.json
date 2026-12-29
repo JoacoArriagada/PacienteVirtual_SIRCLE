@@ -1,0 +1,18 @@
+{
+  "started_utc": "2026-12-29T13:50:40.124628+00:00",
+  "source_worktree": "/home/joaquin/sircle-exp-e12-omision",
+  "source_head": "a235df05f7aa0f1bc2e0412687c1f68fc94ec187",
+  "source_dirty": true,
+  "cpu_max_expected": "20000 100000",
+  "temperature_stop_milli_c": 92000,
+  "tests": [
+    {
+      "log": "oracle-e12-a-b.log",
+      "returncode": 0,
+      "thermal_stop": false,
+      "start_temp_milli_c": 78000,
+      "end_temp_milli_c": 47000
+    }
+  ],
+  "finished_utc": "2026-12-29T13:53:19.264723+00:00"
+}

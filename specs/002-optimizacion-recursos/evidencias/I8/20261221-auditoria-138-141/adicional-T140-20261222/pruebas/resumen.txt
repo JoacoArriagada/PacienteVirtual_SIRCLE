@@ -1,0 +1,12 @@
+Fecha de ejecución: 2026-12-22
+
+Comando:
+CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo_reversion -- --nocapture
+Resultado final: exit 0; 1 passed, 0 failed.
+
+Resumen T140_VARIANTE_SINTETICA:
+{"alta_v2":{"catalogo":{"huella":"0da1a187fb44c331e658d7a9481dc30b153fe0f36af8cea4b7888848b36bdadb","intencion_id":"inicio-disnea","version":"entrevista-ensayo-prueba-reversion-v2"},"hecho_id":"lr-inicio","http_nueva":201,"operacion_id_nueva":"2b2798aaf1623573355bb28b68c9ba84","variante_sintetica":"¿En qué momento notaste por primera vez que te faltaba el aire?","version":"entrevista-ensayo-prueba-reversion-v2"},"entrega_y_traza_previas":"intactas","referencia_opaca":"V03","reversion_v1":{"alta_variante_nueva_v2_http":503,"alta_variante_v1_http":201,"version":"entrevista-m02-ensayo-v1"},"v1_abierto":{"variante_nueva_http":503,"variante_v1_http":201,"version":"entrevista-m02-ensayo-v1"}}
+
+Comando:
+CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo -- --nocapture
+Resultado final: exit 0; 6 passed, 0 failed.

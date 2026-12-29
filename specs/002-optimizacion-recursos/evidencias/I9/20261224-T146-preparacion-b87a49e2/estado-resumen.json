@@ -1,0 +1,20 @@
+{
+  "capturado_utc": "2026-12-24",
+  "checkout_head": "2903c13fe2b00e09bac37c3e9711b9ca56cc2597",
+  "funcionales_marcadas": 128,
+  "funcionales_total": 129,
+  "listas": [],
+  "bloqueadas": {
+    "T146": {
+      "dependencias_abiertas": [],
+      "causas": {
+        "T146": "Incorporar el dictamen de Joaquín para el candidato"
+      }
+    }
+  },
+  "marcadas_con_dependencias_abiertas": {},
+  "marcadas_con_evidencia_invalida": {},
+  "producto": "b87a49e278c0a10577399dcbfc98f487ed6cc5f2",
+  "arbol_producto": "bba53bc9fa67215d083e2ce855b8afa8a4345fef",
+  "producto_worktree_limpio": true
+}

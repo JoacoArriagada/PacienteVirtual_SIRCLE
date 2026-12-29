@@ -1,0 +1,18 @@
+2026-12-28T12:17:22+00:00
+4653539328
+5905580032
+0
+0
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+anon 3644919808
+file 995741696
+MemAvailable:    8611236 kB
+SwapFree:        7230768 kB
+some avg10=0.00 avg60=0.00 avg300=0.00 total=972499
+full avg10=0.00 avg60=0.00 avg300=0.00 total=909681

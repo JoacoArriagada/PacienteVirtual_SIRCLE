@@ -1,0 +1,11 @@
+{
+  "rondas": 444,
+  "http": {
+    "200": 443,
+    "None": 1
+  },
+  "primera_ms": 1000.1,
+  "ultima_ms": 444000.3,
+  "manual_ms": 165000.5,
+  "borrador_ms": null
+}

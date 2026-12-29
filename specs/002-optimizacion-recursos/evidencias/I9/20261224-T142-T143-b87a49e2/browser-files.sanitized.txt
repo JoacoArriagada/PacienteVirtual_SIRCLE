@@ -1,0 +1,6 @@
+verificar-recorrido-modulo01.mjs/recorrido.json 5598 bytes
+verificar-recorrido-modulo01.mjs/devolucion.png 491662 bytes
+verificar-recorrido-modulo01.mjs/revision-docente.png 136541 bytes
+verificar-recorrido-modulo01.mjs/presion.png 281082 bytes
+verificar-recorrido-modulo01.mjs/entrevista.png 394891 bytes
+verificar-chat-integrado.mjs/intercambio-m02.json 131 bytes

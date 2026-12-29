@@ -1,0 +1,4 @@
+5c343b7fad24ce5696a0f4cb516cb80815e93f9824bbf3f68cfe2ef49c235783  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-router-67c5/informe.md
+0194801f85b0e4eda2354b435d92f6dd92ba26573000f62407b14b2b28d059ab  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-router-67c5/pruebas/resultados.json
+a5dbc06beacb2ac5567b5941963c0ed40cb34a63334391e0d92aaf1acbd65432  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-router-67c5/pruebas/router.log
+36fb806b0f2b8e42795768db1312dbb871a860fe8369aa66b1c6d171fb663c36  backend/tests/router.rs

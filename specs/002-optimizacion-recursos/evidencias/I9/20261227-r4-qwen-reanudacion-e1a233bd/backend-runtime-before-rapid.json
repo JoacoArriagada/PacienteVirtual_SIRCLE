@@ -1,0 +1,60 @@
+{
+  "name": "m02-6g5632-r4-qwen-20261224-backend-1",
+  "image": "sircle-backend:local",
+  "state": "running",
+  "health": "healthy",
+  "memory_limit_bytes": 268435456,
+  "memory_swap_limit_bytes": 268435456,
+  "cgroup_parent": "",
+  "environment": {
+    "OLLAMA_URL": "http://inferencia:11434",
+    "SIRCLE_ALIMENTACION": "red",
+    "SIRCLE_BACKEND_MIB": "256",
+    "SIRCLE_CALIBRACION": "/run/sircle/recursos/calibracion.json",
+    "SIRCLE_CALIBRACION_SHA256": "",
+    "SIRCLE_CATALOGO_ENSAYO": "1",
+    "SIRCLE_ENTORNO_CALIBRADO": "",
+    "SIRCLE_FRONTEND_MIB": "128",
+    "SIRCLE_INFERENCIA_MIB": "5632",
+    "SIRCLE_REGIMEN": "pausado",
+    "SIRCLE_SERVICIOS_MIB": "6144",
+    "SIRCLE_SQLITE_INIT_MIB": "128"
+  },
+  "mounts": [
+    {
+      "type": "volume",
+      "name": "m02-6g5632-r4-qwen-20261224_sircle-datos",
+      "source": "/var/lib/docker/volumes/m02-6g5632-r4-qwen-20261224_sircle-datos/_data",
+      "destination": "/var/lib/sircle",
+      "rw": true
+    },
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/sys/class/power_supply/AC0/online",
+      "destination": "/run/sircle/recursos/alimentacion",
+      "rw": false
+    },
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/sys/class/power_supply/BAT0/capacity",
+      "destination": "/run/sircle/recursos/bateria",
+      "rw": false
+    },
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/dev/null",
+      "destination": "/run/sircle/recursos/calibracion.json",
+      "rw": false
+    },
+    {
+      "type": "bind",
+      "name": null,
+      "source": "/sys/class/hwmon/hwmon5/temp1_input",
+      "destination": "/run/sircle/recursos/temperatura",
+      "rw": false
+    }
+  ]
+}

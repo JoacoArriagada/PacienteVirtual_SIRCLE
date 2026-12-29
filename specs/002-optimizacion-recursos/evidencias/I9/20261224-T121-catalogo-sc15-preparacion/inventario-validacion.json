@@ -1,0 +1,17 @@
+{
+  "raw_path": "../archivo-m02/20261217T124202Z-I1-1501dea0/oraculos.json",
+  "raw_sha256": "2717c3f340351f1f609cf6c5b9f2bf9f7c4e68183cc1d51ab0accfc70d6c6b17",
+  "custody_sha256_matches": true,
+  "c_section_used": false,
+  "candidate_count": 61,
+  "candidate_lines_present": 61,
+  "candidate_line_sha256_matches": 61,
+  "by_case": {"P01": 24, "P02": 14, "P03": 23},
+  "distinct_preliminary_objectives": 43,
+  "minimum_common_objectives_required": 50,
+  "active_rules": 5,
+  "active_comparable_objectives": 4,
+  "inactive_candidates": 56,
+  "catalog_corpus_eligible": false,
+  "reason": "The raw inventory marks all candidate records as requiring semantic, speaker and scope validation. The preliminary objective count is below 50 and has not established the independent common corpus."
+}

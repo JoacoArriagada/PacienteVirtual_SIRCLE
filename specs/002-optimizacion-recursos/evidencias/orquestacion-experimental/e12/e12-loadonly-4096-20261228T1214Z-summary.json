@@ -1,0 +1,142 @@
+{
+  "schema": "sircle.e12-loadonly-4096.v1",
+  "purpose": "load-only footprint; no clinical or evaluation request",
+  "project": "sircle-e12-4096",
+  "review": "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+  "images": {
+    "inference": {
+      "reference": "sircle-exp-qwen-inferencia:e1a233bd",
+      "id": "sha256:f3e38d1cd938b16ab1e0c9220ee7af30b77c9259061322d249031d6ebc155080"
+    },
+    "backend": {
+      "reference": "sircle-exp-qwen-backend:e1a233bd",
+      "id": "sha256:08362fa746f927991fed00096ca69893b3def26fe79b4c8c4e69f54a006843a7"
+    },
+    "frontend": {
+      "reference": "sircle-exp-qwen-frontend:e1a233bd",
+      "id": "sha256:26dbc043349333f367ee54642a31a23344afb0ebde09ab2af4f3db71f0615531"
+    }
+  },
+  "volumes": {
+    "data": "sircle-e12-4096_sircle-datos",
+    "weights": "m02-qwen-experiment-20261227_sircle-pesos"
+  },
+  "preflight_host_utc": "2026-12-28T12:13:39Z",
+  "preflight_host": {
+    "MemAvailable_kB": 12168136,
+    "psi_some_avg10": 0.0,
+    "psi_full_avg10": 0.0,
+    "temperature_mC": 42000,
+    "power_online": 0,
+    "battery_pct": 46,
+    "disk_free_kB": 329553576
+  },
+  "load": {
+    "request": "POST /api/generate with empty prompt",
+    "done_reason": "load",
+    "eval_count": 0,
+    "runner_ready_utc": "2026-12-28T12:14:06Z",
+    "chat_post_count": 0,
+    "effective_context_log_n_ctx_slot": 4096
+  },
+  "model": {
+    "name": "qwen3.5:4b",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "format": "gguf",
+    "quantization": "Q4_K_M",
+    "size": 3146734631,
+    "size_vram": 0,
+    "api_ps_context_length": 4096,
+    "runner": "llamacpp",
+    "marker": {
+      "generacion": "088a67f3-b29e-4f12-97d1-188d50833991",
+      "modelo": "qwen3.5:4b",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "instancia": "d65975687b9a",
+      "carga_sin_generacion": true
+    }
+  },
+  "api_state": {
+    "base": {
+      "disponible": true
+    },
+    "despacho": {
+      "disponible": false,
+      "motivo": "calibracion_pendiente"
+    },
+    "modelo": {
+      "contexto_entrevista": 2048,
+      "digest_esperado": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "disponible": true,
+      "nombre": "qwen3.5:4b"
+    },
+    "servicio": "sircle"
+  },
+  "series": {
+    "samples": 20,
+    "from_utc": "2026-12-28T12:15:29Z",
+    "to_utc": "2026-12-28T12:15:49Z",
+    "memory_current_bytes": {
+      "min": 4652335104,
+      "max": 4653608960,
+      "median": 4652965888
+    },
+    "memory_max_bytes": 5905580032,
+    "memory_stat_bytes": {
+      "anon": {
+        "min": 3644751872,
+        "max": 3644764160,
+        "median": 3644760064
+      },
+      "file": {
+        "min": 995708928,
+        "max": 995741696,
+        "median": 995741696
+      },
+      "inactive_file": {
+        "min": 995708928,
+        "max": 995741696,
+        "median": 995741696
+      }
+    },
+    "swap_current_bytes": 0,
+    "swap_max_bytes": 0,
+    "events": {
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "psi_some_avg10_max": 0.0,
+    "psi_full_avg10_max": 0.0,
+    "temperature_mC": {
+      "min": 41000,
+      "max": 42000
+    },
+    "battery_pct": 46
+  },
+  "dispatch": {
+    "available": false,
+    "reason": "calibracion_pendiente",
+    "window_effective_load_only_does_not_calibrate_e12": true
+  },
+  "limitations": [
+    "No evaluation, interview, chat or generation occurred.",
+    "`/api/estado.modelo.contexto_entrevista` remains 2048 and describes the product interview class; the runner is independently reported at 4096 by `/api/ps` and n_ctx_slot.",
+    "No evidence for runner state after a nonempty request or for E12 prompt budget."
+  ],
+  "files": {
+    "e12-loadonly-4096-20261228T1215Z.tsv": "d6057eeba9c834adfd484d3b0b8a03b7fbcc12e5be2d2fadf1450395768154bd",
+    "e12-loadonly-4096-20261228T1214Z-api-estado.json": "307376fc292f1b75a07569ca4a28c9601991f60d1b9b89cb9d8896377b308598",
+    "e12-loadonly-4096-20261228T1214Z-api-ps.json": "aa5a241b6be146caf1780fe251337511893f91813fbf7d3a93ac91ad90eef3c8",
+    "e12-loadonly-4096-20261228T1214Z-marca.json": "e64155456381cb0a142465c8dd87d1d2921d08081ea9e030d57f777ca721f727",
+    "e12-loadonly-4096-20261228T1214Z-runner.log": "763743490e581733ec8ddf3dec72e335d90252db600d2b31a2ee882ae451bd0d"
+  },
+  "project_stopped_utc": "2026-12-28T12:19:16Z",
+  "cleanup": {
+    "project_containers_running_after_stop": 0,
+    "project_network_removed": true,
+    "data_volume_preserved": "sircle-e12-4096_sircle-datos",
+    "weights_volume_preserved": "m02-qwen-experiment-20261227_sircle-pesos"
+  }
+}

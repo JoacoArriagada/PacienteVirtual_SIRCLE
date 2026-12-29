@@ -1,0 +1,3 @@
+{"codigo":"planificador_no_habilitado","mensaje":"La inferencia contextual requiere una calibración vigente.","reintentable":false}
+http_code=503
+time_total=0.032148

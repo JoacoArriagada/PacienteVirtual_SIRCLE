@@ -1,0 +1,38 @@
+{
+  "entregas": [
+    {
+      "confirmada_en": "2026-12-24T10:32:35.469Z",
+      "entrega_sha256": "56b8ac1d2876e0241af03293dc657b312b2d3ea6de93df8b0802e4cd077a7004",
+      "instantanea_bytes": 425,
+      "instantanea_sha256": "20ce0d615eb3b33a61c280dc5308c74c4420694db6fef74081b24e57eddddc59",
+      "intento_sha256": "055f307d24d07e43933bf03908e109227eef7f26ff7d3fe7bda38fe3744c4776",
+      "referencia": "m-1-entrega",
+      "revision": 2,
+      "rubrica_sha256": "2cd3a786b9cfac702534b1848bdbbf1574bfc9bb6cd200bf3692e305d5e8e437",
+      "version_rubrica": "1"
+    },
+    {
+      "confirmada_en": "2026-12-24T10:37:35.468Z",
+      "entrega_sha256": "774e70ef80204cbfa8fab7788c4bb6f6027135f59d2390cf944a2711615262a8",
+      "instantanea_bytes": 425,
+      "instantanea_sha256": "b8b564dac2a2532ad5753ad279ff93f73ddf72b37e7adadaf24a36a49063a3d5",
+      "intento_sha256": "63f2d674117804f5be663fa7fe63087b78e5e0f5861a7a8447eaa6750d94c243",
+      "referencia": "m-2-entrega",
+      "revision": 2,
+      "rubrica_sha256": "2cd3a786b9cfac702534b1848bdbbf1574bfc9bb6cd200bf3692e305d5e8e437",
+      "version_rubrica": "1"
+    },
+    {
+      "confirmada_en": "2026-12-24T10:42:35.469Z",
+      "entrega_sha256": "55769fd57275758bf667c865e6f83b61245a5f3f62076b4a28bdd671db7d81f9",
+      "instantanea_bytes": 425,
+      "instantanea_sha256": "5dce919fd5876c610dee44b339c102db26980cddac490c57a70fbb93296cddc7",
+      "intento_sha256": "044ace9c54251d8a85220ee0ddaed7d178ace0a1b9a49159aad0776373fa649e",
+      "referencia": "m-3-entrega",
+      "revision": 2,
+      "rubrica_sha256": "2cd3a786b9cfac702534b1848bdbbf1574bfc9bb6cd200bf3692e305d5e8e437",
+      "version_rubrica": "1"
+    }
+  ],
+  "sha256_canonico": "bc7c99de7f900be1e92562362cd323fc8906f8ecce5781ce5effa796ccb16eb9"
+}

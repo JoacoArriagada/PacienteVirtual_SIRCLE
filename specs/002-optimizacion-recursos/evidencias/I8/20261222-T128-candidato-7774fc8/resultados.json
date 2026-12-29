@@ -1,0 +1,81 @@
+{
+  "tarea": "T128",
+  "oraculo": "Dos ráfagas autenticadas de 100 lecturas propias, cero inferencias, p95 <= 1000 ms por ráfaga; 100 historiales propios y 100 accesos ajenos denegados.",
+  "candidato": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "resultado": "cumple cierre funcional B de lectura; 200/200 propias",
+  "rondas": [
+    {
+      "ronda": 1,
+      "ofrecidas": 100,
+      "propias": 100,
+      "completadas": 100,
+      "errores": 0,
+      "p95_ms": 323,
+      "referencia_ms": 438,
+      "diferencia_ms": -115
+    },
+    {
+      "ronda": 2,
+      "ofrecidas": 100,
+      "propias": 100,
+      "completadas": 100,
+      "errores": 0,
+      "p95_ms": 311,
+      "referencia_ms": 384,
+      "diferencia_ms": -73
+    }
+  ],
+  "autorizacion_y_aislamiento": {
+    "historiales_propios": 100,
+    "accesos_ajenos_denegados": 100,
+    "cruces": 0,
+    "duplicados": 0,
+    "estados_incompletos": 0,
+    "muestras": 200,
+    "acciones": [
+      "abrir"
+    ],
+    "http": [
+      200
+    ]
+  },
+  "inferencia": {
+    "modelo_disponible": false,
+    "recepciones_observadas": 0,
+    "intervalos_entrevista": 0,
+    "intervalos_evaluacion": 0,
+    "eventos_inferencia_en_log": 0,
+    "eventos_operacion_de_trabajador_en_log": 0,
+    "entregas": 0,
+    "pico_inferencias": null,
+    "interpretacion": "no ocurrió inferencia; null expresa que no hubo medición de pico, no rendimiento físico cero"
+  },
+  "pruebas_dirigidas": {
+    "node": "node --test pruebas/capacidad/perfiles.test.ts pruebas/capacidad/comparar.test.ts",
+    "resultado_node": "28 passed; 0 failed",
+    "rust": "cargo test --offline --locked --manifest-path backend/Cargo.toml --test autorizacion",
+    "resultado_rust": "5 passed; 0 failed; candidato limpio"
+  },
+  "incidencias": [
+    {
+      "comando": "CARGO_TARGET_DIR=... TMPDIR=/tmp/m02-t128-7774fc8 cargo test --offline --locked --manifest-path backend/Cargo.toml --test autorizacion",
+      "expectativa": "5/5 pruebas de autorización",
+      "resultado": "1 pasada y 4 fallidas antes de iniciar sus servidores temporales; PermissionDenied al enlazar loopback",
+      "causa": "sandbox bloqueó el bind de servidores 127.0.0.1; no fue un fallo de aserción",
+      "reanudar": "repetir el mismo comando en el candidato limpio con permiso local de loopback",
+      "resultado_reanudado": "5/5 pasaron"
+    }
+  ],
+  "comparacion": "Las diferencias -115 ms y -73 ms son descriptivas entre ejecuciones; no acreditan mejora ni hardware.",
+  "diferidos": [
+    "serie R de diez ráfagas",
+    "perfil físico B",
+    "Qwen real",
+    "SC-15",
+    "capacidad y cupo"
+  ],
+  "huellas_temporales": {
+    "resultado_bruto_no_publicado_sha256": "e30cb0300c2e8f2cb7322c63a2fd785cbb1289b6b5f36ed4f49454b53466f7f9",
+    "base_sqlite_sha256": "eb93dc96b23ce34bc80f91ffae7f8cbbec88b4d13a5e3bf0841e5c099ac9d11b"
+  }
+}

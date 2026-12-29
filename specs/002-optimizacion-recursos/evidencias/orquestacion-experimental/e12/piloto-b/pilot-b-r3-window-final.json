@@ -1,0 +1,71 @@
+{
+  "utc": "2026-12-28T17:35:18.274243+00:00",
+  "state": {
+    "base": {
+      "disponible": true
+    },
+    "despacho": {
+      "disponible": false,
+      "motivo": "calibracion_pendiente"
+    },
+    "modelo": {
+      "contexto_entrevista": 2048,
+      "digest_esperado": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "disponible": true,
+      "nombre": "qwen3.5:4b"
+    },
+    "servicio": "sircle"
+  },
+  "ps": {
+    "models": [
+      {
+        "name": "qwen3.5:4b",
+        "model": "qwen3.5:4b",
+        "size": 3146734631,
+        "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35"
+          ],
+          "parameter_size": "4.2B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-12-28T17:40:45.659704419Z",
+        "size_vram": 0,
+        "context_length": 4096,
+        "runner": "llamacpp"
+      }
+    ]
+  },
+  "runner": "root         138      41  3 17:30 ?        00:00:09 /usr/lib/ollama/llama-server --model /root/.ollama/models/blobs/sha256-a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50 --port 40727 --host 127.0.0.1 --no-webui --offline -c 4096 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --mmproj /root/.ollama/models/blobs/sha256-e56a899b1540860385465756dd308c84417410b94dbc1c380adffd20a921ca60 --load-mode none --cache-type-k f16 --cache-type-v f16 --flash-attn auto -b 512 -ub 512 -t 4",
+  "host": {
+    "MemAvailable_kB": 8619628,
+    "SwapFree_kB": 7022500,
+    "psi": {
+      "some": [
+        "avg10=0.00",
+        "avg60=0.00",
+        "avg300=0.00",
+        "total=1355018"
+      ],
+      "full": [
+        "avg10=0.00",
+        "avg60=0.00",
+        "avg300=0.00",
+        "total=1282296"
+      ]
+    },
+    "battery": 20,
+    "ac": 0,
+    "temp_mC": 43000
+  },
+  "cgroup_inference": {
+    "current": 3758563328,
+    "max": 5905580032,
+    "swap": 0,
+    "events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+  }
+}

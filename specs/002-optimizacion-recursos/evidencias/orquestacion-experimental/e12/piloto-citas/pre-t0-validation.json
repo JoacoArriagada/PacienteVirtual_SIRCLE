@@ -1,0 +1,122 @@
+{
+  "utc": "2026-12-28T22:57:17.067126+00:00",
+  "state": {
+    "base": {
+      "disponible": true
+    },
+    "despacho": {
+      "disponible": false,
+      "motivo": "calibracion_pendiente"
+    },
+    "modelo": {
+      "contexto_entrevista": 2048,
+      "digest_esperado": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "disponible": true,
+      "nombre": "qwen3.5:4b"
+    },
+    "servicio": "sircle"
+  },
+  "model_ps": {
+    "models": [
+      {
+        "name": "qwen3.5:4b",
+        "model": "qwen3.5:4b",
+        "size": 3146734631,
+        "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35"
+          ],
+          "parameter_size": "4.2B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-12-28T23:01:10.747053833Z",
+        "size_vram": 0,
+        "context_length": 4096,
+        "runner": "llamacpp"
+      }
+    ]
+  },
+  "runner": "root         139      41  2 22:51 ?        00:00:09 /usr/lib/ollama/llama-server --model /root/.ollama/models/blobs/sha256-a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50 --port 46695 --host 127.0.0.1 --no-webui --offline -c 4096 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --mmproj /root/.ollama/models/blobs/sha256-e56a899b1540860385465756dd308c84417410b94dbc1c380adffd20a921ca60 --load-mode none --cache-type-k f16 --cache-type-v f16 --flash-attn auto -b 512 -ub 512 -t 4",
+  "host": {
+    "meminfo_kib": {
+      "MemAvailable": 9664596,
+      "SwapFree": 8388604
+    },
+    "pressure_memory": {
+      "some": {
+        "avg10": 0.0,
+        "avg60": 0.0,
+        "avg300": 0.0,
+        "total": 29461.0
+      },
+      "full": {
+        "avg10": 0.0,
+        "avg60": 0.0,
+        "avg300": 0.0,
+        "total": 29182.0
+      }
+    },
+    "AC0": 0,
+    "battery_percent": 90,
+    "cpu_temp_mC": 40000
+  },
+  "cgroups": {
+    "backend": {
+      "memory.max": "268435456",
+      "memory.swap.max": "0",
+      "memory.swap.current": "0",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    },
+    "frontend": {
+      "memory.max": "134217728",
+      "memory.swap.max": "0",
+      "memory.swap.current": "0",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    },
+    "inferencia": {
+      "memory.max": "5905580032",
+      "memory.swap.max": "0",
+      "memory.swap.current": "0",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  },
+  "compose_quotas": {
+    "sqlite-init": {
+      "memory": 134217728,
+      "memswap": 134217728,
+      "container": "/sircle-e12-b-r4-bateria-paused-20261228-sqlite-init-1",
+      "status": "exited",
+      "exit_code": 0,
+      "image": "sircle-exp-qwen-backend:e12-tabular-citas-20261228"
+    },
+    "backend": {
+      "memory": 268435456,
+      "memswap": 268435456,
+      "container": "/sircle-e12-b-r4-bateria-paused-20261228-backend-1",
+      "status": "running",
+      "exit_code": 0,
+      "image": "sircle-exp-qwen-backend:e12-tabular-citas-20261228"
+    },
+    "frontend": {
+      "memory": 134217728,
+      "memswap": 134217728,
+      "container": "/sircle-e12-b-r4-bateria-paused-20261228-frontend-1",
+      "status": "running",
+      "exit_code": 0,
+      "image": "sircle-exp-qwen-frontend:e1a233bd"
+    },
+    "inferencia": {
+      "memory": 5905580032,
+      "memswap": 5905580032,
+      "container": "/sircle-e12-b-r4-bateria-paused-20261228-inferencia-1",
+      "status": "running",
+      "exit_code": 0,
+      "image": "sircle-exp-qwen-inferencia:e1a233bd"
+    }
+  },
+  "gate": "pass_pre_attempt;dispatch_closed_calibracion_pendiente"
+}

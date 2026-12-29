@@ -1,0 +1,137 @@
+{
+  "id": "I7-T105-T116-CHK090-auditoria",
+  "fecha": "2026-12-21",
+  "modo": "preparacion-funcional-sin-marcas",
+  "revision": {
+    "base_al_inicio": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+    "integracion_observada_durante_auditoria": "2fd35868ec2e1490220b9ce17950930320db37b9",
+    "arbol_limpio": false,
+    "nota": "Los controles se ejecutaron sobre el worktree compartido mientras la instrumentación T090 se integraba. No se atribuye un SHA limpio a estos resultados."
+  },
+  "comandos": [
+    {
+      "comando": "node --test pruebas/capacidad/preflight-8g.test.ts pruebas/capacidad/recursos.test.ts",
+      "expectativa": "Validar perfiles, cuotas, suma, origen, antigüedad y señales de protección con datos temporales",
+      "resultado": "2 archivos de prueba pasaron; sin fallos",
+      "codigo": 0
+    },
+    {
+      "comando": "docker compose --env-file perfiles/<8|10|12|14|16|18|20>g.env config --quiet",
+      "expectativa": "Resolver los siete repartos sin iniciar servicios",
+      "resultado": "7/7 configuraciones válidas; servicios no iniciados",
+      "codigo": 0
+    },
+    {
+      "comando": "cargo test --features dobles-m02 --test router --test preparacion --test restauracion",
+      "directorio": "backend/",
+      "expectativa": "Arranque seguro, fallos de preparación y respaldo/restauración en copia",
+      "resultado": "router 3/3, preparacion 3/3, restauracion 5/5",
+      "codigo": 0
+    },
+    {
+      "comando": "cargo test --features dobles-m02 --test navegador_m02 navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso -- --ignored --nocapture",
+      "directorio": "backend/",
+      "expectativa": "Ejecutar guiones rápido/contextual y evaluación con doble, bases temporales independientes y autorización única",
+      "resultado": "1/1; dos guiones, tres despachos autorizados al doble; sin Qwen real",
+      "codigo": 0,
+      "permisos": "Loopback local con permiso ampliado"
+    },
+    {
+      "comando": "cargo test --features dobles-m02 --lib app::recursos",
+      "directorio": "backend/",
+      "expectativa": "Validar origen, cuota, señales, lecturas ausentes/repetidas/futuras/vencidas y recuperación por dos muestras",
+      "resultado": "13/13",
+      "codigo": 0
+    },
+    {
+      "comando": "cargo test --features dobles-m02 --lib app::planificacion",
+      "directorio": "backend/",
+      "expectativa": "Validar cola, protección antes de saturación, retención de activo y retorno con cupo",
+      "resultado": "La primera corrida sin escalación dio 13/14 por PermissionDenied al enlazar loopback. La repetición completa con permiso ampliado pasó 14/14.",
+      "codigo_final": 0,
+      "fallo_corregido": {
+        "prueba": "app::planificacion::pruebas::revalidacion_fallida_cancela_el_reto_antes_de_autorizar",
+        "causa": "El sandbox restringe sockets loopback.",
+        "reanudacion": "Prueba aislada y suite completa con permiso ampliado."
+      }
+    },
+    {
+      "comando": "npm --prefix frontend run build",
+      "expectativa": "Compilar paquete público antes de escanear",
+      "resultado": "Build completado",
+      "codigo": 0
+    },
+    {
+      "comando": "cargo test --features dobles-m02 --test visibilidad --test autorizacion --test observabilidad",
+      "directorio": "backend/",
+      "expectativa": "Aislamiento por titular, proyección por fase y saneamiento de observaciones",
+      "resultado": "autorizacion 5/5, observabilidad 1/1, visibilidad 1/1",
+      "codigo": 0,
+      "permisos": "Loopback local con permiso ampliado"
+    },
+    {
+      "comando": "node --test frontend/tests/reserva_publica.test.ts",
+      "expectativa": "Comprobar paquete público, ocho testigos, DOM y respuestas de API en tres fases",
+      "resultado": "1/1; 86 archivos, 119 respuestas, tres fases, cero coincidencias; DB temporal y servicios en loopback",
+      "codigo": 0,
+      "permisos": "Loopback local con permiso ampliado"
+    },
+    {
+      "comando": "node pruebas/capacidad/preflight-8g.ts $PWD m02-audit red 0 1024",
+      "expectativa": "Acreditar Docker local, disco, memoria, sensores y régimen de red antes de medir",
+      "resultado": "Rechazado; causas: docker_cgroup_o_limites, disco, perdida_de_red. Docker no accesible y disco no verificable.",
+      "codigo": 2
+    },
+    {
+      "comando": "node pruebas/capacidad/preflight-8g.ts $PWD m02-audit batería 0 1024",
+      "expectativa": "Seleccionar régimen energético de batería",
+      "resultado": "Uso del comando; valor inválido por acento",
+      "codigo": 2,
+      "reanudacion": "Se repitió con el literal ASCII `bateria`."
+    },
+    {
+      "comando": "node pruebas/capacidad/preflight-8g.ts $PWD m02-audit bateria 0 1024",
+      "expectativa": "Acreditar Docker y disco, y memoria disponible >=10 GiB para cuota y margen",
+      "resultado": "Rechazado; causas: docker_cgroup_o_limites, disco, margen_de_ram. RAM disponible 10.541.977.600 bytes (~9,82 GiB); Docker no accesible y disco no verificable.",
+      "codigo": 2
+    }
+  ],
+  "chk090": {
+    "estado": "preparacion; dependencia T142 abierta",
+    "paquete_publico": {
+      "archivos": 86,
+      "bytes": 806274,
+      "testigos_sinteticos": 8,
+      "coincidencias": 0,
+      "rutas_o_extensiones_prohibidas": 0,
+      "ecg_no_ordenado": "sin coincidencias"
+    },
+    "backend": {
+      "pruebas": 7,
+      "resultado": "7/7",
+      "alcance": [
+        "autorización y aislamiento por titular",
+        "trazas restringidas",
+        "saneamiento de eventos observados",
+        "proyección por fase"
+      ]
+    },
+    "navegador": {
+      "resultado": "1/1",
+      "respuestas_api": 119,
+      "fases": ["antes_del_pre", "atencion", "antes_de_publicar"],
+      "coincidencias": 0
+    },
+    "limite": "Repetir y consolidar contra el candidato limpio después de T142. La prueba de observabilidad verifica texto, clave, cookie e identidad de ensayo; el expediente no afirma que cada testigo de la reserva se haya buscado individualmente en todos los registros del backend."
+  },
+  "preflight_fisico": {
+    "elegible": false,
+    "disco_minimo_diagnostico_bytes": 1073741824,
+    "docker_local": "no accesible en el preflight",
+    "disco": "no verificable",
+    "memoria_disponible_bateria_bytes": 10541977600,
+    "presupuesto_y_margen_minimos_bytes": 10737418240,
+    "conclusion": "No iniciar Compose ni inferencia real. El mínimo de disco usado fue diagnóstico y no basta para aceptar; repetir con el presupuesto de imágenes, pesos, SQLite y respaldo. Se requiere Docker verificable y al menos 10 GiB disponibles más memoria adicional declarada."
+  },
+  "marcas": "No se editaron tasks.md ni evidencias/matriz.csv."
+}

@@ -1,0 +1,35 @@
+{
+  "controles_A": 23,
+  "controles_E": 24,
+  "controles_R4": 15,
+  "responsabilidades": 32,
+  "responsabilidades_A0_verdes": 30,
+  "responsabilidades_A0_pendientes": 2,
+  "responsabilidades_A_pendientes": 32,
+  "responsabilidades_B_pendientes": 32,
+  "filas_generadas": 94,
+  "candidato_sha": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "estado_evidencia_controles": {
+    "parcial": 36,
+    "pendiente campaña": 9,
+    "pasa funcional con doble": 2,
+    "no comparable": 15
+  },
+  "progreso_de_tareas_previstas_no_es_resultado_de_control": {
+    "A": {
+      "tareas_previstas_completas": 16,
+      "tareas_previstas_parciales": 6,
+      "sin_tarea_prevista_marcada": 1
+    },
+    "E": {
+      "tareas_previstas_completas": 22,
+      "tareas_previstas_parciales": 2,
+      "sin_tarea_prevista_marcada": 0
+    },
+    "R4": {
+      "tareas_previstas_completas": 8,
+      "tareas_previstas_parciales": 6,
+      "sin_tarea_prevista_marcada": 1
+    }
+  }
+}

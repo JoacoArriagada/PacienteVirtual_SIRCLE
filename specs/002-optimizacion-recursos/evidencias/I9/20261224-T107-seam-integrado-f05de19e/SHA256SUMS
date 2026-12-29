@@ -1,0 +1,11 @@
+b221db37bec86986132764591bcfe5613b474b0b2f5266f3a8674c2daa521322  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-seam-integrado-f05de19e/informe.md
+821417b7b341e44c036f7fa6393f0e28f771396d70597b80f2d886011608b457  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-seam-integrado-f05de19e/pruebas/resultados.json
+6690d6f70ce2051366b3a834bc15580d789234df2d679bdb0a5664297add9969  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-seam-integrado-f05de19e/pruebas/planificacion.log
+eb84bada2a961aecc7d4df3d8a3396d561cba5f45b33d0988063fb41b0b2e8e7  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-seam-integrado-f05de19e/pruebas/preparacion.log
+a3fc1c8bc2933ed0663d8ab242962f2368aa216ccd546ee5a137453bacf26b80  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-seam-integrado-f05de19e/pruebas/recursos.log
+23a2a3289a5f3547ef4014ffacf7e115ccb15c76ba89dfb8794c2e228bbd9453  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-seam-integrado-f05de19e/pruebas/router.log
+5f2e8109ffa22ffc45070f7426e8a40789f19965c6952bdff995907dfe23baf4  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-seam-integrado-f05de19e/pruebas/turnos.log
+7d3f5cb5e8bfc095bb2756aa37b3c4eb11281446b866c0a29b88e580c2cd963b  backend/src/app/estado.rs
+467ae59f6b71b324cb1486c1cb410f5f5f33d3ee55b6a32f3ed55548d37db3d5  backend/src/app/planificacion.rs
+1e9b1e7aa7ee0b9ff4e2a949f6245f2ac22b491086be93713cc7717b9785583b  backend/src/app/recursos.rs
+4412bd9b3e46a4e1ce0b0ba6beb8f3e016d1509aef7b94b0987a75a0bc403605  backend/tests/router.rs

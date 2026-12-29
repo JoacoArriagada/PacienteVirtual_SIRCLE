@@ -1,0 +1,11 @@
+{
+  "producto_commit": "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+  "producto_tree": "8778f6dcf9154daac7a7cb7ab1e0b46a083d582c",
+  "evidence_checkout_head": "9c01359340428d5ef00047271e5ed8b06cc019e8",
+  "producto_checkout_clean_before_run": true,
+  "application_binary_sha256": "34320fc7094f53aab01468a9a1ea3aed8670bccc85d751fc4e994c4d774666fe",
+  "database_copy_sha256_after_run": "999ef47ce389f9518a2f7e1ddddad21d9e1cc5ddbb81078bf920faf7e038b20c",
+  "server_address": "127.0.0.1:18127",
+  "ollama_url": "http://127.0.0.1:9",
+  "docker_volumes_touched": false
+}

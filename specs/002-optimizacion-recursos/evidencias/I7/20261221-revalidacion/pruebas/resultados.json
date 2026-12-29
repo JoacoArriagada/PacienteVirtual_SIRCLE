@@ -1,0 +1,46 @@
+{
+  "revision": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+  "fecha": "2026-12-21",
+  "modo": "revalidacion funcional en worktree actual",
+  "controles": [
+    {
+      "id": "T106",
+      "comando": "/home/joaquin/.nvm/versions/node/v24.18.0/bin/node --test pruebas/capacidad/recursos.test.ts pruebas/capacidad/preflight-8g.test.ts",
+      "resultado": "2/2 aprobados"
+    },
+    {
+      "id": "T107",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --test preparacion",
+      "resultado": "3/3 aprobados en repetición aislada"
+    },
+    {
+      "id": "T107",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --test router",
+      "resultado": "3/3 aprobados"
+    },
+    {
+      "id": "T108",
+      "comando": "docker compose --env-file perfiles/<8g|10g|12g|14g|16g|18g|20g>.env config --format json",
+      "resultado": "7/7 configuraciones aceptadas"
+    },
+    {
+      "id": "T138",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --test rubricas --test actividad_formal",
+      "resultado": "5/5 aprobados"
+    }
+  ],
+  "intento_fallido_y_reintento": {
+    "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --test preparacion --test router",
+    "esperado": "ambas suites verdes",
+    "observado": "una preparación falló al ejecutar el binario auxiliar porque la ruta del ejecutable no existía en ese instante; router 3/3 pasó",
+    "causa": "colisión temporal de artefactos durante compilación Cargo concurrente",
+    "reanudacion": "ejecutar preparacion de forma aislada tras liberarse el bloqueo de compilación, repetición aprobada 3/3"
+  },
+  "limites": [
+    "No se iniciaron contenedores ni modelo real.",
+    "No se midieron límites efectivos del anfitrión.",
+    "T105 aún precede T106/T107/T108. T104 aún precede T105.",
+    "T102 aún precede T138.",
+    "Esta revalidación no sustituye al candidato limpio exigido para cierre."
+  ]
+}

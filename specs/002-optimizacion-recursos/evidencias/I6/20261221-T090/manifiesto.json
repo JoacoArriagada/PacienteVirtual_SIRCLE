@@ -1,0 +1,18 @@
+{
+  "serie": "M-2026-12-21-original",
+  "revision_base": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+  "modo_inferencia": "doble_local",
+  "duracion_s": 940.67,
+  "ventanas": 3,
+  "ofertas": 75,
+  "confirmadas": 75,
+  "entrevistas_utiles": 72,
+  "entregas": 3,
+  "entregas_visibles": 3,
+  "muestras_recursos": 941,
+  "solicitudes_http_correlacionadas": 81,
+  "sha256_oferta_logica": "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be",
+  "sha256_medicion_original": "c000b6b312fae3251be5ac5bfad3bbbc2835e37926389f7ede80e3dc03862892",
+  "sha256_manifiesto_original_en_custodia": "a45c7f0c2ff5421c0e1e0b836ac503979e15aad2ec404636f0498e65d0fdee7a",
+  "saneamiento": "Se retiraron del manifiesto público preguntas, respuestas esperadas, identidades e IDs. El manifiesto original permanece en la custodia privada `.git/flujo-m02/originales` con el SHA indicado."
+}

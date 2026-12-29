@@ -1,0 +1,7 @@
+services:
+  sqlite-init:
+    image: sircle-t005-a0-backend:ee733de
+    pull_policy: never
+  backend:
+    image: sircle-t005-a0-backend:ee733de
+    pull_policy: never

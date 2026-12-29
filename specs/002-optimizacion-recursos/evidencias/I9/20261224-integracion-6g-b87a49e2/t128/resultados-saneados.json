@@ -1,0 +1,25 @@
+{
+  "perfil": "sesiones",
+  "usuarios": 100,
+  "resultados": {
+    "abrir": {
+      "total": 200,
+      "completadas": 200,
+      "errores": 0,
+      "p50_ms": 422,
+      "p95_ms": 626
+    }
+  },
+  "conciliacion": {
+    "historiales": 100,
+    "historiales_propios": 100,
+    "accesos_ajenos_denegados": 100,
+    "cruces": 0,
+    "duplicados": 0,
+    "perdidos": 0,
+    "recuperados": 0,
+    "persistidos_sin_acuse": 0,
+    "eventos_sqlite_ocupada": 0,
+    "inferencias": null
+  }
+}

@@ -1,0 +1,13 @@
+services:
+  frontend:
+    image: sircle-exp-qwen-frontend:e1a233bd
+    ports: !override
+      - "127.0.0.1:18080:8080"
+  sqlite-init:
+    image: sircle-exp-qwen-backend:e1a233bd
+  backend:
+    image: sircle-exp-qwen-backend:e1a233bd
+    environment:
+      SIRCLE_CATALOGO_ENSAYO: "1"
+  inferencia:
+    image: sircle-exp-qwen-inferencia:e1a233bd

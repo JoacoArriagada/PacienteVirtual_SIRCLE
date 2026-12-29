@@ -1,0 +1,16 @@
+6563724a2b1ca6478ecd3466281635bc2c91a8762de5bf3ad40d4b96116a7a40  ./informe.md
+6ca0b9b8b4a29de6a6e510519e3fd1cc496d1c6cef7a4878999c32b1be0ca817  ./manifiesto.json
+5deac62315b2139d1f89cafba8fd88d29a9c415f5ef0d93d01c15bad189f7d7f  ./pruebas/browser/verificar-chat-integrado.mjs/intercambio-m02.json
+1e1db87acea89e971ae217762e3f56e8fb89b9ce29cb02363cb62c094f9a479a  ./pruebas/browser/verificar-recorrido-modulo01.mjs/devolucion.png
+7d82ef2f3ecf199685e16a3e195b1c2838205170b0aa5b4a50be9b1d4bcc5b58  ./pruebas/browser/verificar-recorrido-modulo01.mjs/entrevista.png
+c3b497dd7beac835fe6dc311fd7a71edb51240765f3fbb93398d06ac58b1d16f  ./pruebas/browser/verificar-recorrido-modulo01.mjs/presion.png
+a4ff928f6d36f09300c3e26fbb6883684d503e7f89fc7020057da5dc29a44869  ./pruebas/browser/verificar-recorrido-modulo01.mjs/recorrido.json
+10b06d3f5a08d2ab7f0cfa8588f3e8443c00b2e20678518aafe6df93807c1941  ./pruebas/browser/verificar-recorrido-modulo01.mjs/revision-docente.png
+4b826017270af031b8e74dd4ce6539792bb848b10500d8cd35f87a120e20e678  ./pruebas/teclado/01-preparado.png
+aedad8808530bbf1ceeb7fcb4cb7c0d3d7f0534dd6a3ecc0cf15fe89dae3cb8b  ./pruebas/teclado/02-colocado.png
+e38bea66d66119adbd47f1c0e39077b709832801f75c7419fdd0cde9178ce010  ./pruebas/teclado/03-resultado.png
+df818f15d13d6462354485263a7e1a9516a1069ed3809a3b5a59a8f2f703e905  ./pruebas/teclado/04-historico.png
+234bcf1042be029c2b659df1a02fa81e661f6422376c29dbb45c688e077f64ef  ./pruebas/teclado/ejecutar-teclado.sh
+8f961cc173f5ce0025ae43e8f2c2e7b5ff27ce0cf179f2e3cc9dcc31ac9c3a3e  ./pruebas/teclado/resultados-teclado.json
+c161b0eec919984768678f5e07244fb5c767d0e1ab04021c3bfcac54600bf2ea  ./pruebas/teclado/servidor.log
+472f4c9a7b4afb76267c305f9556c9755c75bff2d81c4ab71f3f921ca101bc47  ./resultados.json

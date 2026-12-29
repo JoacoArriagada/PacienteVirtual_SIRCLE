@@ -1,0 +1,20 @@
+{
+  "entry_upper_bound": 2563,
+  "delivery_resend": false,
+  "descriptor_sha256": "0295cd208c7ad831c8f3ea1b504e3c12d0efdcdc0dbaeba010560665b46fa652",
+  "vector_sha256": "c7fe97508247163ff35cb647c8985d8a786dfc70c314b0f4e4d597b6a64ab7e3",
+  "window_evidence_sha256": "77551cb089db3da1bed17cb385b404f48a0b73f3e70dabb1f403e8cd5e245535",
+  "descriptor": {
+    "presupuesto_mib": 6144,
+    "control": {
+      "modo": "ensayo",
+      "agente": "evaluador",
+      "intento_id": "a8a0e2df8812c18bee568a1297e87462",
+      "huella_contenido": "c7fe97508247163ff35cb647c8985d8a786dfc70c314b0f4e4d597b6a64ab7e3",
+      "ventana_efectiva": 4096,
+      "margen": 1,
+      "plazo_ms": 180000
+    }
+  },
+  "fase_activacion": 2
+}

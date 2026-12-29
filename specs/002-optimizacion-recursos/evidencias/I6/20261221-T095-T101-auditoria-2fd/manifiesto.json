@@ -1,0 +1,80 @@
+{
+  "campana": "20261221-T095-T101-auditoria-2fd",
+  "candidato": "2fd35868ec2e1490220b9ce17950930320db37b9",
+  "checkout_candidato": "clon limpio en /tmp/sircle-m02-t090-2fd; git status --porcelain vacío antes y después",
+  "entorno": {
+    "os": "Linux x86_64 Fedora 46",
+    "kernel": "7.3.9-300.fc45.x86_64",
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+    "dependencias": "cargo test --offline --locked",
+    "caracterizacion": "dobles-m02; sin pruebas Qwen real; sin C"
+  },
+  "resultado_candidato": {
+    "integracion_aprobadas": 53,
+    "integracion_ignoradas": 2,
+    "integracion_fallidas": 0,
+    "unitarios_aprobados_repeticion_autorizada": 43,
+    "unitarios_fallidos_repeticion_autorizada": 0,
+    "dependencias_de_cierre": "T095 depende de T094; las tareas siguientes conservan la cadena T095-T101 abierta"
+  },
+  "suplemento_plazos_arbol_compartido": {
+    "mismo_head": "2fd35868ec2e1490220b9ce17950930320db37b9",
+    "estado": "backend/src/modules/evaluacion/trabajos.rs estaba modificado (75 inserciones) y no forma parte del clon limpio candidato",
+    "sha256_archivo_modificado": "1604a295aa8346cbb94bf339c6293bd1e00165ee5f93d2cba7163b65e3043b82",
+    "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib el_ciclo_",
+    "resultado": "2 passed: el_ciclo_inicial_pasa_a_manual_al_cumplir_480_segundos; el_ciclo_reactivado_pasa_a_manual_al_cumplir_240_segundos",
+    "atribucion": "complemento de árbol compartido actual, no evidencia ejecutada en el checkout limpio 2fd"
+  },
+  "suplementos_t098_t100_arbol_compartido": {
+    "fecha_ejecucion": "2026-12-22",
+    "head": "2fd35868ec2e1490220b9ce17950930320db37b9",
+    "archivos_modificados_sha256": {
+      "backend/src/app/planificacion.rs": "f9f1eb9605d378ba2fa1c2b47d9b4420d6a8a88a30e67758281e3ccd4340878c",
+      "backend/src/modules/evaluacion/trabajos.rs": "1604a295aa8346cbb94bf339c6293bd1e00165ee5f93d2cba7163b65e3043b82",
+      "backend/src/modules/evaluacion/revisiones.rs": "8649d29921aebc1055ed5fb6e23072230380192347a40fc99f35b521e3885774",
+      "backend/tests/agente_evaluador.rs": "28ffbecf1f9d5ee0c58aecdb0646d7e6bff34a411dbba8c6b96787ee6a67be22",
+      "backend/tests/recuperacion_e22.rs": "1664fe0a5d208eac4c3832cb103ec9bacd85e6db6c8a4a7fb63eeef29241952d"
+    },
+    "controles": [
+      {
+        "tarea": "T098",
+        "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test agente_evaluador reconstruye_desde_una_entrega_y_su_rubrica_congeladas -- --exact",
+        "resultado": "1 passed; post_ensayo respondido tras congelar no cambia la entrada; dato vivo de medición tampoco cambia la reconstrucción"
+      },
+      {
+        "tarea": "T099",
+        "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib exceso_evaluador_se_detecta_bajo_permiso_y_no_produce_control_de_envio",
+        "resultado": "1 passed; EntradaExcesiva bajo permiso, resolución RevisarEvaluacion y sin ControlDespacho"
+      },
+      {
+        "tarea": "T100",
+        "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 fallo_de_traza_revierte_evaluacion_revision_y_finalizacion_t100 -- --exact",
+        "resultado": "1 passed; trigger aborta insert de traza después de evaluación/revisión en la transacción, cero evaluación/revisión/traza final y trabajo en revisión técnica"
+      }
+    ],
+    "bloque_final": {
+      "fecha_ejecucion": "2026-12-22",
+      "comando_integracion": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 --test agente_evaluador --test version_rubrica --test visibilidad --test entregas --test router --test turnos_reenvio --test observabilidad",
+      "resultado_integracion": "54 passed; 2 ignored (Qwen real); 0 failed; exit 0",
+      "comando_lib": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib",
+      "resultado_lib": "47 passed; 0 failed; 0 ignored"
+    },
+    "diff_resumen": "planificacion.rs añade unitario para exceso de cota Evaluador tras permiso; agente_evaluador.rs añade post real y comparación de entrada congelada; recuperacion_e22.rs añade inyección de fallo en traza y aserciones de rollback; revisiones.rs reduce recuperación de última revisión a una consulta ORDER BY revision DESC LIMIT 1; trabajos.rs contiene pruebas de ciclo 480/240 s y prueba Arc del árbol actual. Ninguno de estos cambios integra el checkout limpio 2fd."
+  },
+  "fuentes_candidato_sha256": {
+    "backend/Cargo.lock": "8c16f58592bdffe61db003893bf0fc8c2c7b3f16310d9fe750bf6186646ecd1e",
+    "backend/src/modules/evaluacion/trabajos.rs": "14a48f66e4e4aacefc415a133e50be9c1ce5d39eda11f445426c96d3a117685c",
+    "backend/tests/recuperacion_e22.rs": "498c358c81847dc74d89b39bfb460d6e1d48845cd9670c86010e41ec5d8e35c2",
+    "backend/tests/agente_evaluador.rs": "650a833b32e2e9ec1d2b3bc777fee8071f192b27564a2c03d8a6dbc5d35550d1",
+    "backend/tests/version_rubrica.rs": "9777b4cbe71c59f42e93fb2d03b0b21eabaf4803f819fdd21d21f77a5392dc9e",
+    "backend/tests/visibilidad.rs": "18d81dcd5e8c03d154d3abd1ff7b2a5fa5b4d14840b0536dc5465316a483b42f",
+    "backend/tests/entregas.rs": "c2b8df7d61646309967d93c162089521fdee056d3f0e06554685eda66600dab7",
+    "backend/tests/router.rs": "36fb806b0f2b8e42795768db1312dbb871a860fe8369aa66b1c6d171fb663c36",
+    "backend/tests/turnos_reenvio.rs": "dcf91cb6988ac63c76884b3a2d747981481c4df6ec8fa5b1a8d7878788109898",
+    "backend/tests/observabilidad.rs": "fb98a834cd6272a90a6893a14794ad3ec9501b2543a8b8bb1125db058c952d98",
+    "specs/002-optimizacion-recursos/tasks.md": "935833aa65532711413014011f3c2037687e3424a6850d9eddaccb94bf75e529",
+    "specs/002-optimizacion-recursos/quickstart.md": "25e86fca64f769bad54b001ad1b93b8b0bad8963dd89f4f9ce4678a0a0159d4b"
+  },
+  "saneamiento": "No se publican trazas crudas ni IDs sintéticos de casos; solo nombres de pruebas, expectativas, conteos, rutas de fuente y hashes."
+}

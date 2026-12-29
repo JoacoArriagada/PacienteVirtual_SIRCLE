@@ -1,0 +1,419 @@
+{
+  "id": "I7-T105-T116-auditoria-funcional",
+  "fecha": "2026-12-22",
+  "fecha_ejecuciones": "2026-12-21",
+  "candidato": {
+    "sha": "2fd35868ec2e1490220b9ce17950930320db37b9",
+    "exportacion_filtrada_sha256": "39c8f7b2fc9dd7b2599b49077097e19e5a28d19689813296593c0a7b31d63e94",
+    "incluye": [
+      "backend",
+      "datos",
+      "compose.yaml",
+      "compose.sensores.yaml",
+      "perfiles",
+      "pruebas/capacidad",
+      "inferencia",
+      "frontend/servidor.conf"
+    ],
+    "arbol_de_fuentes": "exportación limpia del commit; el worktree compartido estaba modificado",
+    "corpus_c_consultado": false
+  },
+  "protocolo_t105": {
+    "revision_fijada": "2fd35868ec2e1490220b9ce17950930320db37b9",
+    "perfil": "8 GiB",
+    "fases_a_separar": [
+      "inicio_compose",
+      "vista_utilizable",
+      "motor_verificado",
+      "primera_respuesta_contextual"
+    ],
+    "factores_a_separar": [
+      "red",
+      "construccion",
+      "descarga",
+      "carga_desde_peticion",
+      "cache",
+      "volumenes",
+      "arranque_frio",
+      "arranque_repetido"
+    ],
+    "medicion_ejecutada": false,
+    "causa": "preflight físico no elegible"
+  },
+  "comandos": [
+    {
+      "id": "B01",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test preparacion --test recuperacion_e22 --test router --test restauracion",
+      "expectativa": "Arranque seguro, fallos controlados, protección, recuperación y restauración en copias temporales",
+      "resultado": {
+        "preparacion": "3/3",
+        "recuperacion_e22": "22/22",
+        "router": "3/3",
+        "restauracion": "5/5",
+        "total": "33/33"
+      },
+      "codigo": 0,
+      "qwen_real": false
+    },
+    {
+      "id": "B02",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib",
+      "expectativa": "Guardas de recurso, precedencia y retorno del planificador, calibración y resto de unitarios funcionales",
+      "resultado": "46/46",
+      "codigo": 0
+    },
+    {
+      "id": "B03",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test entrevista_indisponible",
+      "expectativa": "Rápida y entrega seguras sin motor; contextual protegida; evaluación en cola sin despacho durante la caída",
+      "resultado": {
+        "aprobadas": 1,
+        "ignoradas": 2,
+        "fallidas": 0
+      },
+      "codigo": 0,
+      "ignoradas_requieren": "Ollama detenido/recuperado y fixture histórica T015"
+    },
+    {
+      "id": "B04",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test agente_evaluador",
+      "expectativa": "Evaluación, revisión, post y publicación con doble local después de habilitar el motor",
+      "resultado": {
+        "aprobadas": 18,
+        "ignoradas": 2,
+        "fallidas": 0
+      },
+      "codigo": 0,
+      "ignoradas_requieren": "Qwen real en CPU; no se ejecutaron"
+    },
+    {
+      "id": "B05",
+      "comando": "node --test pruebas/capacidad/preflight-8g.test.ts pruebas/capacidad/recursos.test.ts",
+      "expectativa": "Contrato de siete repartos, cuota superior, guardas y telemetría con entradas temporales",
+      "resultado": {
+        "archivos_aprobados": 2,
+        "archivos_fallidos": 0
+      },
+      "codigo": 0
+    },
+    {
+      "id": "B06",
+      "comando": "python3 specs/002-optimizacion-recursos/evidencias/I7/20261222-T105-T116-auditoria-limpia-2fd/verificar_compose.py --root /tmp/m02-i7-clean-2fd-audit-20261221-01",
+      "expectativa": "Resolver default y siete perfiles, suma/cuota, volúmenes, inicializador, puerto loopback y overlay de sensores sin arrancar servicios",
+      "resultado": {
+        "perfiles": "8/8",
+        "overlay_sensores": "válido",
+        "servicios_iniciados": 0
+      },
+      "codigo": 0
+    },
+    {
+      "id": "B07",
+      "comando": "sh -n inferencia/preparar.sh && node --check inferencia/recursos.mjs",
+      "expectativa": "Sintaxis del preflight del motor y del proveedor de contadores",
+      "resultado": "correcto",
+      "codigo": 0
+    },
+    {
+      "id": "B08",
+      "comando": "python3 specs/002-optimizacion-recursos/evidencias/I7/20261222-T105-T116-auditoria-limpia-2fd/verificar_fuentes.py --root /tmp/m02-i7-clean-2fd-audit-20261221-01 --bin /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE/backend/target/debug/sircle",
+      "expectativa": "Preparar solo datos sintéticos y comprobar el reparto de fuentes solicitado por T114",
+      "resultado": {
+        "fuentes": 14,
+        "por_escenario": [
+          4,
+          4,
+          6
+        ],
+        "db_temporal": true
+      },
+      "codigo": 0
+    }
+  ],
+  "fallos_y_reanudacion": [
+    {
+      "comando": "CARGO_TARGET_DIR=/tmp/m02-i7-clean-2fd-audit-20261221-01/target cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test preparacion --test recuperacion_e22 --test router --test restauracion",
+      "expectativa": "Ejecutar los controles Rust dirigidos en exportación limpia",
+      "resultado": "No llegó a ejecutar pruebas; compilación falló al escribir rmeta",
+      "error": "Disk quota exceeded (os error 122)",
+      "codigo": 101,
+      "causa": "Cuota del sistema de archivos temporal para el target aislado",
+      "reanudacion": "Se eliminó únicamente el target recién creado y se repitió la misma suite con CARGO_TARGET_DIR existente del workspace; resultado final B01 33/33"
+    }
+  ],
+  "preflight_fisico_previo": {
+    "comando": "node pruebas/capacidad/preflight-8g.ts $PWD m02-audit bateria 0 1024",
+    "expectativa": "Docker verificable, disco suficiente y RAM disponible >=10 GiB para 8 GiB más 2 GiB de margen",
+    "resultado": "Rechazado; Docker inaccesible, disco no verificado y RAM disponible <10 GiB con margen",
+    "causas": [
+      "docker_cgroup_o_limites",
+      "disco",
+      "margen_de_ram"
+    ],
+    "memoria_disponible_bytes": 10541977600,
+    "minimo_bytes": 10737418240,
+    "codigo": 2,
+    "causa": "Host de ejecución sin daemon/cgroups verificables, disco no comprobable y memoria por debajo del umbral",
+    "reanudacion": "Host Linux con Docker/cgroups verificables, disco real suficiente para imágenes, pesos, SQLite y copia, RAM disponible de al menos 10 GiB más consumos adicionales declarados",
+    "fuente": "../20261221-auditoria/pruebas/resultados.json"
+  },
+  "disponibilidad_navegador": {
+    "SIRCLE_CHROMIUM": "no configurado",
+    "binarios_en_rutas_habituales": false,
+    "resultado": "No se repitió Playwright en esta exportación. La auditoría I7 previa conserva 1/1 con doble durante integración, sin atribuirlo a una nueva ejecución limpia."
+  },
+  "tareas": {
+    "T105": {
+      "dependencias": [
+        "T104 abierta; cadena T104<-T103<-T102 abierta"
+      ],
+      "expectativa": "Fijar revisión y protocolo; medir solo en host apto",
+      "resultado": "SHA y protocolo de 8 GiB documentados; sin medición temporal ni arranque",
+      "controles": [],
+      "reutilizable": "Revisión SHA 2fd y etapas de medida separadas",
+      "repetir": "Después de T104; medir únicamente si preflight físico es elegible"
+    },
+    "T106": {
+      "dependencias": [
+        "T105 abierta"
+      ],
+      "expectativa": "Perfiles, suma, sensores inválidos, presión, swap/OOM, energía y lecturas futuras/vencidas",
+      "resultado": "B05 y B02 app::recursos 13/13; perfil superior de 24 GiB calcula 23552 MiB",
+      "controles": [
+        "B02",
+        "B05"
+      ],
+      "reutilizable": "Batería sintética independiente",
+      "repetir": "Después de fijar T105"
+    },
+    "T107": {
+      "dependencias": [
+        "T105 abierta"
+      ],
+      "expectativa": "Preparación, base ausente, digest, salud, sensores, cola llena, 503/429 y retorno",
+      "resultado": "B01 y B02: shell 20 escenarios en preparación; router 3/3; recursos 13/13; planificación 14/14",
+      "controles": [
+        "B01",
+        "B02"
+      ],
+      "reutilizable": "Dobles deterministas y reloj controlado",
+      "repetir": "Después de fijar T105"
+    },
+    "T108": {
+      "dependencias": [
+        "T106 abierta",
+        "T107 abierta"
+      ],
+      "expectativa": "Cuatro servicios, suma exacta, cuotas sin swap, volúmenes, inicializador y único puerto loopback",
+      "resultado": "B06 pasó default y siete perfiles; véase perfiles.csv",
+      "controles": [
+        "B06"
+      ],
+      "reutilizable": "Oráculo de configuración",
+      "repetir": "Tras T106/T107 en el candidato integrado; no acredita cuotas efectivas"
+    },
+    "T109": {
+      "dependencias": [
+        "T108 abierta"
+      ],
+      "expectativa": "Tres intentos máximos, descarga segura, digest exacto, carga vacía sin generación y red interna",
+      "resultado": "B01 prepara motor con 20 escenarios simulados; el script limita a tres intentos; B07 sintaxis; configuración interna validada",
+      "controles": [
+        "B01",
+        "B06",
+        "B07"
+      ],
+      "reutilizable": "Prueba shell con utilidades controladas",
+      "repetir": "Tras T108 y con imagen/configuración de la revisión integrada"
+    },
+    "T110": {
+      "dependencias": [
+        "T109 abierta"
+      ],
+      "expectativa": "Bloquear antes de carga por disco, margen, cuota, swap/OOM, presión, temperatura, energía o cgroup",
+      "resultado": "B01/B02 ejercitan validaciones; preflight físico no elegible",
+      "controles": [
+        "B01",
+        "B02",
+        "B05"
+      ],
+      "reutilizable": "Lógica de bloqueo con dobles",
+      "repetir": "Después de T109; revisar fuentes vivas en host apto"
+    },
+    "T111": {
+      "dependencias": [
+        "T110 abierta"
+      ],
+      "expectativa": "Solo lectura, origen exacto, sin caché, tamaño acotado e identidad de instancia",
+      "resultado": "B02 prueba cabeceras/cuerpo; B06 valida cuatro mounts de solo lectura y ausencia de socket Docker",
+      "controles": [
+        "B02",
+        "B06",
+        "B07"
+      ],
+      "reutilizable": "Esquema y rechazo de respuestas falsas",
+      "repetir": "Tras T110 con sensores y cgroups del equipo real"
+    },
+    "T112": {
+      "dependencias": [
+        "T111 abierta"
+      ],
+      "expectativa": "Protección antes de saturación, retener activo, dos muestras nuevas y reingreso con cupo",
+      "resultado": "B02 14/14 planificación y 13/13 recursos; B01 recuperación 22/22",
+      "controles": [
+        "B01",
+        "B02"
+      ],
+      "reutilizable": "Oráculo con reloj/dobles",
+      "repetir": "Tras T111; contraste de frecuencia/valores en entorno apto"
+    },
+    "T113": {
+      "dependencias": [
+        "T112 abierta"
+      ],
+      "expectativa": "GET de salud sin espera; causa segura; consulta y respuesta rápida disponibles con IA bloqueada",
+      "resultado": "B01 router 3/3, estado en base ausente y recuperación SQLite; contextual 503 y rápida 201 protegida",
+      "controles": [
+        "B01",
+        "B02"
+      ],
+      "reutilizable": "Comportamiento API sin navegador",
+      "repetir": "Tras T112; verificar UI cuando Chromium y T102 estén listos"
+    },
+    "T114": {
+      "dependencias": [
+        "T113 abierta",
+        "T088 cerrada",
+        "T100–T102 incompletas para retorno/publicación"
+      ],
+      "expectativa": "Copia/restauración, degradación sin IA, rápidas/operaciones seguras y una evaluación al volver",
+      "resultado": "B01–B04/B08: restauración 5/5, degradación sin motor, evaluación/publicación con doble y fuentes 4/4/6. B09/B10: test integrado nuevo en worktree y exportación limpia de 2fd, 1/1 en ambos; prueba rápida/lectura durante caída, cero evaluaciones, reactivación docente y una evaluación/revisión/traza/acuse al volver el doble. La transición a manual se representa con UPDATE controlado en SQLite temporal.",
+      "controles": [
+        "B01",
+        "B03",
+        "B04",
+        "B06",
+        "B08",
+        "B09",
+        "B10"
+      ],
+      "reutilizable": "Recorrido integrado con doble validado en exportación limpia exacta de 2fd más el test nuevo",
+      "repetir": "Tras T100–T102 en candidato integrado; automatizar espera de caída si el criterio lo exige y verificar interfaz Chromium cuando esté disponible"
+    },
+    "T116": {
+      "dependencias": [
+        "T114 abierta; cadena ascendente T104/T103/T102 abierta"
+      ],
+      "expectativa": "Integrar EV13/EV15 funcionales, guardas, retorno y restauración",
+      "resultado": "Preparación funcional amplia; no se actualizó matriz/índice ni se reclama cierre de puerta",
+      "controles": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B06",
+        "B08"
+      ],
+      "reutilizable": "Resultados sintéticos de subsistemas",
+      "repetir": "Después de T114; añadir enlaces de expediente al cierre autorizado"
+    }
+  },
+  "huellas_sha256_commit": {
+    "specs/002-optimizacion-recursos/quickstart.md": "25e86fca64f769bad54b001ad1b93b8b0bad8963dd89f4f9ce4678a0a0159d4b",
+    "specs/002-optimizacion-recursos/tasks.md": "935833aa65532711413014011f3c2037687e3424a6850d9eddaccb94bf75e529",
+    "compose.yaml": "8a1f521e061e9e1a8eec4cfc287a46e2a0adbc1ea4ed4d874735e19be0ce5402",
+    "compose.sensores.yaml": "35ddf5570d4155ee6cfb4f32bd82d01d68f4ac342f3e2291b17983b00cb90886",
+    "perfiles/8g.env": "f7db13c264e5cb4607958bd4a83efb76952209a5fb00a61665add2a15f0d12af",
+    "perfiles/10g.env": "1bdfab103e11761cf4e457c7c6d721a61cc248687c149a1c0d0b0363b6f29ddc",
+    "perfiles/12g.env": "60633af8906f8fc586f0bbf0b1f392ef5a52093b858cd71c6953a29c614a7c47",
+    "perfiles/14g.env": "d47903781f6b0ba7d45f52210fcf0ec1c85558e3a3927ced0893e0a4688bef81",
+    "perfiles/16g.env": "ed86d2417d7454c9da064347f612df5c787ca3f9a56e91d6f81d4c2ff04e318f",
+    "perfiles/18g.env": "a6758b8608d6d10ecbf04f4355fe5f32db195180b88915b113c14e16039fa813",
+    "perfiles/20g.env": "13ca3bc663e307837cbc71e66a409fffda7b8c2d78a11bd9db3eb5d6af4bb991",
+    "inferencia/preparar.sh": "623d11009ad3049dc4d54fffab81ab53a2f0d5cb896246baf58f68216741edd1",
+    "inferencia/servidor.conf": "3def5cd695dc59837687e2471f58ea9e7f0872164b278afa7e32e95424943f75",
+    "inferencia/recursos.mjs": "fa1331abf8185cf7206a8d847fe1be074ab89c2282698f6d091ef09df9b667da",
+    "frontend/servidor.conf": "0565f4cd5214848007c46df93e03baf2c5a7f0cb66b43ba18cee25440a42836b",
+    "backend/Cargo.toml": "95d6db5502286386c99ed437bf28912094512c950d92d918a028f2aa66b12ee7",
+    "backend/Cargo.lock": "8c16f58592bdffe61db003893bf0fc8c2c7b3f16310d9fe750bf6186646ecd1e",
+    "backend/src/app/recursos.rs": "2f4eba6296fdc35d1e776979a9c6bdc2d647055c72319d6ccb150432e64d0e35",
+    "backend/src/app/estado.rs": "27ce66ae153599b469efaf248dc652fe5f2a9fbafa86b449de4c7214d4979153",
+    "backend/src/app/planificacion.rs": "95bdb12f2cb5fd9145d545698e2742558326475cd19ea3bce44192ab6f4f17a9",
+    "backend/src/app/router.rs": "1d1843ee0d1e593a269896725ec6910c54b16ed2259217680a923147d245f700",
+    "backend/src/app/calibracion.rs": "60733a85994b4e1da5c49c71582a004036da50b9b196ad5e335052337f195622",
+    "backend/src/bin/sircle.rs": "68700c098f69195b2bc009aa596111c5595888df49081499c77ade191c3676fe",
+    "backend/tests/preparacion.rs": "25524e6c9001740a3484b753d00bfb24c3d1b83398f536967723cc9151f208a5",
+    "backend/tests/router.rs": "36fb806b0f2b8e42795768db1312dbb871a860fe8369aa66b1c6d171fb663c36",
+    "backend/tests/recuperacion_e22.rs": "498c358c81847dc74d89b39bfb460d6e1d48845cd9670c86010e41ec5d8e35c2",
+    "backend/tests/restauracion.rs": "be7998612761524584767bf5c61450ff8a9c63ee7477309e0d0cf537ff50ccd4",
+    "backend/tests/entrevista_indisponible.rs": "dad521aa13a86bb81fdeb9ba12af57aef1481c0f34fea2095a8805218226ac12",
+    "backend/tests/agente_evaluador.rs": "650a833b32e2e9ec1d2b3bc777fee8071f192b27564a2c03d8a6dbc5d35550d1",
+    "backend/tests/fixtures/http_real.rs": "e2a4e5ee3584ef18c7a274b94ae252bda4b206e84b6a9b4a4b6a68a46a3aea19",
+    "backend/tests/fixtures/mod.rs": "0f83d017ac1d558a6b56f11b9c811b060233cc836e3800fbeabccb871cf35b68",
+    "backend/tests/fixtures/intento_lr.rs": "f32748c7d0640f3b986dc2d513ca7596198a734bd04abbbecc884839abfb0697",
+    "pruebas/capacidad/preflight-8g.test.ts": "79f4396a73840ff2da022c7eac032319e1d1ca37b2dfd011070ae955775747f5",
+    "pruebas/capacidad/preflight-8g.ts": "8d8d2e1e2cf9f1bf91d629eecb8f83ef8e304eb259db96397dd39afffbe37756",
+    "pruebas/capacidad/recursos.test.ts": "536f23bd9d326dd3c716343f543d117b20d3abebe47183e4f96d94c4007946b1",
+    "pruebas/capacidad/recursos.ts": "a3afa5cc6cafdc9cb082f263677a32b674e7b51621df7ca2f2ed01410959e8ea"
+  },
+  "estado_matriz": "Sin cambios; las tareas siguen sin marcas",
+  "informe": "informe.md",
+  "fecha_revision_adicional": "2026-12-22",
+  "ejecuciones_2026_12_22": {
+    "fecha": "2026-12-22",
+    "limite_sandbox": {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test t114_retorno -- --nocapture",
+      "expectativa": "El doble sintético escucha solo en 127.0.0.1 y completa el flujo T114",
+      "resultado": "No llegó a ejecutar el flujo: TcpListener::bind(\"127.0.0.1:0\") devolvió PermissionDenied: Operation not permitted",
+      "codigo": 101,
+      "causa": "El sandbox normal restringe el socket local; no es un fallo del criterio funcional"
+    },
+    "suite_recuperacion_repetida_sandbox": {
+      "comando": "CARGO_TARGET_DIR=/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE/backend/target cargo test --offline --locked --manifest-path /tmp/m02-i7-clean-2fd-audit-20261221-01/backend/Cargo.toml --features dobles-m02 --test preparacion --test recuperacion_e22 --test router --test restauracion",
+      "expectativa": "Repetir la batería funcional dirigida de B01 en exportación limpia",
+      "resultado": {
+        "preparacion": "3/3",
+        "recuperacion_e22": "6/23; 17 bloqueados por PermissionDenied al abrir listeners TCP locales",
+        "router_y_restauracion": "no alcanzadas tras el fallo de recuperacion_e22"
+      },
+      "codigo": 101,
+      "causa": "Los escenarios de recuperación integrados crean servidores HTTP loopback, restringidos por el sandbox actual"
+    },
+    "unitarios_repetidos_sandbox": {
+      "comando": "CARGO_TARGET_DIR=/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE/backend/target cargo test --offline --locked --manifest-path /tmp/m02-i7-clean-2fd-audit-20261221-01/backend/Cargo.toml --features dobles-m02 --lib",
+      "expectativa": "Repetir los unitarios funcionales y de planificación",
+      "resultado": "45/47; 2 casos bloqueados por PermissionDenied al abrir TcpListener loopback",
+      "codigo": 101,
+      "causa": "Restricción de socket loopback del sandbox; el resto de los unitarios pasó"
+    },
+    "entrevista_indisponible_dirigida": {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test entrevista_indisponible catalogo_rapido_y_operaciones_seguras_continuan_sin_motor -- --exact --nocapture",
+      "expectativa": "Operación rápida, lectura y conservación segura durante degradación sin motor",
+      "resultado": "1/1",
+      "codigo": 0,
+      "qwen_real": false
+    },
+    "B09_worktree": {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test t114_retorno -- --nocapture",
+      "expectativa": "Caída controlada, estado manual, reactivación docente, doble y una evaluación/traza/acuse",
+      "resultado": "1/1; 0,11 s",
+      "codigo": 0,
+      "modo_ejecucion": "loopback local autorizado; require_escalated",
+      "qwen_real": false
+    },
+    "B10_exportacion_limpia": {
+      "comando": "CARGO_TARGET_DIR=/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE/backend/target cargo test --offline --locked --manifest-path /tmp/m02-t114-clean-2fd-20261222/backend/Cargo.toml --features dobles-m02 --test t114_retorno -- --nocapture",
+      "expectativa": "Probar el mismo test nuevo sobre el commit exacto 2fd y fixtures de su backend/datos",
+      "resultado": "1/1; 0,12 s",
+      "codigo": 0,
+      "modo_ejecucion": "loopback local autorizado; require_escalated",
+      "contenido_limpio": "git archive 2fd35868ec2e1490220b9ce17950930320db37b9 backend datos más el test nuevo",
+      "qwen_real": false
+    },
+    "huellas": {
+      "sha256_backend/tests/t114_retorno.rs": "8ade1bdb4e150b3f6f4c1c1575d1cacda9e24ca677da2a3df02b60bd4676ef35",
+      "sha256_exportacion_backend_datos_2fd": "a503df0fca9cf3c2f3ef31884f77ffe99eeea5853fdd5fea2c8efde35b5b94ef",
+      "arbol_git_2fd": "7a1b33a14bd13f3b228299d0ca0040aaf005e4c0"
+    }
+  }
+}

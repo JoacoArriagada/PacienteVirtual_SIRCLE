@@ -1,0 +1,94 @@
+{
+  "id": "20261221-T090-revalidacion-clean-2fd",
+  "tarea": "T090",
+  "tipo": "serie M íntegra con doble local y observador",
+  "fecha": "2026-12-21",
+  "revision": "2fd35868ec2e1490220b9ce17950930320db37b9",
+  "fuente": {
+    "clon": "/tmp/sircle-m02-t090-2fd",
+    "git_status_porcelain": "vacío antes de ejecución y después de ejecución",
+    "metodo": "clon local --shared, checkout --detach del commit indicado"
+  },
+  "entorno": {
+    "modo_inferencia": "doble HTTP local",
+    "node": "24.18.0",
+    "sistema": "Linux",
+    "latencia_doble_ms": 150,
+    "coste_reservado_doble_ms": 2000,
+    "cgroup": "compartido por backend de prueba, doble, trabajadores y observador"
+  },
+  "comando": "SIRCLE_M02_HTTP_DOBLE=1 SIRCLE_M02_SHA=2fd35868ec2e1490220b9ce17950930320db37b9 SIRCLE_M02_SALIDA=/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE/specs/002-optimizacion-recursos/evidencias/I6/20261221-T090-revalidacion-clean-2fd SIRCLE_NODE=/home/joaquin/.nvm/versions/node/v24.18.0/bin/node cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test m_observado serie_m_observada_en_tres_ventanas -- --ignored",
+  "resultado": {
+    "pruebas_aprobadas": 1,
+    "duracion_s": 940.76,
+    "corte_calendario_ms": 940000,
+    "ofertas": 75,
+    "confirmadas": 75,
+    "entrevistas": 72,
+    "entrevistas_utiles": 72,
+    "entregas": 3,
+    "entregas_visibles": 3,
+    "solicitudes_http_correlacionadas": 81,
+    "observaciones_servidor": 810,
+    "observaciones_invalidas": 0,
+    "muestras_recursos": 941
+  },
+  "referencias_fijadas": {
+    "sqlite_user_version": 29,
+    "objetos_esquema": 78,
+    "sha256_canonico_esquema": "07ebecde79bd9493fc39a9386f61277dd26501ccfa1e998dd8c7977fe6593b84",
+    "sha256_oferta_original_canonica": "d61a84044c119e6c32359e91c25f7c90668bcc6d07aaca071ffcca65f12d1fc6",
+    "sha256_oferta_logica": "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be",
+    "sha256_entregas_saneadas_canonico": "008a8801d69243da839cad9d470ee972335bab19ac8380e11524218bea4a36aa"
+  },
+  "cpu_sqlite_atribuible": {
+    "unidad_csv": "usec",
+    "filas_con_valor": 75,
+    "eventos_sqlite": 162,
+    "eventos_con_cpu": 162,
+    "suma_usec": 1044744,
+    "minimo_usec": 5989,
+    "maximo_usec": 45049,
+    "alcance": "CPU del hilo en la clausura SQLite síncrona dentro de spawn_blocking, correlacionada por muestra HTTP. Excluye la apertura de conexión, runtime e inferencia."
+  },
+  "otras_metricas": {
+    "begin_immediate_observados": 81,
+    "sqlite_espera_total_ns": 376180070,
+    "sqlite_commit_total_ns": 11978215,
+    "ipc_peticion_bytes": 30284,
+    "ipc_acuse_bytes": 63201,
+    "instantanea_serializada_bytes_entregas": 1275,
+    "visibilidad_entrega_ms": {
+      "m-1-entrega": 1028.038,
+      "m-2-entrega": 1019.338,
+      "m-3-entrega": 1023.849
+    }
+  },
+  "ausencias": {
+    "copias_bytes": "null en las 75 filas; no se instrumentan exhaustivamente clonaciones y asignaciones. Los bytes de instantánea, proyecciones, HTTP e IPC son métricas separadas.",
+    "sondeos_internos_sqlite": "null en las 75 filas; busy_timeout usa el callback nativo sin contador expuesto. rusqlite::busy_handler lo reemplaza y no delega en el callback predeterminado; reimplementarlo cambiaría la política. BEGIN IMMEDIATE y su espera sí se observan.",
+    "cpu_total_operacion": "no atribuida; solo se suma CPU de las clausuras SQLite síncronas, nunca CPU concurrente del runtime o inferencia."
+  },
+  "saneamiento": {
+    "oferta_visible": "conteos y hashes canónicos; sin prompts, respuestas, IDs de intento, cookies ni identidades",
+    "entregas": "referencias m-N-entrega y SHA-256 de ID/snapshot; sin IDs internos en el inventario de entregas"
+  },
+  "sha256_archivos": {
+    "oferta-fijada.json": "de6ffd2d26e7fa96e1fbd0813c1f0b8d4999171764d16419f561a30b966f105f",
+    "esquema.json": "4f2f4980d624cba79f1bf083c07c84a21e0c78ebc1578e9290159268a2c1443e",
+    "entregas.json": "a1132a6a144ed5a95d9c9efe39aad1f2463b4fe832c7576c2c7f03466f0c1c49",
+    "metricas.csv": "3e9bc301a2d9cf189ca6d39f050c5e3cdf773b75f29cecb2d5af6f6ab0c6f649",
+    "medicion.json": "fe72347e5e24839fc0615b70f2a3548add7ac1f4cba004c1344514875100230e",
+    "observador.txt": "17e1b1240f1bca1f460a81966ecbd76746f7d8ccdf45251e1129d4d4fea37658",
+    "llamadas-doble.json": "6ff46e7d509713f5ec6bdc092927d97cdec348bc0957abf4ebf9f80cb795f87f"
+  },
+  "archivos": [
+    "oferta-fijada.json",
+    "esquema.json",
+    "entregas.json",
+    "metricas.csv",
+    "medicion.json",
+    "observador.txt",
+    "llamadas-doble.json"
+  ]
+}

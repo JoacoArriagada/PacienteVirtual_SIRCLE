@@ -1,0 +1,15 @@
+{
+  "producto": "f05de19e5a4a2b39e024440b5bedca09864651fc",
+  "arbol": "962b6e64144ca5b7bf8752fd39b2e513580f071f",
+  "tareas": {
+    "T109": {"controles": "preparacion", "aprobados": 3, "fallidos": 0, "alcance": "configuración y fallos controlados; perfil efectivo pendiente"},
+    "T110": {"controles": "preparacion + recursos", "aprobados": 16, "fallidos": 0, "alcance": "guardas funcionales con entradas controladas"},
+    "T111": {"controles": "recursos", "aprobados": 13, "fallidos": 0, "alcance": "sensores/cgroups validados; lectura viva pendiente del siguiente despliegue"},
+    "T112": {"controles": "recursos + planificacion", "aprobados": 28, "fallidos": 0, "alcance": "protección, antigüedad, secuencia y reapertura"},
+    "T113": {"controles": "router + turnos", "aprobados": 5, "fallidos": 0, "alcance": "estado, despacho protegido y ruta rápida"}
+  },
+  "compose_nuevo": false,
+  "inferencia_real": false,
+  "calibracion_ordinaria": false,
+  "sc15": "sin acreditar"
+}

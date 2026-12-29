@@ -1,0 +1,163 @@
+{
+  "arm": "B",
+  "attempt": 2,
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--unit",
+    "p36-b-router-20261229b",
+    "--property=CPUQuota=50%",
+    "--property=CPUQuotaPeriodSec=100ms",
+    "--quiet",
+    "env",
+    "CARGO_BUILD_JOBS=1",
+    "CARGO_TARGET_DIR=/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_A0_6g_20261224/backend/target",
+    "SIRCLE_P36_ARM=B",
+    "cargo",
+    "test",
+    "--manifest-path",
+    "/home/joaquin/sircle-exp-qwen/product-e1a233bd/backend/Cargo.toml",
+    "-j",
+    "1",
+    "--test",
+    "p36_router",
+    "--",
+    "--nocapture"
+  ],
+  "baseline": [
+    {
+      "sensor": "acpitz",
+      "c": 41.0
+    },
+    {
+      "sensor": "x86_pkg_temp",
+      "c": 53.0
+    },
+    {
+      "sensor": "TCPU",
+      "c": 53.0
+    },
+    {
+      "sensor": "TCPU_PCI",
+      "c": 51.0
+    }
+  ],
+  "samples": [
+    {
+      "unix": 1798549992.3953042,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 44.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 59.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 65.0
+        }
+      ],
+      "cpu_max": null
+    },
+    {
+      "unix": 1798549993.474187,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549994.552062,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 63.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 63.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549995.634755,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 55.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 73.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549996.7123816,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 59.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 62.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 59.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 56.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    }
+  ],
+  "cpu_quota_verified": true,
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/p36-b-router-20261229b.scope",
+  "stopped_at_92c": false,
+  "returncode": 101,
+  "end_utc": "2026-12-29T13:13:17Z"
+}

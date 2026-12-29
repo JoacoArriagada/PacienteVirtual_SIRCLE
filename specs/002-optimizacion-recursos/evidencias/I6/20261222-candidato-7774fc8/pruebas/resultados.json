@@ -1,0 +1,101 @@
+{
+  "candidato": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "fecha": "2026-12-22",
+  "fuente": {
+    "worktree": "/tmp/m02-candidate-7774fc8",
+    "estado_git_antes": "limpio",
+    "estado_git_despues": "limpio",
+    "qwen_real": false,
+    "compose_iniciado": false
+  },
+  "suite_completa": {
+    "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --quiet",
+    "expectativa": "Ejecutar todas las pruebas del backend funcional con dobles; omitir explícitamente las que exigen Qwen real u otro hito externo.",
+    "resultado": {
+      "suites": 39,
+      "aprobadas": 214,
+      "fallidas": 0,
+      "ignoradas": 11,
+      "codigo": 0
+    },
+    "tmpdir": "workspace/.tmp-m02-tests",
+    "causa_ignoradas": "Qwen real/Ollama, fixtures históricas o pasos experimentales; no se contabilizan como pruebas pasadas."
+  },
+  "fallos_y_reanudacion": [
+    {
+      "comando": "cargo test ... en /tmp/m02-candidate-7774fc8 con target nuevo",
+      "expectativa": "Compilar y ejecutar desde un worktree limpio.",
+      "resultado": "No llegó a las pruebas: el linker y rustc devolvieron No space left on device / Disk quota exceeded.",
+      "causa": "Cuota temporal al crear un target duplicado bajo /tmp.",
+      "reanudacion": "Se retiró únicamente el target incompleto de ese worktree y se reutilizó backend/target del workspace con TMPDIR dentro del workspace; el bloque completo terminó 214/0/11, código 0."
+    },
+    {
+      "comando": "suite completa con CARGO_TARGET_DIR existente y TMPDIR predeterminado",
+      "expectativa": "47 unitarias y suites de integración sin fallos.",
+      "resultado": "39/47 unitarias pasaron; ocho fallaron al crear bases temporales por Disk quota exceeded.",
+      "causa": "El directorio temporal predeterminado siguió sujeto a cuota.",
+      "reanudacion": "Se repitió la suite con TMPDIR dentro del workspace; resultado final 39 suites, 214 aprobadas, 0 fallidas, 11 ignoradas."
+    }
+  ],
+  "cobertura_dirigida": {
+    "T095-T101": "Incluida en la suite limpia; cubre llegada/orden durable, reintento y toma, plazos 480/240, instantánea congelada, sobrepresupuesto tras permiso, rollback y reactivación docente.",
+    "T102": "Se complementa con la ejecución Playwright del SHA 2fd cotejada por SHA256SUMS en ../20261221-T102-replay; el handler y el ciclo positivo están cubiertos por E22.",
+    "T114": "Incluida: t114_retorno pasó 1/1 con doble HTTP local, actividad segura en caída, cero evaluaciones, reactivación y exactamente una evaluación/revisión/traza/acuso."
+  },
+  "huellas_fuente": {
+    "backend/src/app/calibracion.rs": "c544d733e96889f37ebf11be64019de2833545826e227eec260c4b6d0b12bd6d",
+    "backend/src/app/planificacion.rs": "f9f1eb9605d378ba2fa1c2b47d9b4420d6a8a88a30e67758281e3ccd4340878c",
+    "backend/src/modules/evaluacion/revisiones.rs": "8649d29921aebc1055ed5fb6e23072230380192347a40fc99f35b521e3885774",
+    "backend/src/modules/evaluacion/trabajos.rs": "1604a295aa8346cbb94bf339c6293bd1e00165ee5f93d2cba7163b65e3043b82",
+    "backend/tests/agente_evaluador.rs": "28ffbecf1f9d5ee0c58aecdb0646d7e6bff34a411dbba8c6b96787ee6a67be22",
+    "backend/tests/catalogo_reversion.rs": "e96231341bf1620cfd6507eb98508033d774ff399665d8e50e01689b03a5fbc4",
+    "backend/tests/m_observado.rs": "8fd7665b4911ee983aceb99b1648f3bc64bfc81e57e0002ff8829ac35cd75a5e",
+    "backend/tests/observabilidad.rs": "ad6efe069ae1da968ff30b377cb521476882d27eebd52e9de107676d7ce6a2d2",
+    "backend/tests/recuperacion_e22.rs": "1664fe0a5d208eac4c3832cb103ec9bacd85e6db6c8a4a7fb63eeef29241952d",
+    "backend/tests/t114_retorno.rs": "8ade1bdb4e150b3f6f4c1c1575d1cacda9e24ca677da2a3df02b60bd4676ef35",
+    "backend/tests/visibilidad.rs": "eff6e15ec7bcf929442db83870415cc12da4b9dd2e548763e548f74981b6c3fc"
+  },
+  "T104_puerta_I6": {
+    "user_version": 29,
+    "objetos_esquema": 78,
+    "ofertas_confirmadas": "75/75",
+    "entrevistas_utiles": 72,
+    "entregas_durables": "3/3",
+    "entregas_visibles": "3/3",
+    "eventos_por_entrega": {
+      "m-1-entrega": {
+        "seleccion_evaluacion": 1,
+        "toma_evaluacion": 1,
+        "commit_evaluacion": 1
+      },
+      "m-2-entrega": {
+        "seleccion_evaluacion": 1,
+        "toma_evaluacion": 1,
+        "commit_evaluacion": 1
+      },
+      "m-3-entrega": {
+        "seleccion_evaluacion": 1,
+        "toma_evaluacion": 1,
+        "commit_evaluacion": 1
+      }
+    },
+    "visibilidad_desde_acuse_ms": [
+      1021.432670000002,
+      1017.7739290000172,
+      1021.8438440000173
+    ],
+    "limite_funcional_s": 240,
+    "creditos_E12": {
+      "A": {
+        "total_centesimas": 9000,
+        "criterios_con_cita_propia": "8/8"
+      },
+      "B": {
+        "total_centesimas": 7000,
+        "criterios_con_cita_propia": "8/8"
+      }
+    },
+    "avance_clases": "72 entrevistas útiles y tres entregas; E12 A y B completan ambas clases",
+    "modo": "doble local; Qwen real no ejecutado"
+  }
+}

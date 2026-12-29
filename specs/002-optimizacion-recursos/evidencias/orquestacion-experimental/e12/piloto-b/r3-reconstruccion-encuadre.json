@@ -1,0 +1,21 @@
+{
+  "revision_fuente": "5bc942dba1dd14990b8e284c9499d542a152fadb",
+  "listo_observado_bytes": 466,
+  "fin_observado_bytes": 498,
+  "delta_observado_bytes": 32,
+  "predicciones": {
+    "cita_invalida": {
+      "delta_bytes": 32,
+      "fin_estimado_bytes": 498
+    },
+    "salida_invalida": {
+      "delta_bytes": 34,
+      "fin_estimado_bytes": 500
+    },
+    "motor_no_verificado": {
+      "delta_bytes": 38,
+      "fin_estimado_bytes": 504
+    }
+  },
+  "alcance": "Inferencia estructural por el mismo objeto de correlación, reto de 32 caracteres y una trama por intercambio. La carga de la respuesta no se conservó. No identifica la condición específica dentro del validador de citas."
+}

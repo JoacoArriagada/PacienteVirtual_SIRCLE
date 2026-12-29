@@ -1,0 +1,3 @@
+bcd4f414e4a2 sircle-m02-i9-20261224-67c5e244-frontend-1 sircle-m02-i9-20261224-67c5e244 frontend Up 2 hours
+806b85ddc954 sircle-m02-i9-20261224-67c5e244-backend-1 sircle-m02-i9-20261224-67c5e244 backend Up 2 hours (healthy)
+a4392091bdf7 sircle-m02-i9-20261224-67c5e244-inferencia-1 sircle-m02-i9-20261224-67c5e244 inferencia Up 2 hours (healthy)

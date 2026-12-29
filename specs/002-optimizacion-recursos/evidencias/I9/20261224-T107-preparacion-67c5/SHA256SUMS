@@ -1,0 +1,4 @@
+b31e0f5d5081aa2d49a2b66be5465d650ca896e66f173bf45da6bb11b84353e2  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-preparacion-67c5/informe.md
+f1ab7e5dc800e1038acecadeeeae8269270ef83fd55299d92aa71ac49c15a7ae  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-preparacion-67c5/pruebas/resultados.json
+ce1e154c32a44412d909827d89f22314917ddb70a4151164372d18f35120f112  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-preparacion-67c5/pruebas/preparacion.log
+25524e6c9001740a3484b753d00bfb24c3d1b83398f536967723cc9151f208a5  backend/tests/preparacion.rs

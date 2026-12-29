@@ -1,0 +1,116 @@
+{
+  "trabajos_evaluacion": {
+    "columns": [
+      "entrega_id",
+      "estado",
+      "creado_en",
+      "toma_id",
+      "vence",
+      "reintentar_desde",
+      "ultimo_error",
+      "intentos",
+      "manual",
+      "llegada_ms",
+      "llegada_verificada",
+      "secuencia",
+      "ciclo",
+      "inicio_ciclo_ms",
+      "aviso_tardio_ms"
+    ],
+    "rows": [
+      {
+        "entrega_id": "ad637d5449babf49f0f0dee0dfc42181",
+        "estado": "pendiente",
+        "creado_en": "2026-12-28T17:35:18.281Z",
+        "toma_id": null,
+        "vence": null,
+        "reintentar_desde": 0,
+        "ultimo_error": "revision_tecnica",
+        "intentos": 1,
+        "manual": 1,
+        "llegada_ms": 1798479318277,
+        "llegada_verificada": 1,
+        "secuencia": 4294967374,
+        "ciclo": 0,
+        "inicio_ciclo_ms": 1798479318277,
+        "aviso_tardio_ms": null
+      }
+    ]
+  },
+  "ejecuciones": {
+    "columns": [
+      "id",
+      "operacion_id",
+      "toma_id",
+      "intento_id",
+      "entrega_id",
+      "revision",
+      "agente",
+      "clase",
+      "secuencia",
+      "generacion_canal",
+      "generacion_motor",
+      "llegada_ms",
+      "limite_ms",
+      "estado",
+      "ruta",
+      "motivo",
+      "invalidada_ms",
+      "fin_ms"
+    ],
+    "rows": [
+      {
+        "id": "84bb6b2dca47ab4d863f0c97286fbac0",
+        "operacion_id": "0ffbc38ad227e4bf5e4ef61df068c397",
+        "toma_id": "0ffbc38ad227e4bf5e4ef61df068c397",
+        "intento_id": "a8a0e2df8812c18bee568a1297e87462",
+        "entrega_id": "ad637d5449babf49f0f0dee0dfc42181",
+        "revision": 6,
+        "agente": "evaluador",
+        "clase": "evaluacion",
+        "secuencia": 8589934601,
+        "generacion_canal": 1,
+        "generacion_motor": 6057737175140219081,
+        "llegada_ms": 1798479318277,
+        "limite_ms": 1798479558277,
+        "estado": "resuelta",
+        "ruta": "evaluacion",
+        "motivo": "resultado_descartado",
+        "invalidada_ms": null,
+        "fin_ms": 1798479453963
+      }
+    ]
+  },
+  "evaluaciones": {
+    "columns": [
+      "id",
+      "entrega_id",
+      "operacion_id",
+      "borrador",
+      "momento"
+    ],
+    "rows": []
+  },
+  "revisiones_evaluacion": {
+    "columns": [
+      "evaluacion_id",
+      "revision",
+      "anterior",
+      "autor_id",
+      "motivo",
+      "momento",
+      "resultado",
+      "puntaje",
+      "diferencias"
+    ],
+    "rows": []
+  },
+  "trazas_evaluacion": {
+    "columns": [
+      "evaluacion_id",
+      "operacion_id",
+      "detalle"
+    ],
+    "rows": []
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "candidato": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "fecha": "2026-12-22",
+  "precondiciones": {
+    "worktree_limpio_antes_y_despues": true,
+    "esquema_sqlite": {
+      "user_version": 29,
+      "objetos": 78,
+      "sha256_canonico": "07ebecde79bd9493fc39a9386f61277dd26501ccfa1e998dd8c7977fe6593b84"
+    },
+    "sha256_oferta_logica": "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be"
+  },
+  "M": {
+    "serie_21_dic": {
+      "expediente": "../20261221-T090-revalidacion-clean-2fd",
+      "duracion_s": 940.76,
+      "confirmadas": 75,
+      "entrevistas_utiles": 72,
+      "entregas_visibles": 3,
+      "http_correlacionadas": 81,
+      "observaciones": 810,
+      "visibilidad_desde_acuse_ms": [
+        1028.038,
+        1019.338,
+        1023.849
+      ]
+    },
+    "serie_22_dic": {
+      "expediente": "../20261222-candidato-7774fc8/T090-completa",
+      "duracion_s": 940.54,
+      "confirmadas": 75,
+      "entrevistas_utiles": 72,
+      "entregas_visibles": 3,
+      "http_correlacionadas": 81,
+      "observaciones": 810,
+      "observaciones_invalidas": 0,
+      "visibilidad_desde_acuse_ms": [
+        1021.433,
+        1017.774,
+        1021.844
+      ]
+    },
+    "modo": "doble HTTP local; no usar como medición de motor real"
+  },
+  "E12": {
+    "comando": "cargo test --offline --locked --manifest-path /tmp/m02-candidate-7774fc8/backend/Cargo.toml --features dobles-m02 --test agente_evaluador coteja_e12_a_y_b_con_doble_sin_activar_qwen -- --exact --nocapture",
+    "resultado": "1 aprobada, 0 fallidas",
+    "A": {
+      "criterios": 4,
+      "aciertos": 3,
+      "brechas": 1,
+      "errores": 0,
+      "juicio_oraculo_y_cita_propia": "4/4",
+      "omisiones": 1
+    },
+    "B": {
+      "criterios": 4,
+      "aciertos": 1,
+      "errores": 2,
+      "omisiones": 1,
+      "brechas": 3,
+      "juicio_oraculo_y_cita_propia": "4/4",
+      "primera_prioridad": "contradicción ECG citada desde informe propio"
+    },
+    "duracion_s": 0.52,
+    "puntaje_revision_1": {
+      "A": {
+        "peso_aplicable": 100,
+        "total_centesimas": 9000,
+        "criterios_con_cita_propia": "8/8",
+        "credito_por_criterio": {
+          "entrevista": 100,
+          "valoracion": 100,
+          "decisiones": 100,
+          "evidencias": 100,
+          "hipotesis-1": 100,
+          "hipotesis-2": 100,
+          "hipotesis-3": 100,
+          "hipotesis-4": 0
+        }
+      },
+      "B": {
+        "peso_aplicable": 100,
+        "total_centesimas": 7000,
+        "criterios_con_cita_propia": "8/8",
+        "credito_por_criterio": {
+          "entrevista": 100,
+          "valoracion": 100,
+          "decisiones": 100,
+          "evidencias": 100,
+          "hipotesis-1": 100,
+          "hipotesis-2": 0,
+          "hipotesis-3": 0,
+          "hipotesis-4": 0
+        }
+      },
+      "metodo": "lectura de GET /api/evaluaciones/{id}/revisiones/1 durante la ejecución E12; el harness tuvo una sonda temporal de salida, restaurada después; el código funcional no cambió"
+    },
+    "juicio_y_cita_propia_en_criterios_clave": "4/4 por clase, afirmado por la prueba",
+    "nota_credito": "Los ocho criterios mostraron cita a registros del intento en la sonda de solo lectura; el test funcional compara explícitamente juicio y cita de los cuatro criterios clínicos clave."
+  },
+  "E22": {
+    "comando": "cargo test --offline --locked --manifest-path /tmp/m02-candidate-7774fc8/backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 -- --quiet",
+    "resultado": "23 aprobadas, 0 fallidas",
+    "duracion_s": 32.75
+  },
+  "fallos_y_reanudacion": [
+    {
+      "comando": "los dos controles dirigidos anteriores ejecutados dentro del sandbox",
+      "expectativa": "E12 1/1 y E22 23/23",
+      "resultado": "E12 abortó al abrir loopback con Operation not permitted; E22 aprobó 6/23 y 17 fallaron al abrir los servicios locales",
+      "causa": "el sandbox no permite el bind loopback requerido por servidores de prueba",
+      "condicion_reanudacion": "repetir idénticos comandos con permiso de loopback fuera del límite"
+    },
+    {
+      "comando": "los mismos comandos E12 y E22 con loopback permitido",
+      "expectativa": "E12 1/1 y E22 23/23",
+      "resultado": "E12 1/1 y E22 23/23, ambos con exit code 0",
+      "causa": "control del entorno restringido resuelto; no se observó fallo funcional",
+      "condicion_reanudacion": "no aplica"
+    }
+  ],
+  "suite_completa_del_candidato": {
+    "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --quiet",
+    "suites": 39,
+    "aprobadas": 214,
+    "fallidas": 0,
+    "ignoradas": 11,
+    "codigo": 0
+  },
+  "huellas_fuente": {
+    "backend/tests/agente_evaluador.rs": "28ffbecf1f9d5ee0c58aecdb0646d7e6bff34a411dbba8c6b96787ee6a67be22",
+    "backend/tests/m_observado.rs": "8fd7665b4911ee983aceb99b1648f3bc64bfc81e57e0002ff8829ac35cd75a5e",
+    "backend/tests/recuperacion_e22.rs": "1664fe0a5d208eac4c3832cb103ec9bacd85e6db6c8a4a7fb63eeef29241952d"
+  },
+  "motor_real": false,
+  "capacidad_fisica": "sin medir",
+  "SC-15": "sin demostrar"
+}

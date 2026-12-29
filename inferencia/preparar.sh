@@ -25,9 +25,9 @@ espacio_pesos() {
 
 recursos_para_cargar() {
     causa='La cuota, el margen o los sensores del anfitrión no se pueden verificar.'
-    cuota_mib=${SIRCLE_INFERENCIA_MIB:-7168}
+    cuota_mib=${SIRCLE_INFERENCIA_MIB:-5120}
     case "$cuota_mib" in ''|*[!0-9]*|0*) return 1;; esac
-    [ "${#cuota_mib}" -le 8 ] && [ "$cuota_mib" -ge 7168 ] || return 1
+    [ "${#cuota_mib}" -le 8 ] && [ "$cuota_mib" -ge 5120 ] || return 1
     causa='El volumen de pesos no conserva 4 GiB libres para la carga segura.'
     espacio_pesos "$disco_reserva_kib" || return 1
     causa='La cuota, el margen o los sensores del anfitrión no se pueden verificar.'
@@ -60,8 +60,7 @@ recursos_para_cargar() {
 sensor_local() {
     archivo="/run/sircle/recursos/$1"
     awk -v archivo="$archivo" -v tipo="$2" '
-        $5==archivo && ($4 ~ ("/" tipo "$") || (tipo=="temp" && $4 ~ /\/temp[0-9]+_input$/))
-            && $6 ~ /(^|,)ro(,|$)/ && / - sysfs / {ok=1}
+        $5==archivo && ($4 ~ ("/" tipo "$") || (tipo=="temp" && $4 ~ /\/temp[0-9]+_input$/)) && $6 ~ /(^|,)ro(,|$)/ && / - sysfs / {ok=1}
         END {exit !ok}' /proc/self/mountinfo || return 1
     cat "$archivo"
 }

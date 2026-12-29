@@ -1,0 +1,29 @@
+{
+  "campana": "I8-T142-candidato-7774fc8",
+  "fecha": "2026-12-22",
+  "revision_codigo": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "revision_fuente_limpia": true,
+  "node": "v24.18.0",
+  "playwright_core": "1.64.1",
+  "chromium": "156.0.8078.4",
+  "modo_ia": "doble local",
+  "compose": false,
+  "qwen_real": false,
+  "controles": [
+    "E2E navegador M02, dos guiones, tres despachos autorizados",
+    "paridad de teclado, 4 acciones y 4 capturas",
+    "suite frontend 8/8",
+    "suite Rust enlazada 39 suites, 214 aprobadas, 0 fallidas, 11 ignoradas",
+    "E22 23/23, E12/E22 combinados 30/30",
+    "CHK090 y escaneo público referidos al suplemento T142/T143"
+  ],
+  "ausencias": [
+    "Qwen real y Compose",
+    "SC-15, cinco estudiantes y campaña de capacidad",
+    "pruebas ignoradas que requieren motor real, históricos o infraestructura experimental"
+  ],
+  "custodia": {
+    "C_sellado": true,
+    "originales_custodiados_consultados": false
+  }
+}

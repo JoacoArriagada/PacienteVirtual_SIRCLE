@@ -1,0 +1,25 @@
+{
+  "agente": "lr",
+  "candidato_ids": [
+    "lr-inicio"
+  ],
+  "caso": "P01",
+  "clase": "entrevista",
+  "cota_entrada_bpe_bytes": 771,
+  "fase": "inicial",
+  "hablante": "LR",
+  "huella_contenido": "7e33b81630916c90df6cd603e58cbf180d434796b843974dfe9c9b9ca2a61fd8",
+  "intento_id": "e57f0a3dc31ae8902d449d5d71a747bc",
+  "margen_resguardo_tokens": 1,
+  "maximo_entrada_con_resguardo": 1975,
+  "memoria": [],
+  "modelo_invocado": false,
+  "plantilla_gguf_sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+  "pregunta": "¿Cuándo empezaste a notar que te faltaba el aire?",
+  "referencias_en_db": 0,
+  "reserva_salida_tokens": 72,
+  "revision": 1,
+  "turnos_en_db": 0,
+  "ventana": 2048,
+  "version": "ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"
+}

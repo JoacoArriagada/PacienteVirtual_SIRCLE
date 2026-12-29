@@ -1,0 +1,53 @@
+{
+  "proyecto": "m02-qwen-experiment-20261227",
+  "perfil": {
+    "totalBytes": 6442450944,
+    "volumenes": [
+      "m02-qwen-experiment-20261227_sircle-datos",
+      "m02-qwen-experiment-20261227_sircle-pesos"
+    ]
+  },
+  "opciones": {
+    "energia": "red",
+    "extraBytes": 0,
+    "discoMinBytes": 1073741824
+  },
+  "motor": {
+    "memoriaBytes": 16420786176,
+    "cgroup": "2",
+    "cuotas": true,
+    "swap": true,
+    "version": "29.10.2"
+  },
+  "discoBytes": null,
+  "muestras": [
+    {
+      "momento": "2026-12-27T14:36:27.234Z",
+      "memoriaBytes": 16420786176,
+      "disponibleBytes": 9976057856,
+      "cpuMiligrados": 43000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 100
+    },
+    {
+      "momento": "2026-12-27T14:36:28.245Z",
+      "memoriaBytes": 16420786176,
+      "disponibleBytes": 9920155648,
+      "cpuMiligrados": 45000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 100
+    }
+  ],
+  "causas": [
+    "disco",
+    "perdida_de_red"
+  ],
+  "problemaDocker": null,
+  "problemaDisco": "Error: El clon o el almacenamiento de Docker usan un sistema de archivos en RAM",
+  "margenMinimoBytes": 2147483648,
+  "preparacion": "rechazada",
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

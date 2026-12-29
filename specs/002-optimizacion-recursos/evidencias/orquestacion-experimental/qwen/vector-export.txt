@@ -1,0 +1,10 @@
+   Compiling sircle v0.1.0 (/home/joaquin/sircle-exp-qwen/evidence/vector-context-build/backend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.28s
+     Running unittests src/lib.rs (backend/target/debug/build/sircle/c71e5d94829f1f28/out/sircle-c71e5d94829f1f28)
+
+running 1 test
+HUELLA_COTA_LR {"agente":"lr","candidato_ids":["lr-inicio"],"caso":"P01","clase":"entrevista","clase_enrutador":"contextual_sin_regla","cota_entrada_bpe_bytes":950,"fase":"inicial","hablante":"LR","huella_contenido":"6dc0894b211e8c7a0aa5f2e4ae10cefa42610e2cceb1c95ff5ec75bdd86793b9","intento_id":"e57f0a3dc31ae8902d449d5d71a747bc","margen_resguardo_tokens":1,"maximo_entrada_con_resguardo":1975,"memoria":[{"hablante":"LR","pregunta":"¿Desde cuándo te falta el aire?","respuesta":"Empecé a notar que me faltaba el aire hace dos días.","turno_id":"8c8bce9ca62bbe67a0bd9fb0644bda9b"}],"modelo_invocado":false,"plantilla_gguf_sha256":"a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715","pregunta":"¿Cuándo empezaste a notar que te faltaba el aire?","proyeccion":"contexto::proyectar","referencias_en_db":1,"reserva_salida_tokens":72,"respuesta_antecedente":"Empecé a notar que me faltaba el aire hace dos días.","revision":2,"turno_antecedente":"8c8bce9ca62bbe67a0bd9fb0644bda9b","turnos_en_db":1,"ventana":2048,"version":"ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"}
+test modules::entrevista::ollama::tests::exporta_huella_y_cota_offline_de_pregunta_lr_exacta ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.03s
+

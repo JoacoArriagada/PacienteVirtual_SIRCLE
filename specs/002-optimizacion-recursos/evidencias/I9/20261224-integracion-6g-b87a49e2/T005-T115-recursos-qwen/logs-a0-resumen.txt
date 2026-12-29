@@ -1,0 +1,72 @@
+time=2026-12-24T17:00:31.158Z level=INFO source=routes.go:2501 msg="Listening on 127.0.0.1:11435 (version 0.40.5)"
+time=2026-12-24T17:00:31.380Z level=INFO source=types.go:50 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="5.0 GiB" available="4.9 GiB"
+time=2026-12-24T17:00:31.380Z level=INFO source=routes.go:2551 msg="vram-based default context" total_vram="0 B" default_num_ctx=4096
+time=2026-12-24T17:00:34.633Z level=INFO source=download.go:182 msg="downloading e56a899b1540 in 7 100 MB part(s)"
+time=2026-12-24T17:03:19.119Z level=INFO source=download.go:182 msg="downloading a9d0a3e1d8c9 in 16 165 MB part(s)"
+time=2026-12-24T17:13:10.672Z level=INFO source=download.go:182 msg="downloading b507b9c2f6ca in 1 13 B part(s)"
+time=2026-12-24T17:13:11.380Z level=INFO source=download.go:182 msg="downloading 50cbab8a892c in 1 11 KB part(s)"
+time=2026-12-24T17:13:12.091Z level=INFO source=download.go:182 msg="downloading 9371364b27a5 in 1 65 B part(s)"
+slot print_timing: id  0 | task 0 | prompt eval time =     809.72 ms /    16 tokens (   50.61 ms per token,    19.76 tokens per second)
+slot print_timing: id  0 | task 0 |        eval time =     106.90 ms /     2 tokens (  106.90 ms per token,     9.35 tokens per second)
+slot print_timing: id  0 | task 0 |       total time =     916.62 ms /    18 tokens
+[GIN] 2026/12/24 - 17:13:25 | 200 |  8.309936758s |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 4 | prompt eval time =     276.17 ms /     4 tokens (   69.04 ms per token,    14.48 tokens per second)
+slot print_timing: id  0 | task 4 |        eval time =     111.72 ms /     2 tokens (  111.72 ms per token,     8.95 tokens per second)
+slot print_timing: id  0 | task 4 |       total time =     387.89 ms /     6 tokens
+[GIN] 2026/12/24 - 17:14:35 | 200 |  392.666823ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 7 | prompt eval time =     259.97 ms /     4 tokens (   64.99 ms per token,    15.39 tokens per second)
+slot print_timing: id  0 | task 7 |        eval time =     103.22 ms /     2 tokens (  103.22 ms per token,     9.69 tokens per second)
+slot print_timing: id  0 | task 7 |       total time =     363.19 ms /     6 tokens
+[GIN] 2026/12/24 - 17:14:36 | 200 |  371.793948ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 10 | prompt eval time =     248.43 ms /     4 tokens (   62.11 ms per token,    16.10 tokens per second)
+slot print_timing: id  0 | task 10 |        eval time =     111.16 ms /     2 tokens (  111.16 ms per token,     9.00 tokens per second)
+slot print_timing: id  0 | task 10 |       total time =     359.59 ms /     6 tokens
+[GIN] 2026/12/24 - 17:14:36 | 200 |  364.061338ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 13 | prompt eval time =     242.78 ms /     4 tokens (   60.70 ms per token,    16.48 tokens per second)
+slot print_timing: id  0 | task 13 |        eval time =     113.05 ms /     2 tokens (  113.05 ms per token,     8.85 tokens per second)
+slot print_timing: id  0 | task 13 |       total time =     355.84 ms /     6 tokens
+[GIN] 2026/12/24 - 17:14:37 | 200 |  360.072859ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 16 | prompt eval time =     258.54 ms /     4 tokens (   64.63 ms per token,    15.47 tokens per second)
+slot print_timing: id  0 | task 16 |        eval time =     110.98 ms /     2 tokens (  110.98 ms per token,     9.01 tokens per second)
+slot print_timing: id  0 | task 16 |       total time =     369.52 ms /     6 tokens
+[GIN] 2026/12/24 - 17:14:37 | 200 |  374.332687ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 19 | prompt eval time =     236.25 ms /     4 tokens (   59.06 ms per token,    16.93 tokens per second)
+slot print_timing: id  0 | task 19 |        eval time =     105.80 ms /     2 tokens (  105.80 ms per token,     9.45 tokens per second)
+slot print_timing: id  0 | task 19 |       total time =     342.05 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:07 | 200 |  346.310154ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 22 | prompt eval time =     224.00 ms /     4 tokens (   56.00 ms per token,    17.86 tokens per second)
+slot print_timing: id  0 | task 22 |        eval time =     104.92 ms /     2 tokens (  104.92 ms per token,     9.53 tokens per second)
+slot print_timing: id  0 | task 22 |       total time =     328.91 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:07 | 200 |  334.446047ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 25 | prompt eval time =     230.08 ms /     4 tokens (   57.52 ms per token,    17.39 tokens per second)
+slot print_timing: id  0 | task 25 |        eval time =     106.39 ms /     2 tokens (  106.39 ms per token,     9.40 tokens per second)
+slot print_timing: id  0 | task 25 |       total time =     336.48 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:08 | 200 |  341.147017ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 28 | prompt eval time =     230.21 ms /     4 tokens (   57.55 ms per token,    17.38 tokens per second)
+slot print_timing: id  0 | task 28 |        eval time =     115.59 ms /     2 tokens (  115.59 ms per token,     8.65 tokens per second)
+slot print_timing: id  0 | task 28 |       total time =     345.79 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:08 | 200 |  350.456611ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 31 | prompt eval time =     260.69 ms /     4 tokens (   65.17 ms per token,    15.34 tokens per second)
+slot print_timing: id  0 | task 31 |        eval time =     102.95 ms /     2 tokens (  102.95 ms per token,     9.71 tokens per second)
+slot print_timing: id  0 | task 31 |       total time =     363.63 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:09 | 200 |  367.885213ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 34 | prompt eval time =     236.02 ms /     4 tokens (   59.01 ms per token,    16.95 tokens per second)
+slot print_timing: id  0 | task 34 |        eval time =     110.76 ms /     2 tokens (  110.76 ms per token,     9.03 tokens per second)
+slot print_timing: id  0 | task 34 |       total time =     346.79 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:52 | 200 |  351.345676ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 37 | prompt eval time =     228.34 ms /     4 tokens (   57.08 ms per token,    17.52 tokens per second)
+slot print_timing: id  0 | task 37 |        eval time =     102.39 ms /     2 tokens (  102.39 ms per token,     9.77 tokens per second)
+slot print_timing: id  0 | task 37 |       total time =     330.73 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:52 | 200 |  335.406341ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 40 | prompt eval time =     225.65 ms /     4 tokens (   56.41 ms per token,    17.73 tokens per second)
+slot print_timing: id  0 | task 40 |        eval time =     103.12 ms /     2 tokens (  103.12 ms per token,     9.70 tokens per second)
+slot print_timing: id  0 | task 40 |       total time =     328.76 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:53 | 200 |  333.133185ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 43 | prompt eval time =     226.53 ms /     4 tokens (   56.63 ms per token,    17.66 tokens per second)
+slot print_timing: id  0 | task 43 |        eval time =     102.63 ms /     2 tokens (  102.63 ms per token,     9.74 tokens per second)
+slot print_timing: id  0 | task 43 |       total time =     329.15 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:53 | 200 |  333.586194ms |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 46 | prompt eval time =     259.09 ms /     4 tokens (   64.77 ms per token,    15.44 tokens per second)
+slot print_timing: id  0 | task 46 |        eval time =     102.64 ms /     2 tokens (  102.64 ms per token,     9.74 tokens per second)
+slot print_timing: id  0 | task 46 |       total time =     361.73 ms /     6 tokens
+[GIN] 2026/12/24 - 17:15:54 | 200 |  366.513788ms |       127.0.0.1 | POST     "/api/generate"

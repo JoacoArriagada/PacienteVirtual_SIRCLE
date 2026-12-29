@@ -1,0 +1,12 @@
+     Running tests/autorizacion.rs (backend/target/debug/build/sircle/788d2d114a19d286/out/autorizacion-788d2d114a19d286)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+     Running tests/entregas.rs (backend/target/debug/build/sircle/e65af11154ab1764/out/entregas-e65af11154ab1764)
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests/restauracion.rs (backend/target/debug/build/sircle/e715f4b600d4835b/out/restauracion-e715f4b600d4835b)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+     Running tests/turnos_reenvio.rs (backend/target/debug/build/sircle/0acfd195d3f1ec52/out/turnos_reenvio-0acfd195d3f1ec52)
+running 5 tests
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.48s

@@ -1,0 +1,20 @@
+{
+  "files": 86,
+  "witnessCount": 8,
+  "witnessMatches": [],
+  "extensions": [
+    ".css",
+    ".html",
+    ".js",
+    ".svg",
+    ".webp"
+  ],
+  "forbiddenDataFiles": [],
+  "candidate_sha": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "node": "v22.23.4",
+  "build_command": "node frontend/scripts/build.mjs",
+  "build_exit_code": 0,
+  "scan_command": "node scan_public.mjs frontend/dist frontend/tests/fixtures/reserva-publica.json",
+  "total_bytes": 806274,
+  "dist_digest_sha256": "34b889350d9528337607ec4603c76c2a3b6e7d1ebaec1219c75a1d3e36655e5c"
+}

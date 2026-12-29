@@ -1,0 +1,29 @@
+{
+  "LR": {
+    "id": "CTX-LR-01",
+    "text": "¿Desde cuándo tiene esa falta de aire que comentó?",
+    "antecedent": "lr-inicio",
+    "oracle": "lr-inicio",
+    "response": "Empecé a notar que me faltaba el aire hace dos días.",
+    "source": "P01 sp_actor:7; existing fixture lr/hechos_iniciales.json",
+    "question_status": "public P wording derived from fixed own prior turn; contextual coreference control not previously executed"
+  },
+  "Nannu": {
+    "id": "CTX-NANNU-01",
+    "text": "¿En qué lado está ese dolor de pecho que mencionó?",
+    "antecedent": "p02-dolor",
+    "oracle": "p02-dolor",
+    "response": "Me duele el lado derecho del pecho cuando respiro.",
+    "source": "P02 sp_actor:5; existing fixture nannu/hechos_iniciales.json",
+    "question_status": "public P wording derived from fixed own prior turn; contextual coreference control not previously executed"
+  },
+  "Dan Sparks": {
+    "id": "CTX-DAN-01",
+    "text": "¿Qué actividad estaba haciendo cuando empezó la falta de aire que mencionó?",
+    "antecedent": "p03-inicio",
+    "oracle": "p03-inicio",
+    "response": "Me empezó a faltar el aire hace cuatro horas, mientras trabajaba en el jardín.",
+    "source": "P03 sp_actor:29; existing fixture dan/hechos_iniciales.json",
+    "question_status": "public P wording derived from fixed own prior turn; contextual coreference control not previously executed"
+  }
+}

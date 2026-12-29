@@ -1,0 +1,50 @@
+{
+  "proyecto": "m02-6g5632-r4-qwen-20261224",
+  "perfil": {
+    "totalBytes": 6442450944,
+    "volumenes": [
+      "m02-6g5632-r4-qwen-20261224_sircle-datos",
+      "m02-6g5632-r4-qwen-20261224_sircle-pesos"
+    ]
+  },
+  "opciones": {
+    "energia": "red",
+    "extraBytes": 0,
+    "discoMinBytes": 8589934592
+  },
+  "motor": {
+    "memoriaBytes": 16420786176,
+    "cgroup": "2",
+    "cuotas": true,
+    "swap": true,
+    "version": "29.10.2"
+  },
+  "discoBytes": 344545398784,
+  "muestras": [
+    {
+      "momento": "2026-12-27T13:00:00.511Z",
+      "memoriaBytes": 16420786176,
+      "disponibleBytes": 13568815104,
+      "cpuMiligrados": 48000,
+      "psiFull10": 0,
+      "red": true,
+      "bateriaPct": 77
+    },
+    {
+      "momento": "2026-12-27T13:00:01.517Z",
+      "memoriaBytes": 16420786176,
+      "disponibleBytes": 13581520896,
+      "cpuMiligrados": 44000,
+      "psiFull10": 0,
+      "red": true,
+      "bateriaPct": 77
+    }
+  ],
+  "causas": [],
+  "problemaDocker": null,
+  "problemaDisco": null,
+  "margenMinimoBytes": 2147483648,
+  "preparacion": "previa_apta",
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

@@ -1,0 +1,5 @@
+SIRCLE API inició en 127.0.0.1:18089
+SIRCLE_PLANIFICADOR suspendido: proteccion_activa (2 observaciones)
+Eventos SIRCLE_INFERENCIA: 0
+Eventos SIRCLE_TRABAJADOR_OPERACION: 0
+Los IDs, PIDs, generaciones, digest de modelo y línea de transporte fueron omitidos.

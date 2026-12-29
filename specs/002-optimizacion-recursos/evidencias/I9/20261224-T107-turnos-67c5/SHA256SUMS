@@ -1,0 +1,4 @@
+d478ab96d21c19d9a0b2273151228ab51ccf490836b6fe204fa4356286a6d7fa  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-turnos-67c5/informe.md
+bf87bbf2e6bb8b09d2527b2e8de0c6cf8850913c3ba9f0e7324b3b911e7babb2  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-turnos-67c5/pruebas/resultados.json
+7533f7f64c6e4b0234cb2e417699eec44b5947a252eebccfe4a1cfe99ccdf695  specs/002-optimizacion-recursos/evidencias/I9/20261224-T107-turnos-67c5/pruebas/turnos.log
+270f17393a8f51e9f73742e2682cb39e9cde8f1294baf199cf26fd2ad9648c3c  backend/src/modules/entrevista/turnos.rs

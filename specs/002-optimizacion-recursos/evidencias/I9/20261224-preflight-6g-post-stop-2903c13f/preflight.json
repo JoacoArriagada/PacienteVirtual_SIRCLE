@@ -1,0 +1,50 @@
+{
+  "proyecto": "m02-6g-post-stop-2903",
+  "perfil": {
+    "totalBytes": 6442450944,
+    "volumenes": [
+      "m02-6g-post-stop-2903_sircle-datos",
+      "m02-6g-post-stop-2903_sircle-pesos"
+    ]
+  },
+  "opciones": {
+    "energia": "bateria",
+    "extraBytes": 0,
+    "discoMinBytes": 1073741824
+  },
+  "motor": {
+    "memoriaBytes": 16420806656,
+    "cgroup": "2",
+    "cuotas": true,
+    "swap": true,
+    "version": "29.10.2"
+  },
+  "discoBytes": 361140658176,
+  "muestras": [
+    {
+      "momento": "2026-12-24T16:39:53.445Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 9686671360,
+      "cpuMiligrados": 46000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 94
+    },
+    {
+      "momento": "2026-12-24T16:39:54.457Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 9686167552,
+      "cpuMiligrados": 43000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 94
+    }
+  ],
+  "causas": [],
+  "problemaDocker": null,
+  "problemaDisco": null,
+  "margenMinimoBytes": 2147483648,
+  "preparacion": "previa_apta",
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

@@ -1,0 +1,7 @@
+7e68c3e9fb20c3a840990aa2d71ef6deca752f0eab5aa795fb2ff257b7fae1a9  ../../../../../compose.yaml
+3dd6f85b5c1f4e693dd291483c350bb92e80b4d3f0ce71835b517d5982433e94  ../../../../../inferencia/preparar.sh
+01a39ffe335aa882ebfcf38ee216bd6da48e64211712440f538782c3c3e4296c  ../../../../../backend/src/app/estado.rs
+250e2c060831ec1506c12027b59c841d0f90177a5ae1068e0cbffb6dfaa55079  ../../../../../backend/src/app/recursos.rs
+377274abf349d26ea0fef7c4850671349a9bddf2b7b4c3bee5974b41c3bb83d0  ../../../../../pruebas/capacidad/preflight-6g.ts
+d116c2db505746587429541cfd26aa0eaee4c026dce025390c87809ce76d22b7  ../../../../../pruebas/capacidad/compose-6g.yaml
+3be3496f8bdb06543fa49e84d71a655b569cb45d026253075cf4b87fc8d0beff  ../../../../../perfiles/6g.env

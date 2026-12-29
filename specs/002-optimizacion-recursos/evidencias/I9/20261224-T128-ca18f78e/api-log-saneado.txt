@@ -1,0 +1,7 @@
+SIRCLE_TRABAJADOR {"agente":"lr","pid":0,"canal":"stdin/stdout:lr","ollama":"http://127.0.0.1:39997","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"omitida","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"nannu","pid":0,"canal":"stdin/stdout:nannu","ollama":"http://127.0.0.1:39997","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"omitida","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"dan_sparks","pid":0,"canal":"stdin/stdout:dan_sparks","ollama":"http://127.0.0.1:39997","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"omitida","protocolo":2}
+SIRCLE_TRABAJADOR {"agente":"evaluador","pid":0,"canal":"stdin/stdout:evaluador","ollama":"http://127.0.0.1:39997","modelo":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","generacion":"omitida","protocolo":2}
+SIRCLE API en http://127.0.0.1:18090
+SIRCLE_PLANIFICADOR {"detalle":{"motivo":"proteccion_activa"},"etapa":"planificador_suspendido"}
+SIRCLE_PLANIFICADOR {"detalle":{"motivo":"proteccion_activa"},"etapa":"planificador_suspendido"}

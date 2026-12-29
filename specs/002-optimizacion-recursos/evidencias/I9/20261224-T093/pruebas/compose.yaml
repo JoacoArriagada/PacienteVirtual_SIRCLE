@@ -1,0 +1,30 @@
+services:
+  backend:
+    image: sircle-i9-t093-backend:local
+    build:
+      context: ../../../../../../
+      dockerfile: backend/Dockerfile
+    command: ["servir", "--db", "/var/lib/sircle/sircle.sqlite", "--direccion", "0.0.0.0:8081"]
+    environment:
+      OLLAMA_URL: "http://inferencia-sin-qwen:11434"
+      SIRCLE_CATALOGO_ENSAYO: "0"
+    volumes:
+      - t093-datos:/var/lib/sircle
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 5 http://127.0.0.1:8081/api/estado | jq -e '.base.disponible == true'"]
+      interval: 3s
+      timeout: 6s
+      retries: 20
+  frontend:
+    image: sircle-i9-t093-frontend:local
+    build:
+      context: ../../../../../../
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  t093-datos:
+    name: sircle-i9-t093-20261224-datos

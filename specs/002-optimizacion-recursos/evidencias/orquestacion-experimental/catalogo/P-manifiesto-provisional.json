@@ -1,0 +1,77 @@
+{
+  "id": "SC15-P-provisional-20261228",
+  "profile": "P",
+  "status": "provisional_not_frozen",
+  "created_utc": "2026-12-28",
+  "scope": "public known workload only; independent from sealed C; no C content used",
+  "source_catalog_sha256": "0e1a8c8c0ae5dc4d11fb7724579659387b3c0b8aaec2eda5d6f7ada44f3d9e08",
+  "offer_rows": 108,
+  "cycles": 36,
+  "interval_ms": 25000,
+  "duration_ms": 900000,
+  "actors": [
+    "LR",
+    "Dan Sparks",
+    "Nannu"
+  ],
+  "per_actor": {
+    "quick": 24,
+    "contextual": 12,
+    "total": 36
+  },
+  "context_antecedents": {
+    "LR": "lr-inicio",
+    "Nannu": "p02-dolor",
+    "Dan Sparks": "p03-inicio"
+  },
+  "seeds": {
+    "AA": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05"
+    ],
+    "AB": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06"
+    ],
+    "AB_order": [
+      "AB",
+      "BA",
+      "BA",
+      "AB",
+      "AB",
+      "BA"
+    ]
+  },
+  "checks": {
+    "two_rapid_catalog_variants_each": true,
+    "rapid_texts_are_existing_catalog_entries": true,
+    "context_question_texts_authorized_and_oracle_verified": true,
+    "contextual_slots_have_fixed_antecedent_ids": true,
+    "families_public_and_excluded_from_C": true,
+    "contextual_coreference_route_control_verified": false
+  },
+  "limitations": [
+    "The rapid variants are already in the active assay catalog and have been used in prior adjustment/controls. They are public known workload, not held-out variants or evidence of generalization.",
+    "Three contextual questions and their exact source-backed response facts are fixed. The new contextual coreference mapping still needs an isolated control in each actor, with identical seeded state in A and B, before offer freeze.",
+    "After contextual controls pass and the logical offer is hashed, physical calibration and A/A/A/B runs remain their own profile P acceptance work."
+  ],
+  "contextual_queries": {
+    "LR": "¿Desde cuándo tiene esa falta de aire que comentó?",
+    "Nannu": "¿En qué lado está ese dolor de pecho que mencionó?",
+    "Dan Sparks": "¿Qué actividad estaba haciendo cuando empezó la falta de aire que mencionó?"
+  },
+  "antecedent_state_file": "estado-inicial-P.json",
+  "artifacts_sha256": {
+    "calendar_tsv": "eb00a24df4afc56aea7cd293a6d8701f697f869f9d466fbe84ca359575be6ba0",
+    "context_templates_json": "7fca172b68d5349396a0b0b8bf60d4abf3b8883ba344577a6de6f8faf9988d01",
+    "initial_state_json": "1ba22beef57c48f2256c46ec2e8229d498ab1d03e3d08db2a9e4e05190ecfc12",
+    "rapid_catalog_json": "0e1a8c8c0ae5dc4d11fb7724579659387b3c0b8aaec2eda5d6f7ada44f3d9e08"
+  }
+}

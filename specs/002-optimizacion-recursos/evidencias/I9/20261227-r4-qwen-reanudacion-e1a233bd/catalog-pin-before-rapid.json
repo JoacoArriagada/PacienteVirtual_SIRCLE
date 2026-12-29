@@ -1,0 +1,24 @@
+{
+  "quick_check": [
+    "ok"
+  ],
+  "intentos_total": 202,
+  "attempt": {
+    "id": "b7b4aee8169b6abfee5ecbb44e61b462",
+    "actividad_id": "lr-ensayo",
+    "escenario_id": "P01",
+    "fase": "inicial",
+    "version": "ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"
+  },
+  "catalog_pin": {
+    "catalogo_version": "entrevista-m02-ensayo-v1",
+    "huella": "a3aa855dc2106a3396b75a1a3f642c9fd92a71629390b9bc68d5f5ad87521414"
+  },
+  "active_links_for_p01_attempt": [
+    {
+      "fase": "inicial",
+      "hablante": "LR",
+      "hecho_id": "lr-inicio"
+    }
+  ]
+}

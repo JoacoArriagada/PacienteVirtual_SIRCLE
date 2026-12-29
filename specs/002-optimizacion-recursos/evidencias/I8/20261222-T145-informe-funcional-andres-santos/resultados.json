@@ -1,0 +1,23 @@
+{
+  "id": "I8-T145-informe-funcional",
+  "fecha": "2026-12-22",
+  "producto_sha": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "recuento_funcional_antes_del_dictamen": 128,
+  "informe": "informe.md",
+  "bloques": {
+    "I6_T090_T104": "suite funcional 214/214; M 75/75; E12/E22 con dobles; T091–T104 documentadas",
+    "I7_T105_T116": "configuración, perfiles, protección, degradación/restauración/retorno con dobles; físico diferido",
+    "I8_T117_T128_T137_T144": "perfil B revalidado; regresión CHK090 y auditoría de matriz enlazadas"
+  },
+  "ausencias": {
+    "Qwen_real": false,
+    "Compose": false,
+    "SC15_capacidad_cupo": false,
+    "T090_copias_bytes": "vacío en 75/75 filas",
+    "T090_sondeos_internos_sqlite": "vacío en 75/75 filas",
+    "R4_comparable": "15 referencias sin fuente disponible",
+    "T139_correlacion_historica": "no demostrada; replay nuevo trazable en copia"
+  },
+  "hitos_futuros_opcionales": ["T005", "T115", "T121–T127", "T129–T136"],
+  "dictamen_t136": "no ejecutado; campaña no activada"
+}

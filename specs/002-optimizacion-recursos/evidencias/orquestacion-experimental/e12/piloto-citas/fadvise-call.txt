@@ -1,0 +1,2 @@
+path=/root/.ollama/models/blobs/sha256-a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50 dev=40 inode=1570424 size=2648593216 blocks=5173040 mode=644
+posix_fadvise=POSIX_FADV_DONTNEED rc=0 message=success

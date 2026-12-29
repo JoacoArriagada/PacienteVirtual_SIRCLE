@@ -1,0 +1,176 @@
+{
+  "name": "m02-recursos-6g-efectivo",
+  "networks": {
+    "default": {
+      "name": "m02-recursos-6g-efectivo_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "backend": {
+      "cgroup": "private",
+      "command": [
+        "servir",
+        "--db",
+        "/var/lib/sircle/sircle.sqlite",
+        "--direccion",
+        "0.0.0.0:8081"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "OLLAMA_URL": "http://inferencia:11434",
+        "SIRCLE_CATALOGO_ENSAYO": "0",
+        "SIRCLE_INFERENCIA_MIB": "5120"
+      },
+      "image": "sircle-backend:local",
+      "mem_limit": "536870912",
+      "memswap_limit": "536870912",
+      "networks": {
+        "default": null
+      },
+      "pull_policy": "never",
+      "stop_grace_period": "9m15s",
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "sircle-datos",
+          "target": "/var/lib/sircle",
+          "volume": {}
+        }
+      ],
+      "depends_on": {
+        "sqlite-init": {
+          "condition": "service_completed_successfully",
+          "required": true
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "curl -fsS --max-time 5 http://127.0.0.1:8081/api/estado | jq -e '.base.disponible == true'"
+        ],
+        "timeout": "6s",
+        "interval": "5s",
+        "retries": 12
+      }
+    },
+    "frontend": {
+      "cgroup": "private",
+      "command": null,
+      "entrypoint": null,
+      "mem_limit": "268435456",
+      "memswap_limit": "268435456",
+      "networks": {
+        "default": null
+      },
+      "build": {
+        "context": "/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_recursos_20261224",
+        "dockerfile": "frontend/Dockerfile"
+      },
+      "depends_on": {
+        "backend": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8080,
+          "published": "8080",
+          "protocol": "tcp"
+        }
+      ]
+    },
+    "inferencia": {
+      "cgroup": "private",
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "CUDA_VISIBLE_DEVICES": "-1",
+        "GGML_VK_VISIBLE_DEVICES": "-1",
+        "HIP_VISIBLE_DEVICES": "-1",
+        "LLAMA_ARG_CACHE_RAM": "256",
+        "OLLAMA_KEEP_ALIVE": "10m",
+        "OLLAMA_KV_CACHE_TYPE": "f16",
+        "OLLAMA_MAX_LOADED_MODELS": "1",
+        "OLLAMA_MAX_QUEUE": "4",
+        "OLLAMA_NO_CLOUD": "1",
+        "OLLAMA_NUM_PARALLEL": "1",
+        "OLLAMA_VULKAN": "0",
+        "ROCR_VISIBLE_DEVICES": "-1",
+        "SIRCLE_INFERENCIA_MIB": "5120"
+      },
+      "mem_limit": "5368709120",
+      "memswap_limit": "5368709120",
+      "networks": {
+        "default": null
+      },
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "sircle-pesos",
+          "target": "/root/.ollama",
+          "volume": {}
+        }
+      ],
+      "build": {
+        "context": "/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_recursos_20261224",
+        "dockerfile": "inferencia/Dockerfile"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "curl",
+          "-fsS",
+          "--max-time",
+          "3",
+          "http://inferencia:11434/api/version"
+        ],
+        "timeout": "4s",
+        "interval": "10s",
+        "retries": 3
+      }
+    },
+    "sqlite-init": {
+      "cgroup": "private",
+      "command": [
+        "preparar",
+        "--db",
+        "/var/lib/sircle/sircle.sqlite",
+        "--fuentes",
+        "/datos",
+        "--rubrica-ensayo",
+        "--preflight-compose"
+      ],
+      "entrypoint": null,
+      "image": "sircle-backend:local",
+      "mem_limit": "268435456",
+      "memswap_limit": "268435456",
+      "networks": {
+        "default": null
+      },
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "sircle-datos",
+          "target": "/var/lib/sircle",
+          "volume": {}
+        }
+      ],
+      "build": {
+        "context": "/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_recursos_20261224",
+        "dockerfile": "backend/Dockerfile"
+      }
+    }
+  },
+  "volumes": {
+    "sircle-datos": {
+      "name": "m02-recursos-6g-efectivo_sircle-datos"
+    },
+    "sircle-pesos": {
+      "name": "m02-recursos-6g-efectivo_sircle-pesos"
+    }
+  }
+}

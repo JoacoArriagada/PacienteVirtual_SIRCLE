@@ -1,0 +1,15 @@
+{
+  "paquete": "I8-T145-informe-funcional",
+  "fecha": "2026-12-22",
+  "revision_producto": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "artefactos": [
+    "informe.md",
+    "resultados.json",
+    "../20261222-T128-candidato-7774fc8/informe.md",
+    "../20261222-T142-candidato-7774fc8/informe.md",
+    "../20261222-T142-T143-control-independiente/informe.md",
+    "../20261222-T144-auditoria/informe.md"
+  ],
+  "candidato_limpio": "El código y las pruebas funcionales citadas se verificaron en 7774fc8; pruebas históricas o en copia conservan su revisión identificada en el informe.",
+  "alcance": "informe de entrega funcional; Qwen real, Compose, perfil físico, SC-15 y campaña quedan separados"
+}

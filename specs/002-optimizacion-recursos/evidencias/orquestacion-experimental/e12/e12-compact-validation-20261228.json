@@ -1,0 +1,107 @@
+{
+  "schema": "sircle.e12-compact-budget.v1",
+  "representation": "first_row_column_names_plus_zero_based_expectation_dictionary",
+  "system_prompt_sha256": "5c6deb6103951cfd9918117ee5051ad1c59073b363071d1b8fc21e6e17b5ae4f",
+  "fixtures": [
+    {
+      "fixture_sha256": "2a578e896a8e8702b8d2e1154bea7777a5ca776a9f5c50268f63af6bf78424b3",
+      "delivery_id": "e927cdfbf93bf3d8223b6daa5bc74732",
+      "vector_sha256": "d9ac60a6e0cfa0ba3609f6804a50933d8653422eecdafd0f28e66695c75dfdf5",
+      "database_sha256": "a6d0748a3c041c0c8aa3745c8f6a844111b6a5781f373d6df147324d04ffc0e5",
+      "raw_export_sha256": "b839b26bb68046c7d976c5d75070b70711d59517ad4f61c94c335b95279a08c5",
+      "generation_performed": false,
+      "roundtrip_exact": true,
+      "expectation_dictionary_entries": 5,
+      "bytes": {
+        "system_original": 646,
+        "user_original": 2773,
+        "frame": 99,
+        "bound_original": 3518,
+        "system_compact": 591,
+        "user_table": 1873,
+        "bound_compact": 2563,
+        "system_saved": 55,
+        "user_saved": 900,
+        "total_saved": 955,
+        "limit": 2695,
+        "headroom": 132
+      },
+      "budget_admitted_by_byte_bound": true,
+      "token_count": "not_available_exact_gguf_bpe_offline",
+      "packed_user_sha256": "7e5042a590d08d1bc43f5ce2bad2f9e2237cfa81a7bc03a3ce58518ed9f45473",
+      "packed_system_sha256": "5c6deb6103951cfd9918117ee5051ad1c59073b363071d1b8fc21e6e17b5ae4f"
+    },
+    {
+      "fixture_sha256": "f2760e7263827c4302b2c124da576e0badd89427c87610e7cb5620375226749d",
+      "delivery_id": "0c38b02423adfa7a6411f3f9f4e8addf",
+      "vector_sha256": "95a316e40ca44ccec2a821a1418a0c74ed7315d54a77e2aa201ef5d99c5df3c9",
+      "database_sha256": "895a34ca6b1b02d5ab7e989f10b43959ec3a8a27cbff8a3dacc55e3132f05813",
+      "raw_export_sha256": "736288ca1f3af86aaa21b479d714ebdf6b2560230239c673bbe61a5541cccf87",
+      "generation_performed": false,
+      "roundtrip_exact": true,
+      "expectation_dictionary_entries": 5,
+      "bytes": {
+        "system_original": 646,
+        "user_original": 2840,
+        "frame": 99,
+        "bound_original": 3585,
+        "system_compact": 591,
+        "user_table": 1940,
+        "bound_compact": 2630,
+        "system_saved": 55,
+        "user_saved": 900,
+        "total_saved": 955,
+        "limit": 2695,
+        "headroom": 65
+      },
+      "budget_admitted_by_byte_bound": true,
+      "token_count": "not_available_exact_gguf_bpe_offline",
+      "packed_user_sha256": "5b1eb238221e104f245947d95dca354eecdba9fd9365a196d24a9fb9bcf290db",
+      "packed_system_sha256": "5c6deb6103951cfd9918117ee5051ad1c59073b363071d1b8fc21e6e17b5ae4f"
+    }
+  ],
+  "rust_candidate_fixtures": [
+    {
+      "fixture_sha256": "2a578e896a8e8702b8d2e1154bea7777a5ca776a9f5c50268f63af6bf78424b3",
+      "delivery_id": "ee768f084f2f1d61af4a6fa6e61b249c",
+      "vector_sha256": "5360193cc1f0725de7fd633135647acbf6263b83253fb0f0a5a377ffa0e69959",
+      "database_sha256": "0de445e9d1a6f61ac3af0403dca01146f5a5098f35f5c983a699b515c00fa0f7",
+      "raw_export_sha256": "a490d6dddb7bdb9599e301f94b78a50b2d69e813fb5bbe49bc707ef84f2fdc47",
+      "generation_performed": false,
+      "format": "rust_constructor_tabular_first_row_columns_expectations_zero_based_lossless",
+      "bytes": {
+        "system": 591,
+        "user": 1873,
+        "frame": 99,
+        "entry_upper_bound": 2563,
+        "entry_limit": 2695,
+        "headroom": 132
+      },
+      "budget_admitted_by_byte_bound": true,
+      "token_count": "not_available_exact_gguf_bpe_offline",
+      "system_sha256": "5c6deb6103951cfd9918117ee5051ad1c59073b363071d1b8fc21e6e17b5ae4f",
+      "user_sha256": "7d4fb616fc4d1b3372f82aeac9d2ac50e9d23c8ebb984a6bcb9e14ff4da1d959"
+    },
+    {
+      "fixture_sha256": "f2760e7263827c4302b2c124da576e0badd89427c87610e7cb5620375226749d",
+      "delivery_id": "6d06a9e8350e420fee58a81a5c8626b2",
+      "vector_sha256": "d0e986fba9b92d5413f328ab7b94f03f61315fe3fafb992ec68743aa1bfa435f",
+      "database_sha256": "dde0e828059a5959707925803990a7979ec96c0fcea74ee84ccea014bfeec2de",
+      "raw_export_sha256": "9dbcfbd4db1cb26d83315181aaeef9db1b77a1a84b93dd40c28ca5cd252956c6",
+      "generation_performed": false,
+      "format": "rust_constructor_tabular_first_row_columns_expectations_zero_based_lossless",
+      "bytes": {
+        "system": 591,
+        "user": 1940,
+        "frame": 99,
+        "entry_upper_bound": 2630,
+        "entry_limit": 2695,
+        "headroom": 65
+      },
+      "budget_admitted_by_byte_bound": true,
+      "token_count": "not_available_exact_gguf_bpe_offline",
+      "system_sha256": "5c6deb6103951cfd9918117ee5051ad1c59073b363071d1b8fc21e6e17b5ae4f",
+      "user_sha256": "f12feae9a8bff6d3fbc6b0b09bd5037d59cffb08ab3d90fc741cfd95e0ca5e7a"
+    }
+  ]
+}

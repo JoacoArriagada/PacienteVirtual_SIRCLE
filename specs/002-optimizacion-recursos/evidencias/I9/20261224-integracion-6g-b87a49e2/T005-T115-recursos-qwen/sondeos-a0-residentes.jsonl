@@ -1,0 +1,10 @@
+{"sample":"6","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":376525875,"load_duration":1011573,"prompt_eval_count":16,"prompt_eval_duration":269193000,"eval_count":2,"eval_duration":103531000}
+{"sample":"7","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":356083661,"load_duration":1101562,"prompt_eval_count":16,"prompt_eval_duration":242789000,"eval_count":2,"eval_duration":109404000}
+{"sample":"8","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":353884422,"load_duration":1073657,"prompt_eval_count":16,"prompt_eval_duration":247293000,"eval_count":2,"eval_duration":102783000}
+{"sample":"9","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":329853340,"load_duration":946758,"prompt_eval_count":16,"prompt_eval_duration":223656000,"eval_count":2,"eval_duration":102852000}
+{"sample":"10","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":359056874,"load_duration":1041575,"prompt_eval_count":16,"prompt_eval_duration":242034000,"eval_count":2,"eval_duration":113529000}
+{"sample":"11","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":394044637,"load_duration":1038001,"prompt_eval_count":16,"prompt_eval_duration":276286000,"eval_count":2,"eval_duration":114190000}
+{"sample":"12","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":383718032,"load_duration":1167771,"prompt_eval_count":16,"prompt_eval_duration":265837000,"eval_count":2,"eval_duration":114011000}
+{"sample":"13","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":397161388,"load_duration":769397,"prompt_eval_count":16,"prompt_eval_duration":261077000,"eval_count":2,"eval_duration":132795999}
+{"sample":"14","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":374195548,"load_duration":984499,"prompt_eval_count":16,"prompt_eval_duration":257870999,"eval_count":2,"eval_duration":112807000}
+{"sample":"15","model":"qwen3.5:4b","done":true,"response":"OK","total_duration":380613655,"load_duration":813044,"prompt_eval_count":16,"prompt_eval_duration":262850000,"eval_count":2,"eval_duration":114571000}

@@ -1,0 +1,114 @@
+[
+  {
+    "Name": "/m02-6g5632-r4-qwen-20261224-backend-1",
+    "State": "exited",
+    "HostConfig": {
+      "Memory": 268435456,
+      "MemorySwap": 268435456
+    },
+    "Mounts": [
+      {
+        "Name": "m02-6g5632-r4-qwen-20261224_sircle-datos",
+        "Source": "/var/lib/docker/volumes/m02-6g5632-r4-qwen-20261224_sircle-datos/_data",
+        "Destination": "/var/lib/sircle",
+        "Mode": "rw"
+      },
+      {
+        "Name": null,
+        "Source": "/sys/class/power_supply/AC0/online",
+        "Destination": "/run/sircle/recursos/alimentacion",
+        "Mode": ""
+      },
+      {
+        "Name": null,
+        "Source": "/sys/class/power_supply/BAT0/capacity",
+        "Destination": "/run/sircle/recursos/bateria",
+        "Mode": ""
+      },
+      {
+        "Name": null,
+        "Source": "/dev/null",
+        "Destination": "/run/sircle/recursos/calibracion.json",
+        "Mode": ""
+      },
+      {
+        "Name": null,
+        "Source": "/sys/class/hwmon/hwmon5/temp1_input",
+        "Destination": "/run/sircle/recursos/temperatura",
+        "Mode": ""
+      }
+    ],
+    "env": [
+      "OLLAMA_URL=http://inferencia:11434",
+      "SIRCLE_ALIMENTACION=bateria",
+      "SIRCLE_BACKEND_MIB=256",
+      "SIRCLE_CALIBRACION=/run/sircle/recursos/calibracion.json",
+      "SIRCLE_CALIBRACION_SHA256=",
+      "SIRCLE_CATALOGO_ENSAYO=1",
+      "SIRCLE_ENTORNO_CALIBRADO=",
+      "SIRCLE_FRONTEND_MIB=128",
+      "SIRCLE_INFERENCIA_MIB=5632",
+      "SIRCLE_REGIMEN=pausado",
+      "SIRCLE_SERVICIOS_MIB=6144",
+      "SIRCLE_SQLITE_INIT_MIB=128"
+    ]
+  },
+  {
+    "Name": "/m02-6g5632-r4-qwen-20261224-inferencia-1",
+    "State": "exited",
+    "HostConfig": {
+      "Memory": 5905580032,
+      "MemorySwap": 5905580032
+    },
+    "Mounts": [
+      {
+        "Name": "m02-6g5632-r4-qwen-20261224_sircle-pesos",
+        "Source": "/var/lib/docker/volumes/m02-6g5632-r4-qwen-20261224_sircle-pesos/_data",
+        "Destination": "/root/.ollama",
+        "Mode": "rw"
+      },
+      {
+        "Name": null,
+        "Source": "/sys/class/power_supply/AC0/online",
+        "Destination": "/run/sircle/recursos/alimentacion",
+        "Mode": ""
+      },
+      {
+        "Name": null,
+        "Source": "/sys/class/power_supply/BAT0/capacity",
+        "Destination": "/run/sircle/recursos/bateria",
+        "Mode": ""
+      },
+      {
+        "Name": null,
+        "Source": "/sys/class/hwmon/hwmon5/temp1_input",
+        "Destination": "/run/sircle/recursos/temperatura",
+        "Mode": ""
+      }
+    ],
+    "env": [
+      "OLLAMA_KEEP_ALIVE=10m",
+      "OLLAMA_KV_CACHE_TYPE=f16",
+      "OLLAMA_MAX_LOADED_MODELS=1",
+      "OLLAMA_MAX_QUEUE=4",
+      "OLLAMA_NO_CLOUD=1",
+      "OLLAMA_NUM_PARALLEL=1",
+      "OLLAMA_VULKAN=0",
+      "SIRCLE_ALIMENTACION=bateria",
+      "SIRCLE_INFERENCIA_MIB=5632",
+      "SIRCLE_REGIMEN=pausado",
+      "SIRCLE_SERVICIOS_MIB=6144",
+      "OLLAMA_HOST=0.0.0.0:11434"
+    ]
+  },
+  {
+    "Name": "/m02-6g5632-r4-qwen-20261224-frontend-1",
+    "State": "exited",
+    "HostConfig": {
+      "Memory": 134217728,
+      "MemorySwap": 134217728
+    },
+    "Mounts": [],
+    "env": []
+  }
+]

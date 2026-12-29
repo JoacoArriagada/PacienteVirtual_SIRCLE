@@ -1,0 +1,6 @@
+slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 4096, n_keep = 4, task.n_tokens = 690
+slot print_timing: id  0 | task 0 | prompt eval time =   22251.85 ms /   690 tokens (   32.25 ms per token,    31.01 tokens per second)
+slot print_timing: id  0 | task 0 |        eval time =   56587.76 ms /   498 tokens (  113.86 ms per token,     8.78 tokens per second)
+slot print_timing: id  0 | task 0 |       total time =   78839.61 ms /  1188 tokens
+slot      release: id  0 | task 0 | stop processing: n_tokens = 1187, truncated = 0
+[GIN] 2026/12/28 - 23:20:04 | 200 |         1m18s |       127.0.0.1 | POST     "/api/chat"

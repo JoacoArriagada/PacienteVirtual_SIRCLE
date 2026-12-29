@@ -1,0 +1,4 @@
+Filesystem     Type  1K-blocks      Used Available Use% Mounted on
+/dev/nvme0n1p3 btrfs 497394688 162270012 333035844  33% /root/.ollama
+/usr/bin/dd
+2081 2070 0:38 /root/var/lib/docker/volumes/m02-qwen-experiment-20261227_sircle-pesos/_data /root/.ollama rw,relatime master:1 - btrfs /dev/nvme0n1p3 rw,seclabel,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=256,subvol=/root

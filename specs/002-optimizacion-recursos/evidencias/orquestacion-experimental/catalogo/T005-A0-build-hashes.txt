@@ -1,0 +1,4 @@
+0a4d60ef312b8537681fedfcbcfe70d2221a52bd9e1a373c4a6130bcfac40019  /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_A0_6g_20261224/backend/Dockerfile
+0a4d60ef312b8537681fedfcbcfe70d2221a52bd9e1a373c4a6130bcfac40019  /home/joaquin/sircle-sc15-adjudicacion-20261228/Dockerfile-A0-original.txt
+0e8863e0292dfb7a47ceece8059ec0ec610d8b7e2bc1fa5cd6c50aa5e8c15b00  /home/joaquin/sircle-sc15-adjudicacion-20261228/Dockerfile-A0-j2
+78812d21cc4b4a7f9f21e0b7bb6f1e3a0aa67201f9d6edb5acfae58432427b73  /home/joaquin/sircle-sc15-adjudicacion-20261228/Dockerfile-A0-j2.diff

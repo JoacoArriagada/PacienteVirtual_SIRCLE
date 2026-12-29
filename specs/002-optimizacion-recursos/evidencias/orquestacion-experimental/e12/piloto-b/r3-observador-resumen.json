@@ -1,0 +1,11 @@
+{
+  "rondas": 263,
+  "estados_http": {
+    "200": 263
+  },
+  "primera_ronda_ms": 1000.4,
+  "ultima_ronda_ms": 263000.6,
+  "primer_en_curso_ms": 7000.4,
+  "primer_manual_ms": 136000.5,
+  "primer_borrador_en_lista_ms": null
+}

@@ -1,0 +1,19 @@
+{
+  "template": "{{ .Prompt }}",
+  "parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\npresence_penalty               1.5",
+  "details": {
+    "parent_model": "model.gguf",
+    "format": "gguf",
+    "family": "qwen35",
+    "families": [
+      "qwen35"
+    ],
+    "parameter_size": "4.2B",
+    "quantization_level": "Q4_K_M",
+    "runner": "llamacpp"
+  },
+  "context_length": 262144,
+  "general_architecture": "qwen35",
+  "tokenizer_model": "gpt2",
+  "tokenizer_pre": "qwen35"
+}

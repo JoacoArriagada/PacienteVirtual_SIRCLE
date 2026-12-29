@@ -1,0 +1,13 @@
+tarea,fase,control,expectativa,observado,estado,evidencia
+T138,autorizacion_particular,rubricas,"Aprobación ligada a actividad y docente responsable","Rechaza transferir aprobación; admite constancia específica de la segunda actividad",pasa,resultados.json
+T138,formalidad,actividad_formal,"Alta formal requiere material y tres constancias coherentes","Sin aprobación y hash alterado se rechazan; con las tres constancias se habilita",pasa,resultados.json
+T138,actividad_secundaria,actividad_formal,"Actividad responde sin aprendizaje ni cambio de catálogo","Catálogo de Nannu responde sin modelo/trabajadores; versiones y huellas iguales",pasa,resultados.json
+T140,antes,catalogo_reversion,"Intento/entrega/traza fijan V1 antes de activar V2","Respuesta, rúbrica, instantánea y traza de la entrega previa quedan guardadas",pasa,resultados.json
+T140,activacion,catalogo_reversion,"V2 cambia solo altas nuevas","Variante retirada falla en un alta nueva; intento abierto en V1 aún responde",pasa,resultados.json
+T140,reversion,catalogo_reversion,"Restaurar V1 sin reescribir la historia ni V2","Alta nueva con V1 responde; V2 sigue fijada; entrega y traza previa idénticas",pasa,resultados.json
+T140,regresion_clinica,catalogo,"Controles inéditos y regresiones de procedencia voz cronología y citas","6/6 controles pasan",pasa,resultados.json
+T140,adopcion_de_ejemplos,catalogo_reversion,"La versión de campaña incorpora ejemplos diagnósticos revisados de T139","V2 de prueba retira una variante; no adopta ejemplos nuevos mientras T139 está abierta",gap,resultados.json
+T141,revision_inicial,rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2,"Conservar fundamento previo de V1","Evaluación y desglose iniciales se reproducen idénticos tras cargar V2",pasa,resultados.json
+T141,rectificacion,rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2,"Toda rectificación aceptada lleva motivo y deja historial","1/1 aceptada con motivo; revisión 2 enlaza revisión 1 y conserva sus fundamentos",pasa,resultados.json
+T141,rechazos_y_reenvio,rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2,"Bloquear autor no habilitado motivo ausente evidencia ajena y revisión obsoleta","403/422/409 según caso; reenvío idempotente devuelve resultado igual",pasa,resultados.json
+T139-a-T141,conciliacion_historica,dependencia,"Relacionar referencias V originales con operaciones de campaña antes del cierre","No reconciliado por los controles de este candidato; crosswalk histórico sigue abierto",gap,preparacion-T139-y-tareas

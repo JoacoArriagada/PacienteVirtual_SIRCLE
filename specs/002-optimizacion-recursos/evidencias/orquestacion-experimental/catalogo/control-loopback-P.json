@@ -1,0 +1,39 @@
+{
+  "control": "synthetic loopback test of conductor_http_P.py",
+  "product_service_contacted": false,
+  "model_used": false,
+  "positive": {
+    "case": "positive",
+    "statuses": {
+      "LR": "PASS",
+      "Nannu": "PASS",
+      "Dan Sparks": "PASS"
+    },
+    "posts_sent_to_synthetic_server": 3,
+    "conductor_summary": {
+      "output": "/tmp/p-loopback-conductor-hf4x63qu/result.json",
+      "rows": 3,
+      "pass": 3,
+      "blocked": 0
+    }
+  },
+  "negative": {
+    "case": "negative_seed",
+    "statuses": {
+      "LR": "PASS",
+      "Nannu": "BLOCKED_SEED_NOT_EXACTLY_ONE",
+      "Dan Sparks": "PASS"
+    },
+    "posts_sent_to_synthetic_server": 2,
+    "conductor_summary": {
+      "output": "/tmp/p-loopback-conductor-g2br_2zb/result.json",
+      "rows": 3,
+      "pass": 2,
+      "blocked": 1
+    }
+  },
+  "limits": [
+    "Proves conductor HTTP gating and oracle-fragment handling against synthetic responses only.",
+    "Does not prove product runtime, SQLite import, clinical response, timing, T005, or SC-15."
+  ]
+}

@@ -1,0 +1,4 @@
+CONTAINER ID   NAME                                       CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+0107313b504c   m02-6g5632-r4-qwen-20261224-inferencia-1   0.32%     39.87MiB / 5.5GiB   0.71%     3.21MB / 7.67MB   8.3GB / 0B        22
+2078e370e996   m02-6g5632-r4-qwen-20261224-backend-1      0.48%     8.285MiB / 256MiB   3.24%     11.1MB / 5.21MB   17.9MB / 1.55MB   22
+4a5d29f4de89   m02-6g5632-r4-qwen-20261224-frontend-1     0.40%     21.99MiB / 128MiB   17.18%    3.04MB / 4.88MB   12.7MB / 0B       17

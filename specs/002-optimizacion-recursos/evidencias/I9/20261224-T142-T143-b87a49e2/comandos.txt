@@ -1,0 +1,17 @@
+Producto: b87a49e278c0a10577399dcbfc98f487ed6cc5f2
+Node: v24.18.0
+Chromium: /home/joaquin/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell
+
+export PATH=/home/joaquin/.nvm/versions/node/v24.18.0/bin:$PATH
+
+cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22
+cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test entregas --test turnos_reenvio --test restauracion --test autorizacion
+npm --prefix frontend ci --no-audit --no-fund
+npm --prefix frontend test
+npm --prefix frontend run build
+SIRCLE_EVIDENCIA_NAVEGADOR="$PRIVATE/browser" SIRCLE_CHROMIUM="$CHROMIUM" cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test navegador_m02 navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso -- --ignored --nocapture
+cd frontend
+sh /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE/specs/002-optimizacion-recursos/evidencias/I8/20261222-T142-candidato-7774fc8/pruebas/teclado/ejecutar-teclado.sh "$PRIVATE/teclado"
+cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test observabilidad chk090_busca_los_ocho_testigos_en_entrada_salida_traza_y_registros
+node specs/002-optimizacion-recursos/evidencias/I8/20261220-T142-T143-preparacion-0d2091a8/scan_public.mjs frontend/dist frontend/tests/fixtures/reserva-publica.json
+

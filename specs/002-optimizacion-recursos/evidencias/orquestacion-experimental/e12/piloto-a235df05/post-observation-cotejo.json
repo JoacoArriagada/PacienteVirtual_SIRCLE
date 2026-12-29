@@ -1,0 +1,119 @@
+{
+  "observer_complete": {
+    "started": true,
+    "target_seconds": 240,
+    "rows": 240,
+    "first_offset_ms": 1000.2,
+    "last_offset_ms": 240000.2,
+    "max_gap_ms": 1043.3,
+    "http_errors": 0,
+    "dispatch_reason_counts": {
+      "sensores_sin_verificar": 2,
+      "calibracion_pendiente": 197,
+      "espera_termica": 41
+    },
+    "manual_first_seen": null,
+    "ended_utc": "2026-12-29T12:56:55.246608+00:00",
+    "stopped_early": false
+  },
+  "delivery": {
+    "state": "terminado",
+    "id": "da2804c763fe61fc67ee90048eec3e8a",
+    "attempt_id": "7d4cf072b2619b29c8c125a621a12725",
+    "evaluation_id": "67e8f9e4bd788778f1dd2e48cf233e0f"
+  },
+  "invocation": {
+    "modelo": "qwen3.5:4b",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "duracion_motor_ns": 72691621241,
+    "prefill_ns": 15827179000,
+    "generacion_ns": 56858965000,
+    "motivo_fin": "stop"
+  },
+  "criteria": [
+    {
+      "id": "entrevista",
+      "juicio": "acierto",
+      "evidencias": [
+        "b77e3fd945f560cd980ad2cd2ecd51f9"
+      ],
+      "actuacion": "Se precizó cronología de falta de aire."
+    },
+    {
+      "id": "valoracion",
+      "juicio": "acierto",
+      "evidencias": [
+        "a313a0bfa7b9b3b068dca31c2cfe351c"
+      ],
+      "actuacion": "Se distinguió dato medido de hallazgo observado."
+    },
+    {
+      "id": "decisiones",
+      "juicio": "error",
+      "evidencias": [
+        "43ad73ea8d83869b204e5d308127e01d"
+      ],
+      "actuacion": "Se confirmó orden ECG inicial sin informe textual."
+    },
+    {
+      "id": "evidencias",
+      "juicio": "omision",
+      "evidencias": [
+        "a313a0bfa7b9b3b068dca31c2cfe351c",
+        "1582ded300ff3fd4382d9a0697a21bb8"
+      ],
+      "actuacion": "Se citó declaración y medición sin informe."
+    },
+    {
+      "id": "hipotesis-1",
+      "juicio": "error",
+      "evidencias": [
+        "b77e3fd945f560cd980ad2cd2ecd51f9"
+      ],
+      "actuacion": "Se vinculó declaración con turno sin medición."
+    },
+    {
+      "id": "hipotesis-2",
+      "juicio": "error",
+      "evidencias": [
+        "1582ded300ff3fd4382d9a0697a21bb8"
+      ],
+      "actuacion": "Se fundó afirmación en informe de ECG incorrecto."
+    },
+    {
+      "id": "hipotesis-3",
+      "juicio": "omision",
+      "evidencias": [
+        "a313a0bfa7b9b3b068dca31c2cfe351c"
+      ],
+      "actuacion": "Se omitió explicación por hipertensión sostenida."
+    },
+    {
+      "id": "hipotesis-4",
+      "juicio": "error",
+      "evidencias": [
+        "b77e3fd945f560cd980ad2cd2ecd51f9"
+      ],
+      "actuacion": "Se citó declaración como medición sin respaldo."
+    }
+  ],
+  "priority": {
+    "criterio_id": "hipotesis-2",
+    "evidencia_id": "1582ded300ff3fd4382d9a0697a21bb8",
+    "motivo": "El informe registra «taquicardia sinusal», un resultado que contradice la hipótesis 2. Corrige esa contradicción antes de completar los demás fundamentos.",
+    "accion": "Relee el informe citado y corrige la hipótesis 2 según el resultado registrado."
+  },
+  "guard": {
+    "observer_temp_min_mC": 39000,
+    "observer_temp_max_mC": 91000,
+    "observer_samples_over_65000": 33,
+    "observer_samples_at_or_over_92000": 0,
+    "monitor_temp_max_mC": 91000,
+    "monitor_ac0_values": [
+      1
+    ],
+    "monitor_loss_events": []
+  },
+  "last_offset_ms": 240000.2,
+  "row_count": 240
+}

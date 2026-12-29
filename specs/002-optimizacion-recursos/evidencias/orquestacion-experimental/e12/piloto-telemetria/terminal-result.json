@@ -1,0 +1,19 @@
+{
+  "delivery": {
+    "entrega_id": "63c366bc0f6995beb35c4da3a8114c3c",
+    "estudiante_id": "estudiante-lr",
+    "intento_id": "345d2c67d8a42cf78a3f3405ad63bef7",
+    "confirmada_en": "2026-12-29T12:25:40.386Z",
+    "estado": "pendiente",
+    "evaluacion_id": null,
+    "estado_logico": "manual",
+    "antiguedad_ms": 71118,
+    "llegada_verificada": true,
+    "motivo": "revision_tecnica",
+    "siguiente_intento_ms": null,
+    "ciclo": 0,
+    "recuperacion_disponible": false,
+    "aviso_tardio_ms": null
+  },
+  "evaluation": null
+}

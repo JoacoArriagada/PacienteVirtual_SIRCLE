@@ -1,0 +1,15 @@
+{
+  "tarea": "T128",
+  "producto": "ca18f78e45f8ab6e4256d07d182e7520daa06110",
+  "arbol": "b841abcd1a396daed2a2ac5fb438af322e576009",
+  "runtime": {"node": "v22.23.4", "api": "127.0.0.1:18090", "compose": false},
+  "rondas": [
+    {"ronda": 1, "ofrecidas": 100, "propias": 100, "p95_ms": 347},
+    {"ronda": 2, "ofrecidas": 100, "propias": 100, "p95_ms": 311}
+  ],
+  "conciliacion": {"historiales_propios": 100, "accesos_ajenos_denegados": 100, "cruces": 0, "duplicados": 0, "perdidos": 0, "persistidos_sin_acuse": 0, "eventos_sqlite_ocupada": 0},
+  "telemetria": {"inferencia": 0, "recepciones": 0, "intervalos_entrevista": 0, "intervalos_evaluacion": 0},
+  "modelo_disponible": false,
+  "limite_funcional_ms": 1000,
+  "mejora_declarada": false
+}

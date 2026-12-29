@@ -1,0 +1,9 @@
+{
+  "tarea": "T108",
+  "revision_producto": "67c5e2446b6560e57df0f4cdebc34bf095e75488",
+  "arbol_producto": "0d236e5b69fe101d16907ebbe0dc827b337e61c2",
+  "comando": "docker compose -p sircle-m02-i9-20261224-t108-${perfil} --env-file perfiles/${perfil}.env -f compose.yaml -f pruebas/capacidad/compose-8g.yaml config --quiet",
+  "perfiles": {"8g": 0, "10g": 0, "12g": 0, "14g": 0, "16g": 0, "18g": 0, "20g": 0},
+  "contenedores_iniciados": false,
+  "alcance": "validación estática de configuración"
+}

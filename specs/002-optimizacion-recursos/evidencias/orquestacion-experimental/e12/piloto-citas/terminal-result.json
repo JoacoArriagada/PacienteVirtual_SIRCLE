@@ -1,0 +1,90 @@
+{
+  "status": "closed_diagnostic_B_no_second_post_no_A",
+  "project": "sircle-e12-b-r4-bateria-paused-20261228",
+  "image": "sircle-exp-qwen-backend:e12-tabular-citas-20261228",
+  "image_id": "sha256:f58185ca9c40410c57bdd5db4183e369115b4aeb62df018b65891ce39a06d145",
+  "t0_utc": "2026-12-28T23:03:17.258997Z",
+  "attempt_id": null,
+  "delivery_id": null,
+  "http_status": 201,
+  "post_count": 1,
+  "vector": {
+    "sha256": "66dc090e5d84db296f62cfe8eb1e3623901804fae464c83e0226fcab85ed27fe",
+    "admitted": true,
+    "entry_upper_bound": 2587,
+    "entry_limit": 2695,
+    "window": 4096
+  },
+  "descriptor_sha256": "ed40366199e5ebf9ddc40d7ec2d8f19fd9bea1643432ffb158e87e879f927ef4",
+  "observer_rows": 271,
+  "host_cgroup_rows": 272,
+  "last_observer": {
+    "sample": 271,
+    "offset_ms": 271000.4,
+    "utc": "2026-12-28T23:07:48.259397+00:00",
+    "http": 200,
+    "deliveries": [
+      {
+        "entrega_id": "6980b05b2b3f1555d0c5dcdde16ce08c",
+        "estudiante_id": "estudiante-lr",
+        "intento_id": "9faf21a92d1a20307a4af2d7df43cc01",
+        "confirmada_en": "2026-12-28T23:03:17.263Z",
+        "estado": "pendiente",
+        "evaluacion_id": null,
+        "estado_logico": "manual",
+        "antiguedad_ms": 271005,
+        "llegada_verificada": true,
+        "motivo": "revision_tecnica",
+        "siguiente_intento_ms": null,
+        "ciclo": 0,
+        "recuperacion_disponible": false,
+        "aviso_tardio_ms": 1798499237582
+      }
+    ]
+  },
+  "final_host_sensors": {
+    "ac0_online": "0",
+    "battery_capacity": "86"
+  },
+  "final_inferencia_cgroup": {
+    "path": "/sys/fs/cgroup/system.slice/docker-10e84f51e2f62bba94a772723db2e58f470ec2b8548f7ea7ef0d166b7dffab43.scope",
+    "memory_current": "3956912128",
+    "memory_max": "5905580032",
+    "memory_swap_current": "0",
+    "memory_swap_max": "0",
+    "memory_events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "cpu_stat": {
+      "usage_usec": 337287791,
+      "user_usec": 332323997,
+      "system_usec": 4963794,
+      "nice_usec": 0,
+      "core_sched.force_idle_usec": 0,
+      "nr_periods": 0,
+      "nr_throttled": 0,
+      "throttled_usec": 0,
+      "nr_bursts": 0,
+      "burst_usec": 0
+    },
+    "cpu_max": "max 100000"
+  },
+  "delivery_outcome": {
+    "estado": "pendiente",
+    "estado_logico": "manual",
+    "motivo": "revision_tecnica",
+    "evaluacion_id": null,
+    "draft_persisted": false,
+    "worker_error": "cita_repetida",
+    "worker_duration_seconds_approx": 77.608
+  },
+  "cache_reclaim_caveat": "Diagnostic only: focal fadvise ran after a broad /proc maps check failed on unrelated PID31; exact llama-server PID139 and Ollama PID41 maps were subsequently readable and checked post-fadvise. No before/after RAM comparison claim.",
+  "telemetry_trace_count": 51,
+  "containers": "all exited; project volume preserved"
+}

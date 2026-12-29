@@ -1,0 +1,5 @@
+8025e367f05cebc8f57a0a32357a08915b888c37616e64623add20ee3834c64a  specs/002-optimizacion-recursos/evidencias/I9/20261224-T114-f05de19e/informe.md
+fea14955e49df68558e4fda27e328f5782b382283e9bd6794afbe852f92214f7  specs/002-optimizacion-recursos/evidencias/I9/20261224-T114-f05de19e/resultados.json
+cdb29669d4ab89eeeeede38dc0bedf2b1563b3de4bc6a5ecae97310ae8e84763  specs/002-optimizacion-recursos/evidencias/I9/20261224-T114-f05de19e/pruebas/t114.log
+2f357989d7843073cd3ccb562217dd74c18ba0a838107b46e9c46cd1de6e21d8  specs/002-optimizacion-recursos/evidencias/I9/20261224-T114-f05de19e/pruebas/backend-completa.log
+e0989d9c23faa0a89594a5c91db11b1dad1069e1abf0abbaa2114059c3655c08  backend/tests/t114_retorno.rs

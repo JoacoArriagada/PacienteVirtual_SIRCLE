@@ -1,0 +1,55 @@
+{
+  "guard_source": "/home/joaquin/sircle-exp-e12-telemetry/backend/src/app/recursos.rs",
+  "guard_freshness_seconds": 2,
+  "guard_paused_wait_threshold_mC": 65000,
+  "guard_hard_temperature_threshold_mC": 92000,
+  "guard_required_valid_samples_for_recovery": 2,
+  "admission_event_before_activation_thermal_state": true,
+  "activation_state_utc": "2026-12-29T12:25:47.201029+00:00",
+  "selection_utc_ms": 1798547146224,
+  "inference_result_utc_ms": 1798547210999,
+  "thermal": {
+    "sensor_source": "/sys/class/hwmon/hwmon5/temp1_input",
+    "container_target": "/run/sircle/recursos/temperatura",
+    "read_only": true,
+    "pre_t0_temperature_mC": 55000,
+    "pre_t0_dispatch": {
+      "disponible": false,
+      "motivo": "calibracion_pendiente"
+    },
+    "descriptor_activation_dispatch": {
+      "disponible": false,
+      "motivo": "espera_termica"
+    },
+    "activation_sample_utc": "2026-12-29T12:25:47.201029+00:00",
+    "activation_offset_ms": 6818.0,
+    "host_temperature_samples": 74,
+    "host_min_mC": 45000,
+    "host_max_mC": 93000,
+    "samples_over_65C": 20,
+    "samples_at_least_92C": 2,
+    "first_over_65C_offsets_ms": [
+      6951,
+      7951,
+      8951,
+      9951,
+      10951,
+      11951
+    ],
+    "first_ge_92C_offsets_ms": [
+      11951,
+      12952
+    ],
+    "observer_count": 71,
+    "observer_first_offset_ms": 1000.3,
+    "observer_last_offset_ms": 71000.3,
+    "observer_http_status_counts": {
+      "200": 71
+    },
+    "observer_max_gap_ms": 1000.3,
+    "result_event_offset_ms": 70615,
+    "thermal_reason_directly_observed": "espera_termica",
+    "reason_temperatura_92C_directly_observed": false,
+    "note": "The host sampler read the same RO sysfs source once per second. The app state snapshots stopped after descriptor activation; the sampler logged >=92C, but no later /api/estado snapshot captured the app-specific `temperatura` reason."
+  }
+}

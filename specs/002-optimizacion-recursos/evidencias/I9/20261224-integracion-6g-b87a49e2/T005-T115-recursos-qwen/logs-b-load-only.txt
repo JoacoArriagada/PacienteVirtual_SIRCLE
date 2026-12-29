@@ -1,0 +1,10 @@
+time=2026-12-24T17:22:37.620Z level=INFO source=types.go:50 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="5.0 GiB" available="4.9 GiB"
+time=2026-12-24T17:22:37.620Z level=INFO source=routes.go:2551 msg="vram-based default context" total_vram="0 B" default_num_ctx=4096
+time=2026-12-24T17:30:00.838Z level=INFO source=types.go:50 msg="inference compute" id=cpu library=cpu compute="" name=cpu description=cpu libdirs=ollama driver="" pci_id="" type="" total="5.0 GiB" available="5.0 GiB"
+time=2026-12-24T17:30:00.838Z level=INFO source=routes.go:2551 msg="vram-based default context" total_vram="0 B" default_num_ctx=4096
+load_tensors:          CPU model buffer size =   816.69 MiB
+load_tensors:   CPU_REPACK model buffer size =  1698.75 MiB
+time=2026-12-24T17:30:08.663Z level=INFO source=llama_server.go:1397 msg="llama-server started in 6.79 seconds"
+time=2026-12-24T17:30:08.664Z level=INFO source=llama_server.go:1397 msg="llama-server started in 6.79 seconds"
+[GIN] 2026/12/24 - 17:30:08 | 200 |  6.895329035s |       127.0.0.1 | POST     "/api/generate"
+inferencia qwen3.5:4b · disponible · sha256 d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04

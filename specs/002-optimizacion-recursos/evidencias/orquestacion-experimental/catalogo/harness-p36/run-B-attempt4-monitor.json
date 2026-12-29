@@ -1,0 +1,5644 @@
+{
+  "arm": "B",
+  "attempt": 4,
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--unit=p36-b-router-20261229d",
+    "--property=CPUQuota=20%",
+    "--property=CPUQuotaPeriodSec=100ms",
+    "--quiet",
+    "env",
+    "CARGO_BUILD_JOBS=1",
+    "CARGO_TARGET_DIR=/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_A0_6g_20261224/backend/target",
+    "SIRCLE_P36_ARM=B",
+    "cargo",
+    "test",
+    "--manifest-path",
+    "/home/joaquin/sircle-exp-qwen/product-e1a233bd/backend/Cargo.toml",
+    "-j",
+    "1",
+    "--features",
+    "dobles-m02",
+    "--test",
+    "p36_router",
+    "--",
+    "--nocapture"
+  ],
+  "baseline": [
+    {
+      "sensor": "acpitz",
+      "c": 45.0
+    },
+    {
+      "sensor": "x86_pkg_temp",
+      "c": 71.0
+    },
+    {
+      "sensor": "TCPU",
+      "c": 71.0
+    },
+    {
+      "sensor": "TCPU_PCI",
+      "c": 71.0
+    }
+  ],
+  "samples": [
+    {
+      "utc": "2026-12-29T13:56:19+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 62.0
+        }
+      ],
+      "cpu_max": null
+    },
+    {
+      "utc": "2026-12-29T13:56:20+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:20+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:21+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:22+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:23+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:24+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:24+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:25+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:26+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 58.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 58.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 58.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:27+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 66.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 59.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:28+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:28+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:29+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:30+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:31+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:32+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:32+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 56.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 56.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 57.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:33+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 63.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 66.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 66.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:34+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:35+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:36+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:37+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:37+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:38+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:39+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 52.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:40+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 70.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 68.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:41+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 52.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:41+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:42+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:43+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:44+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:45+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:45+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 57.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:46+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 63.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 63.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 63.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:47+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 55.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 55.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:48+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:49+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:50+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:50+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:51+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:52+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:53+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 60.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 60.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 60.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:54+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 61.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 61.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 61.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:54+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 63.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 63.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 61.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:55+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 58.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:56+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:57+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:58+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:58+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:56:59+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:00+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 65.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 66.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:01+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 53.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:02+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:03+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:03+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:04+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:05+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:06+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:07+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:07+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:08+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 52.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:09+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 52.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:10+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:11+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:11+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:12+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:13+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:14+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:15+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 58.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:16+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 54.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:16+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 52.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:17+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:18+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:19+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:20+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:20+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:21+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 67.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:22+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:23+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:24+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:24+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:25+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:26+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:27+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:28+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:29+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 68.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 67.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:29+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 63.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 60.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 60.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:30+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 55.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 53.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:31+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:32+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:33+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:33+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:34+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:35+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:36+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 63.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 66.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 64.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:37+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 58.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 58.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 52.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:37+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:38+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:39+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:40+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:41+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:41+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:42+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 64.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:43+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 53.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:44+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:45+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:46+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:46+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:47+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:48+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:49+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 58.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:50+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:50+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:51+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:52+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:53+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:54+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:55+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 61.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 61.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 62.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:55+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:56+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:57+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 52.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:58+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:59+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:57:59+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:00+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:01+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:02+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 68.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 68.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 55.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:03+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:03+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:04+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:05+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:06+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:07+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:08+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 55.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:08+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 60.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 60.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:09+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:10+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:11+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:12+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:12+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:13+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 52.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:14+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:15+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 55.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:16+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:16+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:17+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:18+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:19+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 51.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:20+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:21+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 66.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:21+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:22+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:23+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:24+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:25+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:25+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:26+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:27+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 59.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 59.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 55.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:28+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:29+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:29+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:30+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:31+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:32+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:33+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:34+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:34+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:35+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:36+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:37+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:38+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:38+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:39+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:40+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:41+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:42+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:42+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:43+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:44+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 53.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:45+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 64.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 66.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:46+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:47+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:47+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:48+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:49+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:50+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:51+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 68.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 68.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 72.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:51+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:52+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:53+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:54+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:55+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:55+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:56+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:57+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 57.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:58+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:58:59+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:00+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:00+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:01+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:02+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:03+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:04+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 56.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 56.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 53.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:04+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:05+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:06+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:07+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:08+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:08+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:09+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:10+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:11+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:12+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 49.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 49.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:13+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:13+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:14+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:15+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:16+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:17+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 47.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:17+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 67.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:18+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:19+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:20+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:21+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:21+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:22+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:23+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 45.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:24+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 50.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 68.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 69.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 69.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:25+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 51.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 48.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:26+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 45.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:26+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:27+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:28+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:29+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:30+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 70.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:30+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 48.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 46.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:31+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:32+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 42.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:33+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 42.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 42.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:34+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:34+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:35+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:36+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 58.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 58.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:37+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 42.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:38+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 42.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:39+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 44.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:39+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:40+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:41+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:42+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 50.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:43+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 43.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:43+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 46.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 44.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    },
+    {
+      "utc": "2026-12-29T13:59:44+00:00",
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 42.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 42.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 43.0
+        }
+      ],
+      "cpu_max": "20000 100000"
+    }
+  ],
+  "cpu_quota_verified": true,
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/p36-b-router-20261229d.scope",
+  "stopped_at_92c": false,
+  "returncode": 0,
+  "start_utc": "2026-12-29T13:56:19+00:00",
+  "end_utc": "2026-12-29T13:59:45+00:00",
+  "log": "/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE/specs/002-optimizacion-recursos/evidencias/orquestacion-experimental/catalogo/harness-p36/run-B-attempt4.log"
+}

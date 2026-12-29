@@ -1,0 +1,35 @@
+{
+  "turno_id": "63c67cf039df4efeb33ca0e20508f748",
+  "intento_id": "e57f0a3dc31ae8902d449d5d71a747bc",
+  "operacion_id": "3e1fcec678b5afc529af34d845111aa8",
+  "origen": "ollama",
+  "mensaje": {
+    "agente": "lr",
+    "caso": "P01",
+    "fase": "inicial",
+    "hablante": "LR",
+    "intento_id": "e57f0a3dc31ae8902d449d5d71a747bc",
+    "operacion_id": "3e1fcec678b5afc529af34d845111aa8",
+    "version": "ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"
+  },
+  "hecho": "lr-inicio",
+  "invocacion": {
+    "carga_modelo_ns": 1690988,
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "duracion_motor_ns": 8665067254,
+    "fin_unix_ms": 1798460690044,
+    "generacion_ns": 1178326000,
+    "inicio_unix_ms": 1798460681378,
+    "inventario_ns": 6924100,
+    "modelo": "qwen3.5:4b",
+    "motivo_fin": "stop",
+    "operacion_id": "3e1fcec678b5afc529af34d845111aa8",
+    "prefill_ns": 7480813000,
+    "seleccion": {
+      "hecho_id": "lr-inicio"
+    },
+    "tokens_entrada": 231,
+    "tokens_prefijo": 0,
+    "tokens_respuesta": 11
+  }
+}

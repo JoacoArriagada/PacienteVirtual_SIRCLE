@@ -1,0 +1,63 @@
+{
+  "schema": "sircle.e12-compact-budget.v1",
+  "representation": "first_row_column_names_plus_zero_based_expectation_dictionary",
+  "system_prompt_sha256": "5c6deb6103951cfd9918117ee5051ad1c59073b363071d1b8fc21e6e17b5ae4f",
+  "fixtures": [
+    {
+      "fixture_sha256": "2a578e896a8e8702b8d2e1154bea7777a5ca776a9f5c50268f63af6bf78424b3",
+      "delivery_id": "e927cdfbf93bf3d8223b6daa5bc74732",
+      "vector_sha256": "d9ac60a6e0cfa0ba3609f6804a50933d8653422eecdafd0f28e66695c75dfdf5",
+      "database_sha256": "a6d0748a3c041c0c8aa3745c8f6a844111b6a5781f373d6df147324d04ffc0e5",
+      "raw_export_sha256": "b839b26bb68046c7d976c5d75070b70711d59517ad4f61c94c335b95279a08c5",
+      "generation_performed": false,
+      "roundtrip_exact": true,
+      "expectation_dictionary_entries": 5,
+      "bytes": {
+        "system_original": 646,
+        "user_original": 2773,
+        "frame": 99,
+        "bound_original": 3518,
+        "system_compact": 591,
+        "user_table": 1873,
+        "bound_compact": 2563,
+        "system_saved": 55,
+        "user_saved": 900,
+        "total_saved": 955,
+        "limit": 2695,
+        "headroom": 132
+      },
+      "budget_admitted_by_byte_bound": true,
+      "token_count": "not_available_exact_gguf_bpe_offline",
+      "packed_user_sha256": "7e5042a590d08d1bc43f5ce2bad2f9e2237cfa81a7bc03a3ce58518ed9f45473",
+      "packed_system_sha256": "5c6deb6103951cfd9918117ee5051ad1c59073b363071d1b8fc21e6e17b5ae4f"
+    },
+    {
+      "fixture_sha256": "f2760e7263827c4302b2c124da576e0badd89427c87610e7cb5620375226749d",
+      "delivery_id": "0c38b02423adfa7a6411f3f9f4e8addf",
+      "vector_sha256": "95a316e40ca44ccec2a821a1418a0c74ed7315d54a77e2aa201ef5d99c5df3c9",
+      "database_sha256": "895a34ca6b1b02d5ab7e989f10b43959ec3a8a27cbff8a3dacc55e3132f05813",
+      "raw_export_sha256": "736288ca1f3af86aaa21b479d714ebdf6b2560230239c673bbe61a5541cccf87",
+      "generation_performed": false,
+      "roundtrip_exact": true,
+      "expectation_dictionary_entries": 5,
+      "bytes": {
+        "system_original": 646,
+        "user_original": 2840,
+        "frame": 99,
+        "bound_original": 3585,
+        "system_compact": 591,
+        "user_table": 1940,
+        "bound_compact": 2630,
+        "system_saved": 55,
+        "user_saved": 900,
+        "total_saved": 955,
+        "limit": 2695,
+        "headroom": 65
+      },
+      "budget_admitted_by_byte_bound": true,
+      "token_count": "not_available_exact_gguf_bpe_offline",
+      "packed_user_sha256": "5b1eb238221e104f245947d95dca354eecdba9fd9365a196d24a9fb9bcf290db",
+      "packed_system_sha256": "5c6deb6103951cfd9918117ee5051ad1c59073b363071d1b8fc21e6e17b5ae4f"
+    }
+  ]
+}

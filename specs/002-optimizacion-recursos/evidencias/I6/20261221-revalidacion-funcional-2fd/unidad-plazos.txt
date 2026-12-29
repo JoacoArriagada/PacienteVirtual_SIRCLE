@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (backend/target/debug/build/sircle/f5af62674c597910/out/sircle-f5af62674c597910)
+
+running 2 tests
+test modules::evaluacion::trabajos::pruebas::el_ciclo_reactivado_pasa_a_manual_al_cumplir_240_segundos ... ok
+test modules::evaluacion::trabajos::pruebas::el_ciclo_inicial_pasa_a_manual_al_cumplir_480_segundos ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.01s
+

@@ -1,0 +1,52 @@
+{
+  "proyecto": "m02-sc15-catalogo-2903",
+  "perfil": {
+    "totalBytes": 8589934592,
+    "volumenes": [
+      "m02-sc15-catalogo-2903_sircle-datos",
+      "m02-sc15-catalogo-2903_sircle-pesos"
+    ]
+  },
+  "opciones": {
+    "energia": "red",
+    "extraBytes": 0,
+    "discoMinBytes": 1073741824
+  },
+  "motor": {
+    "memoriaBytes": 16420806656,
+    "cgroup": "2",
+    "cuotas": true,
+    "swap": true,
+    "version": "29.10.2"
+  },
+  "discoBytes": 361530195968,
+  "muestras": [
+    {
+      "momento": "2026-12-24T16:12:22.972Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 8724447232,
+      "cpuMiligrados": 55000,
+      "psiFull10": 0,
+      "red": true,
+      "bateriaPct": 100
+    },
+    {
+      "momento": "2026-12-24T16:12:23.978Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 8731762688,
+      "cpuMiligrados": 49000,
+      "psiFull10": 0,
+      "red": true,
+      "bateriaPct": 100
+    }
+  ],
+  "causas": [
+    "margen_de_ram"
+  ],
+  "problemaDocker": null,
+  "problemaDisco": null,
+  "margenMinimoBytes": 2147483648,
+  "preparacion": "rechazada",
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

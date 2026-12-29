@@ -1,0 +1,36 @@
+{
+  "utc": "2026-12-28T22:50:49.777904+00:00",
+  "AC0": 0,
+  "BAT0_percent": 93,
+  "CPU_temp_mC": 39000,
+  "sensor_temperature": "/sys/class/hwmon/hwmon5/temp1_input",
+  "sensor_power": "/sys/class/power_supply/AC0/online",
+  "sensor_battery": "/sys/class/power_supply/BAT0/capacity",
+  "meminfo_kib": {
+    "MemTotal": 16035904,
+    "MemAvailable": 13304960,
+    "SwapTotal": 8388604,
+    "SwapFree": 8388604
+  },
+  "pressure_memory": {
+    "some": {
+      "avg10": 0.0,
+      "avg60": 0.0,
+      "avg300": 0.0,
+      "total": 24758.0
+    },
+    "full": {
+      "avg10": 0.0,
+      "avg60": 0.0,
+      "avg300": 0.0,
+      "total": 24513.0
+    }
+  },
+  "swap_devices": [
+    "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority",
+    "/dev/zram0                              partition\t8388604\t\t0\t\t100"
+  ],
+  "active_container_ids": [],
+  "project": "sircle-e12-b-r4-bateria-paused-20261228",
+  "energy_profile": "bateria:pausado"
+}

@@ -1,0 +1,13 @@
+{
+  "code_checkout": "9c01359340428d5ef00047271e5ed8b06cc019e8",
+  "catalog_files_equal_to_e1a233bd": true,
+  "catalog_boundary_test": "1/1 pass",
+  "catalog_reversion_test": "1/1 pass",
+  "shared_contexto_unit": "1/1 pass",
+  "rectification_unit": "1/1 pass",
+  "autorizacion": "5/5 pass",
+  "recuperacion_e22": "23/23 pass",
+  "restauracion": "5/5 pass",
+  "turnos_reenvio": "5/5 pass",
+  "mode": "fixtures/sqlite/dobles-m02; no physical load, no real Qwen; not a performance campaign"
+}

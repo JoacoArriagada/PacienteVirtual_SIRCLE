@@ -1,0 +1,57 @@
+{
+  "captured_utc": "2026-12-27T13:21:08+00:00",
+  "host": {
+    "MemAvailable_kB": 12763268,
+    "psi_memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=220929\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=217696",
+    "temperature_millic": 38000,
+    "ac_online": "1",
+    "battery_pct": "86"
+  },
+  "containers": {
+    "frontend": {
+      "status": "running",
+      "health": null,
+      "pid": 21488,
+      "memory_limit_bytes": 134217728,
+      "memory_swap_limit_bytes": 134217728,
+      "cgroup_path": "/sys/fs/cgroup/system.slice/docker-4a5d29f4de8965a2c7f8bf0063051a4cd0dc5acb01bb792d50085c0585996d39.scope",
+      "cgroup": {
+        "memory.current": "33067008",
+        "memory.max": "134217728",
+        "memory.swap.current": "0",
+        "memory.swap.max": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+      }
+    },
+    "backend": {
+      "status": "running",
+      "health": "healthy",
+      "pid": 33588,
+      "memory_limit_bytes": 268435456,
+      "memory_swap_limit_bytes": 268435456,
+      "cgroup_path": "/sys/fs/cgroup/system.slice/docker-2078e370e9967c7a80ec7a831517f49ef4b650d7c0053915069a045732b15f31.scope",
+      "cgroup": {
+        "memory.current": "9269248",
+        "memory.max": "268435456",
+        "memory.swap.current": "0",
+        "memory.swap.max": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+      }
+    },
+    "inferencia": {
+      "status": "running",
+      "health": "healthy",
+      "pid": 26112,
+      "memory_limit_bytes": 5905580032,
+      "memory_swap_limit_bytes": 5905580032,
+      "cgroup_path": "/sys/fs/cgroup/system.slice/docker-0107313b504c78dc1b7fdf4a0adf87754e72e4e41327e0a48d72b1694e586a0f.scope",
+      "cgroup": {
+        "memory.current": "3439849472",
+        "memory.max": "5905580032",
+        "memory.swap.current": "0",
+        "memory.swap.max": "0",
+        "memory.events": "low 0\nhigh 0\nmax 1004\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+      }
+    }
+  }
+}

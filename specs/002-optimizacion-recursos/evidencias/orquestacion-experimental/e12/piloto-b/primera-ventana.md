@@ -1,0 +1,7 @@
+# Primera entrega B con el constructor tabular
+
+El servicio real confirmó una sola entrega HTTP 201 a las 17:24:03.414Z. La copia consistente de esa entrega produjo la cota de entrada 2.563, con ventana 4.096, salida 1.400 y margen 1. El presupuesto de texto fue apto. El descriptor preparado inicialmente declaró 6.656 MiB. La recreación del backend dejó una cuota declarada de inferencia de 5.120 MiB frente a 5.632 efectivos del cgroup. La configuración aplicable de la revisión es 5.632 + 256 + 128 + 128 = 6.144 MiB. La incompatibilidad dejó `sensores_sin_verificar` y el planificador impidió enviar la evaluación.
+
+El observador docente consultó desde t0 + 1 s hasta después de t0 + 240 s. La lista registró 259 lecturas HTTP 200, ninguna con `evaluacion_id`. La entrega terminó en modo manual por `motor_indisponible`. Los registros del contenedor de inferencia no mostraron un POST de chat en esa ventana. La entrega se conservó sin otro envío. Se corrigió la configuración para el siguiente arranque, con el umbral y el reloj originales intactos. La observación mide un incumplimiento de visibilidad para esa configuración del piloto y documenta la respuesta de protección. No mide la latencia de generación de una evaluación.
+
+[Acuse](pilot-b-ack.json) · [Vector saneado](primer-vector-saneado.json) · [Descriptor inicial](primer-descriptor-saneado.json) · [Serie resumida](primer-observador-resumen.json) · [Lista final](primer-listado-final.json).

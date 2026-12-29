@@ -1,0 +1,1 @@
+cargo test --offline --locked --features dobles-m02 --test agente_evaluador rastrear_criterio_a_evidencia_y_regresion -- --nocapture

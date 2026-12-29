@@ -1,0 +1,162 @@
+{
+  "1": [
+    "POST autenticado del turno LR y GET de traza e intento en la pila aislada",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "Dos entrevistas reales confirmadas por el planificador con descriptor restringido. El modo ordinario permanece cerrado hasta calibración.",
+    "qwen/resultado.md",
+    "BLOQUEADO"
+  ],
+  "2": [
+    "POST autenticado del turno LR y GET de traza e intento en la pila aislada",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "14,680214 s y 8,739339 s en dos controles con distinta preparación. Sin población de réplica para estimar los p95 contractuales.",
+    "qwen/resultado.md",
+    "NO CONCLUYENTE"
+  ],
+  "3": [
+    "Prueba focal de proyección en 12 estratos y exportación del vector real",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68; fixture d450bed8",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "36/36 referencias lejanas en fixture; 1 antecedente propio en el vector real. La pregunta real no demuestra dependencia del antecedente.",
+    "qwen/resultado.md",
+    "NO CONCLUYENTE"
+  ],
+  "4": [
+    "POST autenticado del turno LR y GET de traza e intento en la pila aislada",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "2/2 respuestas respaldadas por lr-inicio en dos ejecuciones de la misma pregunta. Falta la cobertura clínica de los perfiles.",
+    "qwen/resultado.md",
+    "NO CONCLUYENTE"
+  ],
+  "5": [
+    "POST autenticado del turno LR y GET de traza e intento en la pila aislada",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "2/2 selecciones esperadas en repeticiones del mismo vector LR. Falta el corpus etiquetado con aclaraciones y abstenciones.",
+    "qwen/resultado.md",
+    "NO CONCLUYENTE"
+  ],
+  "6": [
+    "POST autenticado del turno LR y GET de traza e intento en la pila aislada",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "Cota 950, 231 tokens de entrada, reserva 72, 11 tokens emitidos y cero truncamientos en dos ejecuciones. Faltan fronteras y otros controles.",
+    "qwen/resultado.md",
+    "NO CONCLUYENTE"
+  ],
+  "7": [
+    "Autorización 5/5 y navegador docente; primer control físico LR",
+    "9c013593; arnés d450bed8 y B e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "Controles de aislamiento sobre fixtures aprobados. La llamada real individual no incluyó marcadores ajenos de otras sesiones.",
+    "../ejecucion-seis-problemas/catalogo-y-regresion/INFORME.md",
+    "NO CONCLUYENTE"
+  ],
+  "8": [
+    "POST autenticado del turno LR y GET de traza e intento en la pila aislada",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "2/2 acuses de revisión 3 recuperados de dos bases con operación y turno idénticos entre acuse, GET y traza. Falta el conjunto del despacho ordinario.",
+    "qwen/resultado.md",
+    "NO CONCLUYENTE"
+  ],
+  "9": [
+    "POST autenticado del turno LR y GET de traza e intento en la pila aislada",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "Cero swap u OOM de cgroup en dos ventanas focales. La primera reportó cuota posterior; la segunda quedó por debajo. Falta la serie de aceptación.",
+    "qwen/resultado.md",
+    "NO CONCLUYENTE"
+  ],
+  "10": [
+    "Dos muestras de ensayo acotado con el mismo vector LR",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "Faltan al menos diez servicios por cada serie aplicable y la calibración de evaluación.",
+    "qwen/resultado.md",
+    "BLOQUEADO"
+  ],
+  "26": [
+    "python3 verify.py; python3 build_review.py; python3 verify_roles.py; sha256sum -c SHA256SUMS",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Guiones autorizados LR/Nannu/Dan y originales MedSP1000 por rol; sin apertura de C",
+    "61 anclas confirmadas, 43 objetivos preliminares, déficit mínimo 7. Siete anclas del lote mejor documentado ya pertenecían al inventario; los otros roles no aportaron siete hechos nuevos con voz autorizada.",
+    "catalogo/descubrimiento-brecha.md",
+    "BLOQUEADO"
+  ],
+  "37": [
+    "POST autenticado del turno LR y GET de traza e intento en la pila aislada",
+    "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+    "Qwen 3.5 4B Q4_K_M real, 2048, CPU hilos 4, 6+2 GiB, batería/pausado, ensayo restringido",
+    "Primera llamada con cuota_inferencia posterior; réplica con el mismo runner y cero eventos de límite en la captura. Controles fuera de aceptación.",
+    "qwen/resultado.md",
+    "NO CONCLUYENTE"
+  ],
+  "11": [
+    "POST E12 B, permiso del planificador y log del runner",
+    "Producto e1a233bd con serialización experimental, rama 5bc942db, imagen sha256:8e43394b1135…2462",
+    "Qwen real Q4_K_M CPU, ventana 4096, 6+2 GiB batería/pausado, descriptor individual, B R3",
+    "4096 verificados durante la secuencia real. 682 tokens de entrada, 524 de salida, sin recorte.",
+    "e12/piloto-b/resultado-r3.md",
+    "APROBADO"
+  ],
+  "12": [
+    "POST único E12 B y observador docente desde t0+1 s hasta después de t0+240 s",
+    "Producto e1a233bd con serialización experimental, rama 5bc942db, imagen sha256:8e43394b1135…2462",
+    "Qwen real Q4_K_M CPU, ventana 4096, 6+2 GiB batería/pausado, descriptor individual, B R3",
+    "La primera lista con estado manual llegó a t0+136 s y ningún borrador se detectó hasta el plazo. R3 conservó la entrega, sin borrador accesible.",
+    "e12/piloto-b/resultado-r3.md",
+    "FALLIDO"
+  ],
+  "16": [
+    "POST único, recreación controlada y consulta de cada entrega piloto",
+    "Producto e1a233bd con serialización experimental, rama 5bc942db, imagen sha256:8e43394b1135…2462",
+    "Qwen real Q4_K_M CPU, ventana 4096, 6+2 GiB batería/pausado, descriptor individual, B R3",
+    "Dos acuses en bases separadas conservados tras reinicio y fallo, incluido 1 con generación de Qwen y descarte. Falta la serie completa de restauración.",
+    "e12/piloto-b/resultado-r3.md",
+    "NO CONCLUYENTE"
+  ],
+  "19": [
+    "B real por servicio y A/B de presupuesto sin generación",
+    "Producto e1a233bd con serialización experimental, rama 5bc942db, imagen sha256:8e43394b1135…2462",
+    "Qwen real Q4_K_M CPU, ventana 4096, 6+2 GiB batería/pausado, descriptor individual, B R3",
+    "B generó contenido pero no produjo el borrador esperado. A solo pasó presupuesto offline; no existe 2/2.",
+    "e12/piloto-b/resultado-r3.md",
+    "FALLIDO"
+  ],
+  "13": [
+    "POST E12 B y snapshot SQLite consistente al término",
+    "Producto e1a233bd con serialización experimental, rama 5bc942db, imagen sha256:8e43394b1135…2462",
+    "Qwen real Q4_K_M CPU, ventana 4096, 6+2 GiB batería/pausado, descriptor individual, B R3",
+    "0 evaluaciones y 0 trazas de evaluación, con una ejecución resuelta como resultado_descartado.",
+    "e12/piloto-b/resultado-r3.md",
+    "FALLIDO"
+  ],
+  "14": [
+    "Consulta docente y snapshot SQLite al terminar una generación real B",
+    "Producto e1a233bd con serialización experimental, rama 5bc942db, imagen sha256:8e43394b1135…2462",
+    "Qwen real Q4_K_M CPU, ventana 4096, 6+2 GiB batería/pausado, descriptor individual, B R3",
+    "Respuesta inválida o descartada según operación. Sin borrador persistido y sin detalle suficiente para identificar un motivo de citas.",
+    "e12/piloto-b/resultado-r3.md",
+    "NO CONCLUYENTE"
+  ],
+  "15": [
+    "SQL sobre el respaldo R3 después del único trabajo y de la liberación del permiso",
+    "Producto e1a233bd con serialización experimental, rama 5bc942db, imagen sha256:8e43394b1135…2462",
+    "Qwen real Q4_K_M CPU, ventana 4096, 6+2 GiB batería/pausado, descriptor individual, B R3",
+    "0 filas de evaluación y un intento de trabajo. Falta comprobar unicidad con una evaluación exitosa y recuperación.",
+    "e12/piloto-b/resultado-r3.md",
+    "NO CONCLUYENTE"
+  ],
+  "20": [
+    "Planificador real en LR y E12 por separado, más evidencia mixta previa controlada",
+    "Producto e1a233bd con serialización experimental, rama 5bc942db, imagen sha256:8e43394b1135…2462",
+    "Qwen real Q4_K_M CPU, ventana 4096, 6+2 GiB batería/pausado, descriptor individual, B R3",
+    "Se hizo una evaluación real aislada sin borrador y dos entrevistas reales aisladas. Falta calibración ordinaria y coexistencia con ambos plazos.",
+    "e12/piloto-b/resultado-r3.md",
+    "BLOQUEADO"
+  ]
+}

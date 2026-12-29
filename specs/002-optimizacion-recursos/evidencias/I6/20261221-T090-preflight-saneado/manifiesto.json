@@ -1,0 +1,81 @@
+{
+  "id": "20261221-T090-preflight-saneado",
+  "tarea": "T090",
+  "tipo": "prueba corta de instrumentación; no sustituye la campaña M",
+  "fecha": "2026-12-21",
+  "revision_base": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+  "arbol_fuente": "modificado durante la prueba; este SHA no identifica por sí solo los cambios locales",
+  "fuentes_sha256": {
+    "backend/Cargo.toml": "95d6db5502286386c99ed437bf28912094512c950d92d918a028f2aa66b12ee7",
+    "backend/Cargo.lock": "8c16f58592bdffe61db003893bf0fc8c2c7b3f16310d9fe750bf6186646ecd1e",
+    "backend/src/app/estado.rs": "27ce66ae153599b469efaf248dc652fe5f2a9fbafa86b449de4c7214d4979153",
+    "backend/src/shared/trazas.rs": "0e7f549b694a8645cf84f046c25e682248dc13611e54146b2b48d30113d07193",
+    "backend/tests/m_observado.rs": "87500584c8afabf119eb03de8feec40764ccb6b20fdad960ce7dea2a96d69d32",
+    "pruebas/capacidad/comparar.ts": "20f28ddfe6d524d2d3a414f60c8078ad69ad499369f5ffa316a213f365010c44",
+    "pruebas/capacidad/comparar.test.ts": "414be9b59ebe98c375399027d93dbde1e52d97f83b6c6c1b467e9c3172b6cc30",
+    "pruebas/capacidad/ensayo-m-observado.ts": "c3b833727fbfaeeab030ada9ef5ee70c80d7050af2d44cdc52763f1a6a4252a0",
+    "pruebas/capacidad/observacion-m.ts": "5aab76ef82e5ff32b8c8b98ae2e981495796bcd3cd58877a91c4c9400a041377",
+    "pruebas/capacidad/observacion-m.test.ts": "f0a8ef86f87d86965fb07e5bdfb25073966eaabf205dd68ac2e974bf3300efdb"
+  },
+  "entorno": {
+    "modo_inferencia": "doble HTTP local",
+    "sistema": "Linux; CLOCK_THREAD_CPUTIME_ID disponible",
+    "node": "24.18.0",
+    "latencia_doble_ms": 150,
+    "coste_reservado_doble_ms": 2000
+  },
+  "calendario": {
+    "serie": "M",
+    "escala_temporal_prueba": 0.05,
+    "corte_ms": 47000,
+    "ventanas": 3,
+    "ofertas": 75,
+    "entrevistas": 72,
+    "entregas": 3,
+    "nota": "Se preservan las ofertas y su orden relativo. Los plazos comprimidos no son equivalentes a la serie M de referencia."
+  },
+  "sqlite": {
+    "user_version": 29,
+    "objetos_esquema": 78,
+    "sha256_canonico_esquema": "07ebecde79bd9493fc39a9386f61277dd26501ccfa1e998dd8c7977fe6593b84"
+  },
+  "huellas_entradas": {
+    "oferta-fijada.json": "d7192850c9d28acea22d1bacb28d251fcc784bc4575c2129e804b8086a2dd443",
+    "sha256_oferta_original_canonica": "1443f882ea77cfcca46905d0904a8e27f60d47a340320b33ba7386ab321a9e40",
+    "sha256_oferta_logica": "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be",
+    "entregas.json": "2580149314ba7d4062bcfbdcf756a8a7c9936295beb278786a562ccd19aa1215",
+    "entregas_sha256_canonico": "f124b5970a03ed164ca04343e46b44b616f3df7f70592d18731cf3650c957d4c"
+  },
+  "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test m_observado serie_m_observada_en_tres_ventanas -- --ignored --nocapture",
+  "resultado_prueba": {
+    "estado": "aprobada",
+    "pruebas_aprobadas": 1,
+    "duracion_s": 47.60,
+    "confirmadas": 75,
+    "entrevistas_utiles": 72,
+    "entregas_visibles": 3
+  },
+  "cpu_sqlite_atribuible": {
+    "unidad_csv": "usec",
+    "filas_con_valor": 75,
+    "suma_usec": 1109833,
+    "minimo_usec": 6031,
+    "maximo_usec": 41741,
+    "eventos_sqlite": 162,
+    "eventos_con_cpu": 162,
+    "alcance": "CPU de hilo alrededor de la clausura SQLite síncrona dentro de una tarea spawn_blocking; excluye apertura de conexión, runtime e inferencia."
+  },
+  "ausencias": {
+    "copias_bytes": "null en todas las filas: faltan contadores completos de clonación/asignación; instantánea serializada, proyecciones, HTTP e IPC son señales separadas.",
+    "sondeos_internos_sqlite": "null en todas las filas: busy_timeout usa el callback nativo sin contador expuesto; un callback propio sustituiría la política de timeout. BEGIN IMMEDIATE y su espera se registran aparte."
+  },
+  "archivos": [
+    "oferta-fijada.json",
+    "esquema.json",
+    "entregas.json",
+    "medicion.json",
+    "metricas.csv",
+    "observador.txt",
+    "llamadas-doble.json"
+  ]
+}

@@ -1,0 +1,75 @@
+ M .specify/memory/constitution.md
+ M backend/src/app/estado.rs
+ M backend/src/app/planificacion.rs
+MM backend/src/app/recursos.rs
+ M backend/tests/preparacion.rs
+ M backend/tests/router.rs
+ M backend/tests/t114_retorno.rs
+ M compose.yaml
+ M inferencia/preparar.sh
+ D pruebas/capacidad/compose-8g.yaml
+ D pruebas/capacidad/preflight-8g.test.ts
+ D pruebas/capacidad/preflight-8g.ts
+ M specs/002-optimizacion-recursos/checklists/calidad-tecnica.md
+ M specs/002-optimizacion-recursos/checklists/requirements.md
+ M specs/002-optimizacion-recursos/contracts/recursos.md
+ M specs/002-optimizacion-recursos/contracts/validacion.md
+ M specs/002-optimizacion-recursos/evidence-plan.md
+ M specs/002-optimizacion-recursos/evidencias/README.md
+ M specs/002-optimizacion-recursos/evidencias/matriz.csv
+ M specs/002-optimizacion-recursos/plan.md
+ M specs/002-optimizacion-recursos/quickstart.md
+ M specs/002-optimizacion-recursos/spec.md
+ M specs/002-optimizacion-recursos/tasks.md
+ M tools/flujo_m02.py
+ M tools/test_flujo_m02.py
+?? .agents/skills/graphify/
+?? .cache/
+?? .tmp-m02-sqlite/
+?? AGENTS.md
+?? "Informe estado paciente virtual.md"
+?? perfiles/6g.env
+?? pruebas/capacidad/compose-6g.yaml
+?? pruebas/capacidad/preflight-6g.test.ts
+?? pruebas/capacidad/preflight-6g.ts
+?? specs/002-optimizacion-recursos/analisis-estado-y-dependencias-2026-12-24.md
+?? "specs/002-optimizacion-recursos/avance implementacion 21 dic.md"
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-T090-preflight-harness/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-T090-preflight-saneado/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-T090-revalidacion-clean-2fd/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-T090/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-T095-T101-auditoria-2fd/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-T102-replay/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-auditoria-complementaria/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-auditoria/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-recheck-current/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261221-revalidacion-funcional-2fd/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261222-T090-preflight-sqlite-experimental/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261222-T103-candidato-7774fc8/
+?? specs/002-optimizacion-recursos/evidencias/I6/20261222-candidato-7774fc8/
+?? specs/002-optimizacion-recursos/evidencias/I6/t090-copias-integridad.md
+?? specs/002-optimizacion-recursos/evidencias/I6/t090-medicion-pendiente.md
+?? specs/002-optimizacion-recursos/evidencias/I6/t090-sondeos-estudio.md
+?? specs/002-optimizacion-recursos/evidencias/I7/20261221-auditoria/
+?? specs/002-optimizacion-recursos/evidencias/I7/20261221-revalidacion/
+?? specs/002-optimizacion-recursos/evidencias/I7/20261222-T105-T116-auditoria-limpia-2fd/
+?? specs/002-optimizacion-recursos/evidencias/I7/20261222-candidato-7774fc8/
+?? specs/002-optimizacion-recursos/evidencias/I7/t114-vigilante-integrado.md
+?? specs/002-optimizacion-recursos/evidencias/I8/20261221-CHK090-completo-preparacion/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261221-CHK090-preparacion/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261221-T139-replay/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261221-auditoria-138-141/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261221-revalidacion/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261222-T128-candidato-7774fc8/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261222-T142-T143-control-independiente/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261222-T142-candidato-7774fc8/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261222-T144-auditoria-actualizada/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261222-T144-auditoria/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261222-T145-informe-funcional-andres-santos/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261222-T146-dictamen/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261222-auditoria-huellas-historicas/
+?? specs/002-optimizacion-recursos/evidencias/I8/20261222-recorrido-docente-reanudado/
+?? specs/002-optimizacion-recursos/evidencias/I8/auditoria-vigencia-recorridos.md
+?? specs/002-optimizacion-recursos/evidencias/I8/recorrido-docente-reanudacion.md
+?? specs/002-optimizacion-recursos/evidencias/I8/repetir-recorrido-docente.sh
+?? specs/002-optimizacion-recursos/evidencias/I9/

@@ -27,7 +27,23 @@ pub(crate) struct Muestra {
 impl Muestra {
     pub(crate) fn sana(adquirida:Instant) -> Self {
         Self { adquirida,disponible:3072*MIB,temperatura:60_000,psi:0.0,memoria_motor:4096*MIB,
-            cuota_motor:7168*MIB,energia:true,sin_intercambio_ni_oom:true }
+            cuota_motor:5120*MIB,energia:true,sin_intercambio_ni_oom:true }
+    }
+}
+
+#[cfg(feature = "dobles-m02")]
+impl Muestra {
+    pub(crate) fn sana_para_doble(adquirida: Instant) -> Self {
+        Self {
+            adquirida,
+            disponible: 12 * 1024 * MIB,
+            temperatura: 45_000,
+            psi: 0.0,
+            memoria_motor: 4096 * MIB,
+            cuota_motor: 5120 * MIB,
+            energia: true,
+            sin_intercambio_ni_oom: true,
+        }
     }
 }
 
@@ -265,10 +281,12 @@ fn origen<'a>(mounts:&'a str,ruta:&Path,sistema:&str,archivo:&str) -> Option<&'a
         let raiz=Path::new(campos.next()?);
         let destino=Path::new(campos.next()?);
         let opciones=campos.next()?;
-        let nombre=raiz.file_name()?.to_str()?;
-        let archivo_valido=archivo.is_empty() || nombre==archivo || (archivo=="temp"
-            && nombre.strip_prefix("temp").and_then(|n| n.strip_suffix("_input"))
-                .is_some_and(|n| !n.is_empty() && n.bytes().all(|b|b.is_ascii_digit())));
+        let archivo_valido=archivo.is_empty() || {
+            let nombre=raiz.file_name()?.to_str()?;
+            nombre==archivo || (archivo=="temp"
+                && nombre.strip_prefix("temp").and_then(|n| n.strip_suffix("_input"))
+                    .is_some_and(|n| !n.is_empty() && n.bytes().all(|b|b.is_ascii_digit())))
+        };
         (destino==ruta && archivo_valido
             && origen.split_whitespace().next()?==sistema && opciones.split(',').any(|opcion| opcion=="ro")).then_some(raiz)
     })
@@ -462,12 +480,15 @@ mod pruebas {
         assert!(origen(valido,ruta,"cgroup2","temp").is_none());
         assert!(origen(&valido.replace(" ro,"," rw,"),ruta,"sysfs","temp").is_none());
         assert!(origen(valido,ruta,"sysfs","capacity").is_none());
+        let cgroup="1145 1144 0:32 / /sys/fs/cgroup ro,nosuid,nodev - cgroup2 cgroup rw";
+        assert!(origen(cgroup,Path::new("/sys/fs/cgroup"),"cgroup2","").is_some());
+        assert!(origen(&cgroup.replace(" ro,"," rw,"),Path::new("/sys/fs/cgroup"),"cgroup2","").is_none());
     }
 
     #[test]
     fn preflight_rechaza_contadores_de_otra_instancia_y_margen_insuficiente() {
         assert!(!Muestra::sana(Instant::now()).permite_preparar(false));
-        let apta = Muestra { disponible: 10240 * MIB, ..Muestra::sana(Instant::now()) };
+        let apta = Muestra { disponible: 8192 * MIB, ..Muestra::sana(Instant::now()) };
         assert!(apta.permite_preparar(false));
         assert!(!Muestra { disponible: apta.disponible - 1, ..apta }.permite_preparar(false));
     }
@@ -499,8 +520,8 @@ mod pruebas {
     #[test]
     fn preflight_rechaza_motor_por_encima_del_95_por_ciento_de_su_cuota() {
         let ahora=Instant::now();
-        let cuota=7168*MIB;
-        let base=Muestra { adquirida:ahora,disponible:10_240*MIB,cuota_motor:cuota,
+        let cuota=5120*MIB;
+        let base=Muestra { adquirida:ahora,disponible:8192*MIB,cuota_motor:cuota,
             memoria_motor:cuota*95/100,..sana(ahora) };
         assert!(base.permite_preparar_en(false,ahora),"la frontera del 95 % sigue dentro del presupuesto");
         assert!(!Muestra { memoria_motor:base.memoria_motor+1,..base }.permite_preparar_en(false,ahora),
@@ -537,8 +558,10 @@ mod pruebas {
             ..Muestra::sana(Instant::now())
         };
 
-        // El perfil superior requiere su propia cuota más 1 GiB para el resto
-        // de servicios y 2 GiB libres; no hereda el umbral del perfil de 8 GiB.
+        assert!(caso(5120, 8192).permite_preparar(false));
+        assert!(!caso(5120, 8191).permite_preparar(false));
+
+        // El margen se calcula con la cuota seleccionada y los demás servicios.
         assert!(!caso(11_264, 12_288).permite_preparar(false));
         assert!(caso(11_264, 14_336).permite_preparar(false));
         assert!(!caso(11_264, 14_335).permite_preparar(false));

@@ -1,0 +1,13 @@
+{
+  "tarea": "T116",
+  "candidato": "ca18f78e45f8ab6e4256d07d182e7520daa06110",
+  "arbol": "b841abcd1a396daed2a2ac5fb438af322e576009",
+  "puerta_funcional": "aprobada",
+  "despliegue_previo_candidato_67c5": {"cuotas_observadas": true, "memory_swap_max": 0, "oom_events": 0, "dispatch": false, "motivo_dispatch": "calibracion_pendiente"},
+  "t107": {"suites_aprobadas": 36, "fallos": 0},
+  "t114": {"focal_aprobadas": 1, "backend_suite_aprobadas": 216, "fallos": 0, "ignoradas": 11},
+  "preflight_actual": {"apto": false, "ram_disponible_gb": [8.35, 8.41], "temperatura_c": [92, 93]},
+  "t115_fisica": "pendiente",
+  "qwen_real": "no ejecutado",
+  "sc15": "no acreditado"
+}

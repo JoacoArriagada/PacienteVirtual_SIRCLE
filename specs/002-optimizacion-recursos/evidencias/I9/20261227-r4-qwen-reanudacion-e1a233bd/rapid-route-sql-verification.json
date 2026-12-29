@@ -1,0 +1,91 @@
+{
+  "quick_check": [
+    "ok"
+  ],
+  "total_attempts": 202,
+  "intent": {
+    "id": "b7b4aee8169b6abfee5ecbb44e61b462",
+    "actividad_id": "lr-ensayo",
+    "escenario_id": "P01",
+    "pre": "omitido",
+    "estado": "atencion",
+    "fase": "inicial",
+    "revision": 2,
+    "version_caso": "ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"
+  },
+  "catalog_pin": {
+    "catalogo_version": "entrevista-m02-ensayo-v1",
+    "huella": "a3aa855dc2106a3396b75a1a3f642c9fd92a71629390b9bc68d5f5ad87521414"
+  },
+  "turn": {
+    "id": "34e9df8a823a7e166b496f5014335ca0",
+    "intento_id": "b7b4aee8169b6abfee5ecbb44e61b462",
+    "orden": 1,
+    "agente": "lr",
+    "hablante": "LR",
+    "pregunta": "¿Cuándo empezó la disnea?",
+    "respuesta": "Empecé a notar que me faltaba el aire hace dos días.",
+    "tipo_respuesta": "hecho",
+    "operacion_id": "6b87051d3c9e5177f9eb0de784f93c74",
+    "revision": 2,
+    "fase": "inicial"
+  },
+  "trace": {
+    "turno_id": "34e9df8a823a7e166b496f5014335ca0",
+    "operacion_id": "6b87051d3c9e5177f9eb0de784f93c74",
+    "detalle": {
+      "catalogo_version": "entrevista-m02-ensayo-v1",
+      "hecho": {
+        "condicion": "Pregunta sobre cuándo empezó la falta de aire o cuánto tiempo lleva.",
+        "escenario": "P01",
+        "fase": "inicial",
+        "fuente": "mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+        "hablante": "LR",
+        "id": "lr-inicio",
+        "linea": 7,
+        "pasaje": "Breathing problems started 2 days ago initially with runny nose and cough. Now feeling more short of breath. Has been using her albuterol inhaler every hour without relief.",
+        "respuesta": "Empecé a notar que me faltaba el aire hace dos días.",
+        "revision_fuente_id": 4,
+        "version": "ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"
+      },
+      "intencion_id": "inicio-disnea",
+      "mensaje": {
+        "agente": "lr",
+        "caso": "P01",
+        "fase": "inicial",
+        "hablante": "LR",
+        "intento_id": "b7b4aee8169b6abfee5ecbb44e61b462",
+        "operacion_id": "6b87051d3c9e5177f9eb0de784f93c74",
+        "version": "ensayo-originales-e4bbd7046ad5752ef50a0df4212be7d6873220bc1a3773029806ebdde49fdd69"
+      },
+      "origen": "catalogo"
+    }
+  },
+  "execution": {
+    "id": "c1b507bee17ae3044079a6f96ef7598d",
+    "operacion_id": "6b87051d3c9e5177f9eb0de784f93c74",
+    "intento_id": "b7b4aee8169b6abfee5ecbb44e61b462",
+    "revision": 1,
+    "agente": "lr",
+    "clase": "entrevista",
+    "estado": "confirmada",
+    "ruta": "determinista",
+    "motivo": null,
+    "generacion_canal": null,
+    "generacion_motor": null,
+    "llegada_ms": 1798377440745,
+    "fin_ms": 1798377440749
+  },
+  "references": [
+    {
+      "orden": 1,
+      "posicion": 0,
+      "catalogo_version": "entrevista-m02-ensayo-v1",
+      "intencion_id": "inicio-disnea",
+      "fase_hecho": "inicial",
+      "hablante_hecho": "LR",
+      "hecho_id": "lr-inicio"
+    }
+  ],
+  "inferences_rows_for_operation": 0
+}

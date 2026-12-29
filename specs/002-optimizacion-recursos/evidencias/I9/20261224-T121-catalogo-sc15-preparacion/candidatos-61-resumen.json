@@ -1,0 +1,39 @@
+{
+  "candidate_sha": "b87a49e278c0a10577399dcbfc98f487ed6cc5f2",
+  "candidate_tree": "bba53bc9fa67215d083e2ce855b8afa8a4345fef",
+  "raw_sha256": "2717c3f340351f1f609cf6c5b9f2bf9f7c4e68183cc1d51ab0accfc70d6c6b17",
+  "raw_contract_sha256": "2717c3f340351f1f609cf6c5b9f2bf9f7c4e68183cc1d51ab0accfc70d6c6b17",
+  "raw_hash_matches_contract": true,
+  "c_payload_used": false,
+  "candidate_count": 61,
+  "source_lines_verified": 61,
+  "unique_preliminary_objectives": 43,
+  "minimum": 50,
+  "preliminary_gap": 7,
+  "active_rules": 5,
+  "active_comparable_objectives": 4,
+  "common_validated_objectives": 0,
+  "complete_A0_A_B_corpus_pairs": 0,
+  "reason": "all 61 rows remain preliminary in raw and need semantic/voice/scope adjudication; no complete blind common-corpus pairing evidenced",
+  "by_case": {
+    "P01": 24,
+    "P02": 14,
+    "P03": 23
+  },
+  "unique_source_anchors": 26,
+  "raw_explicit_discrepancies": [
+    "Origen y voz por revisar en línea 7 de Nannu.",
+    "Antecedente de disnea al ingreso frente a evolución posterior: separar por fase."
+  ],
+  "raw_explicit_exclusions_count": 5,
+  "source_file_set_count": 14,
+  "development_validation_calibration_partitions_each": 5,
+  "profile_P_campaign_pairs_executed": 0,
+  "SC05_SC15_claimed": false,
+  "catalog_objectives_with_current_comparable_support": 4,
+  "common_objectives_validated_for_C": 0,
+  "additional_distinct_objectives_needed_if_43_survive": 7,
+  "remaining_objectives_to_verify_against_minimum": 46,
+  "family_partition_assignment_for_remaining_candidates": "unassigned",
+  "phase_voice_time_negation_adjudication_for_remaining_candidates": "pending per candidate"
+}

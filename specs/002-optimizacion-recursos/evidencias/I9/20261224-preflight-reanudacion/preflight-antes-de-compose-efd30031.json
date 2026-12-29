@@ -1,0 +1,50 @@
+{
+  "proyecto": "sircle-m02-i9-20261224-efd30031",
+  "perfil": {
+    "totalBytes": 8589934592,
+    "volumenes": [
+      "sircle-m02-i9-20261224-efd30031_sircle-datos",
+      "sircle-m02-i9-20261224-efd30031_sircle-pesos"
+    ]
+  },
+  "opciones": {
+    "energia": "red",
+    "extraBytes": 0,
+    "discoMinBytes": 1073741824
+  },
+  "motor": {
+    "memoriaBytes": 16420806656,
+    "cgroup": "2",
+    "cuotas": true,
+    "swap": true,
+    "version": "29.10.2"
+  },
+  "discoBytes": 369323171840,
+  "muestras": [
+    {
+      "momento": "2026-12-24T10:49:51.268Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 12768366592,
+      "cpuMiligrados": 44000,
+      "psiFull10": 0,
+      "red": true,
+      "bateriaPct": 91
+    },
+    {
+      "momento": "2026-12-24T10:49:52.275Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 12769079296,
+      "cpuMiligrados": 39000,
+      "psiFull10": 0,
+      "red": true,
+      "bateriaPct": 91
+    }
+  ],
+  "causas": [],
+  "problemaDocker": null,
+  "problemaDisco": null,
+  "margenMinimoBytes": 2147483648,
+  "preparacion": "previa_apta",
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

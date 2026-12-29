@@ -1,0 +1,5 @@
+time=2026-12-28T12:21:29.738Z level=INFO source=llama_server.go:457 msg="starting llama-server" cmd="/usr/lib/ollama/llama-server --model /root/.ollama/models/blobs/sha256-a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50 --port 35223 --host 127.0.0.1 --no-webui --offline -c 2048 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --mmproj /root/.ollama/models/blobs/sha256-e56a899b1540860385465756dd308c84417410b94dbc1c380adffd20a921ca60 --load-mode none --cache-type-k f16 --cache-type-v f16 --flash-attn auto -b 512 -ub 512 -t 4"
+[GIN] 2026/12/28 - 12:21:35 | 200 |  5.369309895s |       127.0.0.1 | POST     "/api/generate"
+slot print_timing: id  0 | task 0 | prompt eval time =    7480.81 ms /   231 tokens (   32.38 ms per token,    30.88 tokens per second)
+slot      release: id  0 | task 0 | stop processing: n_tokens = 241, truncated = 0
+[GIN] 2026/12/28 - 12:24:50 | 200 |  8.665217016s |       127.0.0.1 | POST     "/api/chat"

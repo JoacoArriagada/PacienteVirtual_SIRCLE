@@ -1,0 +1,50 @@
+{
+  "id": "20261222-T103-candidato-7774fc8",
+  "fecha": "2026-12-22",
+  "tarea": "T103",
+  "revision_candidata": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "estado_worktree": "limpio antes y después de los controles",
+  "controles": {
+    "M-20261221": {
+      "expediente": "../20261221-T090-revalidacion-clean-2fd",
+      "modo": "doble HTTP local",
+      "resultado": "75/75 confirmadas; 72 entrevistas útiles; 3 entregas visibles; 940.76 s"
+    },
+    "M-20261222": {
+      "expediente": "../20261222-candidato-7774fc8/T090-completa",
+      "modo": "doble HTTP local",
+      "resultado": "75/75 confirmadas; 72 entrevistas útiles; 3 entregas visibles; 940.54 s"
+    },
+    "E12": {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test agente_evaluador coteja_e12_a_y_b_con_doble_sin_activar_qwen -- --exact --nocapture",
+      "resultado": "1/1; A 3 aciertos y 1 omisión; B 1 acierto, 2 errores y 1 omisión; puntajes 9000/10000 y 7000/10000; 8/8 criterios con citas del intento por clase"
+    },
+    "E22": {
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 -- --quiet",
+      "resultado": "23/23"
+    }
+  },
+  "fijaciones": {
+    "sqlite_user_version": 29,
+    "objetos_esquema": 78,
+    "sha256_esquema_canonico": "07ebecde79bd9493fc39a9386f61277dd26501ccfa1e998dd8c7977fe6593b84",
+    "sha256_oferta_logica": "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be"
+  },
+  "fuentes_candidatas": {
+    "backend/tests/agente_evaluador.rs": "28ffbecf1f9d5ee0c58aecdb0646d7e6bff34a411dbba8c6b96787ee6a67be22",
+    "backend/tests/m_observado.rs": "8fd7665b4911ee983aceb99b1648f3bc64bfc81e57e0002ff8829ac35cd75a5e",
+    "backend/tests/recuperacion_e22.rs": "1664fe0a5d208eac4c3832cb103ec9bacd85e6db6c8a4a7fb63eeef29241952d"
+  },
+  "exclusiones": [
+    "Qwen real no ejecutado; doble local",
+    "sin afirmación de capacidad física ni SC-15",
+    "no se accedió al archivo C sellado ni a originales custodiados"
+  ],
+  "archivos": [
+    "informe.md",
+    "manifiesto.json",
+    "datos/pares.csv",
+    "pruebas/resultados.json",
+    "SHA256SUMS"
+  ]
+}

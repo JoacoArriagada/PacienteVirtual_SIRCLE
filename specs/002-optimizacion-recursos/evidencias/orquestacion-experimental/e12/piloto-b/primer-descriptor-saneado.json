@@ -1,0 +1,31 @@
+{
+  "ack": {
+    "entrega_id": "cda97b2a978385bca6d34dad69376d03",
+    "intento_id": "3b7d2c44f2f62786de050f1f6430da79",
+    "revision": 6,
+    "rubrica_id": 2,
+    "version_rubrica": "1",
+    "rubrica_sha256": "20ff3e9b8cf0afc3c3ef0d47b8766319eea392b98af4c889c56815d3c6b0728b",
+    "confirmada_en": "2026-12-28T17:24:03.418Z",
+    "estado_evaluacion": "pendiente",
+    "post": "pendiente"
+  },
+  "entry_upper_bound": 2563,
+  "vector_sha256": "366056efc2d46ae652d7738f8b8a8c6460c99cac7d7d763f2f02878131133e29",
+  "window_evidence_sha256": "9fc1915b8d21dff90a096ad9ab7471a00b2cdec5dd6558e8a68eca5e024f2a9a",
+  "descriptor_sha256": "635aa58fa0b937ded4e8bfe780e9fd167d329aea7e02e83198e1877e40b9c60a",
+  "descriptor": {
+    "presupuesto_mib": 6656,
+    "control": {
+      "modo": "ensayo",
+      "agente": "evaluador",
+      "intento_id": "3b7d2c44f2f62786de050f1f6430da79",
+      "huella_contenido": "366056efc2d46ae652d7738f8b8a8c6460c99cac7d7d763f2f02878131133e29",
+      "ventana_efectiva": 4096,
+      "margen": 1,
+      "plazo_ms": 180000
+    }
+  },
+  "observaciones": 11,
+  "delivery_resend": false
+}

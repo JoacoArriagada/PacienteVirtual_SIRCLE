@@ -1,0 +1,15 @@
+{
+  "source_commit": "ac3bf20d7bb4a3bcfc9144c5177b1c80342c1ed7",
+  "source_tag": "e12-telemetria-r5-20261229",
+  "image_tag": "sircle-exp-qwen-backend:e12-telemetria-r5-ac3bf20d",
+  "image_id": "sha256:6a3a992824cc3b1ef0494ed90087bc3a50f5e71d7135564fcd3ab85f91392f1a",
+  "image_size_bytes": 154104729,
+  "image_labels": {
+    "org.opencontainers.image.revision": "ac3bf20d7bb4a3bcfc9144c5177b1c80342c1ed7",
+    "org.opencontainers.image.version": "e12-telemetria-r5-20261229"
+  },
+  "exporter_test_binary": "/home/joaquin/sircle-exp-qwen/build/e12-telemetry-r5-ac3bf20d/debug/build/sircle/1f65bb96062c079e/out/e12_vector_export-1f65bb96062c079e",
+  "exporter_test_binary_sha256": "381815924b4cb44358bb79e0bfbacf3811769cd612ed866199d3b2c0d99f207b",
+  "exporter_compile_features": ["dobles-m02", "e12-tabular-experimental"],
+  "exporter_compile_mode": "offline --no-run -j2"
+}

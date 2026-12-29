@@ -1,0 +1,27 @@
+{
+  "fixture_identity": "qwen-ensayo-20261227-lr",
+  "role": "estudiante",
+  "assignment": [
+    "lr-ensayo",
+    "docente-demo"
+  ],
+  "source_sha256": "34b1812b1839e689e92cf297f518032bccbd6ff7ddcdda7bc30b25b8d795debe",
+  "fixture_db_sha256": "76c8a4ac16e69154e9d5c301b719646d41ce3bcda788f86bd7d4d3c5035192da",
+  "quick_check": [
+    "ok"
+  ],
+  "changed_tables": [
+    "asignaciones",
+    "identidades"
+  ],
+  "before_counts": {
+    "asignaciones": 202,
+    "identidades": 203
+  },
+  "after_counts": {
+    "asignaciones": 203,
+    "identidades": 204
+  },
+  "intent_attempts_before": 201,
+  "intent_attempts_after": 201
+}

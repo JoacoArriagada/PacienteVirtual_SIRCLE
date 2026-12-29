@@ -1,0 +1,39 @@
+{
+  "schema": "sircle.e12-tabular-build.v1",
+  "built_at": "2026-12-28",
+  "base_commit": "8a333a1a7af2e889ec159519120be3cba16464a1",
+  "docker": {
+    "command": "docker compose -p sircle-e12-tabular-build -f compose.yaml -f pruebas/capacidad/compose-e12-tabular-experimental.override.yaml build backend sqlite-init",
+    "image_tag": "sircle-exp-qwen-backend:e12-tabular-20261228",
+    "image_id": "sha256:8e43394b113592554c2819cbf3afb3ab360d73ce7e71f1a910e6cd20143a2462",
+    "features": ["e12-tabular-experimental"],
+    "dobles_m02_in_image": false,
+    "cargo_build_jobs": 2,
+    "elapsed_seconds": 169,
+    "services_started": false,
+    "inference_performed": false,
+    "model_weights_accessed": false
+  },
+  "product_sources_in_image": {
+    "backend/Cargo.toml": "fd8bfd2cc985dfc851ba0d2f6b8233943133da4078a69adbf3cf57da1be1e982",
+    "backend/src/agentes/evaluador/inferencia.rs": "e87b22665cd5fbefb5a4300eff91104525bfcbc03a483e796bdd412097c84fe3",
+    "backend/Dockerfile.e12-tabular-experimental": "cfbf32fa3f97e698af0deff83024b1019df20d0384723b7eb9bf6d77b3c67c03"
+  },
+  "post_build_test_harness": {
+    "backend/tests/agente_evaluador.rs": "65a5707f3a183c07737daeae6582fb272cbcb3df285b091189634ea11078a8e7",
+    "backend/tests/e12_vector_export.rs": "f66093f025cec3a4fd3597a3e8950964d4cb32584ed24f3911c8bfb39038647d",
+    "precompiled_exporter_sha256": "f86c211d0dc3cbf160e9013e8e0948ad9dd67575e877fe0da9a3505bb078f469",
+    "precompiled_exporter_path": "backend/target/debug/build/sircle/1f65bb96062c079e/out/e12_vector_export-1f65bb96062c079e"
+  },
+  "candidate_budget": {
+    "window_required": 4096,
+    "output_reserve": 1400,
+    "margin": 1,
+    "entry_limit": 2695,
+    "fixture_three_of_four_bound": 2630,
+    "fixture_one_of_four_bound": 2563,
+    "fixture_three_of_four_headroom": 65,
+    "fixture_one_of_four_headroom": 132,
+    "exact_gguf_bpe_count_available": false
+  }
+}

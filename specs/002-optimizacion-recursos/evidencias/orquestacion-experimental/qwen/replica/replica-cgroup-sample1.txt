@@ -1,0 +1,24 @@
+2026-12-28T12:22:08Z
+pid=67589
+cgroup=/sys/fs/cgroup/system.slice/docker-62d9ff68c48388b8805342c044b1a0fbc1abac66ced768f23ae9ad67cdbbb77b.scope
+3881652224
+5905580032
+0
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+anon 3578081280
+file 292315136
+file_dirty 0
+file_writeback 0
+inactive_file 292311040
+active_file 4096
+some avg10=0.00 avg60=0.00 avg300=0.00 total=1003861
+full avg10=0.00 avg60=0.00 avg300=0.00 total=938011
+MemAvailable:    8714188 kB
+battery=43
+temp=41000

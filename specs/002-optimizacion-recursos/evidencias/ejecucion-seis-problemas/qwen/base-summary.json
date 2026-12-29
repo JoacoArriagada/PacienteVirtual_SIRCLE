@@ -1,0 +1,15 @@
+{
+  "backup": "fictitious-base-backup.sqlite",
+  "backup_sha256": "de6ab67531a953e6c443683e4201d99da8d8c7fd9b4f4420f68179a14458998b",
+  "integrity_check": "ok",
+  "quick_check": "ok",
+  "foreign_key_violations": 0,
+  "session_rows_after_redaction": 0,
+  "attempts": 1,
+  "attempt_id": "e57f0a3dc31ae8902d449d5d71a747bc",
+  "attempt_revision": 1,
+  "attempt_state": "atencion",
+  "attempt_turns": 0,
+  "attempt_context_references": 0,
+  "note": "Synthetic local fixture. The initial deterministic route and contextual route were both rejected before confirmation; no patient data or raw session cookie is included."
+}

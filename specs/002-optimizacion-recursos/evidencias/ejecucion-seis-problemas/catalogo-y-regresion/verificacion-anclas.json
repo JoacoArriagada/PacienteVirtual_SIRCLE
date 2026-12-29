@@ -1,0 +1,496 @@
+{
+  "checked": 61,
+  "matches": 61,
+  "mismatches": [],
+  "sealed_C_opened": false,
+  "results": [
+    {
+      "ref_local": "C01",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 3,
+      "matches": true,
+      "expected_sha256": "ee564a527d34bfdd8c224a7ad791ba46b35aa0cff1d7f84241f55c6017a61ea4",
+      "observed_sha256": "ee564a527d34bfdd8c224a7ad791ba46b35aa0cff1d7f84241f55c6017a61ea4"
+    },
+    {
+      "ref_local": "C02",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 4,
+      "matches": true,
+      "expected_sha256": "67d5969d7372c8ca54430833f5735268ff595734f6ef59a6a69d035a2da9ea04",
+      "observed_sha256": "67d5969d7372c8ca54430833f5735268ff595734f6ef59a6a69d035a2da9ea04"
+    },
+    {
+      "ref_local": "C03",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0",
+      "observed_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0"
+    },
+    {
+      "ref_local": "C04",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0",
+      "observed_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0"
+    },
+    {
+      "ref_local": "C05",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0",
+      "observed_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0"
+    },
+    {
+      "ref_local": "C06",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0",
+      "observed_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0"
+    },
+    {
+      "ref_local": "C07",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0",
+      "observed_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0"
+    },
+    {
+      "ref_local": "C08",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0",
+      "observed_sha256": "4d1783a8de14347615ebd9b60a90c6c0297bea84fd4b30a70b58ad7002b783d0"
+    },
+    {
+      "ref_local": "C09",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 8,
+      "matches": true,
+      "expected_sha256": "5a7180ec968832c81c199ff20614c636250db48b5171586f2bd429dc893cbb3d",
+      "observed_sha256": "5a7180ec968832c81c199ff20614c636250db48b5171586f2bd429dc893cbb3d"
+    },
+    {
+      "ref_local": "C10",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 9,
+      "matches": true,
+      "expected_sha256": "c6a747a07473a6724a48feb7d4bb8049060e2ea95931f6fcdf8ce58fd74c8b3a",
+      "observed_sha256": "c6a747a07473a6724a48feb7d4bb8049060e2ea95931f6fcdf8ce58fd74c8b3a"
+    },
+    {
+      "ref_local": "C11",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 10,
+      "matches": true,
+      "expected_sha256": "5136a31f70d047ff92dec718af508ca210b9d151091396c1846c8600a8f52838",
+      "observed_sha256": "5136a31f70d047ff92dec718af508ca210b9d151091396c1846c8600a8f52838"
+    },
+    {
+      "ref_local": "C12",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 10,
+      "matches": true,
+      "expected_sha256": "5136a31f70d047ff92dec718af508ca210b9d151091396c1846c8600a8f52838",
+      "observed_sha256": "5136a31f70d047ff92dec718af508ca210b9d151091396c1846c8600a8f52838"
+    },
+    {
+      "ref_local": "C13",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 11,
+      "matches": true,
+      "expected_sha256": "1e8f92e3c97b6cda79a7364b090f1207c11e69d3838885b53deccbee93a893b7",
+      "observed_sha256": "1e8f92e3c97b6cda79a7364b090f1207c11e69d3838885b53deccbee93a893b7"
+    },
+    {
+      "ref_local": "C14",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 12,
+      "matches": true,
+      "expected_sha256": "a7c0bf22cc3d9da37e3c74df1451272e594829aaab95ac303e18b4216508edf3",
+      "observed_sha256": "a7c0bf22cc3d9da37e3c74df1451272e594829aaab95ac303e18b4216508edf3"
+    },
+    {
+      "ref_local": "C15",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 13,
+      "matches": true,
+      "expected_sha256": "39e3510e6fa1d68f2c623d960802a193556cdfa8cca43635838296c034c0b512",
+      "observed_sha256": "39e3510e6fa1d68f2c623d960802a193556cdfa8cca43635838296c034c0b512"
+    },
+    {
+      "ref_local": "C16",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 13,
+      "matches": true,
+      "expected_sha256": "39e3510e6fa1d68f2c623d960802a193556cdfa8cca43635838296c034c0b512",
+      "observed_sha256": "39e3510e6fa1d68f2c623d960802a193556cdfa8cca43635838296c034c0b512"
+    },
+    {
+      "ref_local": "C17",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 13,
+      "matches": true,
+      "expected_sha256": "39e3510e6fa1d68f2c623d960802a193556cdfa8cca43635838296c034c0b512",
+      "observed_sha256": "39e3510e6fa1d68f2c623d960802a193556cdfa8cca43635838296c034c0b512"
+    },
+    {
+      "ref_local": "C18",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 13,
+      "matches": true,
+      "expected_sha256": "39e3510e6fa1d68f2c623d960802a193556cdfa8cca43635838296c034c0b512",
+      "observed_sha256": "39e3510e6fa1d68f2c623d960802a193556cdfa8cca43635838296c034c0b512"
+    },
+    {
+      "ref_local": "C19",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 14,
+      "matches": true,
+      "expected_sha256": "5ddb3c9b687bc690534edb9939a7a16143dfc397f657c4c0b6c105b82ace0ab5",
+      "observed_sha256": "5ddb3c9b687bc690534edb9939a7a16143dfc397f657c4c0b6c105b82ace0ab5"
+    },
+    {
+      "ref_local": "C20",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 15,
+      "matches": true,
+      "expected_sha256": "3268057b7e5d90957f6e799a378b54d00d984777a11cbbf89fa6df5eda9fe4f5",
+      "observed_sha256": "3268057b7e5d90957f6e799a378b54d00d984777a11cbbf89fa6df5eda9fe4f5"
+    },
+    {
+      "ref_local": "C21",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 16,
+      "matches": true,
+      "expected_sha256": "378a76cb49d2982ba202f9876e39017f3bfcc1e88485ed81db9da425f324ab15",
+      "observed_sha256": "378a76cb49d2982ba202f9876e39017f3bfcc1e88485ed81db9da425f324ab15"
+    },
+    {
+      "ref_local": "C22",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 16,
+      "matches": true,
+      "expected_sha256": "378a76cb49d2982ba202f9876e39017f3bfcc1e88485ed81db9da425f324ab15",
+      "observed_sha256": "378a76cb49d2982ba202f9876e39017f3bfcc1e88485ed81db9da425f324ab15"
+    },
+    {
+      "ref_local": "C23",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 16,
+      "matches": true,
+      "expected_sha256": "378a76cb49d2982ba202f9876e39017f3bfcc1e88485ed81db9da425f324ab15",
+      "observed_sha256": "378a76cb49d2982ba202f9876e39017f3bfcc1e88485ed81db9da425f324ab15"
+    },
+    {
+      "ref_local": "C24",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": 17,
+      "matches": true,
+      "expected_sha256": "720982ccf70f2cb45dc7a8f743be89a8e43c94b1736bd1df66964635ea3408f4",
+      "observed_sha256": "720982ccf70f2cb45dc7a8f743be89a8e43c94b1736bd1df66964635ea3408f4"
+    },
+    {
+      "ref_local": "C25",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 1,
+      "matches": true,
+      "expected_sha256": "0f2ff99529693f94204b28a46815d89574c08d633dde0e2296ecbd339e0d771b",
+      "observed_sha256": "0f2ff99529693f94204b28a46815d89574c08d633dde0e2296ecbd339e0d771b"
+    },
+    {
+      "ref_local": "C26",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 1,
+      "matches": true,
+      "expected_sha256": "0f2ff99529693f94204b28a46815d89574c08d633dde0e2296ecbd339e0d771b",
+      "observed_sha256": "0f2ff99529693f94204b28a46815d89574c08d633dde0e2296ecbd339e0d771b"
+    },
+    {
+      "ref_local": "C27",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 5,
+      "matches": true,
+      "expected_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47",
+      "observed_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47"
+    },
+    {
+      "ref_local": "C28",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 5,
+      "matches": true,
+      "expected_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47",
+      "observed_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47"
+    },
+    {
+      "ref_local": "C29",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 5,
+      "matches": true,
+      "expected_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47",
+      "observed_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47"
+    },
+    {
+      "ref_local": "C30",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 5,
+      "matches": true,
+      "expected_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47",
+      "observed_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47"
+    },
+    {
+      "ref_local": "C31",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 5,
+      "matches": true,
+      "expected_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47",
+      "observed_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47"
+    },
+    {
+      "ref_local": "C32",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 5,
+      "matches": true,
+      "expected_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47",
+      "observed_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47"
+    },
+    {
+      "ref_local": "C33",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 5,
+      "matches": true,
+      "expected_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47",
+      "observed_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47"
+    },
+    {
+      "ref_local": "C34",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 5,
+      "matches": true,
+      "expected_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47",
+      "observed_sha256": "eaa0a7f4928aa66cf0a7790220a2c0502e9d73848a90a5c8af4441ac71479b47"
+    },
+    {
+      "ref_local": "C35",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "54529631053a4c80112e43c57617aaaa770339b51b1fe2c03ef5b587f4a3cb17",
+      "observed_sha256": "54529631053a4c80112e43c57617aaaa770339b51b1fe2c03ef5b587f4a3cb17"
+    },
+    {
+      "ref_local": "C36",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "54529631053a4c80112e43c57617aaaa770339b51b1fe2c03ef5b587f4a3cb17",
+      "observed_sha256": "54529631053a4c80112e43c57617aaaa770339b51b1fe2c03ef5b587f4a3cb17"
+    },
+    {
+      "ref_local": "C37",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "54529631053a4c80112e43c57617aaaa770339b51b1fe2c03ef5b587f4a3cb17",
+      "observed_sha256": "54529631053a4c80112e43c57617aaaa770339b51b1fe2c03ef5b587f4a3cb17"
+    },
+    {
+      "ref_local": "C38",
+      "source": "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md",
+      "line": 7,
+      "matches": true,
+      "expected_sha256": "54529631053a4c80112e43c57617aaaa770339b51b1fe2c03ef5b587f4a3cb17",
+      "observed_sha256": "54529631053a4c80112e43c57617aaaa770339b51b1fe2c03ef5b587f4a3cb17"
+    },
+    {
+      "ref_local": "C39",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 11,
+      "matches": true,
+      "expected_sha256": "953d9c5971efef4aa0be1b0e3a170021db7985df7b634c618b27bb7865c97a51",
+      "observed_sha256": "953d9c5971efef4aa0be1b0e3a170021db7985df7b634c618b27bb7865c97a51"
+    },
+    {
+      "ref_local": "C40",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 12,
+      "matches": true,
+      "expected_sha256": "f43465f4d3763994d9e0703eebb72b6031c4ca1c28c71dd873d57e1e10da60c9",
+      "observed_sha256": "f43465f4d3763994d9e0703eebb72b6031c4ca1c28c71dd873d57e1e10da60c9"
+    },
+    {
+      "ref_local": "C41",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 15,
+      "matches": true,
+      "expected_sha256": "2e2bfa53f1924a380e16d70c56901f73aad920362639fc451b53e1b27219ec6b",
+      "observed_sha256": "2e2bfa53f1924a380e16d70c56901f73aad920362639fc451b53e1b27219ec6b"
+    },
+    {
+      "ref_local": "C42",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 17,
+      "matches": true,
+      "expected_sha256": "aeb6f03b7dffc699951df102594201ab9cdb3132e8e779ccc360133d6b750ac5",
+      "observed_sha256": "aeb6f03b7dffc699951df102594201ab9cdb3132e8e779ccc360133d6b750ac5"
+    },
+    {
+      "ref_local": "C43",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 19,
+      "matches": true,
+      "expected_sha256": "895afcbc7e3209bc371dfaa6df039d34912f33da23023268edba10822140b039",
+      "observed_sha256": "895afcbc7e3209bc371dfaa6df039d34912f33da23023268edba10822140b039"
+    },
+    {
+      "ref_local": "C44",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 29,
+      "matches": true,
+      "expected_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a",
+      "observed_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a"
+    },
+    {
+      "ref_local": "C45",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 29,
+      "matches": true,
+      "expected_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a",
+      "observed_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a"
+    },
+    {
+      "ref_local": "C46",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 29,
+      "matches": true,
+      "expected_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a",
+      "observed_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a"
+    },
+    {
+      "ref_local": "C47",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 29,
+      "matches": true,
+      "expected_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a",
+      "observed_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a"
+    },
+    {
+      "ref_local": "C48",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 29,
+      "matches": true,
+      "expected_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a",
+      "observed_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a"
+    },
+    {
+      "ref_local": "C49",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 29,
+      "matches": true,
+      "expected_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a",
+      "observed_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a"
+    },
+    {
+      "ref_local": "C50",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 29,
+      "matches": true,
+      "expected_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a",
+      "observed_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a"
+    },
+    {
+      "ref_local": "C51",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 29,
+      "matches": true,
+      "expected_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a",
+      "observed_sha256": "d0c228a54a01a2b84aaf3ad82e10541675db61cae3ebe50eb2f87020bdd2c16a"
+    },
+    {
+      "ref_local": "C52",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 30,
+      "matches": true,
+      "expected_sha256": "11810f20e4ee981605cd63e313de6ab7255db99a5c6d577021cb9a070993197b",
+      "observed_sha256": "11810f20e4ee981605cd63e313de6ab7255db99a5c6d577021cb9a070993197b"
+    },
+    {
+      "ref_local": "C53",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 31,
+      "matches": true,
+      "expected_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab",
+      "observed_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab"
+    },
+    {
+      "ref_local": "C54",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 31,
+      "matches": true,
+      "expected_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab",
+      "observed_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab"
+    },
+    {
+      "ref_local": "C55",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 31,
+      "matches": true,
+      "expected_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab",
+      "observed_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab"
+    },
+    {
+      "ref_local": "C56",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 31,
+      "matches": true,
+      "expected_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab",
+      "observed_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab"
+    },
+    {
+      "ref_local": "C57",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 31,
+      "matches": true,
+      "expected_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab",
+      "observed_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab"
+    },
+    {
+      "ref_local": "C58",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 31,
+      "matches": true,
+      "expected_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab",
+      "observed_sha256": "21730241f2cd015b3c57194b8b8d02ac1032a88e8fb7d1a134ff76353bad0dab"
+    },
+    {
+      "ref_local": "C59",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 35,
+      "matches": true,
+      "expected_sha256": "62ae5eab2b5203412506dc557c12bec1ddf67c2afaab04bc6d7a0cfa99206684",
+      "observed_sha256": "62ae5eab2b5203412506dc557c12bec1ddf67c2afaab04bc6d7a0cfa99206684"
+    },
+    {
+      "ref_local": "C60",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 35,
+      "matches": true,
+      "expected_sha256": "62ae5eab2b5203412506dc557c12bec1ddf67c2afaab04bc6d7a0cfa99206684",
+      "observed_sha256": "62ae5eab2b5203412506dc557c12bec1ddf67c2afaab04bc6d7a0cfa99206684"
+    },
+    {
+      "ref_local": "C61",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": 37,
+      "matches": true,
+      "expected_sha256": "bef7e90a78eec3c67ab59111b69605a4eda782c0d0d761e88b6d830cc8a544a8",
+      "observed_sha256": "bef7e90a78eec3c67ab59111b69605a4eda782c0d0d761e88b6d830cc8a544a8"
+    }
+  ]
+}

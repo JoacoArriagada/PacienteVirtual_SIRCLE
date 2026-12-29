@@ -1,0 +1,4 @@
+git -C /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_T146_clean_b87 status --short --branch
+git -C /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_T146_clean_b87 rev-parse HEAD
+git -C /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_T146_clean_b87 rev-parse HEAD^{tree}
+python3 tools/flujo_m02.py estado

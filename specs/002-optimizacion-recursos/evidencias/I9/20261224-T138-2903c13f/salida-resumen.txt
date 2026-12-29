@@ -1,0 +1,12 @@
+Comando: cargo test --test rubricas --test actividad_formal --test catalogo_reversion --test recuperacion_e22
+Directorio: /tmp/m02-supervision-2903/backend
+Producto: 2903c13fe2b00e09bac37c3e9711b9ca56cc2597
+Arbol: 97fb2b87b596b449fab12588abe9c89bf00fcbd2
+Resultado del proceso observado: código 0
+actividad_formal: 2 passed; 0 failed; 0 ignored
+catalogo_reversion: 1 passed; 0 failed; 0 ignored
+recuperacion_e22: 9 passed; 0 failed; 0 ignored; duración 31.58 s
+rubricas: 3 passed; 0 failed; 0 ignored
+Total: 15 passed; 0 failed; 0 ignored
+Advertencias: import shared::trazas sin uso y helper desde_router sin uso en tests/recuperacion_e22.rs
+Nota: resumen escrito tras ejecución; no es captura íntegra del stdout.

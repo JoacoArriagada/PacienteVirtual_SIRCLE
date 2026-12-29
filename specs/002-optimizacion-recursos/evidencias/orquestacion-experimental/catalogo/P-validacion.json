@@ -1,0 +1,40 @@
+{
+  "rows": 108,
+  "cycles": 36,
+  "time_grid_ok": true,
+  "offers_per_cycle": 3,
+  "per_actor": {
+    "LR": {
+      "rapida": 24,
+      "contextual": 12
+    },
+    "Nannu": {
+      "rapida": 24,
+      "contextual": 12
+    },
+    "Dan Sparks": {
+      "rapida": 24,
+      "contextual": 12
+    }
+  },
+  "quick_variant_counts": {
+    "LR": {
+      "lr-r1": 12,
+      "lr-r2": 12
+    },
+    "Nannu": {
+      "nannu-r1": 12,
+      "nannu-r2": 12
+    },
+    "Dan Sparks": {
+      "dan-r1": 12,
+      "dan-r2": 12
+    }
+  },
+  "seed_shape": "5 AA + 6 AB; order AB,BA,BA,AB,AB,BA",
+  "provisional_not_frozen": true,
+  "contextual_questions_with_source_text": 36,
+  "reproducible_initial_antecedents": 3,
+  "contextual_coreference_controls_pending": 36,
+  "C_used": false
+}

@@ -1,0 +1,43 @@
+{
+  "formato": "sircle-i8-T139-replay-v1",
+  "commit_base": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+  "alcance": "crosswalk V01-V17 a operaciones nuevas de un replay aislado en copia temporal",
+  "copia": "backend/tests/fixtures::Servidor::nuevo; base SQLite bajo tempfile::TempDir",
+  "referencia_historica_sha256": "a61cf8d9b5aa6eb1e96c0d57ca8eb1da74d569f5c8ba717248779efcf79fa188",
+  "datos_saneados_fuente": "specs/002-optimizacion-recursos/evidencias/I8/20261219-T139-preparacion/datos/diagnosticos.csv",
+  "control": {
+    "comando": "cargo test --features dobles-m02 --test diagnostico_trazas correlaciona_referencias_opacas_con_replay_aislado_sin_exportar_conversacion -- --nocapture",
+    "salida": "0",
+    "registros": 17,
+    "referencias_opacas_unicas": 17,
+    "operacion_id_nueva_unicos": 17,
+    "selecciones_catalogo": 10,
+    "rechazos_sin_despacho": 7,
+    "llamadas_chat": 0,
+    "texto_conversacional_exportado": false,
+    "acceso_docente_a_rechazos": "verificado"
+  },
+  "dependencias": {
+    "T137": "cerrada",
+    "T102": "abierta",
+    "T138": "abierta",
+    "T139": "preparación; no marcada"
+  },
+  "limites": {
+    "crosswalk_historico_V_a_traza": false,
+    "crosswalk_nuevo_V_a_operacion": true,
+    "replay_equivale_a_repeticion_historica": false,
+    "fuente_en_traza_nueva_para_selecciones": 10,
+    "fuente_en_traza_nueva_para_rechazos": 0,
+    "familia_y_fuente_en_rechazos_desde_sidecar_saneado_y_cotejo_de_catalogo": true,
+    "corpus_C_consultado": false,
+    "corpus_C_copiado": false
+  },
+  "sha256": {
+    "backend/tests/diagnostico_trazas.rs": "9e82cebc467bc8dd423c9e96bd544126aead518aa25635ce91f41793b092e799",
+    "datos/correlacion-replay.csv": "37366fd5ef924d4c0bc1ef7017715b43a74a3c22cfacecac00a1044dc8b041db",
+    "datos/correlacion-replay.jsonl": "d49ab1aec338a8ccd2c9341e3b572f745c0f5f415481b08f1ef071ef54b9e480",
+    "metadatos_fuente_diagnosticos.csv": "b1136485b7afc13f8614b98d49c80a65dc67178a7e63475af124e2af7de3c8ac"
+  },
+  "cierre_T139": false
+}

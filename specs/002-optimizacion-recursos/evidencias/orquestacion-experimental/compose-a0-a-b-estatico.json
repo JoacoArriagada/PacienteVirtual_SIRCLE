@@ -1,0 +1,171 @@
+{
+  "alcance": "Compose config sin arranque",
+  "overlay_sha256": "7e6561a60d031eaedefeeedc932c096304dccaeee898dfbf9a3651e463d86781",
+  "config_explicita": {
+    "SIRCLE_BACKEND_MIB": "256",
+    "SIRCLE_FRONTEND_MIB": "128",
+    "SIRCLE_SQLITE_INIT_MIB": "128",
+    "SIRCLE_SERVICIOS_MIB": "6144",
+    "SIRCLE_INFERENCIA_MIB": "5632",
+    "SIRCLE_ALIMENTACION": "bateria",
+    "SIRCLE_REGIMEN": "pausado"
+  },
+  "brazos": {
+    "a0": {
+      "revision": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+      "trabajo_limpio": true,
+      "base_sha256": "f89e5059de11795d73df2cf90cc1c3eaf6dd03d64a29f482f18303db27bed20f",
+      "comando": [
+        "docker",
+        "compose",
+        "-p",
+        "m02-consolidacion-a0",
+        "-f",
+        "/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_A0_6g_20261224/compose.yaml",
+        "-f",
+        "/home/joaquin/sircle-exp-qwen/product-e1a233bd/pruebas/capacidad/compose-6g.yaml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cuotas_y_puertos": {
+        "backend": {
+          "memory": 268435456,
+          "memswap": 268435456,
+          "published": []
+        },
+        "frontend": {
+          "memory": 134217728,
+          "memswap": 134217728,
+          "published": [
+            {
+              "mode": "ingress",
+              "host_ip": "127.0.0.1",
+              "target": 8080,
+              "published": "8080",
+              "protocol": "tcp"
+            }
+          ]
+        },
+        "inferencia": {
+          "memory": 5905580032,
+          "memswap": 5905580032,
+          "published": []
+        },
+        "sqlite-init": {
+          "memory": 134217728,
+          "memswap": 134217728,
+          "published": []
+        }
+      },
+      "volumenes": {
+        "sircle-datos": "m02-consolidacion-a0_sircle-datos",
+        "sircle-pesos": "m02-consolidacion-a0_sircle-pesos"
+      }
+    },
+    "a": {
+      "revision": "e20c4849baab36fd9a84e668872d854b7a6c315c",
+      "trabajo_limpio": true,
+      "base_sha256": "f89e5059de11795d73df2cf90cc1c3eaf6dd03d64a29f482f18303db27bed20f",
+      "comando": [
+        "docker",
+        "compose",
+        "-p",
+        "m02-consolidacion-a",
+        "-f",
+        "/home/joaquin/sircle-exp-orquestacion-a/compose.yaml",
+        "-f",
+        "/home/joaquin/sircle-exp-qwen/product-e1a233bd/pruebas/capacidad/compose-6g.yaml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cuotas_y_puertos": {
+        "backend": {
+          "memory": 268435456,
+          "memswap": 268435456,
+          "published": []
+        },
+        "frontend": {
+          "memory": 134217728,
+          "memswap": 134217728,
+          "published": [
+            {
+              "mode": "ingress",
+              "host_ip": "127.0.0.1",
+              "target": 8080,
+              "published": "8080",
+              "protocol": "tcp"
+            }
+          ]
+        },
+        "inferencia": {
+          "memory": 5905580032,
+          "memswap": 5905580032,
+          "published": []
+        },
+        "sqlite-init": {
+          "memory": 134217728,
+          "memswap": 134217728,
+          "published": []
+        }
+      },
+      "volumenes": {
+        "sircle-datos": "m02-consolidacion-a_sircle-datos",
+        "sircle-pesos": "m02-consolidacion-a_sircle-pesos"
+      }
+    },
+    "b": {
+      "revision": "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+      "trabajo_limpio": true,
+      "base_sha256": "08cc74cc723b160470c0ec52f747656161f491cb078c3a36665c0298055b9fe6",
+      "comando": [
+        "docker",
+        "compose",
+        "-p",
+        "m02-consolidacion-b",
+        "-f",
+        "/home/joaquin/sircle-exp-qwen/product-e1a233bd/compose.yaml",
+        "-f",
+        "/home/joaquin/sircle-exp-qwen/product-e1a233bd/pruebas/capacidad/compose-6g.yaml",
+        "config",
+        "--format",
+        "json"
+      ],
+      "cuotas_y_puertos": {
+        "backend": {
+          "memory": 268435456,
+          "memswap": 268435456,
+          "published": []
+        },
+        "frontend": {
+          "memory": 134217728,
+          "memswap": 134217728,
+          "published": [
+            {
+              "mode": "ingress",
+              "host_ip": "127.0.0.1",
+              "target": 8080,
+              "published": "8080",
+              "protocol": "tcp"
+            }
+          ]
+        },
+        "inferencia": {
+          "memory": 5905580032,
+          "memswap": 5905580032,
+          "published": []
+        },
+        "sqlite-init": {
+          "memory": 134217728,
+          "memswap": 134217728,
+          "published": []
+        }
+      },
+      "volumenes": {
+        "sircle-datos": "m02-consolidacion-b_sircle-datos",
+        "sircle-pesos": "m02-consolidacion-b_sircle-pesos"
+      }
+    }
+  }
+}

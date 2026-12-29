@@ -1,0 +1,36 @@
+{
+  "id": "CHK090-T143-preparacion",
+  "fecha": "2026-12-21",
+  "base_referencia": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+  "head_integrado_durante_auditoria": "2fd35868ec2e1490220b9ce17950930320db37b9",
+  "arbol_limpio": false,
+  "paquete_publico": {
+    "build": "exit 0",
+    "archivos": 86,
+    "bytes": 806274,
+    "testigos": 8,
+    "coincidencias": 0,
+    "rutas_o_extensiones_prohibidas": 0,
+    "texto_ecg_reservado": 0
+  },
+  "backend": {
+    "comando": "cargo test --features dobles-m02 --test visibilidad --test autorizacion --test observabilidad",
+    "resultado": "7/7",
+    "detalle": {"autorizacion": 5, "observabilidad": 1, "visibilidad": 1}
+  },
+  "navegador": {
+    "comando": "node --test frontend/tests/reserva_publica.test.ts",
+    "resultado": "1/1",
+    "base": "SQLite temporal ficticia",
+    "fases": 3,
+    "respuestas_api": 119,
+    "coincidencias": 0,
+    "qwen_real": false
+  },
+  "limitaciones": [
+    "T143 depende de T142 y debe repetirse sobre un candidato limpio.",
+    "El test de observabilidad coteja texto, clave, cookie e identidad, no los ocho testigos contra cada log.",
+    "No se abrió C ni se inspeccionaron originales sellados."
+  ],
+  "informe_detallado": "../../I7/20261221-auditoria/informe.md"
+}

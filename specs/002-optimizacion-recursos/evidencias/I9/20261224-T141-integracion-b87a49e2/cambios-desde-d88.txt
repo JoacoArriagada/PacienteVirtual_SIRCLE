@@ -1,0 +1,17 @@
+.specify/memory/constitution.md
+backend/src/app/estado.rs
+backend/src/app/recursos.rs
+backend/tests/preparacion.rs
+compose.yaml
+frontend/tests/flujo_pendiente.test.mjs
+inferencia/preparar.sh
+perfiles/6g.env
+pruebas/capacidad/compose-6g.yaml
+pruebas/capacidad/preflight-6g.test.ts
+pruebas/capacidad/preflight-6g.ts
+specs/002-optimizacion-recursos/contracts/recursos.md
+specs/002-optimizacion-recursos/contracts/validacion.md
+specs/002-optimizacion-recursos/evidence-plan.md
+specs/002-optimizacion-recursos/plan.md
+specs/002-optimizacion-recursos/quickstart.md
+specs/002-optimizacion-recursos/spec.md

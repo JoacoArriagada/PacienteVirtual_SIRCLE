@@ -1,0 +1,25 @@
+services:
+  frontend:
+    image: sircle-exp-qwen-frontend:e1a233bd
+    ports: !override
+      - "127.0.0.1:18081:8080"
+  backend:
+    image: sircle-exp-qwen-backend:e1a233bd
+    environment:
+      SIRCLE_CATALOGO_ENSAYO: "1"
+  inferencia:
+    image: sircle-exp-qwen-inferencia:e1a233bd
+    entrypoint: ["/bin/sh", "/run/sircle/preparar-modelo-shift-off.sh"]
+    volumes:
+      - type: bind
+        source: "${SIRCLE_PREPARADOR_VARIANTE:?Selecciona el script de carga de réplica}"
+        target: /run/sircle/preparar-modelo-shift-off.sh
+        read_only: true
+      - type: bind
+        source: "${SIRCLE_FADVISE_TOOL:?Selecciona la herramienta de reclamación focal}"
+        target: /run/sircle/fadvise-model-blob
+        read_only: true
+volumes:
+  sircle-pesos:
+    name: m02-qwen-experiment-20261227_sircle-pesos
+    external: true

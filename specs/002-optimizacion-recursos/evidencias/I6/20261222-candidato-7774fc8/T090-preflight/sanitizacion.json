@@ -1,0 +1,14 @@
+{
+  "archivos_saneados": {
+    "medicion.json": 87,
+    "observador.txt": 240
+  },
+  "referencias_reemplazadas_unicas": 174,
+  "regla": "cada token hexadecimal de 32 caracteres se sustituye por ref- + SHA-256(token)[0:16]; la sustitución es estable entre archivos",
+  "csv": {
+    "filas": 75,
+    "cpu_sqlite_atribuible_completa": true,
+    "copias_bytes_ausente_en_todas": true,
+    "sondeos_internos_sqlite_ausente_en_todas": true
+  }
+}

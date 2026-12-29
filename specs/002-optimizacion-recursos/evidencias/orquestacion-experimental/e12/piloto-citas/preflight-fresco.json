@@ -1,0 +1,41 @@
+{
+  "image_id": "sha256:f58185ca9c40410c57bdd5db4183e369115b4aeb62df018b65891ce39a06d145",
+  "image_revision": "579698ead8e31acc056972b1c493590b7e9ba144",
+  "compose_sha256": "a0a4683c8309acd1505f3560f55d5c5c845a12382c006d0e73303253712eaed8",
+  "fixture_b_sha256": "2a578e896a8e8702b8d2e1154bea7777a5ca776a9f5c50268f63af6bf78424b3",
+  "fixture_rubric_file_sha256": "812ac65aa5331879545c4e46c67f73da847f3079e6c51f3979c1f199efdb4716",
+  "host": {
+    "meminfo_kib": {
+      "MemTotal": 16035904,
+      "MemAvailable": 13315848,
+      "SwapTotal": 8388604,
+      "SwapFree": 8388604
+    },
+    "memory_psi": {
+      "some": {
+        "avg10": 0.0,
+        "avg60": 0.0,
+        "avg300": 0.0,
+        "total": 2.0
+      },
+      "full": {
+        "avg10": 0.0,
+        "avg60": 0.0,
+        "avg300": 0.0,
+        "total": 2.0
+      }
+    },
+    "swap_devices": [
+      "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority",
+      "/dev/zram0                              partition\t8388604\t\t0\t\t100"
+    ],
+    "ac0_online": 0,
+    "battery_capacity_percent": 97,
+    "temperature_millidegrees": 40000,
+    "temperature_sensor": "/sys/class/hwmon/hwmon5/temp1_input",
+    "online_cpus": "0-15"
+  },
+  "active_docker_container_ids": [],
+  "project": "sircle-e12-b-r4-bateria-paused-20261228",
+  "utc": "2026-12-28T22:45:40.765169+00:00"
+}

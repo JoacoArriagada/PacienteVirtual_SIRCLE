@@ -1,0 +1,83 @@
+{
+  "revision": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+  "modoInferencia": "doble_local",
+  "calendario": {
+    "serie": "M",
+    "t0MonotonoMs": 274.294212,
+    "corteMonotonoMs": 940274.294212,
+    "corteMs": 940000,
+    "ofertas": 75,
+    "entrevistas": 72,
+    "entregas": 3
+  },
+  "estadoObservadorRecursos": {
+    "disponible": true,
+    "muestras": 941
+  },
+  "declaracion": "Ensayo con backend local y doble de inferencia. Datos locales de esta revisión únicamente; no acredita Qwen, SC-15, perfil físico ni mejora comparativa.",
+  "confirmacion": {
+    "numerador": 75,
+    "denominador": 75,
+    "porClase": {
+      "entrevista": {
+        "numerador": 72,
+        "denominador": 72
+      },
+      "entrega": {
+        "numerador": 3,
+        "denominador": 3
+      }
+    }
+  },
+  "calidad": {
+    "etiquetadas": 72,
+    "utiles": 72,
+    "llamadasPorUtil": null
+  },
+  "observacion": {
+    "modalidad": "backend_ensayo_con_doble_de_inferencia",
+    "validez": {
+      "calendarioYFlujo": true,
+      "rendimientoFisico": false,
+      "qwenReal": false
+    },
+    "observabilidadServidor": {
+      "eventosAnalizados": 810,
+      "registrosInvalidos": 0,
+      "solicitudesCorrelacionadas": 81,
+      "solicitudesHttpRegistradas": 81,
+      "recepcionesSinMuestra": 21,
+      "eventosSinReferencia": 84
+    },
+    "recursosServicio": {
+      "muestras": 941,
+      "intervaloMonotonoMs": [
+        283.552326,
+        940283.631599
+      ],
+      "porServicio": [
+        {
+          "nombre": "banco_m_compartido",
+          "cpuUsoAcumuladoInicioUsec": 748173106,
+          "cpuUsoAcumuladoFinUsec": 1216132296,
+          "cpuDeltaObservadoUsec": 467959190,
+          "memoriaActualMaxMuestreadaBytes": null,
+          "memoriaPicoKernelCgroupBytes": null,
+          "rssProcesoBytes": null
+        }
+      ],
+      "pssMaximoMuestreadoBytesPorProceso": [],
+      "rssObservadorMaximoBytes": 126107648,
+      "nota": "CPU y memoria actual son agregados muestreados; memoriaPicoKernelCgroupBytes puede preceder la ventana. No se imputan a operaciones solapadas ni representan aceptación física."
+    },
+    "metricasAusentes": [
+      "sondeos individuales del escritor SQLite: se observa un BEGIN IMMEDIATE y su espera, no el número interno de sondeos",
+      "copias profundas y bytes copiados: se cuentan proyecciones e instantáneas serializadas, sin instrumentar clonaciones/asignaciones",
+      "RSS del proceso backend: el observador conserva memoria cgroup y PSS atribuible, y su RSS propio; no recoge VmRSS del backend",
+      "bytes HTTP de cable: el cliente registra bytes exactos de cuerpos JSON; no captura cabeceras, framing ni TCP",
+      "tiempo de espera por entrevista atribuible a CPU: CPU/RSS son agregados del servicio y no se imputan a operaciones concurrentes",
+      "visibilidad desde commit de entrega: se acota con la respuesta del servidor y el ida y vuelta del GET positivo si ambos quedan correlacionados"
+    ]
+  },
+  "sha256_original_medicion": "d0aa88fda896bcdac205065dd1baf9c60f20dbfaecdbea4232332bd59f9a4089"
+}

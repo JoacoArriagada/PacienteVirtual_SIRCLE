@@ -1,0 +1,43 @@
+{
+  "resultado": "aprobado",
+  "navegador": "Chromium 156.0.8078.4",
+  "backend": "conexión rechazada",
+  "resolucion": "1280x900",
+  "escala": 1,
+  "lectura": {
+    "valor": {
+      "sistolica": 148,
+      "diastolica": 85
+    },
+    "unidad": "mmHg"
+  },
+  "primer_registro": 1,
+  "segundo_registro": 1,
+  "controles_teclado": [
+    {
+      "accion": "Preparar brazalete",
+      "seleccionado": true,
+      "visible": true,
+      "grosor": 3
+    },
+    {
+      "accion": "Colocar brazalete",
+      "seleccionado": true,
+      "visible": true,
+      "grosor": 3
+    },
+    {
+      "accion": "Tomar presión",
+      "seleccionado": true,
+      "visible": true,
+      "grosor": 3
+    },
+    {
+      "accion": "Registrar en ficha",
+      "seleccionado": true,
+      "visible": true,
+      "grosor": 3
+    }
+  ],
+  "solicitudes_api": 0
+}

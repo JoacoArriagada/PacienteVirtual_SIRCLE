@@ -1,0 +1,38 @@
+{
+  "source": {
+    "branch": "experimental/e12-omision-decisiones",
+    "commit": "a235df05f7aa0f1bc2e0412687c1f68fc94ec187",
+    "tag": "e12-omision-decisiones-20261229",
+    "worktree": "/home/joaquin/sircle-exp-e12-omision"
+  },
+  "tests": {
+    "default_lib": "49 passed",
+    "e12_tabular_lib": "51 passed",
+    "fixture_budget_test": "1 passed; no generation",
+    "fixture_budget_entry_limit_bytes": 2695,
+    "fixture_budget_upper_bounds_bytes": [2654, 2587]
+  },
+  "release_binary": {
+    "path": "/home/joaquin/sircle-exp-qwen/build/e12-omision-a235df05/image-context/sircle",
+    "sha256": "3db18e4e29351d5cece0f26f4c63057a838033e26dcf52e1a22bd4095df901ec",
+    "feature": "e12-tabular-experimental",
+    "toolchain": "rust:1.100-bookworm",
+    "offline": true,
+    "cpu_quota": "50000 100000"
+  },
+  "image": {
+    "tag": "sircle-exp-qwen-backend:e12-omision-a235df05",
+    "id": "sha256:5fb1402d28c840f4ad4a3b3994c02c6078b9f35353d7e4232bbb4f5e56eba3ce",
+    "revision_label": "a235df05f7aa0f1bc2e0412687c1f68fc94ec187",
+    "version_label": "e12-omision-decisiones-20261229",
+    "runtime_base": "sircle-exp-qwen-backend:e12-telemetria-r5-ac3bf20d",
+    "overlay_network": "none"
+  },
+  "exporter": {
+    "path": "/home/joaquin/sircle-exp-qwen/build/e12-omision-a235df05/artifacts/e12_vector_export-a235df05",
+    "sha256": "a828ae0c0d91989148ef18baf7e4bc751bac2d58acccb44b6b75618254189c2c",
+    "features": ["dobles-m02", "e12-tabular-experimental"],
+    "offline": true,
+    "run": false
+  }
+}

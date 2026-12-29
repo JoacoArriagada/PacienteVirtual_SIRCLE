@@ -1,0 +1,15 @@
+{
+  "tarea": "T107",
+  "alcance": "suite focal backend/tests/preparacion.rs, 3 casos",
+  "revision_producto": "67c5e2446b6560e57df0f4cdebc34bf095e75488",
+  "arbol_producto": "0d236e5b69fe101d16907ebbe0dc827b337e61c2",
+  "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --test preparacion",
+  "esperado": "3 aprobadas, 0 fallidas",
+  "observado": "3 aprobadas, 0 fallidas",
+  "codigo_salida": 0,
+  "prueba_que_fallaba_en_2903": "preparar_motor_solo_publica_marca_si_la_carga_no_genero_texto",
+  "compose_iniciado": false,
+  "descarga_modelo": false,
+  "inferencia": false,
+  "limitacion": "No ejecuta las pruebas de backend/tests/router.rs requeridas para completar T107."
+}

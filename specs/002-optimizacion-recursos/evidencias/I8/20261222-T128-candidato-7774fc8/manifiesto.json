@@ -1,0 +1,27 @@
+{
+  "id": "I8-T128-candidato-funcional",
+  "fecha": "2026-12-22",
+  "candidato_producto": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "entorno": {
+    "node": "v24.18.0",
+    "api": "127.0.0.1:18089",
+    "base": "SQLite nueva y efímera en /tmp",
+    "identidades": "ficticias, generadas por sesiones_abiertas.ts",
+    "compose": false,
+    "modelo_disponible": false,
+    "c_sellado_consultado": false,
+    "originales_sellados_modificados": false
+  },
+  "comandos": {
+    "perfil": "node --experimental-strip-types pruebas/capacidad/sesiones_abiertas.ts --modulo m02 --lectura-pura --usuarios 100 --url http://127.0.0.1:18089 --base /tmp/m02-t128-7774fc8/lectura.sqlite --salida /tmp/m02-t128-7774fc8/lecturas.json --log /tmp/m02-t128-7774fc8/server.log --espera-http 5",
+    "node": "node --test pruebas/capacidad/perfiles.test.ts pruebas/capacidad/comparar.test.ts",
+    "rust": "cargo test --offline --locked --manifest-path backend/Cargo.toml --test autorizacion"
+  },
+  "huellas_sha256": {
+    "resultado_bruto_temporal_no_publicado": "e30cb0300c2e8f2cb7322c63a2fd785cbb1289b6b5f36ed4f49454b53466f7f9",
+    "base_sqlite_efimera": "eb93dc96b23ce34bc80f91ffae7f8cbbec88b4d13a5e3bf0841e5c099ac9d11b",
+    "log_bruto_temporal_no_publicado": "9f770af0de961d51aefa9b936e46a9af8c1cdaa5a2684802ae2dab09a074cf0a",
+    "binario_sircle": "0c5d752dcd7e8981d0baf80df37e9e059f626f733cc0f68f9899c4f6a8e9a1bf"
+  },
+  "diferidos": ["R", "B físico", "Qwen real", "SC-15", "capacidad"]
+}

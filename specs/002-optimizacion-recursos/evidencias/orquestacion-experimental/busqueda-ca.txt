@@ -1,0 +1,3 @@
+Consulta exacta de los dos identificadores extremos en fuentes del proyecto y ramas locales. Resultado esperado para localizar el documento: una ruta con CA-01 y CA-45.
+rg rc=1
+git log rc=0

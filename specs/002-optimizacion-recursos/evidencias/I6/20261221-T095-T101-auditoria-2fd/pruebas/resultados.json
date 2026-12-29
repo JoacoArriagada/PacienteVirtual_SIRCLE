@@ -1,0 +1,199 @@
+{
+  "candidato": "2fd35868ec2e1490220b9ce17950930320db37b9",
+  "controles": [
+    {
+      "id": "recuperacion_e22_agente_evaluador_rubrica_visibilidad",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 --test agente_evaluador --test version_rubrica --test visibilidad",
+      "expectativa": "recuperación, llegada/orden, reintento, ciclo, espera y evaluación dirigidos pasan con dobles; ignorar las pruebas Qwen real",
+      "resultado": {
+        "recuperacion_e22": "22 passed",
+        "agente_evaluador": "18 passed, 2 ignored",
+        "version_rubrica": "1 passed",
+        "visibilidad": "1 passed",
+        "errores": 0
+      },
+      "dictamen": "aprobado; Qwen real no ejecutado"
+    },
+    {
+      "id": "entregas_router_reenvio_observabilidad",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test entregas --test router --test turnos_reenvio --test observabilidad",
+      "expectativa": "entregas concurrentes/repetidas, rutas, recuperación de envío y observabilidad pasan con dobles",
+      "resultado": {
+        "entregas": "2 passed",
+        "router": "3 passed",
+        "turnos_reenvio": "5 passed",
+        "observabilidad": "1 passed",
+        "errores": 0
+      },
+      "dictamen": "aprobado"
+    },
+    {
+      "id": "unitarios_lib_sandbox",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib",
+      "expectativa": "unitarios de biblioteca pasan",
+      "resultado": "41 passed; 2 failed antes de aserciones por PermissionDenied al enlazar loopback",
+      "fallos": [
+        {
+          "prueba": "app::planificacion::pruebas::revalidacion_fallida_cancela_el_reto_antes_de_autorizar",
+          "causa": "Operación no permitida al bindear loopback"
+        },
+        {
+          "prueba": "modules::entrevista::ollama::tests::limita_cuerpos_http_con_y_sin_longitud_antes_de_deserializar",
+          "causa": "Operación no permitida al bindear loopback"
+        }
+      ],
+      "condicion_reanudacion": "repetir la misma suite con autorización local para sockets loopback",
+      "dictamen": "incidencia ambiental reproducida"
+    },
+    {
+      "id": "unitarios_lib_repeticion_autorizada",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib",
+      "expectativa": "repetición de suite con loopback autorizado pasa",
+      "resultado": "43 passed; 0 failed",
+      "dictamen": "aprobado; incluye los unitarios de 15/30 s, incertidumbre, 240 s, barrera y ciclo"
+    },
+    {
+      "id": "suplemento_480_240_arbol_actual",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib el_ciclo_",
+      "revision": "HEAD 2fd35868ec2e1490220b9ce17950930320db37b9 con backend/src/modules/evaluacion/trabajos.rs modificado; SHA-256 del archivo modificado 1604a295aa8346cbb94bf339c6293bd1e00165ee5f93d2cba7163b65e3043b82",
+      "expectativa": "el ciclo inicial termina al umbral 480 s y el reactivado al umbral 240 s, manteniéndose pendiente justo antes",
+      "resultado": "2 passed: el_ciclo_inicial_pasa_a_manual_al_cumplir_480_segundos; el_ciclo_reactivado_pasa_a_manual_al_cumplir_240_segundos",
+      "limite": "complemento en árbol compartido modificado, fuera del checkout limpio 2fd; no es medición de espera real",
+      "dictamen": "aprobado como complemento separado"
+    },
+    {
+      "id": "t098_post_real_y_dato_vivo_arbol_actual",
+      "fecha_ejecucion": "2026-12-22",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test agente_evaluador reconstruye_desde_una_entrega_y_su_rubrica_congeladas -- --exact",
+      "revision": "HEAD 2fd35868ec2e1490220b9ce17950930320db37b9 con agente_evaluador.rs modificado; SHA-256 28ffbecf1f9d5ee0c58aecdb0646d7e6bff34a411dbba8c6b96787ee6a67be22",
+      "expectativa": "post real insertado después de congelar y medición viva mutada no alteran entrada del Evaluador",
+      "resultado": "1 passed",
+      "dictamen": "aprobado como complemento separado"
+    },
+    {
+      "id": "t099_exceso_bajo_permiso_arbol_actual",
+      "fecha_ejecucion": "2026-12-22",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib exceso_evaluador_se_detecta_bajo_permiso_y_no_produce_control_de_envio",
+      "revision": "HEAD 2fd35868ec2e1490220b9ce17950930320db37b9 con planificacion.rs modificado; SHA-256 f9f1eb9605d378ba2fa1c2b47d9b4420d6a8a88a30e67758281e3ccd4340878c",
+      "expectativa": "la cota excesiva se detecta tras permiso; se clasifica RevisarEvaluacion y no se crea control de despacho",
+      "resultado": "1 passed",
+      "dictamen": "aprobado como complemento separado; no es recorrido E2E de borrador o HTTP"
+    },
+    {
+      "id": "t100_rollback_traza_arbol_actual",
+      "fecha_ejecucion": "2026-12-22",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 fallo_de_traza_revierte_evaluacion_revision_y_finalizacion_t100 -- --exact",
+      "revision": "HEAD 2fd35868ec2e1490220b9ce17950930320db37b9 con recuperacion_e22.rs modificado; SHA-256 1664fe0a5d208eac4c3832cb103ec9bacd85e6db6c8a4a7fb63eeef29241952d",
+      "expectativa": "si falla insert de traza después de evaluación/revisión, transacción revierte filas parciales, no termina trabajo ni confirma ejecución",
+      "resultado": "1 passed; cero evaluación/revisión/traza, revisión técnica, ejecución no confirmada",
+      "iteraciones_de_prueba": [
+        "Primer ensayo de aserción esperaba Err; observado Ok(false), que es la conciliación normal a revisión técnica. Ajustado al resultado contractual.",
+        "Segundo ensayo usó un parámetro SQL en consulta sin placeholder; InvalidParameterCount(1,0). Ajustadas consultas con parámetro por tabla.",
+        "Tercer ensayo con expectativa y consultas corregidas pasó 1/1."
+      ],
+      "dictamen": "aprobado como complemento separado"
+    },
+    {
+      "id": "bloque_final_arbol_compartido",
+      "fecha_ejecucion": "2026-12-22",
+      "revision": "HEAD 2fd35868ec2e1490220b9ce17950930320db37b9 con planificacion.rs, trabajos.rs, revisiones.rs y pruebas dirigidas modificadas; no es el checkout limpio del candidato",
+      "comandos": [
+        "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 --test agente_evaluador --test version_rubrica --test visibilidad --test entregas --test router --test turnos_reenvio --test observabilidad",
+        "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --lib"
+      ],
+      "expectativa": "regresiones completas de integración y biblioteca pasan tras los cambios de tests/revisiones",
+      "resultado": {
+        "integracion": "54 passed, 2 ignored (Qwen real), 0 failed; exit 0",
+        "biblioteca": "47 passed, 0 failed, 0 ignored"
+      },
+      "dictamen": "aprobado como bloque final de árbol compartido"
+    }
+  ],
+  "por_tarea": {
+    "T095": {
+      "estado_auditoria": "comportamiento dirigido observado; cierre bloqueado por T094",
+      "pruebas": [
+        "la_entrega_conserva_primera_llegada_y_secuencia_verificadas_al_reenviar_y_reiniciar",
+        "ordena_la_cola_por_llegada_y_secuencia_tras_reactivacion_y_reinicio"
+      ],
+      "esperado": "primera llegada y secuencia durables; idempotencia; orden por llegada/secuencia; reinicio y ciclo no reinician llegada",
+      "observado": "los campos se conservan al reenvío/reapertura; la cola prioriza llegada más antigua aunque creado_en contradiga, desempata por secuencia y da secuencia nueva tras reinicio; legado permanece no verificado",
+      "limite": "no se inyecta fallo entre persistencia de acuse/trabajo ni se cierra dependencia T094"
+    },
+    "T096": {
+      "estado_auditoria": "parcial; reintento seguro y renovación de toma observados",
+      "pruebas": [
+        "reintento_seguro_libera_permiso_y_usa_toma_nueva",
+        "las_esperas_consumen_solo_dos_reintentos_y_no_reabren_incertidumbre",
+        "una_toma_renovada_confirma_una_evaluacion_mayor_que_treinta_segundos",
+        "perder_la_renovacion_conserva_el_despacho_y_evitar_repetir",
+        "el_planificador_renueva_la_toma_durante_la_llamada_controlada",
+        "el_planificador_retiene_la_ejecucion_ante_perdida_de_toma"
+      ],
+      "esperado": "fallos comprobados limitados, pausas 15/30 s, nueva toma y permiso, incertidumbre sin repetición, renovación durante llamada",
+      "observado": "un canal ausente no despacha; primera espera ~15 s y segundo procesamiento con toma distinta; unitario verifica 15/30 y dos reintentos; renovación/loss tests pasan",
+      "limite": "30 s se verifica en unitario, no mediante segunda espera E2E"
+    },
+    "T097": {
+      "estado_auditoria": "parcial; bordes cubiertos con dobles, evidencia 480 s separada",
+      "pruebas": [
+        "los_plazos_conservan_la_barrera_y_no_reinician_la_llegada",
+        "conserva_una_evaluacion_tardia_mientras_el_motor_sigue_ocupado",
+        "salida_tardia_invalida_se_concilia_a_manual_sin_borrador_ni_reenvio",
+        "el_ciclo_inicial_pasa_a_manual_al_cumplir_480_segundos (árbol compartido modificado)",
+        "el_ciclo_reactivado_pasa_a_manual_al_cumplir_240_segundos (árbol compartido modificado)"
+      ],
+      "esperado": "avisar a 240 s; no pasar ejecución activa/incierta a manual; esperar 480 s inicial/240 s reactivado; conservar solo resultado tardío válido",
+      "observado": "240 s, barrera, resultado tardío válido e inválido quedan dirigidos; 480/240 exactos pasan en pruebas unitarias nuevas, separadas del SHA limpio",
+      "limite": "no hay ensayo de pared de 240/480 s y el control exacto 480 no está en el árbol limpio 2fd"
+    },
+    "T098": {
+      "estado_auditoria": "parcial; exclusión post/dato vivo dirigida pasa en árbol modificado y bloque final completo verde",
+      "pruebas": [
+        "reconstruye_desde_una_entrega_y_su_rubrica_congeladas",
+        "escenario_sin_examen_no_evaluable",
+        "resuelve_sin_inferencia_si_no_hay_criterios_aplicables",
+        "distingue_error_omision_y_acuse_sin_evento"
+      ],
+      "esperado": "usar entrega/rúbrica fijadas; no llamar IA sin criterios; distinguir no evaluable, omisión e incidencia sin descuento",
+      "observado": "los casos pasan con dobles y preservan versión/cita; no aplicable omite inferencia; incidente no descuenta automáticamente",
+      "limite": "prueba de post real y mutación de dato vivo pertenece a archivo modificado fuera del checkout limpio"
+    },
+    "T099": {
+      "estado_auditoria": "parcial; exceso de cota tras permiso dirigido pasa en árbol modificado y bloque final completo verde",
+      "pruebas": [
+        "rastrear_criterio_a_evidencia_y_regresion",
+        "cita_la_entrega_y_su_version",
+        "coteja_e12_a_y_b_con_doble_sin_activar_qwen",
+        "compacta_citas_y_verifica_su_criterio_antes_de_recuperar_ids",
+        "exceso_evaluador_se_detecta_bajo_permiso_y_no_produce_control_de_envio (árbol compartido modificado)"
+      ],
+      "esperado": "entrada compacta, referencias/citas válidas, salida cerrada, E12 cotejada y presupuesto bajo toma/permiso",
+      "observado": "citas de la entrega propia, versión, formato y doble A/B pasan; el código adquiere toma antes de preparar entrada",
+      "limite": "prueba del planificador no observa borrador ni llamada HTTP en recorrido E2E; fuera del checkout limpio"
+    },
+    "T100": {
+      "estado_auditoria": "parcial; camino exitoso, concurrencia y rollback observados; consulta de última revisión simplificada en árbol modificado",
+      "pruebas": [
+        "rastrear_criterio_a_evidencia_y_regresion",
+        "despachos_concurrentes_guardan_un_solo_borrador_revision_y_traza",
+        "rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2",
+        "publica_revision_elegida_y_reserva_devolucion_hasta_cerrar_post",
+        "fallo_de_traza_revierte_evaluacion_revision_y_finalizacion_t100 (árbol compartido modificado)"
+      ],
+      "esperado": "juicio validado y una evaluación/revisión inicial/traza bajo toma vigente; revisión/versión legible",
+      "observado": "registros vinculados y única evaluación bajo despacho concurrente; trigger de traza aborta el commit compuesto y no deja filas parciales; trabajo deriva a revisión técnica; ultima() usa ORDER BY revision DESC LIMIT 1",
+      "limite": "rollback y cambio de consulta están en árbol modificado fuera del checkout limpio 2fd; bloque completo final pasa, sin prueba de plan de consulta"
+    },
+    "T101": {
+      "estado_auditoria": "parcial; autorización y ciclo dirigidos observados",
+      "pruebas": [
+        "reintentar_entrega_exige_docente_asignado_y_motor_y_no_duplica_trabajo",
+        "dos_reactivaciones_docentes_preservan_un_unico_ciclo_y_su_acuse"
+      ],
+      "esperado": "estado/cause/age visibles; reintento solo a docente asignado y salud/ciclo válidos; 200/409 sin nueva llamada IA ni reinicio de t0",
+      "observado": "acceso ajeno denegado; falta de motor devuelve conflicto sin ejecución; reactivación concurrente produce un único ciclo/acuse y se reenvía idempotente tras reapertura",
+      "limite": "doble de salud, no motor real; cierre sigue condicionado por tareas anteriores"
+    }
+  }
+}

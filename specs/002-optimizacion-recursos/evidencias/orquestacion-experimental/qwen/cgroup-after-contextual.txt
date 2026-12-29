@@ -1,0 +1,91 @@
+2026-12-28T12:07:49Z
+5901328384
+5905580032
+anon 3715629056
+file 2169679872
+kernel 14073856
+kernel_stack 770048
+pagetables 8437760
+sec_pagetables 0
+percpu 8784
+sock 0
+vmalloc 32768
+shmem 4096
+zswap 0
+zswapped 0
+zswap_incomp 0
+file_mapped 10416128
+file_dirty 0
+file_writeback 0
+swapcached 0
+anon_thp 0
+file_thp 0
+shmem_thp 0
+inactive_anon 0
+active_anon 3715575808
+inactive_file 2169167872
+active_file 512000
+unevictable 0
+slab_reclaimable 3662672
+slab_unreclaimable 1098000
+slab 4760672
+hugetlb 0
+workingset_refault_anon 0
+workingset_refault_file 126462
+workingset_activate_anon 0
+workingset_activate_file 0
+workingset_restore_anon 0
+workingset_restore_file 0
+workingset_nodereclaim 0
+pgdemote_kswapd 0
+pgdemote_direct 0
+pgdemote_khugepaged 0
+pgdemote_proactive 0
+pgsteal_kswapd 26415
+pgsteal_direct 685599
+pgsteal_khugepaged 0
+pgsteal_proactive 0
+pgscan_kswapd 26415
+pgscan_direct 685714
+pgscan_khugepaged 0
+pgscan_proactive 0
+pgrefill 5578
+pgpromote_success 0
+pgscan 712129
+pgsteal 712014
+pswpin 0
+pswpout 0
+pgfault 2022247
+pgmajfault 67
+pgactivate 157
+pgdeactivate 0
+pglazyfree 0
+pglazyfreed 0
+swpin_zero 0
+swpout_zero 0
+zswpin 0
+zswpout 0
+zswpwb 0
+thp_fault_alloc 0
+thp_collapse_alloc 0
+thp_swpout 0
+thp_swpout_fallback 0
+numa_pages_migrated 0
+numa_pte_updates 0
+numa_hint_faults 0
+low 0
+high 0
+max 10682
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+0
+0
+MemAvailable:    8595876 kB
+SwapFree:        7261788 kB
+some avg10=0.00 avg60=0.00 avg300=0.00 total=898300
+full avg10=0.00 avg60=0.00 avg300=0.00 total=836908
+0
+48
+42000

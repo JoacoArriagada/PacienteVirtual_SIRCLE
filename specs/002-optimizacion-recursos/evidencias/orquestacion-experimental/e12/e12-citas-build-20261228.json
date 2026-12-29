@@ -1,0 +1,80 @@
+{
+  "schema": "sircle.e12-citas-build.v1",
+  "created_at": "2026-12-28",
+  "source": {
+    "branch": "experimental/e12-citas",
+    "base_commit": "5bc942db",
+    "commit": "579698ead8e31acc056972b1c493590b7e9ba144",
+    "features_in_product": ["e12-tabular-experimental"],
+    "features_not_in_product": ["dobles-m02"],
+    "sha256": {
+      "backend/src/agentes/evaluador/inferencia.rs": "f2932b417f8ec554cdd569e47c85b09a1faf7e010014b006effc7047dd5ce3e8",
+      "backend/src/modules/evaluacion/trabajos.rs": "4d25f4b9ad0c5bcf396e00b0e4b554eb6e2e2d97280155fcccd4c412bb7416fe",
+      "backend/Dockerfile.e12-tabular-experimental": "cfbf32fa3f97e698af0deff83024b1019df20d0384723b7eb9bf6d77b3c67c03"
+    }
+  },
+  "prompt_and_validation": {
+    "system_prompt_utf8_bytes": 615,
+    "criterion_scoped_allowed_citations": true,
+    "duplicate_citations_rejected": true,
+    "original_semantic_constraints_preserved": true,
+    "schema_and_reconstruction_tests": "pass"
+  },
+  "fixture_budget": {
+    "window_required": 4096,
+    "output_reserve": 1400,
+    "margin": 1,
+    "entry_limit": 2695,
+    "template_sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "fixtures": [
+      {
+        "name": "A / tres_de_cuatro",
+        "fixture_sha256": "f2760e7263827c4302b2c124da576e0badd89427c87610e7cb5620375226749d",
+        "previous_entry_upper_bound": 2630,
+        "entry_upper_bound": 2654,
+        "headroom": 41,
+        "admitted_by_byte_bound": true
+      },
+      {
+        "name": "B / uno_de_cuatro",
+        "fixture_sha256": "2a578e896a8e8702b8d2e1154bea7777a5ca776a9f5c50268f63af6bf78424b3",
+        "previous_entry_upper_bound": 2563,
+        "entry_upper_bound": 2587,
+        "headroom": 108,
+        "admitted_by_byte_bound": true
+      }
+    ],
+    "generation_performed": false
+  },
+  "sanitized_observability": {
+    "cite_failure_categories": ["cita_repetida", "cita_fuera_catalogo", "cita_no_resuelta"],
+    "other_categories": ["salida_invalida", "motor_no_verificado", "error_trabajador", "fin_fisico_incierto", "reintento_seguro", "despacho_cancelado", "persistencia"],
+    "event_names": ["acuse_error_trabajador", "resultado_controlado", "persistencia_borrador_evaluacion", "fallo_conciliacion_evaluacion"],
+    "correlation": "The shared observation id links these stages to seleccion_evaluacion, which records the delivery and operation.",
+    "new_payload_or_secret_logging": false
+  },
+  "verification": {
+    "commands": [
+      "cargo test --offline -j2 --features e12-tabular-experimental --lib",
+      "cargo test --offline -j2 --features dobles-m02,e12-tabular-experimental --test agente_evaluador exporta_cotas_de_fixtures_e12_a_y_b_sin_inferencia -- --exact",
+      "cargo test --offline -j2 --features dobles-m02,e12-tabular-experimental --test e12_vector_export --no-run"
+    ],
+    "unit_tests": "49 passed, 0 failed",
+    "fixture_budget_test": "1 passed, 0 failed; no inference",
+    "exporter_precompiled": {
+      "path": "backend/target/debug/build/sircle/1f65bb96062c079e/out/e12_vector_export-1f65bb96062c079e",
+      "sha256": "8a855cb4e6f2e686db6c6787051b2e617a59e36fb64bbd008038f361304ceb2f"
+    }
+  },
+  "docker": {
+    "command": "docker build -f backend/Dockerfile.e12-tabular-experimental -t sircle-exp-qwen-backend:e12-tabular-citas-20261228 --build-arg CARGO_BUILD_JOBS=2 --label org.opencontainers.image.revision=579698ead8e31acc056972b1c493590b7e9ba144 --label org.opencontainers.image.version=e12-citas-20261228 --label org.opencontainers.image.description='SIRCLE E12 experimental tabular prompt and citation telemetry' .",
+    "tag": "sircle-exp-qwen-backend:e12-tabular-citas-20261228",
+    "image_id": "sha256:f58185ca9c40410c57bdd5db4183e369115b4aeb62df018b65891ce39a06d145",
+    "labels_verified": true,
+    "features": ["e12-tabular-experimental"],
+    "cargo_build_jobs": 2,
+    "services_started": false,
+    "physical_stack_started": false,
+    "inference_performed": false
+  }
+}

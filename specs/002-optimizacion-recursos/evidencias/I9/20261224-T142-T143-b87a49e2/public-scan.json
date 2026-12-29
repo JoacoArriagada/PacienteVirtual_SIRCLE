@@ -1,0 +1,14 @@
+{
+  "files": 96,
+  "witnessCount": 8,
+  "witnessMatches": [],
+  "extensions": [
+    ".css",
+    ".html",
+    ".js",
+    ".json",
+    ".svg",
+    ".webp"
+  ],
+  "forbiddenDataFiles": []
+}

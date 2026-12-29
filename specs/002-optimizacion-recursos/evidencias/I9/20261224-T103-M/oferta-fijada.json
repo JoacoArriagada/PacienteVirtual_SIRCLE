@@ -1,0 +1,82 @@
+{
+  "coste_reservado_doble_ms": 2000,
+  "latencia_doble_ms": 150,
+  "modo_inferencia": "doble_local",
+  "revision": "ab7e582f3186e4d8ca548102e5922d1f6e7d3b07",
+  "saneamiento": "Sin prompts, respuestas, IDs de intento, cookies ni identidades; se conservan conteos y huellas canónicas para cotejar la oferta.",
+  "sha256_oferta_logica": "d48855427e47ec88f5b770ab21954bdfef16973e27b46fc6faa1cdeec897e1be",
+  "sha256_oferta_original_canonica": "b347f23faae33bbc8c44277862e5e6b64c90a5942ffc109736bb039ba786a4f1",
+  "total_entregas": 3,
+  "total_entrevistas": 72,
+  "ventanas": [
+    {
+      "actores": [
+        {
+          "agente": "lr",
+          "contextuales": 2,
+          "rapidas": 10,
+          "sha256_oraculo": "d4dd1b23924f1a5d6d6f59f9fb64af1e55b46537ed27fd781a615ba4b1ebb1e9",
+          "sha256_preguntas_contextuales": "b8252943597308abd1175336c960ca74cb75c51a16f26f17668b319877910778",
+          "sha256_preguntas_rapidas": "ca2254e4285f36cc244551537e8b49d4011d57f89e66c847a00ab6c0b2239f2e"
+        },
+        {
+          "agente": "dan_sparks",
+          "contextuales": 2,
+          "rapidas": 10,
+          "sha256_oraculo": "f05fa444df9615fdaef80f484c81aa49931f6a5fc20ee0348036ca7a3f08e5d3",
+          "sha256_preguntas_contextuales": "6e7c10f27078e4b8e8833ef7081b74854045b797663d2bc0aea274666e4a245a",
+          "sha256_preguntas_rapidas": "8446c3d3cfb9f76254bbe6743e75197b6c4891bb3f77d4373cee5437327da09d"
+        }
+      ],
+      "entrega_agente": "lr",
+      "entregas": 1,
+      "ventana": 1
+    },
+    {
+      "actores": [
+        {
+          "agente": "lr",
+          "contextuales": 2,
+          "rapidas": 10,
+          "sha256_oraculo": "d4dd1b23924f1a5d6d6f59f9fb64af1e55b46537ed27fd781a615ba4b1ebb1e9",
+          "sha256_preguntas_contextuales": "b8252943597308abd1175336c960ca74cb75c51a16f26f17668b319877910778",
+          "sha256_preguntas_rapidas": "ca2254e4285f36cc244551537e8b49d4011d57f89e66c847a00ab6c0b2239f2e"
+        },
+        {
+          "agente": "dan_sparks",
+          "contextuales": 2,
+          "rapidas": 10,
+          "sha256_oraculo": "f05fa444df9615fdaef80f484c81aa49931f6a5fc20ee0348036ca7a3f08e5d3",
+          "sha256_preguntas_contextuales": "6e7c10f27078e4b8e8833ef7081b74854045b797663d2bc0aea274666e4a245a",
+          "sha256_preguntas_rapidas": "8446c3d3cfb9f76254bbe6743e75197b6c4891bb3f77d4373cee5437327da09d"
+        }
+      ],
+      "entrega_agente": "lr",
+      "entregas": 1,
+      "ventana": 2
+    },
+    {
+      "actores": [
+        {
+          "agente": "lr",
+          "contextuales": 2,
+          "rapidas": 10,
+          "sha256_oraculo": "d4dd1b23924f1a5d6d6f59f9fb64af1e55b46537ed27fd781a615ba4b1ebb1e9",
+          "sha256_preguntas_contextuales": "b8252943597308abd1175336c960ca74cb75c51a16f26f17668b319877910778",
+          "sha256_preguntas_rapidas": "ca2254e4285f36cc244551537e8b49d4011d57f89e66c847a00ab6c0b2239f2e"
+        },
+        {
+          "agente": "dan_sparks",
+          "contextuales": 2,
+          "rapidas": 10,
+          "sha256_oraculo": "f05fa444df9615fdaef80f484c81aa49931f6a5fc20ee0348036ca7a3f08e5d3",
+          "sha256_preguntas_contextuales": "6e7c10f27078e4b8e8833ef7081b74854045b797663d2bc0aea274666e4a245a",
+          "sha256_preguntas_rapidas": "8446c3d3cfb9f76254bbe6743e75197b6c4891bb3f77d4373cee5437327da09d"
+        }
+      ],
+      "entrega_agente": "lr",
+      "entregas": 1,
+      "ventana": 3
+    }
+  ]
+}

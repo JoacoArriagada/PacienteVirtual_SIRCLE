@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report · Informe de impacto de la enmienda
-2.1.1 → 2.2.0 (MINOR). Se añade el hito de entrega funcional del Módulo 02.
-Principios VI y VIII y sección Revisión en Spec Kit. Se explicita la diferencia
-entre pruebas de configuración, validación funcional y aceptación física.
+2.2.0 → 2.3.0 (MINOR). El principio VIII incorpora el perfil de 6 GiB.
+La ejecución de M02 usa 6 GiB de servicios y 2 GiB de margen. Se actualizan
+su plan, sus contratos y sus tareas. Las cifras históricas conservan su perfil.
 Sin secciones retiradas ni marcadores pendientes.
 Retirar este comentario tras la revisión humana y antes del commit.
 -->
@@ -211,7 +211,9 @@ contrastando tokens previstos, efectivos y evidencia conservada.
 ### VIII. Presupuesto de memoria y protección del anfitrión (P02)
 
 Docker Compose debe permitir configurar el presupuesto conjunto de los servicios, incluidos
-perfiles de **8, 10, 12, 16, 18 o 20 GiB**, con límites por contenedor que respeten el total.
+perfiles de **6, 8, 10, 12, 16, 18 o 20 GiB**, con límites por contenedor que respeten el total.
+Para la ejecución del Módulo 02 se usan como máximo 6 GiB para los servicios
+y se reservan 2 GiB para el anfitrión. El mínimo de RAM disponible para iniciar el perfil es de 8 GiB en total: 6 GiB de servicios y 2 GiB de margen.
 Cada perfil seleccionado para uso real debe verificarse en el entorno efectivo y dejar margen
 para el sistema operativo, Docker, el navegador y otras cargas del anfitrión. Debe descartarse
 un perfil que exceda la memoria disponible con ese margen.
@@ -630,8 +632,8 @@ constitución y conservar la trazabilidad de las ocho responsabilidades por agen
 La entrega funcional del Módulo 02 puede cerrarse desde un clon limpio mediante pruebas
 reproducibles de recorrido, fidelidad clínica, aislamiento, integridad, restauración, colas,
 degradación protegida y configuración de perfiles. Las pruebas controladas acreditan sus
-propios resultados. Los perfiles por encima de 8 GiB quedan configurables y su activación
-real es opcional. El cierre funcional no exige desplegarlos ni medirlos.
+propios resultados. Los perfiles por encima de 6 GiB quedan como opciones de configuración fuera del
+cierre funcional y de la campaña de este módulo.
 
 La aceptación técnica con motor real es un hito distinto. Debe cubrir el recorrido de LR, la
 paridad visual y por teclado, pre/post, calibración, aislamiento, arranque y recuperación. La revisión, rectificación y
@@ -686,4 +688,4 @@ documentada.
    o redefinir una regla de forma incompatible, la menor al añadir o ampliar una regla y el
    parche al aclarar la redacción sin modificar su alcance.
 
-**Versión** 2.2.0 · **Ratificación inicial** 2026-11-25 · **Última enmienda** 2026-12-18
+**Versión** 2.3.0 · **Ratificación inicial** 2026-11-25 · **Última enmienda** 2026-12-24

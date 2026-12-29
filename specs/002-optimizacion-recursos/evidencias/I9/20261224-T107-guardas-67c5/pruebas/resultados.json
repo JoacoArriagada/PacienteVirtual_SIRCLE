@@ -1,0 +1,24 @@
+{
+  "tarea": "T107",
+  "revision_producto": "67c5e2446b6560e57df0f4cdebc34bf095e75488",
+  "arbol_producto": "0d236e5b69fe101d16907ebbe0dc827b337e61c2",
+  "comandos": [
+    {
+      "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --lib app::recursos::pruebas",
+      "esperado": "13 aprobadas, 0 fallidas",
+      "observado": "13 aprobadas, 0 fallidas",
+      "codigo_salida": 0
+    },
+    {
+      "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --lib app::planificacion::pruebas",
+      "esperado": "15 aprobadas, 0 fallidas",
+      "observado": "15 aprobadas, 0 fallidas",
+      "codigo_salida": 0
+    }
+  ],
+  "compose_iniciado": false,
+  "descarga_modelo": false,
+  "inferencia": false,
+  "tareas_marcadas": [],
+  "brecha": "No se ejecutó el test de conversión HTTP en turnos y no hay un test HTTP integrado con cola llena y protección simultánea."
+}

@@ -79,8 +79,24 @@ async fn t114_caida_reactivacion_y_retorno_confirman_una_evaluacion() {
     assert_eq!(lectura.estado, StatusCode::OK, "la lectura segura sigue disponible durante la caída");
     assert_eq!(lectura.cuerpo["turnos"].as_array().unwrap().len(), 1);
 
+    let medicion = servidor.peticion("POST", &format!("{ruta}/mediciones"), Some(&alumno.cookie), Some("t114-medicion"),
+        Some(json!({"instrumento":"presion","accion":"toma_completa"}))).await;
+    assert_eq!(medicion.estado, StatusCode::CREATED, "la medición segura sigue disponible sin motor");
+    let guardar = servidor.peticion_con_revision("PUT", &format!("{ruta}/mediciones/{}/ficha", medicion.cuerpo["medicion_id"].as_str().unwrap()),
+        Some(&alumno.cookie), Some("t114-guardar-medicion"), Some(medicion.cuerpo["revision"].as_i64().unwrap()), Some(json!({}))).await;
+    assert_eq!(guardar.estado, StatusCode::OK, "la medición puede incorporarse a la ficha durante la caída");
+    assert_eq!(guardar.cuerpo["en_ficha"], true);
+    let apunte = servidor.peticion_con_revision("PUT", &format!("{ruta}/razonamiento"), Some(&alumno.cookie), Some("t114-apunte"),
+        Some(guardar.cuerpo["revision"].as_i64().unwrap()), Some(json!({"revision_esperada":guardar.cuerpo["revision"],
+            "apunte":"La medición de presión se registró durante la caída del motor."}))).await;
+    assert_eq!(apunte.estado, StatusCode::OK, "el apunte se guarda sin motor");
+    let lectura_actual = servidor.consultar("GET", &ruta, Some(&alumno.cookie), None).await;
+    assert_eq!(lectura_actual.cuerpo["apuntes"].as_array().unwrap().len(), 1);
+    assert_eq!(lectura_actual.estado, StatusCode::OK);
+    assert_eq!(lectura_actual.cuerpo["ficha"]["hallazgos"].as_array().unwrap().len(), 1);
+
     let entrega = servidor.peticion("POST", &format!("{ruta}/entrega"), Some(&alumno.cookie), Some("t114-entrega"),
-        Some(json!({"revision_esperada":lectura.cuerpo["revision"]}))).await;
+        Some(json!({"revision_esperada":lectura_actual.cuerpo["revision"]}))).await;
     assert_eq!(entrega.estado, StatusCode::CREATED);
     let entrega_id = entrega.cuerpo["entrega_id"].as_str().unwrap().to_owned();
     let app_sin_motor = Estado::con_base(servidor.db.clone()).unwrap();
@@ -88,15 +104,10 @@ async fn t114_caida_reactivacion_y_retorno_confirman_una_evaluacion() {
     assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones", [], |r| r.get::<_, i64>(0)).unwrap(), 0,
         "la caída no genera una evaluación sin motor");
 
-    // El test controla la señal de caída colocando el trabajo en intervención docente.
-    db.execute("UPDATE trabajos_evaluacion SET manual=1,ultimo_error='motor_indisponible',
-        aviso_tardio_ms=llegada_ms+240000 WHERE entrega_id=?1", [&entrega_id]).unwrap();
-    let (manual, causa): (bool, String) = db.query_row(
-        "SELECT manual,ultimo_error FROM trabajos_evaluacion WHERE entrega_id=?1", [&entrega_id],
-        |r| Ok((r.get(0)?, r.get(1)?)),
-    ).unwrap();
-    assert_eq!((manual, causa.as_str()), (true, "motor_indisponible"));
-    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+    let cierre_post = servidor.peticion("PUT", &format!("{ruta}/encuestas/post"), Some(&alumno.cookie), Some("t114-post"),
+        Some(json!({"estado":"omitido"}))).await;
+    assert_eq!(cierre_post.estado, StatusCode::OK, "el post se cierra durante la caída del motor");
+    assert_eq!(cierre_post.cuerpo["estado"], "omitido");
 
     let llamadas = Llamadas::default();
     let doble = Router::new()
@@ -108,6 +119,21 @@ async fn t114_caida_reactivacion_y_retorno_confirman_una_evaluacion() {
     let url = format!("http://{}", escucha.local_addr().unwrap());
     let tarea_doble = tokio::spawn(async move { axum::serve(escucha, doble).await.unwrap() });
     let supervisor = Supervisor::iniciar_controlado(Path::new(env!("CARGO_BIN_EXE_sircle")), &url).await.unwrap();
+    // La fecha se adelanta en la fixture; el vigilante productivo realiza la transición.
+    db.execute("UPDATE trabajos_evaluacion SET llegada_ms=unixepoch()*1000-241000 WHERE entrega_id=?1", [&entrega_id]).unwrap();
+    let app_caida = Estado::con_base(servidor.db.clone()).unwrap().con_trabajadores(supervisor.clone());
+    let vigilancia = tokio::spawn(trabajos::cola(app_caida));
+    tokio::time::timeout(std::time::Duration::from_secs(8), async {
+        loop {
+            let manual: bool = db.query_row("SELECT manual FROM trabajos_evaluacion WHERE entrega_id=?1", [&entrega_id], |r| r.get(0)).unwrap();
+            if manual { break; }
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        }
+    }).await.expect("el vigilante debe pasar el trabajo a manual al vencer el plazo");
+    vigilancia.abort();
+    let causa: String = db.query_row("SELECT ultimo_error FROM trabajos_evaluacion WHERE entrega_id=?1", [&entrega_id], |r| r.get(0)).unwrap();
+    assert_eq!(causa, "motor_indisponible");
+    assert_eq!(db.query_row("SELECT count(*) FROM evaluaciones", [], |r| r.get::<_, i64>(0)).unwrap(), 0);
     let app = Estado::con_base(servidor.db.clone()).unwrap().con_epoca_persistida().unwrap()
         .con_trabajadores(supervisor.clone())
         .con_ollama(Ollama::nueva(&url).unwrap());

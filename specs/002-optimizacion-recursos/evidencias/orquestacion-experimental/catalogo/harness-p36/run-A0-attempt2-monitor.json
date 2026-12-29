@@ -1,0 +1,426 @@
+{
+  "arm": "A0",
+  "attempt": 2,
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--unit",
+    "p36-a0-router-20261229b",
+    "--property=CPUQuota=50%",
+    "--property=CPUQuotaPeriodSec=100ms",
+    "--quiet",
+    "env",
+    "CARGO_BUILD_JOBS=1",
+    "SIRCLE_P36_ARM=A0",
+    "cargo",
+    "test",
+    "--manifest-path",
+    "/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_A0_6g_20261224/backend/Cargo.toml",
+    "-j",
+    "1",
+    "--test",
+    "p36_router",
+    "--",
+    "--nocapture"
+  ],
+  "baseline": [
+    {
+      "sensor": "acpitz",
+      "c": 45.0
+    },
+    {
+      "sensor": "x86_pkg_temp",
+      "c": 50.0
+    },
+    {
+      "sensor": "TCPU",
+      "c": 51.0
+    },
+    {
+      "sensor": "TCPU_PCI",
+      "c": 50.0
+    }
+  ],
+  "samples": [
+    {
+      "unix": 1798549680.6875877,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 45.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 66.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 75.0
+        }
+      ],
+      "cpu_max": null
+    },
+    {
+      "unix": 1798549681.7676768,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 59.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 62.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 56.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549682.8508806,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 46.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 63.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549683.9342551,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 50.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 56.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549685.01248,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 49.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 72.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 52.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549686.090763,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 55.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 69.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 66.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 51.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549687.1691773,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 56.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 63.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 76.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 83.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549688.2523837,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 59.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 47.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 73.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549689.330581,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 59.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 57.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 59.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549690.408709,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 56.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 56.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549691.4871523,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 53.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 48.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 54.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 56.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549692.5660746,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 56.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 59.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 67.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 69.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549693.6486819,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 57.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 55.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 57.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 76.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549694.7266872,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 62.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 62.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 61.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 58.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549695.8049684,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 54.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 73.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 61.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 59.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549696.8932238,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 55.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 71.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 58.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 54.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    },
+    {
+      "unix": 1798549697.9764478,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 55.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 58.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 73.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 57.0
+        }
+      ],
+      "cpu_max": "50000 100000"
+    }
+  ],
+  "cpu_quota_verified": true,
+  "cgroup": "/user.slice/user-1000.slice/user@1000.service/app.slice/p36-a0-router-20261229b.scope",
+  "stopped_at_92c": false,
+  "returncode": 0,
+  "end_utc": "2026-12-29T13:08:19Z"
+}

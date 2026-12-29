@@ -1,0 +1,15 @@
+services:
+  sqlite-init:
+    image: sircle-exp-qwen-backend:e12-tabular-20261228
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.e12-tabular-experimental
+      args:
+        CARGO_BUILD_JOBS: "2"
+  backend:
+    image: sircle-exp-qwen-backend:e12-tabular-20261228
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.e12-tabular-experimental
+      args:
+        CARGO_BUILD_JOBS: "2"

@@ -1,0 +1,74 @@
+{
+  "arm": "A0",
+  "command": [
+    "systemd-run",
+    "--user",
+    "--scope",
+    "--unit",
+    "p36-a0-router-20261229",
+    "--property=CPUQuota=50%",
+    "--property=CPUQuotaPeriodSec=100ms",
+    "--wait",
+    "--collect",
+    "--quiet",
+    "env",
+    "CARGO_BUILD_JOBS=1",
+    "SIRCLE_P36_ARM=A0",
+    "cargo",
+    "test",
+    "--manifest-path",
+    "/home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_A0_6g_20261224/backend/Cargo.toml",
+    "-j",
+    "1",
+    "--test",
+    "p36_router",
+    "--",
+    "--nocapture"
+  ],
+  "baseline": [
+    {
+      "sensor": "acpitz",
+      "c": 44.0
+    },
+    {
+      "sensor": "x86_pkg_temp",
+      "c": 52.0
+    },
+    {
+      "sensor": "TCPU",
+      "c": 52.0
+    },
+    {
+      "sensor": "TCPU_PCI",
+      "c": 52.0
+    }
+  ],
+  "samples": [
+    {
+      "unix": 1798549450.8634975,
+      "temperatures": [
+        {
+          "sensor": "acpitz",
+          "c": 47.0
+        },
+        {
+          "sensor": "x86_pkg_temp",
+          "c": 52.0
+        },
+        {
+          "sensor": "TCPU",
+          "c": 53.0
+        },
+        {
+          "sensor": "TCPU_PCI",
+          "c": 53.0
+        }
+      ],
+      "cpu_max": null
+    }
+  ],
+  "cpu_quota_verified": false,
+  "stopped_at_92c": false,
+  "returncode": 1,
+  "end_utc": "2026-12-29T13:04:11Z"
+}

@@ -1,0 +1,97 @@
+{
+  "fecha_utc": "2026-12-21",
+  "candidato_runtime": "2fd35868ec2e1490220b9ce17950930320db37b9",
+  "scope": "HEAD 2fd3586 más cambios de pruebas T094/T097/T099; sin modificar tasks.md ni matriz.csv",
+  "T094": {
+    "prueba_actual": {
+      "comando": "SIRCLE_T094_V28_RESTORED=/tmp/m02-i6-auditoria-v28-restaurada.sqlite CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 migra_el_orden_de_las_entregas_heredadas_sin_convertirlo_en_hora_de_recepcion -- --exact --nocapture",
+      "esperado": "migrar 28 a 29, repetir, conservar estados y restaurar una copia v28 independiente",
+      "resultado": "código 0; 1 aprobada"
+    },
+    "compatibilidad_v28": {
+      "commit_fuente": "9c22e2dcce596e30a62cff4fd3627af1fef697d8",
+      "migracion_0020_introducida_en": "94654b4ba219a9d8ce2874e8a16393638a61c05d",
+      "comando_build": "CARGO_TARGET_DIR=/tmp/m02-v28-target CCACHE_DISABLE=1 cargo build --offline --locked --manifest-path /tmp/sircle-m02-v28-src/backend/Cargo.toml --bin sircle",
+      "build": "código 0",
+      "comando_abrir_copia": "/tmp/m02-v28-target/debug/sircle preparar --db /tmp/m02-i6-auditoria-v28-restaurada.sqlite --fuentes /tmp/sircle-m02-v28-src/datos --rubrica-ensayo",
+      "resultado_abrir": "código 0",
+      "comprobacion_sqlite": {
+        "user_version": 28,
+        "integrity_check": "ok",
+        "foreign_key_violations": 0,
+        "trabajos_evaluacion": 2,
+        "columna_llegada_ms": 0
+      },
+      "sha256_copia_post_apertura": "5c005a656e5cb5d93538eabdc32e6318ffda8277fcb98d4ff4efdcfe1045bce5",
+      "sha256_binario_v28": "c01ba7ce3799336823f481282062f888d421c2fb6629a0cc7cdcf97dfccfa849"
+    }
+  },
+  "T097": {
+    "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --lib modules::evaluacion::trabajos::pruebas:: -- --nocapture",
+    "resultado": "código 0; 5/5 aprobadas",
+    "bordes": {
+      "inicial_479999ms": "pendiente, no manual",
+      "inicial_480000ms": "manual/plazo_de_espera",
+      "reactivado_239999ms": "pendiente, no manual",
+      "reactivado_240000ms": "manual/plazo_de_espera"
+    }
+  },
+  "T099": {
+    "cero_copia_profunda": {
+      "prueba": "contenido_evaluacion comparte el Arc de Entrada con ptr_eq",
+      "resultado": "PASS; strong_count=3: fixture, contexto y solicitud"
+    },
+    "sobrepresupuesto": {
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --lib app::calibracion::pruebas::el_regimen_exige_huella_entorno_vigencia_y_muestras_por_banda -- --exact --nocapture",
+      "resultado": "código 0; 1 aprobada",
+      "expectativa": "EntradaExcesiva y resolución RevisarEvaluacion para clase Evaluador"
+    },
+    "suite_presupuesto": {
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --test presupuesto -- --nocapture",
+      "resultado": "código 0; 5/5 aprobadas"
+    },
+    "limitacion": "El doble de integración fija 80 tokens y no ejercita el estimador real dentro del camino después de tomar; no se activó Qwen. El error de presupuesto se cubre en calibración y su resolución, y la ausencia de borrador en el caso existente de fallo de evaluación."
+  },
+  "T093": {
+    "compose": {
+      "comando_build": "docker compose -p m02-i6-auditoria-complementaria-20261221 -f specs/002-optimizacion-recursos/evidencias/I6/20261221-auditoria-complementaria/pruebas/compose.yaml build backend frontend",
+      "resultado_build": "código 0",
+      "servicios": ["backend", "frontend"],
+      "inferencia_iniciada": false,
+      "volumen_y_red": "exclusivos; retirados después de la prueba",
+      "backend_image_id": "sha256:270870e4e05d18a7569b6636bb7ba5faa832110570ed4b56845e681fbfcf1fec",
+      "frontend_image_id": "sha256:ad399986f5690557bb2811bea240044867b4434e20b4e8d04920c323d4464307"
+    },
+    "seed": {
+      "creado_por": "rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 con doble",
+      "sha256": "e0f24114cfea790fad299b6e3a2a32c8d7f501b747ef61358dc21028d8367a3a",
+      "ubicacion": "solo /tmp; no versionado"
+    },
+    "playwright": {
+      "comando": "SIRCLE_CHROMIUM=<chromium-1234/chrome-linux64/chrome> M02_CANDIDATE_SHA=2fd35868ec2e1490220b9ce17950930320db37b9 node scripts/verificar-revision-docente.mjs ../specs/002-optimizacion-recursos/evidencias/I6/20261221-auditoria-complementaria/pruebas/navegador",
+      "resultado": "código 0",
+      "listado": 200,
+      "detalle": 200,
+      "rectificacion": "201, revisión 2 a 3, motivo conservado",
+      "publicacion": "201, revisión 3",
+      "post": "pendiente, sin devolución; al omitir, publicada revisión 3",
+      "docente_ajeno": 403,
+      "reactivacion_real_ya_evaluada": 409,
+      "reactivacion_positiva_ui": "fixture; el control positivo backend está separado en E22"
+    }
+  },
+  "controles_fallidos_y_reanudacion": [
+    {"control": "primera aserción T097", "expectativa": "NULL anterior al plazo", "resultado": "fallo InvalidColumnType leyendo ultimo_error como String", "causa": "fixture de prueba esperaba String para columna nullable", "reanudacion": "cambiar a Option<String>; grupo de 5 pruebas pasa"},
+    {"control": "primera lectura sqlite3", "expectativa": "comprobar ausencia de llegada_ms", "resultado": "error no such column en el filtro", "causa": "comillas dobles trataron el nombre como identificador", "reanudacion": "consulta corregida con literal SQL; devuelve v28/ok/0/2/0"},
+    {"control": "primer retiro del volumen", "expectativa": "quitar volumen al terminar", "resultado": "volume is in use", "causa": "contenedor auxiliar detenido aún referenciaba el volumen", "reanudacion": "docker rm del auxiliar y volumen retirado con código 0"},
+    {"control": "primera pasada Playwright", "expectativa": "SHA candidato en navegador.json", "resultado": "candidato no-informado aunque recorrido pasó", "causa": "faltó M02_CANDIDATE_SHA", "reanudacion": "seed limpio y repetición con SHA 2fd; código 0"}
+  ],
+  "huellas": {
+    "backend/src/modules/evaluacion/trabajos.rs": "1604a295aa8346cbb94bf339c6293bd1e00165ee5f93d2cba7163b65e3043b82",
+    "backend/src/app/calibracion.rs": "c544d733e96889f37ebf11be64019de2833545826e227eec260c4b6d0b12bd6d",
+    "backend/tests/recuperacion_e22.rs": "c9a96c5ef2c9fade78b469b1a5ff8c35a358258b956f097a621cfc0d435ef505",
+    "frontend/scripts/verificar-revision-docente.mjs": "1b8a037b1dae8823d1b436117a692413266806daf7236ab1324fbeb179952cc4",
+    "navegador/navegador.json": "b0b8266be306314ea806edd1443625c86a1bcac1fcfa8cd585bdf324bfac3fc1",
+    "compose.yaml": "41f5deb3cd8aef08c9a81a0f48911d46a1c05b31dea1406331c4d68da07e83ac"
+  }
+}

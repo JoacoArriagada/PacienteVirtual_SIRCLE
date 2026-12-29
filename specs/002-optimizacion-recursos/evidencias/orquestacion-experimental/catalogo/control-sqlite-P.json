@@ -1,0 +1,206 @@
+{
+  "status": "PASS_SQLITE_FIXTURE_SCOPE",
+  "control": "isolated sqlite rows, same public seed and actor fixtures",
+  "arms": {
+    "LR": {
+      "question": "¿Desde cuándo tiene esa falta de aire que comentó?",
+      "oracle_fact_id": "lr-inicio",
+      "by_arm": {
+        "A0": {
+          "version": "ensayo-fixture-d8f99a42e1d27cce",
+          "source_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+          "logical_seed_id": "P-SEED-LR-01",
+          "fact_id": "lr-inicio",
+          "case": "P01",
+          "phase": "inicial",
+          "speaker": "LR",
+          "seed_turn": "LR-seed",
+          "seed_prompt": "¿Desde cuándo comenzó la falta de aire?",
+          "seed_response": "Empecé a notar que me faltaba el aire hace dos días.",
+          "legacy_candidates": [
+            "lr-antecedentes-familiares",
+            "lr-inicio"
+          ],
+          "b_context_refs": [],
+          "oracle_candidate_present": true,
+          "wrong_phase_or_agent_decoys_excluded": true
+        },
+        "A": {
+          "version": "ensayo-fixture-d8f99a42e1d27cce",
+          "source_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+          "logical_seed_id": "P-SEED-LR-01",
+          "fact_id": "lr-inicio",
+          "case": "P01",
+          "phase": "inicial",
+          "speaker": "LR",
+          "seed_turn": "LR-seed",
+          "seed_prompt": "¿Desde cuándo comenzó la falta de aire?",
+          "seed_response": "Empecé a notar que me faltaba el aire hace dos días.",
+          "legacy_candidates": [
+            "lr-antecedentes-familiares",
+            "lr-inicio"
+          ],
+          "b_context_refs": [],
+          "oracle_candidate_present": true,
+          "wrong_phase_or_agent_decoys_excluded": true
+        },
+        "B": {
+          "version": "ensayo-fixture-d8f99a42e1d27cce",
+          "source_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+          "logical_seed_id": "P-SEED-LR-01",
+          "fact_id": "lr-inicio",
+          "case": "P01",
+          "phase": "inicial",
+          "speaker": "LR",
+          "seed_turn": "LR-seed",
+          "seed_prompt": "¿Desde cuándo comenzó la falta de aire?",
+          "seed_response": "Empecé a notar que me faltaba el aire hace dos días.",
+          "legacy_candidates": [
+            "lr-antecedentes-familiares",
+            "lr-inicio"
+          ],
+          "b_context_refs": [
+            "lr-inicio"
+          ],
+          "oracle_candidate_present": true,
+          "wrong_phase_or_agent_decoys_excluded": true
+        }
+      },
+      "candidate_note": "Legacy A0/A expose full same-speaker pool; B reference filter returns only the matching oracle fact. The accepted oracle candidate is identical."
+    },
+    "Nannu": {
+      "question": "¿En qué lado está ese dolor de pecho que mencionó?",
+      "oracle_fact_id": "p02-dolor",
+      "by_arm": {
+        "A0": {
+          "version": "ensayo-fixture-2d66213b06e33e32",
+          "source_sha256": "2d66213b06e33e3263043d252fcebbde478904e10b7be743e0574431ac3821cb",
+          "logical_seed_id": "P-SEED-NANNU-01",
+          "fact_id": "p02-dolor",
+          "case": "P02",
+          "phase": "inicial",
+          "speaker": "Nannu",
+          "seed_turn": "Nannu-seed",
+          "seed_prompt": "¿Qué dolor sientes cuando respiras?",
+          "seed_response": "Me duele el lado derecho del pecho cuando respiro.",
+          "legacy_candidates": [
+            "p02-dolor"
+          ],
+          "b_context_refs": [],
+          "oracle_candidate_present": true,
+          "wrong_phase_or_agent_decoys_excluded": true
+        },
+        "A": {
+          "version": "ensayo-fixture-2d66213b06e33e32",
+          "source_sha256": "2d66213b06e33e3263043d252fcebbde478904e10b7be743e0574431ac3821cb",
+          "logical_seed_id": "P-SEED-NANNU-01",
+          "fact_id": "p02-dolor",
+          "case": "P02",
+          "phase": "inicial",
+          "speaker": "Nannu",
+          "seed_turn": "Nannu-seed",
+          "seed_prompt": "¿Qué dolor sientes cuando respiras?",
+          "seed_response": "Me duele el lado derecho del pecho cuando respiro.",
+          "legacy_candidates": [
+            "p02-dolor"
+          ],
+          "b_context_refs": [],
+          "oracle_candidate_present": true,
+          "wrong_phase_or_agent_decoys_excluded": true
+        },
+        "B": {
+          "version": "ensayo-fixture-2d66213b06e33e32",
+          "source_sha256": "2d66213b06e33e3263043d252fcebbde478904e10b7be743e0574431ac3821cb",
+          "logical_seed_id": "P-SEED-NANNU-01",
+          "fact_id": "p02-dolor",
+          "case": "P02",
+          "phase": "inicial",
+          "speaker": "Nannu",
+          "seed_turn": "Nannu-seed",
+          "seed_prompt": "¿Qué dolor sientes cuando respiras?",
+          "seed_response": "Me duele el lado derecho del pecho cuando respiro.",
+          "legacy_candidates": [
+            "p02-dolor"
+          ],
+          "b_context_refs": [
+            "p02-dolor"
+          ],
+          "oracle_candidate_present": true,
+          "wrong_phase_or_agent_decoys_excluded": true
+        }
+      },
+      "candidate_note": "Legacy A0/A expose full same-speaker pool; B reference filter returns only the matching oracle fact. The accepted oracle candidate is identical."
+    },
+    "Dan Sparks": {
+      "question": "¿Qué actividad estaba haciendo cuando empezó la falta de aire que mencionó?",
+      "oracle_fact_id": "p03-inicio",
+      "by_arm": {
+        "A0": {
+          "version": "ensayo-fixture-1d2894f6a9e8da0f",
+          "source_sha256": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257",
+          "logical_seed_id": "P-SEED-DAN-01",
+          "fact_id": "p03-inicio",
+          "case": "P03",
+          "phase": "inicial",
+          "speaker": "Dan Sparks",
+          "seed_turn": "Dan Sparks-seed",
+          "seed_prompt": "¿Hace cuánto comenzó la dificultad para respirar?",
+          "seed_response": "Me empezó a faltar el aire hace cuatro horas, mientras trabajaba en el jardín.",
+          "legacy_candidates": [
+            "p03-inicio"
+          ],
+          "b_context_refs": [],
+          "oracle_candidate_present": true,
+          "wrong_phase_or_agent_decoys_excluded": true
+        },
+        "A": {
+          "version": "ensayo-fixture-1d2894f6a9e8da0f",
+          "source_sha256": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257",
+          "logical_seed_id": "P-SEED-DAN-01",
+          "fact_id": "p03-inicio",
+          "case": "P03",
+          "phase": "inicial",
+          "speaker": "Dan Sparks",
+          "seed_turn": "Dan Sparks-seed",
+          "seed_prompt": "¿Hace cuánto comenzó la dificultad para respirar?",
+          "seed_response": "Me empezó a faltar el aire hace cuatro horas, mientras trabajaba en el jardín.",
+          "legacy_candidates": [
+            "p03-inicio"
+          ],
+          "b_context_refs": [],
+          "oracle_candidate_present": true,
+          "wrong_phase_or_agent_decoys_excluded": true
+        },
+        "B": {
+          "version": "ensayo-fixture-1d2894f6a9e8da0f",
+          "source_sha256": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257",
+          "logical_seed_id": "P-SEED-DAN-01",
+          "fact_id": "p03-inicio",
+          "case": "P03",
+          "phase": "inicial",
+          "speaker": "Dan Sparks",
+          "seed_turn": "Dan Sparks-seed",
+          "seed_prompt": "¿Hace cuánto comenzó la dificultad para respirar?",
+          "seed_response": "Me empezó a faltar el aire hace cuatro horas, mientras trabajaba en el jardín.",
+          "legacy_candidates": [
+            "p03-inicio"
+          ],
+          "b_context_refs": [
+            "p03-inicio"
+          ],
+          "oracle_candidate_present": true,
+          "wrong_phase_or_agent_decoys_excluded": true
+        }
+      },
+      "candidate_note": "Legacy A0/A expose full same-speaker pool; B reference filter returns only the matching oracle fact. The accepted oracle candidate is identical."
+    }
+  },
+  "no_router_or_model": true,
+  "no_offer_sent": true,
+  "invariants": [
+    "same actor/case/version/phase/speaker/source hash/fact/prompt/response across A0/A/B",
+    "A0/A legacy context excludes wrong-phase and wrong-agent turns",
+    "B reference projection excludes wrong-phase and wrong-speaker refs",
+    "P02 companion fact is excluded from patient-speaker candidates"
+  ]
+}

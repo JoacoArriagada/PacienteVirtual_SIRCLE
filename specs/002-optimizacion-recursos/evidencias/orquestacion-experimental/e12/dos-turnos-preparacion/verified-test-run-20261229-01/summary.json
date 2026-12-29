@@ -1,0 +1,26 @@
+{
+  "started_utc": "2026-12-29T13:24:22.995844+00:00",
+  "source_worktree": "/home/joaquin/sircle-exp-e12-omision",
+  "source_head": "a235df05f7aa0f1bc2e0412687c1f68fc94ec187",
+  "source_dirty": true,
+  "cpu_max_expected": "20000 100000",
+  "temperature_stop_milli_c": 92000,
+  "tests": [
+    {
+      "log": "hechos-lr.log",
+      "returncode": 0,
+      "thermal_stop": false,
+      "start_temp_milli_c": 81000,
+      "end_temp_milli_c": 44000
+    },
+    {
+      "log": "turno-evolucion-lr.log",
+      "returncode": 101,
+      "thermal_stop": false,
+      "start_temp_milli_c": 44000,
+      "end_temp_milli_c": 40000
+    }
+  ],
+  "stopped": "test_failed",
+  "finished_utc": "2026-12-29T13:31:33.308348+00:00"
+}

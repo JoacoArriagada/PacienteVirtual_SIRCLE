@@ -1,0 +1,26 @@
+{
+  "revision": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+  "fecha": "2026-12-21",
+  "controles": [
+    {
+      "alcance": "T142 preparación",
+      "comando": "/home/joaquin/.nvm/versions/node/v24.18.0/bin/npm --prefix frontend run build",
+      "resultado": "exit 0"
+    },
+    {
+      "alcance": "T142 preparación",
+      "comando": "node --check frontend/scripts/verificar-recorrido-modulo01.mjs; node --check frontend/scripts/verificar-chat-integrado.mjs; node --check frontend/scripts/verificar-revision-docente.mjs",
+      "resultado": "3/3 sintaxis válida"
+    },
+    {
+      "alcance": "vigencia expediente T120",
+      "comando": "sha256sum -c en evidencias/I8/20261220-T120-fd41f4e",
+      "resultado": "12/12 huellas correctas"
+    }
+  ],
+  "limites": [
+    "Build y sintaxis se verificaron en el worktree actual, no en clon limpio.",
+    "T142 permanece dependiente de T141. El recorrido de navegador de T120 solo se cita como expediente histórico con huellas verificadas.",
+    "No se reutiliza un build como evidencia de regresión clínica o accesibilidad."
+  ]
+}

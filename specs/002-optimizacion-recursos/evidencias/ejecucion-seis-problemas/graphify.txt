@@ -1,0 +1,97 @@
+Graph: graphify-out/graph.json (1913 nodes) | Traversal: BFS depth=1 | Start: ['procesar()', 'procesar_siguiente()', 'calibrar_e12()', 'compararPixeles()'] | 33 nodes found
+
+[i] Complete answer over budget: all 33 nodes and 60 edges shown (~3316 tokens vs the requested ~1100-token budget). Edges are never dropped once every node fits, so this is already the full answer — raising --budget further will not shrink it. Use a smaller traversal depth or get_node for a specific symbol to reduce size instead.
+
+NODE procesar() [src=backend/src/app/trabajadores.rs loc=L39 community=app/trabajadores.rs]
+NODE procesar_siguiente() [src=backend/src/modules/evaluacion/trabajos.rs loc=L37 community=trabajos.rs]
+NODE calibrar_e12() [src=backend/tests/agente_evaluador.rs loc=L689 community=agente_evaluador.rs]
+NODE compararPixeles() [src=frontend/tests/paridad_semana5.test.ts loc=L217 community=paridad_semana5.test.ts]
+NODE ErrorApi [src=backend/src/app/errores.rs loc=L9 community=ErrorApi]
+NODE agente_evaluador.rs [src=backend/tests/agente_evaluador.rs loc=L1 community=agente_evaluador.rs]
+NODE Estado [src=backend/src/app/estado.rs loc=L12 community=turnos.rs]
+NODE trabajos.rs [src=backend/src/modules/evaluacion/trabajos.rs loc=L1 community=trabajos.rs]
+NODE Agente [src=backend/src/agentes/mensajes.rs loc=L11 community=Agente]
+NODE resolver_pre() [src=backend/tests/fixtures/intento_lr.rs loc=L17 community=resolver_pre]
+NODE app/trabajadores.rs [src=backend/src/app/trabajadores.rs loc=L1 community=app/trabajadores.rs]
+NODE Ollama [src=backend/src/modules/entrevista/ollama.rs loc=L17 community=ollama.rs]
+NODE router() [src=backend/src/app/router.rs loc=L12 community=resolver_pre]
+NODE paridad_semana5.test.ts [src=frontend/tests/paridad_semana5.test.ts loc=L1 community=paridad_semana5.test.ts]
+NODE abrir() [src=backend/tests/fixtures/versiones_rubrica.rs loc=L44 community=versiones_rubrica.rs]
+NODE cargar() [src=backend/tests/fixtures/versiones_rubrica.rs loc=L26 community=versiones_rubrica.rs]
+NODE ejecutar() [src=backend/src/agentes/evaluador/inferencia.rs loc=L23 community=evaluador/perfil.rs]
+NODE construir() [src=backend/src/modules/evaluacion/evidencia.rs loc=L20 community=evidencia.rs]
+NODE guardar() [src=backend/src/modules/evaluacion/trabajos.rs loc=L142 community=trabajos.rs]
+NODE inferir() [src=backend/src/modules/evaluacion/trabajos.rs loc=L97 community=trabajos.rs]
+NODE evento() [src=backend/src/shared/trazas.rs loc=L12 community=trabajos.rs]
+NODE timeout [src=compose.yaml loc=L37 community=turnos_reenvio.rs]
+NODE entrevistar() [src=backend/src/agentes/mensajes.rs loc=L115 community=ollama.rs]
+NODE ejecutar() [src=backend/src/app/trabajadores.rs loc=L18 community=app/trabajadores.rs]
+NODE registro() [src=backend/src/shared/trazas.rs loc=L16 community=trabajos.rs]
+NODE aplicables() [src=backend/src/modules/evaluacion/criterios.rs loc=L10 community=evidencia.rs]
+NODE reprogramar() [src=backend/src/modules/evaluacion/trabajos.rs loc=L86 community=trabajos.rs]
+NODE cola() [src=backend/src/modules/evaluacion/trabajos.rs loc=L28 community=trabajos.rs]
+NODE Value [src= loc= community=agente_evaluador.rs]
+NODE Acuse [src= loc= community=app/trabajadores.rs]
+NODE Peticion [src= loc= community=app/trabajadores.rs]
+NODE calibra_tres_de_cuatro_con_qwen() [src=backend/tests/agente_evaluador.rs loc=L783 community=agente_evaluador.rs]
+NODE calibra_uno_de_cuatro_y_prioriza_ecg_con_qwen() [src=backend/tests/agente_evaluador.rs loc=L796 community=agente_evaluador.rs]
+EDGE ejecutar() --calls [EXTRACTED context=call]--> procesar() at=backend/src/app/trabajadores.rs:L31
+EDGE procesar() --calls [EXTRACTED context=call]--> evento() at=backend/src/app/trabajadores.rs:L46
+EDGE procesar() --calls [EXTRACTED context=call]--> entrevistar() at=backend/src/app/trabajadores.rs:L50
+EDGE procesar() --calls [EXTRACTED context=call]--> ejecutar() at=backend/src/app/trabajadores.rs:L54
+EDGE procesar() --references [EXTRACTED context=generic_arg]--> Acuse at=backend/src/app/trabajadores.rs:L39
+EDGE procesar() --references [EXTRACTED context=parameter_type]--> Agente at=backend/src/app/trabajadores.rs:L39
+EDGE procesar() --references [EXTRACTED context=parameter_type]--> Peticion at=backend/src/app/trabajadores.rs:L39
+EDGE procesar() --references [EXTRACTED context=parameter_type]--> Ollama at=backend/src/app/trabajadores.rs:L39
+EDGE app/trabajadores.rs --contains [EXTRACTED]--> procesar() at=backend/src/app/trabajadores.rs:L39
+EDGE cola() --calls [EXTRACTED context=call]--> procesar_siguiente() at=backend/src/modules/evaluacion/trabajos.rs:L30
+EDGE procesar_siguiente() --calls [EXTRACTED context=call]--> evento() at=backend/src/modules/evaluacion/trabajos.rs:L43
+EDGE procesar_siguiente() --calls [EXTRACTED context=call]--> construir() at=backend/src/modules/evaluacion/trabajos.rs:L49
+EDGE procesar_siguiente() --calls [EXTRACTED context=call]--> aplicables() at=backend/src/modules/evaluacion/trabajos.rs:L51
+EDGE procesar_siguiente() --calls [EXTRACTED context=call]--> reprogramar() at=backend/src/modules/evaluacion/trabajos.rs:L57
+EDGE procesar_siguiente() --calls [EXTRACTED context=call]--> inferir() at=backend/src/modules/evaluacion/trabajos.rs:L61
+EDGE procesar_siguiente() --calls [EXTRACTED context=call]--> guardar() at=backend/src/modules/evaluacion/trabajos.rs:L62
+EDGE procesar_siguiente() --calls [EXTRACTED context=call]--> registro() at=backend/src/modules/evaluacion/trabajos.rs:L64
+EDGE procesar_siguiente() --references [EXTRACTED context=generic_arg]--> ErrorApi at=backend/src/modules/evaluacion/trabajos.rs:L37
+EDGE procesar_siguiente() --references [EXTRACTED context=parameter_type]--> Estado at=backend/src/modules/evaluacion/trabajos.rs:L37
+EDGE trabajos.rs --contains [EXTRACTED]--> procesar_siguiente() at=backend/src/modules/evaluacion/trabajos.rs:L37
+EDGE calibra_tres_de_cuatro_con_qwen() --calls [EXTRACTED context=call]--> calibrar_e12() at=backend/tests/agente_evaluador.rs:L784
+EDGE calibra_uno_de_cuatro_y_prioriza_ecg_con_qwen() --calls [EXTRACTED context=call]--> calibrar_e12() at=backend/tests/agente_evaluador.rs:L797
+EDGE calibrar_e12() --calls [EXTRACTED context=call]--> cargar() at=backend/tests/agente_evaluador.rs:L693
+EDGE calibrar_e12() --calls [EXTRACTED context=call]--> abrir() at=backend/tests/agente_evaluador.rs:L698
+EDGE calibrar_e12() --calls [EXTRACTED context=call]--> resolver_pre() at=backend/tests/agente_evaluador.rs:L699
+EDGE calibrar_e12() --references [EXTRACTED context=return_type]--> Value at=backend/tests/agente_evaluador.rs:L689
+EDGE agente_evaluador.rs --contains [EXTRACTED]--> calibrar_e12() at=backend/tests/agente_evaluador.rs:L689
+EDGE calibrar_e12() --calls [INFERRED context=call]--> router() at=backend/tests/agente_evaluador.rs:L737
+EDGE calibrar_e12() --references [INFERRED context=constructor]--> timeout at=backend/tests/agente_evaluador.rs:L739
+EDGE paridad_semana5.test.ts --contains [EXTRACTED context=call]--> compararPixeles() at=frontend/tests/paridad_semana5.test.ts:L217
+EDGE ejecutar() --references [EXTRACTED context=parameter_type]--> Ollama at=backend/src/agentes/evaluador/inferencia.rs:L23
+EDGE app/trabajadores.rs --imports_from [EXTRACTED context=import]--> Agente at=backend/src/app/trabajadores.rs:L7
+EDGE agente_evaluador.rs --imports_from [EXTRACTED context=import]--> Agente at=backend/tests/agente_evaluador.rs:L12
+EDGE ejecutar() --references [EXTRACTED context=parameter_type]--> Agente at=backend/src/app/trabajadores.rs:L18
+EDGE entrevistar() --references [EXTRACTED context=parameter_type]--> Ollama at=backend/src/agentes/mensajes.rs:L115
+EDGE guardar() --references [EXTRACTED context=generic_arg]--> ErrorApi at=backend/src/modules/evaluacion/trabajos.rs:L142
+EDGE reprogramar() --references [EXTRACTED context=generic_arg]--> ErrorApi at=backend/src/modules/evaluacion/trabajos.rs:L86
+EDGE trabajos.rs --imports_from [EXTRACTED context=import]--> ErrorApi at=backend/src/modules/evaluacion/trabajos.rs:L15
+EDGE Estado --references [EXTRACTED context=generic_arg]--> Ollama at=backend/src/app/estado.rs:L15
+EDGE trabajos.rs --imports_from [EXTRACTED context=import]--> Estado at=backend/src/modules/evaluacion/trabajos.rs:L15
+EDGE agente_evaluador.rs --imports_from [EXTRACTED context=import]--> Estado at=backend/tests/agente_evaluador.rs:L15
+EDGE router() --references [EXTRACTED context=parameter_type]--> Estado at=backend/src/app/router.rs:L12
+EDGE cola() --references [EXTRACTED context=parameter_type]--> Estado at=backend/src/modules/evaluacion/trabajos.rs:L28
+EDGE reprogramar() --references [EXTRACTED context=parameter_type]--> Estado at=backend/src/modules/evaluacion/trabajos.rs:L86
+EDGE app/trabajadores.rs --imports_from [EXTRACTED context=import]--> Acuse at=backend/src/app/trabajadores.rs:L8
+EDGE app/trabajadores.rs --imports_from [EXTRACTED context=import]--> Peticion at=backend/src/app/trabajadores.rs:L8
+EDGE app/trabajadores.rs --imports_from [EXTRACTED context=import]--> Ollama at=backend/src/app/trabajadores.rs:L10
+EDGE app/trabajadores.rs --contains [EXTRACTED]--> ejecutar() at=backend/src/app/trabajadores.rs:L18
+EDGE agente_evaluador.rs --imports_from [EXTRACTED context=import]--> trabajos.rs at=backend/tests/agente_evaluador.rs:L16
+EDGE trabajos.rs --contains [EXTRACTED]--> guardar() at=backend/src/modules/evaluacion/trabajos.rs:L142
+EDGE trabajos.rs --contains [EXTRACTED]--> cola() at=backend/src/modules/evaluacion/trabajos.rs:L28
+EDGE trabajos.rs --contains [EXTRACTED]--> reprogramar() at=backend/src/modules/evaluacion/trabajos.rs:L86
+EDGE trabajos.rs --contains [EXTRACTED]--> inferir() at=backend/src/modules/evaluacion/trabajos.rs:L97
+EDGE cola() --calls [EXTRACTED context=call]--> registro() at=backend/src/modules/evaluacion/trabajos.rs:L31
+EDGE guardar() --calls [EXTRACTED context=call]--> evento() at=backend/src/modules/evaluacion/trabajos.rs:L150
+EDGE inferir() --calls [EXTRACTED context=call]--> evento() at=backend/src/modules/evaluacion/trabajos.rs:L126
+EDGE evento() --calls [EXTRACTED context=call]--> registro() at=backend/src/shared/trazas.rs:L13
+EDGE agente_evaluador.rs --imports_from [EXTRACTED context=import]--> Value at=backend/tests/agente_evaluador.rs:L8
+EDGE agente_evaluador.rs --contains [EXTRACTED]--> calibra_tres_de_cuatro_con_qwen() at=backend/tests/agente_evaluador.rs:L783
+EDGE agente_evaluador.rs --contains [EXTRACTED]--> calibra_uno_de_cuatro_y_prioriza_ecg_con_qwen() at=backend/tests/agente_evaluador.rs:L796

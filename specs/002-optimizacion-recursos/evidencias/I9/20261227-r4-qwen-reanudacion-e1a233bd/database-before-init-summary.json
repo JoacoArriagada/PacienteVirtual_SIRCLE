@@ -1,0 +1,453 @@
+{
+  "quick_check": [
+    "ok"
+  ],
+  "schema_sha256": "c88e44f2ff4419735e648bc95d8f5fb0f46c41862964b1b4ef27daa0d0095718",
+  "tables": {
+    "actividades": 4,
+    "aprobaciones_clinicas": 0,
+    "apuntes": 0,
+    "asignaciones": 202,
+    "borradores_hipotesis": 0,
+    "catalogo_intento": 201,
+    "catalogos": 2,
+    "ciclos_evaluacion": 0,
+    "configuraciones_ensayo": 3,
+    "configuraciones_formales": 0,
+    "ejecuciones": 2,
+    "entregas": 0,
+    "epoca_inferencia": 1,
+    "escenarios": 3,
+    "evaluaciones": 0,
+    "examenes_versionados": 1,
+    "exploraciones": 0,
+    "fichas_lr_verificadas": 1,
+    "fuentes": 14,
+    "hallazgos_exploracion": 0,
+    "hechos": 5,
+    "hipotesis": 0,
+    "identidades": 203,
+    "informes": 0,
+    "instrumentos_educativos": 1,
+    "intenciones": 4,
+    "intenciones_hechos": 5,
+    "intentos": 201,
+    "lecturas_versionadas": 6,
+    "mediciones": 0,
+    "medios_referidos": 1,
+    "operaciones": 402,
+    "ordenes": 0,
+    "post_ensayo": 0,
+    "publicaciones_evaluacion": 0,
+    "rechazos_mensajes": 0,
+    "referencias_turno": 0,
+    "reservas_operaciones": 2,
+    "respuestas_educativas": 201,
+    "revisiones_evaluacion": 0,
+    "revisiones_fuente": 14,
+    "rubricas": 1,
+    "rubricas_activas_ensayo": 1,
+    "secuencias_educativas": 201,
+    "sesiones": 205,
+    "trabajos_evaluacion": 0,
+    "trazas_evaluacion": 0,
+    "trazas_turno": 0,
+    "turnos": 0,
+    "versiones_clinicas": 6,
+    "versiones_fuentes": 28,
+    "vinculos_hipotesis": 0,
+    "zonas_exploracion": 10
+  },
+  "schema": [
+    {
+      "type": "index",
+      "name": "apuntes_intento",
+      "sql": "CREATE INDEX apuntes_intento ON apuntes(intento_id)"
+    },
+    {
+      "type": "index",
+      "name": "asignaciones_estudiante",
+      "sql": "CREATE INDEX asignaciones_estudiante ON asignaciones (estudiante_id)"
+    },
+    {
+      "type": "index",
+      "name": "ejecuciones_operacion_secuencia",
+      "sql": "CREATE INDEX ejecuciones_operacion_secuencia ON ejecuciones (operacion_id, secuencia)"
+    },
+    {
+      "type": "index",
+      "name": "ejecuciones_por_entrega",
+      "sql": "CREATE INDEX ejecuciones_por_entrega ON ejecuciones(entrega_id,estado) WHERE entrega_id IS NOT NULL"
+    },
+    {
+      "type": "index",
+      "name": "ejecuciones_una_barrera_global",
+      "sql": "CREATE UNIQUE INDEX ejecuciones_una_barrera_global\n    ON ejecuciones ((1)) WHERE estado IN ('autorizada','enviando','incierta')"
+    },
+    {
+      "type": "index",
+      "name": "evaluacion_abiertas_fifo",
+      "sql": "CREATE INDEX evaluacion_abiertas_fifo ON trabajos_evaluacion(llegada_ms,secuencia)\n    WHERE estado='pendiente' AND manual=0"
+    },
+    {
+      "type": "index",
+      "name": "evaluacion_plazos",
+      "sql": "CREATE INDEX evaluacion_plazos ON trabajos_evaluacion(llegada_ms,secuencia)\n    WHERE estado!='terminado' AND (manual=0 OR aviso_tardio_ms IS NULL)"
+    },
+    {
+      "type": "index",
+      "name": "evaluacion_secuencia",
+      "sql": "CREATE UNIQUE INDEX evaluacion_secuencia ON trabajos_evaluacion(secuencia)"
+    },
+    {
+      "type": "index",
+      "name": "exploraciones_intento",
+      "sql": "CREATE INDEX exploraciones_intento ON exploraciones(intento_id)"
+    },
+    {
+      "type": "index",
+      "name": "hipotesis_principal",
+      "sql": "CREATE UNIQUE INDEX hipotesis_principal ON hipotesis(intento_id, revision) WHERE rol='principal'"
+    },
+    {
+      "type": "index",
+      "name": "intento_autor",
+      "sql": "CREATE UNIQUE INDEX intento_autor ON intentos(id, estudiante_id)"
+    },
+    {
+      "type": "index",
+      "name": "mediciones_intento_instrumento",
+      "sql": "CREATE INDEX mediciones_intento_instrumento ON mediciones (intento_id, instrumento)"
+    },
+    {
+      "type": "index",
+      "name": "rechazos_mensajes_intento",
+      "sql": "CREATE INDEX rechazos_mensajes_intento ON rechazos_mensajes(intento_id, id)"
+    },
+    {
+      "type": "index",
+      "name": "rechazos_mensajes_operacion",
+      "sql": "CREATE INDEX rechazos_mensajes_operacion ON rechazos_mensajes(operacion_id)"
+    },
+    {
+      "type": "index",
+      "name": "referencias_intencion_orden",
+      "sql": "CREATE INDEX referencias_intencion_orden\n    ON referencias_turno (intento_id, intencion_id, orden DESC)"
+    },
+    {
+      "type": "index",
+      "name": "reservas_operacion_publica",
+      "sql": "CREATE UNIQUE INDEX reservas_operacion_publica ON reservas_operaciones (operacion_id)\n    WHERE operacion_id IS NOT NULL"
+    },
+    {
+      "type": "index",
+      "name": "reservas_un_activo_por_intento",
+      "sql": "CREATE UNIQUE INDEX reservas_un_activo_por_intento\n    ON reservas_operaciones (ambito) WHERE vence > 0"
+    },
+    {
+      "type": "index",
+      "name": "sesiones_vence",
+      "sql": "CREATE INDEX sesiones_vence ON sesiones (vence)"
+    },
+    {
+      "type": "index",
+      "name": "turnos_contexto",
+      "sql": "CREATE INDEX turnos_contexto ON turnos(intento_id, agente, fase, hablante, orden)"
+    },
+    {
+      "type": "index",
+      "name": "turnos_id_operacion",
+      "sql": "CREATE UNIQUE INDEX turnos_id_operacion ON turnos (id, operacion_id)"
+    },
+    {
+      "type": "index",
+      "name": "versiones_fuentes_revision",
+      "sql": "CREATE UNIQUE INDEX versiones_fuentes_revision\n    ON versiones_fuentes (version_clinica_id, fuente_id, revision_fuente_id)"
+    },
+    {
+      "type": "table",
+      "name": "actividades",
+      "sql": "CREATE TABLE actividades (\n    id TEXT PRIMARY KEY NOT NULL,\n    escenario_id TEXT NOT NULL REFERENCES escenarios(id),\n    nombre TEXT NOT NULL,\n    tipo TEXT NOT NULL CHECK (tipo IN ('ensayo', 'formal')),\n    habilitada INTEGER NOT NULL CHECK (habilitada IN (0, 1)),\n    UNIQUE (id, escenario_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "aprobaciones_clinicas",
+      "sql": "CREATE TABLE aprobaciones_clinicas (\n    version_id INTEGER PRIMARY KEY REFERENCES versiones_clinicas(id),\n    contenido TEXT NOT NULL CHECK (json_valid(contenido)),\n    sha256 TEXT NOT NULL CHECK (length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*'),\n    constancia TEXT NOT NULL CHECK (json_valid(constancia))\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "apuntes",
+      "sql": "CREATE TABLE apuntes (\n    id TEXT PRIMARY KEY NOT NULL,\n    intento_id TEXT NOT NULL,\n    autor_id TEXT NOT NULL,\n    intencion TEXT NOT NULL CHECK (length(intencion) BETWEEN 1 AND 1500),\n    momento TEXT NOT NULL,\n    revision INTEGER NOT NULL,\n    FOREIGN KEY (intento_id, autor_id) REFERENCES intentos(id, estudiante_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "asignaciones",
+      "sql": "CREATE TABLE asignaciones (\n    actividad_id TEXT NOT NULL REFERENCES actividades(id),\n    estudiante_id TEXT NOT NULL REFERENCES identidades(id),\n    docente_id TEXT NOT NULL REFERENCES identidades(id),\n    PRIMARY KEY (actividad_id, estudiante_id),\n    CHECK (estudiante_id <> docente_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "borradores_hipotesis",
+      "sql": "CREATE TABLE borradores_hipotesis (\n    intento_id TEXT NOT NULL REFERENCES intentos(id),\n    revision INTEGER NOT NULL,\n    PRIMARY KEY (intento_id, revision)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "catalogo_intento",
+      "sql": "CREATE TABLE catalogo_intento (\n    intento_id TEXT PRIMARY KEY NOT NULL REFERENCES intentos(id),\n    catalogo_version TEXT NOT NULL REFERENCES catalogos(version),\n    UNIQUE (intento_id, catalogo_version)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "catalogos",
+      "sql": "CREATE TABLE catalogos (\n    version TEXT PRIMARY KEY NOT NULL CHECK(length(version) > 0),\n    huella TEXT NOT NULL CHECK(length(huella) = 64 AND huella NOT GLOB '*[^0-9a-f]*'),\n    manifiesto TEXT NOT NULL CHECK(json_valid(manifiesto))\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "ciclos_evaluacion",
+      "sql": "CREATE TABLE ciclos_evaluacion (\n    entrega_id TEXT NOT NULL REFERENCES trabajos_evaluacion(entrega_id),\n    ciclo INTEGER NOT NULL CHECK(ciclo>0),\n    inicio_ms INTEGER NOT NULL CHECK(inicio_ms>=0),\n    docente_id TEXT NOT NULL REFERENCES identidades(id),\n    motivo TEXT NOT NULL CHECK(length(trim(motivo))>0),\n    operacion_id TEXT NOT NULL UNIQUE,\n    PRIMARY KEY(entrega_id,ciclo)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "configuraciones_ensayo",
+      "sql": "CREATE TABLE configuraciones_ensayo (\n    actividad_id TEXT PRIMARY KEY NOT NULL,\n    escenario_id TEXT NOT NULL,\n    version_caso_id INTEGER NOT NULL,\n    version_rubrica TEXT NOT NULL,\n    version_instrumento TEXT NOT NULL,\n    FOREIGN KEY (actividad_id, escenario_id) REFERENCES actividades(id, escenario_id),\n    FOREIGN KEY (escenario_id, version_caso_id) REFERENCES versiones_clinicas(escenario_id, id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "configuraciones_formales",
+      "sql": "CREATE TABLE configuraciones_formales (\n    actividad_id TEXT PRIMARY KEY NOT NULL REFERENCES actividades(id),\n    version_caso_id INTEGER NOT NULL REFERENCES aprobaciones_clinicas(version_id),\n    version_instrumento TEXT NOT NULL REFERENCES instrumentos_educativos(version),\n    rubrica_id INTEGER NOT NULL REFERENCES rubricas(id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "ejecuciones",
+      "sql": "CREATE TABLE ejecuciones (\n    id TEXT PRIMARY KEY NOT NULL,\n    operacion_id TEXT NOT NULL,\n    toma_id TEXT NOT NULL UNIQUE,\n    intento_id TEXT NOT NULL REFERENCES intentos(id),\n    entrega_id TEXT REFERENCES entregas(id),\n    revision INTEGER NOT NULL CHECK (revision >= 0),\n    agente TEXT NOT NULL CHECK (agente IN ('lr','nannu','dan_sparks','evaluador')),\n    clase TEXT NOT NULL CHECK (clase IN ('entrevista','evaluacion')),\n    secuencia INTEGER NOT NULL UNIQUE CHECK (secuencia > 0),\n    generacion_canal INTEGER CHECK (generacion_canal >= 0),\n    generacion_motor INTEGER CHECK (generacion_motor >= 0),\n    llegada_ms INTEGER NOT NULL CHECK (llegada_ms >= 0),\n    limite_ms INTEGER NOT NULL CHECK (limite_ms >= llegada_ms),\n    estado TEXT NOT NULL CHECK (estado IN (\n        'reservada','pendiente','autorizada','enviando','incierta','finalizada','confirmada','resuelta'\n    )),\n    ruta TEXT CHECK (ruta IN ('determinista','inferencia','evaluacion')),\n    motivo TEXT,\n    invalidada_ms INTEGER CHECK (invalidada_ms >= llegada_ms),\n    fin_ms INTEGER CHECK (fin_ms >= llegada_ms),\n    CHECK (\n        (clase = 'entrevista' AND entrega_id IS NULL AND agente <> 'evaluador') OR\n        (clase = 'evaluacion' AND entrega_id IS NOT NULL AND agente = 'evaluador')\n    )\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "entregas",
+      "sql": "CREATE TABLE entregas (\n    id TEXT PRIMARY KEY NOT NULL,\n    intento_id TEXT NOT NULL UNIQUE REFERENCES intentos(id),\n    revision INTEGER NOT NULL CHECK (revision >= 0),\n    caso TEXT NOT NULL REFERENCES escenarios(id),\n    version_caso TEXT NOT NULL,\n    rubrica_id INTEGER NOT NULL REFERENCES rubricas(id),\n    version_rubrica TEXT NOT NULL,\n    rubrica_sha256 TEXT NOT NULL CHECK (length(rubrica_sha256)=64 AND rubrica_sha256 NOT GLOB '*[^0-9a-f]*'),\n    confirmada_en TEXT NOT NULL,\n    instantanea TEXT NOT NULL CHECK (json_valid(instantanea))\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "epoca_inferencia",
+      "sql": "CREATE TABLE epoca_inferencia (\n    id INTEGER PRIMARY KEY CHECK (id = 1),\n    generacion INTEGER NOT NULL CHECK (generacion >= 0)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "escenarios",
+      "sql": "CREATE TABLE escenarios (\n    id TEXT PRIMARY KEY NOT NULL,\n    paciente TEXT NOT NULL CHECK (length(paciente) > 0)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "evaluaciones",
+      "sql": "CREATE TABLE evaluaciones (\n    id TEXT PRIMARY KEY NOT NULL,\n    entrega_id TEXT NOT NULL UNIQUE REFERENCES entregas(id),\n    operacion_id TEXT NOT NULL UNIQUE,\n    borrador TEXT NOT NULL CHECK (json_valid(borrador)),\n    momento TEXT NOT NULL,\n    UNIQUE (id,operacion_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "examenes_versionados",
+      "sql": "CREATE TABLE examenes_versionados (\n    version_caso_id INTEGER NOT NULL REFERENCES versiones_clinicas(id),\n    fase TEXT NOT NULL,\n    examen TEXT NOT NULL,\n    resultado TEXT NOT NULL,\n    revision_fuente_id INTEGER NOT NULL REFERENCES revisiones_fuente(id),\n    PRIMARY KEY (version_caso_id, fase, examen)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "exploraciones",
+      "sql": "CREATE TABLE exploraciones (\n    id TEXT PRIMARY KEY NOT NULL,\n    intento_id TEXT NOT NULL REFERENCES intentos(id),\n    instrumento TEXT NOT NULL,\n    zona TEXT NOT NULL,\n    etiqueta TEXT NOT NULL,\n    fase TEXT NOT NULL,\n    momento TEXT NOT NULL,\n    revision INTEGER NOT NULL\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "fichas_lr_verificadas",
+      "sql": "CREATE TABLE fichas_lr_verificadas (\n    revision_fuente_id INTEGER PRIMARY KEY REFERENCES revisiones_fuente(id),\n    sha256 TEXT NOT NULL CHECK(length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*')\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "fuentes",
+      "sql": "CREATE TABLE fuentes (\n    id INTEGER PRIMARY KEY,\n    escenario_id TEXT NOT NULL REFERENCES escenarios(id),\n    rol TEXT NOT NULL CHECK (rol IN ('sp_actor', 'examinee', 'evaluator', 'environment_controller')),\n    ruta TEXT NOT NULL CHECK (length(ruta) > 0),\n    UNIQUE (escenario_id, rol, ruta),\n    UNIQUE (escenario_id, id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "hallazgos_exploracion",
+      "sql": "CREATE TABLE hallazgos_exploracion (\n    id TEXT PRIMARY KEY NOT NULL,\n    exploracion_id TEXT NOT NULL UNIQUE REFERENCES exploraciones(id),\n    texto TEXT NOT NULL,\n    revision_fuente_id INTEGER NOT NULL REFERENCES revisiones_fuente(id),\n    procedencia_ensayo TEXT CHECK (procedencia_ensayo IS NULL OR json_valid(procedencia_ensayo))\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "hechos",
+      "sql": "CREATE TABLE hechos (\n    id TEXT NOT NULL,\n    escenario_id TEXT NOT NULL,\n    version_clinica_id INTEGER NOT NULL,\n    fase TEXT NOT NULL,\n    hablante TEXT NOT NULL,\n    condicion TEXT NOT NULL,\n    respuesta TEXT NOT NULL,\n    fuente_id INTEGER NOT NULL,\n    revision_fuente_id INTEGER NOT NULL,\n    linea INTEGER NOT NULL CHECK (linea > 0),\n    pasaje TEXT NOT NULL,\n    PRIMARY KEY (version_clinica_id, fase, hablante, id),\n    FOREIGN KEY (escenario_id, version_clinica_id) REFERENCES versiones_clinicas(escenario_id, id),\n    FOREIGN KEY (version_clinica_id, fuente_id, revision_fuente_id)\n        REFERENCES versiones_fuentes(version_clinica_id, fuente_id, revision_fuente_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "hipotesis",
+      "sql": "CREATE TABLE hipotesis (\n    intento_id TEXT NOT NULL,\n    revision INTEGER NOT NULL,\n    posicion INTEGER NOT NULL,\n    rol TEXT NOT NULL CHECK (rol IN ('principal', 'alternativa')),\n    titulo TEXT NOT NULL CHECK (length(titulo) <= 180),\n    explicacion TEXT NOT NULL CHECK (length(explicacion) <= 1400),\n    PRIMARY KEY (intento_id, revision, posicion),\n    FOREIGN KEY (intento_id, revision) REFERENCES borradores_hipotesis(intento_id, revision)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "identidades",
+      "sql": "CREATE TABLE identidades (\n    id TEXT PRIMARY KEY NOT NULL,\n    rol TEXT NOT NULL CHECK (rol IN ('estudiante', 'docente'))\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "informes",
+      "sql": "CREATE TABLE informes (\n    id TEXT PRIMARY KEY NOT NULL,\n    orden_id TEXT NOT NULL UNIQUE REFERENCES ordenes(id),\n    resultado TEXT NOT NULL,\n    revision_fuente_id INTEGER NOT NULL REFERENCES revisiones_fuente(id),\n    consultado_en TEXT\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "instrumentos_educativos",
+      "sql": "CREATE TABLE instrumentos_educativos (\n    version TEXT PRIMARY KEY NOT NULL,\n    contenido TEXT NOT NULL CHECK (json_valid(contenido)),\n    sha256 TEXT NOT NULL CHECK (length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*'),\n    constancia TEXT CHECK (constancia IS NULL OR json_valid(constancia))\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "intenciones",
+      "sql": "CREATE TABLE intenciones (\n    catalogo_version TEXT NOT NULL REFERENCES catalogos(version),\n    id TEXT NOT NULL CHECK(length(id) > 0),\n    regla TEXT NOT NULL CHECK(json_valid(regla)),\n    PRIMARY KEY (catalogo_version, id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "intenciones_hechos",
+      "sql": "CREATE TABLE intenciones_hechos (\n    catalogo_version TEXT NOT NULL,\n    intencion_id TEXT NOT NULL,\n    version_clinica_id INTEGER NOT NULL,\n    fase TEXT NOT NULL,\n    hablante TEXT NOT NULL,\n    hecho_id TEXT NOT NULL,\n    PRIMARY KEY (catalogo_version, intencion_id, version_clinica_id, fase, hablante, hecho_id),\n    FOREIGN KEY (catalogo_version, intencion_id) REFERENCES intenciones(catalogo_version, id),\n    FOREIGN KEY (version_clinica_id, fase, hablante, hecho_id)\n        REFERENCES hechos(version_clinica_id, fase, hablante, id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "intentos",
+      "sql": "CREATE TABLE intentos (\n    id TEXT PRIMARY KEY NOT NULL,\n    actividad_id TEXT NOT NULL,\n    estudiante_id TEXT NOT NULL,\n    escenario_id TEXT NOT NULL,\n    version_caso_id INTEGER NOT NULL,\n    version_rubrica TEXT NOT NULL,\n    version_instrumento TEXT NOT NULL,\n    pre TEXT NOT NULL CHECK (pre IN ('pendiente', 'omitido', 'respondido')),\n    estado TEXT NOT NULL CHECK (estado IN ('pre_pendiente', 'atencion', 'entregado')),\n    fase TEXT NOT NULL,\n    revision INTEGER NOT NULL CHECK (revision >= 0), rubrica_id INTEGER REFERENCES rubricas(id), rubrica_sha256 TEXT CHECK (\n    (rubrica_id IS NULL AND rubrica_sha256 IS NULL) OR\n    (rubrica_id IS NOT NULL AND rubrica_sha256 IS NOT NULL AND\n     length(rubrica_sha256)=64 AND rubrica_sha256 NOT GLOB '*[^0-9a-f]*')\n),\n    CHECK ((pre = 'pendiente') = (estado = 'pre_pendiente')),\n    UNIQUE (actividad_id, estudiante_id),\n    FOREIGN KEY (actividad_id, estudiante_id) REFERENCES asignaciones(actividad_id, estudiante_id),\n    FOREIGN KEY (actividad_id, escenario_id) REFERENCES actividades(id, escenario_id),\n    FOREIGN KEY (escenario_id, version_caso_id) REFERENCES versiones_clinicas(escenario_id, id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "lecturas_versionadas",
+      "sql": "CREATE TABLE lecturas_versionadas (\n    version_caso_id INTEGER NOT NULL REFERENCES versiones_clinicas(id),\n    fase TEXT NOT NULL,\n    instrumento TEXT NOT NULL,\n    valor TEXT NOT NULL CHECK (json_valid(valor)),\n    unidad TEXT NOT NULL,\n    revision_fuente_id INTEGER NOT NULL REFERENCES revisiones_fuente(id), procedencia_ensayo TEXT\n    CHECK (procedencia_ensayo IS NULL OR json_valid(procedencia_ensayo)),\n    PRIMARY KEY (version_caso_id, fase, instrumento)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "mediciones",
+      "sql": "CREATE TABLE mediciones (\n    id TEXT PRIMARY KEY NOT NULL,\n    intento_id TEXT NOT NULL REFERENCES intentos(id),\n    instrumento TEXT NOT NULL,\n    accion TEXT NOT NULL,\n    fase TEXT NOT NULL,\n    valor TEXT NOT NULL CHECK (json_valid(valor)),\n    unidad TEXT NOT NULL,\n    revision_fuente_id INTEGER NOT NULL REFERENCES revisiones_fuente(id),\n    momento TEXT NOT NULL,\n    en_ficha INTEGER NOT NULL DEFAULT 0 CHECK (en_ficha IN (0, 1)),\n    revision INTEGER NOT NULL\n, procedencia_ensayo TEXT\n    CHECK (procedencia_ensayo IS NULL OR json_valid(procedencia_ensayo))) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "medios_referidos",
+      "sql": "CREATE TABLE medios_referidos (\n    version_caso_id INTEGER NOT NULL REFERENCES versiones_clinicas(id),\n    fase TEXT NOT NULL,\n    examen TEXT NOT NULL,\n    medio TEXT NOT NULL,\n    revision_fuente_id INTEGER NOT NULL REFERENCES revisiones_fuente(id),\n    disponibilidad TEXT NOT NULL CHECK (disponibilidad IN ('indisponible','localizado')),\n    PRIMARY KEY (version_caso_id, fase, examen, medio)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "operaciones",
+      "sql": "CREATE TABLE operaciones (\n    identidad_id TEXT NOT NULL REFERENCES identidades(id),\n    ambito TEXT NOT NULL,\n    clave TEXT NOT NULL CHECK (length(clave) BETWEEN 1 AND 128),\n    huella TEXT NOT NULL CHECK (length(huella) = 64 AND huella NOT GLOB '*[^0-9a-f]*'),\n    respuesta TEXT NOT NULL CHECK (json_valid(respuesta)),\n    PRIMARY KEY (identidad_id, ambito, clave)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "ordenes",
+      "sql": "CREATE TABLE ordenes (\n    id TEXT PRIMARY KEY NOT NULL,\n    intento_id TEXT NOT NULL REFERENCES intentos(id),\n    examen TEXT NOT NULL,\n    fase TEXT NOT NULL,\n    momento TEXT NOT NULL,\n    revision INTEGER NOT NULL,\n    UNIQUE (intento_id, examen)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "post_ensayo",
+      "sql": "CREATE TABLE post_ensayo (\n    intento_id TEXT PRIMARY KEY NOT NULL REFERENCES intentos(id),\n    estado TEXT NOT NULL CHECK (estado IN ('respondido','omitido')),\n    momento TEXT NOT NULL\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "publicaciones_evaluacion",
+      "sql": "CREATE TABLE publicaciones_evaluacion (\n    evaluacion_id TEXT NOT NULL,\n    numero INTEGER NOT NULL CHECK (numero>=1),\n    revision INTEGER NOT NULL,\n    docente_id TEXT NOT NULL REFERENCES identidades(id),\n    publicada_en TEXT NOT NULL,\n    PRIMARY KEY (evaluacion_id,numero),\n    FOREIGN KEY (evaluacion_id,revision) REFERENCES revisiones_evaluacion(evaluacion_id,revision)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "rechazos_mensajes",
+      "sql": "CREATE TABLE rechazos_mensajes (\n    id INTEGER PRIMARY KEY,\n    intento_id TEXT NOT NULL REFERENCES intentos(id),\n    operacion_id TEXT NOT NULL,\n    agente TEXT NOT NULL,\n    motivo TEXT NOT NULL,\n    momento TEXT NOT NULL\n, detalle TEXT CHECK (detalle IS NULL OR json_valid(detalle))) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "referencias_turno",
+      "sql": "CREATE TABLE referencias_turno (\n    intento_id TEXT NOT NULL,\n    orden INTEGER NOT NULL,\n    posicion INTEGER NOT NULL CHECK(posicion >= 0),\n    catalogo_version TEXT,\n    intencion_id TEXT,\n    polaridad TEXT CHECK(polaridad IN ('afirmada','negada','desconocida')),\n    instante_clinico TEXT,\n    version_clinica_id INTEGER,\n    fase_hecho TEXT,\n    hablante_hecho TEXT,\n    hecho_id TEXT,\n    orden_antecedente INTEGER CHECK(orden_antecedente < orden),\n    PRIMARY KEY (intento_id, orden, posicion),\n    CHECK((catalogo_version IS NULL) = (intencion_id IS NULL)),\n    CHECK((hecho_id IS NULL) = (version_clinica_id IS NULL)\n        AND (hecho_id IS NULL) = (fase_hecho IS NULL)\n        AND (hecho_id IS NULL) = (hablante_hecho IS NULL)),\n    CHECK(hecho_id IS NOT NULL OR orden_antecedente IS NOT NULL),\n    FOREIGN KEY (intento_id, orden) REFERENCES turnos(intento_id, orden),\n    FOREIGN KEY (intento_id, orden_antecedente) REFERENCES turnos(intento_id, orden),\n    FOREIGN KEY (intento_id, catalogo_version) REFERENCES catalogo_intento(intento_id, catalogo_version),\n    FOREIGN KEY (catalogo_version, intencion_id) REFERENCES intenciones(catalogo_version, id),\n    FOREIGN KEY (version_clinica_id, fase_hecho, hablante_hecho, hecho_id)\n        REFERENCES hechos(version_clinica_id, fase, hablante, id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "reservas_operaciones",
+      "sql": "CREATE TABLE reservas_operaciones (\n    identidad_id TEXT NOT NULL REFERENCES identidades(id),\n    ambito TEXT NOT NULL REFERENCES intentos(id),\n    clave TEXT NOT NULL CHECK (length(clave) BETWEEN 1 AND 128),\n    huella TEXT NOT NULL CHECK (length(huella) = 64 AND huella NOT GLOB '*[^0-9a-f]*'),\n    toma_id TEXT NOT NULL UNIQUE,\n    vence INTEGER NOT NULL CHECK (vence >= 0), revision INTEGER CHECK (revision >= 0), llegada_ms INTEGER CHECK (llegada_ms >= 0), operacion_id TEXT CHECK (length(operacion_id) = 32),\n    PRIMARY KEY (identidad_id, ambito, clave)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "respuestas_educativas",
+      "sql": "CREATE TABLE respuestas_educativas (\n    intento_id TEXT NOT NULL REFERENCES secuencias_educativas(intento_id),\n    etapa TEXT NOT NULL CHECK (etapa IN ('pre', 'post')),\n    estado TEXT NOT NULL CHECK (estado IN ('respondido', 'omitido')),\n    instante TEXT NOT NULL,\n    respuestas TEXT NOT NULL CHECK (json_valid(respuestas) AND json_type(respuestas)='object'),\n    PRIMARY KEY (intento_id, etapa)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "revisiones_evaluacion",
+      "sql": "CREATE TABLE revisiones_evaluacion (\n    evaluacion_id TEXT NOT NULL REFERENCES evaluaciones(id),\n    revision INTEGER NOT NULL CHECK (revision>=1),\n    anterior INTEGER,\n    autor_id TEXT REFERENCES identidades(id),\n    motivo TEXT NOT NULL CHECK (length(motivo)>0),\n    momento TEXT NOT NULL,\n    resultado TEXT NOT NULL CHECK (json_valid(resultado)),\n    puntaje TEXT NOT NULL CHECK (json_valid(puntaje)),\n    diferencias TEXT NOT NULL CHECK (json_valid(diferencias)),\n    PRIMARY KEY (evaluacion_id,revision),\n    FOREIGN KEY (evaluacion_id,anterior) REFERENCES revisiones_evaluacion(evaluacion_id,revision),\n    CHECK ((revision=1 AND anterior IS NULL AND autor_id IS NULL)\n        OR (revision>1 AND anterior IS NOT NULL AND anterior=revision-1 AND autor_id IS NOT NULL))\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "revisiones_fuente",
+      "sql": "CREATE TABLE revisiones_fuente (\n    id INTEGER PRIMARY KEY,\n    fuente_id INTEGER NOT NULL REFERENCES fuentes(id),\n    sha256 TEXT NOT NULL CHECK (length(sha256) = 64 AND sha256 NOT GLOB '*[^0-9a-f]*'),\n    contenido BLOB NOT NULL,\n    UNIQUE (fuente_id, sha256),\n    UNIQUE (fuente_id, id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "rubricas",
+      "sql": "CREATE TABLE rubricas (\n    id INTEGER PRIMARY KEY,\n    codigo TEXT NOT NULL,\n    version TEXT NOT NULL,\n    actividad_id TEXT NOT NULL REFERENCES actividades(id),\n    caso TEXT NOT NULL REFERENCES escenarios(id),\n    nivel TEXT NOT NULL,\n    sha256 TEXT NOT NULL CHECK (length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*'),\n    contenido BLOB NOT NULL,\n    estado TEXT NOT NULL CHECK (estado IN ('borrador','aprobada')),\n    constancia TEXT CHECK (constancia IS NULL OR json_valid(constancia)),\n    CHECK ((estado='aprobada')=(constancia IS NOT NULL)),\n    UNIQUE (codigo, version)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "rubricas_activas_ensayo",
+      "sql": "CREATE TABLE rubricas_activas_ensayo (\n    actividad_id TEXT PRIMARY KEY NOT NULL REFERENCES configuraciones_ensayo(actividad_id),\n    rubrica_id INTEGER NOT NULL REFERENCES rubricas(id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "secuencias_educativas",
+      "sql": "CREATE TABLE secuencias_educativas (\n    intento_id TEXT PRIMARY KEY NOT NULL REFERENCES intentos(id),\n    actividad_id TEXT NOT NULL REFERENCES actividades(id),\n    version TEXT NOT NULL,\n    ordinal INTEGER NOT NULL CHECK (ordinal > 0),\n    UNIQUE (actividad_id, version, ordinal)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "sesiones",
+      "sql": "CREATE TABLE sesiones (\n    huella TEXT PRIMARY KEY NOT NULL,\n    identidad_id TEXT NOT NULL REFERENCES identidades(id),\n    vence INTEGER NOT NULL\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "trabajos_evaluacion",
+      "sql": "CREATE TABLE trabajos_evaluacion (\n    entrega_id TEXT PRIMARY KEY NOT NULL REFERENCES entregas(id),\n    estado TEXT NOT NULL CHECK (estado IN ('pendiente','en_curso','terminado')),\n    creado_en TEXT NOT NULL\n, toma_id TEXT, vence INTEGER, reintentar_desde INTEGER NOT NULL DEFAULT 0, ultimo_error TEXT, intentos INTEGER NOT NULL DEFAULT 0 CHECK(intentos>=0), manual INTEGER NOT NULL DEFAULT 0\n    CHECK(manual IN (0,1) AND (manual=0 OR (estado='pendiente' AND toma_id IS NULL AND vence IS NULL))), llegada_ms INTEGER NOT NULL DEFAULT 0 CHECK(llegada_ms>=0), llegada_verificada INTEGER NOT NULL DEFAULT 0 CHECK(llegada_verificada IN (0,1)), secuencia INTEGER NOT NULL DEFAULT 0 CHECK(secuencia>=0), ciclo INTEGER NOT NULL DEFAULT 0 CHECK(ciclo>=0), inicio_ciclo_ms INTEGER NOT NULL DEFAULT 0 CHECK(inicio_ciclo_ms>=0), aviso_tardio_ms INTEGER CHECK(aviso_tardio_ms>=llegada_ms)) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "trazas_evaluacion",
+      "sql": "CREATE TABLE trazas_evaluacion (\n    evaluacion_id TEXT PRIMARY KEY NOT NULL,\n    operacion_id TEXT NOT NULL UNIQUE,\n    detalle TEXT NOT NULL CHECK (json_valid(detalle)),\n    FOREIGN KEY (evaluacion_id,operacion_id) REFERENCES evaluaciones(id,operacion_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "trazas_turno",
+      "sql": "CREATE TABLE trazas_turno (\n    turno_id TEXT PRIMARY KEY NOT NULL,\n    operacion_id TEXT NOT NULL UNIQUE,\n    detalle TEXT NOT NULL CHECK (json_valid(detalle)),\n    FOREIGN KEY (turno_id, operacion_id) REFERENCES turnos(id, operacion_id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "turnos",
+      "sql": "CREATE TABLE turnos (\n    id TEXT PRIMARY KEY NOT NULL,\n    intento_id TEXT NOT NULL REFERENCES intentos(id),\n    orden INTEGER NOT NULL CHECK (orden > 0),\n    agente TEXT NOT NULL,\n    hablante TEXT NOT NULL,\n    pregunta TEXT NOT NULL,\n    respuesta TEXT NOT NULL,\n    tipo_respuesta TEXT NOT NULL,\n    operacion_id TEXT NOT NULL UNIQUE,\n    revision INTEGER NOT NULL, fase TEXT NOT NULL DEFAULT 'inicial',\n    UNIQUE (intento_id, orden)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "versiones_clinicas",
+      "sql": "CREATE TABLE versiones_clinicas (\n    id INTEGER PRIMARY KEY,\n    escenario_id TEXT NOT NULL REFERENCES escenarios(id),\n    version TEXT NOT NULL CHECK (length(version) > 0),\n    estado TEXT NOT NULL CHECK (estado IN ('pendiente', 'ensayo', 'aprobada')),\n    autorizada_por TEXT,\n    autorizada_en TEXT,\n    motivo_autorizacion TEXT,\n    CHECK (\n        (estado = 'aprobada' AND autorizada_por IS NOT NULL AND autorizada_en IS NOT NULL AND motivo_autorizacion IS NOT NULL)\n        OR (estado <> 'aprobada' AND autorizada_por IS NULL AND autorizada_en IS NULL AND motivo_autorizacion IS NULL)\n    ),\n    UNIQUE (escenario_id, version),\n    UNIQUE (escenario_id, id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "versiones_fuentes",
+      "sql": "CREATE TABLE versiones_fuentes (\n    escenario_id TEXT NOT NULL,\n    version_clinica_id INTEGER NOT NULL,\n    fuente_id INTEGER NOT NULL,\n    revision_fuente_id INTEGER NOT NULL,\n    PRIMARY KEY (version_clinica_id, fuente_id),\n    FOREIGN KEY (escenario_id, version_clinica_id) REFERENCES versiones_clinicas(escenario_id, id),\n    FOREIGN KEY (escenario_id, fuente_id) REFERENCES fuentes(escenario_id, id),\n    FOREIGN KEY (fuente_id, revision_fuente_id) REFERENCES revisiones_fuente(fuente_id, id)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "vinculos_hipotesis",
+      "sql": "CREATE TABLE vinculos_hipotesis (\n    intento_id TEXT NOT NULL,\n    revision INTEGER NOT NULL,\n    posicion INTEGER NOT NULL,\n    orden INTEGER NOT NULL,\n    tipo TEXT NOT NULL,\n    origen_id TEXT NOT NULL,\n    PRIMARY KEY (intento_id, revision, posicion, orden),\n    UNIQUE (intento_id, revision, posicion, tipo, origen_id),\n    FOREIGN KEY (intento_id, revision, posicion) REFERENCES hipotesis(intento_id, revision, posicion)\n) STRICT"
+    },
+    {
+      "type": "table",
+      "name": "zonas_exploracion",
+      "sql": "CREATE TABLE zonas_exploracion (\n    version_caso_id INTEGER NOT NULL REFERENCES versiones_clinicas(id),\n    fase TEXT NOT NULL,\n    instrumento TEXT NOT NULL,\n    zona TEXT NOT NULL,\n    etiqueta TEXT NOT NULL,\n    resultado TEXT,\n    revision_fuente_id INTEGER REFERENCES revisiones_fuente(id),\n    procedencia_ensayo TEXT CHECK (procedencia_ensayo IS NULL OR json_valid(procedencia_ensayo)),\n    CHECK ((resultado IS NULL) = (revision_fuente_id IS NULL)),\n    PRIMARY KEY (version_caso_id, fase, instrumento, zona)\n) STRICT"
+    },
+    {
+      "type": "trigger",
+      "name": "referencias_hecho_propio",
+      "sql": "CREATE TRIGGER referencias_hecho_propio BEFORE INSERT ON referencias_turno\nWHEN NEW.hecho_id IS NOT NULL AND NOT EXISTS (\n    SELECT 1 FROM intentos i JOIN turnos t ON t.intento_id=i.id\n    WHERE t.intento_id=NEW.intento_id AND t.orden=NEW.orden\n      AND i.version_caso_id=NEW.version_clinica_id AND t.fase=NEW.fase_hecho\n      AND t.hablante=NEW.hablante_hecho\n)\nBEGIN\n    SELECT RAISE(ABORT, 'La referencia no pertenece al contexto del turno');\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "referencias_inmutables",
+      "sql": "CREATE TRIGGER referencias_inmutables BEFORE UPDATE ON referencias_turno\nBEGIN\n    SELECT RAISE(ABORT, 'La referencia de un turno confirmado es inmutable');\nEND"
+    },
+    {
+      "type": "trigger",
+      "name": "vinculo_evidencia_del_intento",
+      "sql": "CREATE TRIGGER vinculo_evidencia_del_intento BEFORE INSERT ON vinculos_hipotesis\nWHEN NOT EXISTS (\n    SELECT 1 FROM evidencias_registradas\n    WHERE intento_id=NEW.intento_id AND tipo=NEW.tipo AND origen_id=NEW.origen_id\n)\nBEGIN\n    SELECT RAISE(ABORT, 'La evidencia no pertenece al intento');\nEND"
+    },
+    {
+      "type": "view",
+      "name": "evidencias_registradas",
+      "sql": "CREATE VIEW evidencias_registradas AS\nSELECT t.intento_id, 'turno' AS tipo, t.id AS origen_id, 'declaracion' AS categoria,\n       t.hablante AS autor, 'Entrevista' AS origen, t.respuesta AS texto, NULL AS instrumento,\n       NULL AS valor, NULL AS unidad, NULL AS momento, t.revision\nFROM turnos t WHERE t.tipo_respuesta='hecho'\nUNION ALL\nSELECT m.intento_id, 'medicion', m.id, 'medicion', i.estudiante_id,\n       CASE WHEN m.procedencia_ensayo IS NULL THEN 'Valoración instrumental'\n            ELSE 'Semana 5, material de ensayo' END,\n       NULL, m.instrumento, m.valor, m.unidad, m.momento, m.revision\nFROM mediciones m JOIN intentos i ON i.id=m.intento_id\nUNION ALL\nSELECT e.intento_id, 'hallazgo', h.id, 'observacion', i.estudiante_id,\n       CASE WHEN h.procedencia_ensayo IS NULL THEN e.etiqueta\n            ELSE 'Semana 5, material de ensayo · ' || e.etiqueta END,\n       h.texto, e.instrumento, NULL, NULL, e.momento, e.revision\nFROM exploraciones e JOIN hallazgos_exploracion h ON h.exploracion_id=e.id\nJOIN intentos i ON i.id=e.intento_id\nUNION ALL\nSELECT o.intento_id, 'informe', f.id, 'informe', 'simulacion', 'Electrocardiograma inicial',\n       f.resultado, NULL, NULL, NULL, f.consultado_en, o.revision\nFROM ordenes o JOIN informes f ON f.orden_id=o.id WHERE f.consultado_en IS NOT NULL\nUNION ALL\nSELECT a.intento_id, 'apunte', a.id, 'interpretacion', a.autor_id, 'Apunte del estudiante',\n       a.intencion, NULL, NULL, NULL, a.momento, a.revision\nFROM apuntes a"
+    }
+  ]
+}

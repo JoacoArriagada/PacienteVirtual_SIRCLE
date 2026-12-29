@@ -1,0 +1,55 @@
+{
+  "estado_logico": "P-seed-v1",
+  "scope": "public test fixture; create independently before each measured run, identical in A and B; preparation excluded from measured window",
+  "fase": "inicial",
+  "turnos_confirmados_antecedentes": [
+    {
+      "logical_turn_id": "P-SEED-LR-01",
+      "case": "P01",
+      "actor": "LR",
+      "speaker": "LR",
+      "fact_id": "lr-inicio",
+      "source": "P01 sp_actor:7",
+      "prompt": "¿Desde cuándo comenzó la falta de aire?",
+      "response": "Empecé a notar que me faltaba el aire hace dos días.",
+      "source_fixture": "sources/importer/lr-hechos_iniciales.json",
+      "source_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb"
+    },
+    {
+      "logical_turn_id": "P-SEED-NANNU-01",
+      "case": "P02",
+      "actor": "Nannu",
+      "speaker": "Nannu",
+      "fact_id": "p02-dolor",
+      "source": "P02 sp_actor:5",
+      "prompt": "¿Qué dolor sientes cuando respiras?",
+      "response": "Me duele el lado derecho del pecho cuando respiro.",
+      "source_fixture": "sources/importer/nannu-hechos_iniciales.json",
+      "source_sha256": "2d66213b06e33e3263043d252fcebbde478904e10b7be743e0574431ac3821cb"
+    },
+    {
+      "logical_turn_id": "P-SEED-DAN-01",
+      "case": "P03",
+      "actor": "Dan Sparks",
+      "speaker": "Dan Sparks",
+      "fact_id": "p03-inicio",
+      "source": "P03 sp_actor:29",
+      "prompt": "¿Hace cuánto comenzó la dificultad para respirar?",
+      "response": "Me empezó a faltar el aire hace cuatro horas, mientras trabajaba en el jardín.",
+      "source_fixture": "sources/importer/dan-hechos_iniciales.json",
+      "source_sha256": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257"
+    }
+  ],
+  "comparison_requirements": [
+    "Same exact fact, speaker, phase, source revision, logical turn, prompt, and response in A and B.",
+    "No cross-actor or cross-case fact transfer.",
+    "Create this state before the 900 s measured window and exclude preparation from the offer.",
+    "Use the common test importer; keep A's literal matching/validation logic unchanged."
+  ],
+  "branch_state_shape": {
+    "A0_and_A": "One confirmed turn row, selected by legacy context as the most recent own-speaker turn in same case/version/phase; A0 guardar does not persist a references_turno row.",
+    "B": "Same logical turn and text, plus references_turno provenance link to the same source revision/fase/speaker/fact ID. The contextual projection selects that own antecedent and filters candidate facts by the actor predicate.",
+    "equivalence": "Same case, source bytes, fact value, speaker, phase, prompt/response, and one-turn prior context. Internal provenance/candidate projection differs by arm as part of routing; do not claim byte-identical model prompts.",
+    "fixture_reference_row": "For B, the prior answer must have a valid references_turno row pointing to the stated fact and same clinical version/fase/speaker. For A0/A, preserve the exact turn text; no extra B-only row is expected."
+  }
+}

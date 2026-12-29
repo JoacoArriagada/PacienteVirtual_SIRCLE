@@ -18,8 +18,8 @@ const MAX_ENTRADAS_HTTP: usize = 128;
 
 fn cuota_inferencia() -> Option<u64> {
     match std::env::var("SIRCLE_INFERENCIA_MIB") {
-        Ok(valor) => valor.parse().ok().filter(|n| (7168..=99_999_999).contains(n)),
-        Err(std::env::VarError::NotPresent) => Some(7168),
+        Ok(valor) => valor.parse().ok().filter(|n| (5120..=99_999_999).contains(n)),
+        Err(std::env::VarError::NotPresent) => Some(5120),
         Err(_) => None,
     }
 }
@@ -247,6 +247,52 @@ impl Estado {
     pub fn con_observador(mut self, observador: trazas::Observador) -> Self {
         self.observador = Some(observador);
         self
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub async fn m02_doble_retener_activo(&self) -> Result<super::planificacion::Permiso> {
+        use super::planificacion::LlegadaIa;
+
+        self.planificador.iniciar_guardia_doble();
+        self.planificador.observar_doble(true);
+        tokio::time::sleep(Duration::from_millis(2)).await;
+        self.planificador.observar_doble(true);
+
+        let recibido = Instant::now();
+        self.planificador.solicitar(LlegadaIa {
+            secuencia: 1,
+            agente: crate::agentes::mensajes::Agente::Lr,
+            intento_id: "m02-doble-activo".into(),
+            ejecucion_id: "m02-doble-ejecucion-activa".into(),
+            recibido,
+            vence: recibido + Duration::from_secs(60),
+            coste: Duration::from_secs(5),
+        }).await.map_err(|error| anyhow::anyhow!("No se pudo retener el permiso sintético: {error:?}"))
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub fn m02_doble_observar_recursos(&self, sana: bool) {
+        self.planificador.observar_doble(sana);
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub fn m02_doble_sensor_perdido_sin_avanzar(&self) {
+        self.planificador.invalidar_muestra_doble_sin_avanzar();
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub fn m02_doble_pendientes(&self) -> usize {
+        self.planificador.pendientes_doble()
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub fn m02_doble_terminar_activo(&self, permiso: super::planificacion::Permiso) -> bool {
+        self.planificador.fin_acreditado(permiso).is_ok()
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub async fn m02_doble_esperar_fin(&self, limite: Duration) -> bool {
+        tokio::time::timeout(limite, self.planificador.esperar_fin()).await.is_ok_and(|termino| termino)
     }
 
     pub fn vigilar_trabajadores(&self) -> Option<tokio::task::JoinHandle<()>> {

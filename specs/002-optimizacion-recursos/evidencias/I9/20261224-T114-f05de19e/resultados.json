@@ -1,0 +1,18 @@
+{
+  "tarea": "T114",
+  "producto": "ca18f78e45f8ab6e4256d07d182e7520daa06110",
+  "arbol": "b841abcd1a396daed2a2ac5fb438af322e576009",
+  "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --manifest-path backend/Cargo.toml --test t114_retorno",
+  "esperado": "1 passed, 0 failed",
+  "observado": "1 passed, 0 failed",
+  "codigo_salida": 0,
+  "backend_completo": {"suites": 40, "aprobados": 216, "fallidos": 0, "ignorados": 11},
+  "perdida_motor": true,
+  "transicion_manual_por_vigilante": true,
+  "medicion_ficha_apunte_entrega_post_en_caida": true,
+  "evaluaciones_durante_caida": 0,
+  "evaluacion_unica_tras_recuperacion": true,
+  "qwen_real": false,
+  "compose": false,
+  "t115_fisica": "pendiente"
+}

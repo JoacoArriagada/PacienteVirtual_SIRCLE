@@ -1,0 +1,124 @@
+{
+  "id": "I8-T142-candidato-7774fc8",
+  "fecha": "2026-12-22",
+  "candidato_sha": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "arbol_fuente_limpio": true,
+  "entorno": {
+    "node": "v24.18.0",
+    "playwright_core": "1.64.1",
+    "chromium": "156.0.8078.4",
+    "motor_ia": "doble local",
+    "bases": "SQLite temporales independientes por guion",
+    "compose": "no iniciado"
+  },
+  "controles": [
+    {
+      "id": "T142-browser-m02",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test navegador_m02 navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso -- --ignored --nocapture",
+      "resultado": "1 passed; 0 failed; 7.80 s",
+      "observado": {
+        "guiones": 2,
+        "despachos_autorizados_al_doble": 3,
+        "verificar-chat-integrado.mjs": 1,
+        "verificar-recorrido-modulo01.mjs": 2,
+        "pre": "respondido",
+        "rapida_y_contextual": "HTTP 201",
+        "presion": "148/85 mmHg registrada",
+        "post": "omitido",
+        "revision_publicada": 2,
+        "puntaje": "100/100",
+        "bases": "independientes"
+      },
+      "salida_saneada": "pruebas/browser/verificar-chat-integrado.mjs/intercambio-m02.json",
+      "resumen_saneado": "pruebas/browser/verificar-recorrido-modulo01.mjs/recorrido.json",
+      "capturas": "pruebas/browser/verificar-recorrido-modulo01.mjs/"
+    },
+    {
+      "id": "T142-teclado-paridad",
+      "comando": "sh pruebas/teclado/ejecutar-teclado.sh pruebas/teclado",
+      "resultado": "aprobado con Chromium; 4/4 acciones de teclado y foco visible",
+      "observado": {
+        "resolucion": "1280x900",
+        "escala": 1,
+        "controles": 4,
+        "foco_visible_minimo_px": 3,
+        "registros_duplicados": 0,
+        "solicitudes_api": 0,
+        "capturas": 4
+      },
+      "evidencia": "pruebas/teclado/resultados-teclado.json"
+    },
+    {
+      "id": "frontend-suite",
+      "comando": "npm test",
+      "resultado": "8 passed; 0 failed; 0 skipped"
+    },
+    {
+      "id": "suite-rust-candidato",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --quiet",
+      "resultado": "39 suites; 214 passed; 0 failed; 11 ignored",
+      "referencia": "../../I6/20261222-candidato-7774fc8/pruebas/resultados.json",
+      "limite": "Las pruebas ignoradas requieren motor real, históricos o infraestructura experimental."
+    },
+    {
+      "id": "recuperacion-e22",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22",
+      "resultado": "23 passed; 0 failed",
+      "referencia": "../20261222-T142-T143-control-independiente/resultados.json"
+    },
+    {
+      "id": "e12-e22-aislamiento",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test entregas --test turnos_reenvio --test recuperacion_e22",
+      "resultado": "30/30; entregas 2/2, reenvíos 5/5, recuperación 23/23",
+      "referencia": "../20261222-T142-T143-control-independiente/resultados.json"
+    },
+    {
+      "id": "restauracion-degradacion",
+      "resultado": "controles funcionales con dobles y restauración en copia; sin servicio Compose",
+      "referencia": "../../I7/20261222-candidato-7774fc8/informe.md"
+    },
+    {
+      "id": "T138-T141-versiones-y-rectificacion",
+      "resultado": "activación, reversión y rectificación focales aprobadas en copia; fundamento previo preservado",
+      "referencia": "20261221-auditoria-138-141/informe.md"
+    }
+  ],
+  "fallos_y_reanudacion": [
+    {
+      "comando": "npm ci --offline --no-audit --no-fund",
+      "esperado": "instalar dependencias fijadas desde caché",
+      "resultado": "ENOTCACHED para typescript-5.9.3.tgz",
+      "causa": "el paquete no estaba en la caché offline",
+      "reanudacion": "npm ci --no-audit --no-fund con el lockfile, dentro del workspace; se añadieron 2 paquetes"
+    },
+    {
+      "comando": "cargo test ... --test navegador_m02 ... -- --ignored --nocapture (target local inicial en /tmp)",
+      "esperado": "compilar y ejecutar el E2E",
+      "resultado": "falló antes de los tests: No space left on device / Disk quota exceeded",
+      "causa": "cuota del target bajo /tmp",
+      "reanudacion": "eliminar solo el target parcial y reutilizar CARGO_TARGET_DIR en el workspace; clon fuente sigue limpio"
+    },
+    {
+      "comando": "cargo test ... con TMPDIR=.tmp-m02-browser sin crear",
+      "esperado": "crear SQLite temporales e iniciar el recorrido",
+      "resultado": "falló antes del flujo con ENOENT al crear .tmpTuuKFe",
+      "causa": "faltaba crear el directorio indicado como TMPDIR",
+      "reanudacion": "crear .tmp-m02-browser; la repetición E2E pasó 1/1"
+    },
+    {
+      "comando": "node scripts/dev-ejemplo.mjs seguido de verificar-brazalete.mjs",
+      "esperado": "mostrar Preparar brazalete y recorrer cuatro controles",
+      "resultado": "timeout de 30 s; el servidor reportó ausente dist/ejemplos/valoracion.html",
+      "causa": "se omitió build:ejemplo antes de servir el HTML de ejemplo",
+      "reanudacion": "ejecutar npm run build:ejemplo y después el servidor/guion de teclado según quickstart; resultado 4/4"
+    }
+  ],
+  "custodia": {
+    "C_sellado": true,
+    "originales_custodiados_consultados": false,
+    "Qwen_real": false,
+    "datos_reales": false,
+    "SC15_y_cupo": "sin demostrar; pertenecen a la campaña opcional"
+  },
+  "estado": "Controles transversales funcionales del candidato completados con dobles y Chromium; T142 satisfecha en alcance funcional. T143 conserva sus resultados CHK090/escaneo previos y depende de esta marca."
+}

@@ -1,0 +1,15 @@
+{
+  "intento_id": "e57f0a3dc31ae8902d449d5d71a747bc",
+  "revision": 3,
+  "caso": "P01",
+  "cantidad_turnos": 2,
+  "ultimo_turno": {
+    "turno_id": "396ce0da6f859c35f4cbf6c19c80a21d",
+    "orden": 2,
+    "agente": "lr",
+    "hablante": "LR",
+    "tipo_respuesta": "hecho",
+    "operacion_id": "7200e4cbd96c04825d450495df01ac70",
+    "revision": 3
+  }
+}

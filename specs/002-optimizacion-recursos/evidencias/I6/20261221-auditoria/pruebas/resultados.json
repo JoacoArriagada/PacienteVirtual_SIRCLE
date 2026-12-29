@@ -1,0 +1,36 @@
+{
+  "fecha_utc_revision": "2026-12-21T12:50:25Z",
+  "head": "de5436e193d1d2aaf1ce0f07b023db7e3408afac",
+  "arbol_modificado": true,
+  "sha256_git_diff_binario_head": "5e5edb2b0ca3696abd0af19fe138aa54430108d88478efbf058cdd9cd88eeba3",
+  "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22 --test agente_evaluador --test version_rubrica --test visibilidad -- --quiet",
+  "expectativa": "Todas las pruebas dirigidas de recuperación, evaluación con dobles, versiones de rúbrica y visibilidad backend pasan; las pruebas que dependen de Qwen real se identifican como omitidas.",
+  "resultado": "código 0",
+  "suites": {
+    "recuperacion_e22": {"aprobadas": 22, "fallidas": 0, "ignoradas": 0},
+    "agente_evaluador": {"aprobadas": 18, "fallidas": 0, "ignoradas": 2, "causa_ignoradas": "requieren Ollama local y qwen3.5:4b en CPU"},
+    "version_rubrica": {"aprobadas": 1, "fallidas": 0, "ignoradas": 0},
+    "visibilidad": {"aprobadas": 1, "fallidas": 0, "ignoradas": 0}
+  },
+  "control_sintactico": {
+    "comando": "node --check frontend/scripts/verificar-revision-docente.mjs",
+    "expectativa": "El guion de navegador parsea correctamente.",
+    "resultado": "código 0",
+    "alcance": "sintaxis únicamente; no inicia navegador ni cubre recorrido docente"
+  },
+  "sha256_archivos": {
+    "backend/tests/recuperacion_e22.rs": "498c358c81847dc74d89b39bfb460d6e1d48845cd9670c86010e41ec5d8e35c2",
+    "backend/tests/agente_evaluador.rs": "650a833b32e2e9ec1d2b3bc777fee8071f192b27564a2c03d8a6dbc5d35550d1",
+    "backend/tests/version_rubrica.rs": "9777b4cbe71c59f42e93fb2d03b0b21eabaf4803f819fdd21d21f77a5392dc9e",
+    "backend/tests/visibilidad.rs": "18d81dcd5e8c03d154d3abd1ff7b2a5fa5b4d14840b0536dc5465316a483b42f",
+    "frontend/scripts/verificar-revision-docente.mjs": "1b8a037b1dae8823d1b436117a692413266806daf7236ab1324fbeb179952cc4",
+    "specs/002-optimizacion-recursos/tasks.md": "935833aa65532711413014011f3c2037687e3424a6850d9eddaccb94bf75e529"
+  },
+  "pendientes": [
+    "repetir navegador sobre la copia candidata actual",
+    "probar explícitamente reversión compatible con la versión anterior",
+    "probar los cortes iniciales de 480 s y reactivados de 240 s del CHK046",
+    "acreditar entrada compacta sin clonación de la entrega",
+    "repetir M/E12/E22 integrados tras T102; no sustituir motor real por doble cuando el plan exija motor"
+  ]
+}

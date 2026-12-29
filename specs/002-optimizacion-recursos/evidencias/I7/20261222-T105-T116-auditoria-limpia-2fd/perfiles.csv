@@ -1,0 +1,9 @@
+perfil,total_gib,cuota_inferencia_mib,servicios,memoria_igual_memswap,puerto_publicado
+default,8,7168,4,true,127.0.0.1:8080
+8g,8,7168,4,true,127.0.0.1:8080
+10g,10,9216,4,true,127.0.0.1:8080
+12g,12,11264,4,true,127.0.0.1:8080
+14g,14,13312,4,true,127.0.0.1:8080
+16g,16,15360,4,true,127.0.0.1:8080
+18g,18,17408,4,true,127.0.0.1:8080
+20g,20,19456,4,true,127.0.0.1:8080

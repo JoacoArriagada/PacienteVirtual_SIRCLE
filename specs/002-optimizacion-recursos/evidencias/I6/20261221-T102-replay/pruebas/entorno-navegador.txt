@@ -1,0 +1,9 @@
+Consulta local del navegador para la repetición:
+
+- command -v chromium: sin resultado
+- command -v chromium-browser: sin resultado
+- command -v google-chrome: sin resultado
+- command -v firefox: /usr/bin/firefox
+- Sin ejecutable chrome en ~/.cache/ms-playwright, el workspace ni las ubicaciones /tmp, /home/joaquin revisadas.
+
+No se instaló ningún paquete ni navegador.

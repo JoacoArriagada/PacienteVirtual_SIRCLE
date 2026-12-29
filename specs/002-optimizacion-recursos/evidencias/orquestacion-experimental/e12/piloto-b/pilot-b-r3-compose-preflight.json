@@ -1,0 +1,52 @@
+{
+  "candidate": "/tmp/sircle-exp-e12",
+  "compose_files": [
+    "/tmp/sircle-exp-e12/compose.yaml",
+    "/tmp/sircle-exp-e12/compose.sensores.yaml",
+    "/tmp/sircle-exp-e12/pruebas/capacidad/compose-6g.yaml",
+    "/tmp/sircle-exp-e12/pruebas/capacidad/compose-e12-4096-solo-carga.override.yaml",
+    "/tmp/sircle-exp-e12/pruebas/capacidad/compose-e12-tabular-experimental.override.yaml",
+    "/home/joaquin/sircle-exp-qwen/evidence/e12-http-fisico-20261228/compose-e12-b-piloto.override.yaml",
+    "/home/joaquin/sircle-exp-qwen/evidence/e12-http-fisico-20261228/compose-e12-b-r2-calibration-slot.yaml"
+  ],
+  "quotas": {
+    "sqlite-init": [
+      134217728,
+      134217728
+    ],
+    "backend": [
+      268435456,
+      268435456
+    ],
+    "frontend": [
+      134217728,
+      134217728
+    ],
+    "inferencia": [
+      5905580032,
+      5905580032
+    ]
+  },
+  "backend_env": {
+    "OLLAMA_URL": "http://inferencia:11434",
+    "SIRCLE_ALIMENTACION": "bateria",
+    "SIRCLE_ARCHIVO_CALIBRACION": "/home/joaquin/sircle-exp-qwen/evidence/e12-http-fisico-20261228/e12-b-r2-descriptor-slot.json",
+    "SIRCLE_BACKEND_MIB": "256",
+    "SIRCLE_CALIBRACION": "/run/sircle/recursos/calibracion.json",
+    "SIRCLE_CALIBRACION_SHA256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "SIRCLE_CATALOGO_ENSAYO": "0",
+    "SIRCLE_ENTORNO_CALIBRADO": "sircle-e12-b-r2-20261228",
+    "SIRCLE_FRONTEND_MIB": "128",
+    "SIRCLE_INFERENCIA_MIB": "5632",
+    "SIRCLE_OBSERVACION_ENSAYO": "1",
+    "SIRCLE_REGIMEN": "pausado",
+    "SIRCLE_SERVICIOS_MIB": "6144",
+    "SIRCLE_SQLITE_INIT_MIB": "128"
+  },
+  "images": {
+    "backend": "sircle-exp-qwen-backend:e12-tabular-20261228",
+    "inferencia": "sircle-exp-qwen-inferencia:e1a233bd",
+    "frontend": "sircle-exp-qwen-frontend:e1a233bd"
+  },
+  "project": "sircle-e12-b-tabular-20261228-r3"
+}

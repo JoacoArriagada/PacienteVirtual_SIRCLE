@@ -1,0 +1,22 @@
+{
+  "resultado": "aprobado",
+  "candidato_sha": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "navegador": "Chromium 156.0.8078.4",
+  "modo_ia": null,
+  "pre": "respondido",
+  "rapida_http": 201,
+  "contextual_http": 201,
+  "turno_recuperado": true,
+  "presion_mmHg": {
+    "diastolica": 85,
+    "sistolica": 148
+  },
+  "presion_registrada_en_ficha": true,
+  "orden_e_informe": true,
+  "hipotesis": 2,
+  "entrega_http": 201,
+  "post": "omitido",
+  "revision_publicada": 2,
+  "puntaje_centesimas": 10000,
+  "capturas": 4
+}\n

@@ -1,0 +1,40 @@
+{
+  "revision_producto": "2903c13fe2b00e09bac37c3e9711b9ca56cc2597",
+  "arbol_producto": "97fb2b87b596b449fab12588abe9c89bf00fcbd2",
+  "controles": [
+    {
+      "tarea": "T106",
+      "comando": "node --test pruebas/capacidad/preflight-8g.test.ts pruebas/capacidad/recursos.test.ts",
+      "codigo_salida": 0,
+      "esperado": "10 controles aprobados",
+      "observado": "10 aprobados, 0 fallidos"
+    },
+    {
+      "tarea": "T107/T109-T114",
+      "comando": "cargo test --offline --locked --features dobles-m02 --test preparacion",
+      "codigo_salida": 101,
+      "esperado": "3 controles aprobados",
+      "observado": "2 aprobados, 1 fallido: error de parseo awk durante verificación de sensores y degradación segura",
+      "detalle_fallo": "awk: cmd. line:3: && $6 ~ /(^|,)ro(,|$)/ && / - sysfs / {ok=1}; la cuota, el margen o los sensores del anfitrión no se pueden verificar"
+    },
+    {
+      "tarea": "T115",
+      "comando": null,
+      "codigo_salida": null,
+      "esperado": "preflight y comparación física solo en ventana apta",
+      "observado": "no ejecutado, reserva térmica del anfitrión"
+    }
+  ],
+  "despacho_qwen": false,
+  "compose_iniciado": false,
+  "cambios_codigo_en_este_expediente": false,
+  "condicion_reanudacion": {
+    "memoria_disponible_minima_bytes": 10737418240,
+    "temperatura_maxima_celsius_exclusiva": 65,
+    "alimentacion": "conectada",
+    "presion": "dentro del umbral contractual",
+    "docker": "disponible con cgroups v2 verificables",
+    "repetir_comando": "cargo test --offline --locked --features dobles-m02 --test preparacion",
+    "revision_necesaria": "SHA integrado que incluya 606a524f8d86213543ce91c17d753a9b8dca363b"
+  }
+}

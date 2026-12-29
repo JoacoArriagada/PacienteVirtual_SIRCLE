@@ -1,0 +1,11 @@
+--- /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_M02_A0_6g_20261224/backend/Dockerfile	2026-12-24 13:56:14.981228871 -0300
++++ /home/joaquin/sircle-sc15-adjudicacion-20261228/Dockerfile-A0-j2	2026-12-28 20:08:31.941550985 -0300
+@@ -1,7 +1,7 @@
+ FROM rust:1.100-bookworm AS compilacion
+ WORKDIR /app
+ COPY backend/ ./
+-RUN cargo build --release --locked --bin sircle
++RUN cargo build --release --locked --bin sircle -j 2
+ 
+ FROM debian:bookworm-slim
+ RUN apt-get update && apt-get install -y --no-install-recommends curl jq \

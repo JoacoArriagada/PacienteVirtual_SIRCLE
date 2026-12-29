@@ -1,0 +1,50 @@
+{
+  "proyecto": "m02-recursos-6g-red-registro",
+  "perfil": {
+    "totalBytes": 6442450944,
+    "volumenes": [
+      "m02-recursos-6g-red-registro_sircle-datos",
+      "m02-recursos-6g-red-registro_sircle-pesos"
+    ]
+  },
+  "opciones": {
+    "energia": "bateria",
+    "extraBytes": 0,
+    "discoMinBytes": 1073741824
+  },
+  "motor": {
+    "memoriaBytes": 16420806656,
+    "cgroup": "2",
+    "cuotas": true,
+    "swap": true,
+    "version": "29.10.2"
+  },
+  "discoBytes": 361282801664,
+  "muestras": [
+    {
+      "momento": "2026-12-24T16:29:26.151Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 8808026112,
+      "cpuMiligrados": 43000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 100
+    },
+    {
+      "momento": "2026-12-24T16:29:27.161Z",
+      "memoriaBytes": 16420806656,
+      "disponibleBytes": 8808919040,
+      "cpuMiligrados": 44000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 100
+    }
+  ],
+  "causas": [],
+  "problemaDocker": null,
+  "problemaDisco": null,
+  "margenMinimoBytes": 2147483648,
+  "preparacion": "previa_apta",
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

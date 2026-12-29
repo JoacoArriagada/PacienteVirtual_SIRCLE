@@ -1,0 +1,8 @@
+{
+  "responsable": "Joaquín Arriagada",
+  "candidato": "4f53776338ae112b41a41275a708e50cec4e13c2",
+  "evidencia": "specs/002-optimizacion-recursos/evidencias/I8/20261222-T145-informe-funcional-andres-santos/informe.md",
+  "desviaciones": "Aprobación limitada al cierre funcional. El árbol de producto probado corresponde a 7774fc8fe3e386bf955eb730e66d44507e214cba. No se ejecutaron Qwen real ni Compose; SC-15, capacidad y cupo no están demostrados. Los 17 hitos opcionales siguen abiertos. En T090 copias y sondeos SQLite quedan ausentes y CPU total no atribuida. T139 no reconstruye la correlación histórica de referencias opacas. Quince referencias R4 no son comparables por ausencia de la fuente.",
+  "decision": "aprobar",
+  "evidencia_sha256": "a3fe778298400c59816664d912250b2f23cd0408bb1105c6f1b383aa701b8458"
+}

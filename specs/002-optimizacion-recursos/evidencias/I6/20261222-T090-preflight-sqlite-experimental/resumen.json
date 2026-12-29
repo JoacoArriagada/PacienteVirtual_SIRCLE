@@ -1,0 +1,34 @@
+{
+  "revision_base": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "arbol_modificado": true,
+  "escala": 0.05,
+  "operaciones": 75,
+  "confirmadas": 75,
+  "entregas_visibles": 3,
+  "sondeos_subtotales_con_dato": 75,
+  "sondeos_subtotales": 174,
+  "eventos_copias_integridad": 3,
+  "bytes_copias_integridad": 0,
+  "observador": {
+    "eventosAnalizados": 813,
+    "registrosInvalidos": 0,
+    "solicitudesCorrelacionadas": 81,
+    "solicitudesHttpRegistradas": 81,
+    "recepcionesSinMuestra": 21,
+    "eventosSinReferencia": 84
+  },
+  "sondeos_totales": null,
+  "copias_totales": null,
+  "fuentes_sha256": {
+    "backend/src/app/estado.rs": "0cabc80c2d521417928dabe02fe75167b36a10c9c18eb882581471ea6d24e647",
+    "backend/src/modules/evaluacion/integridad.rs": "ab4c0483368cfcb18b55e9b5562f77c614ca256883d10bd398b89bed57c9e78f",
+    "backend/tests/m_observado.rs": "8fd7665b4911ee983aceb99b1648f3bc64bfc81e57e0002ff8829ac35cd75a5e",
+    "backend/tests/sondeos_sqlite.rs": "a6d62548db65af048505494b15ded5bc07cf2dfe5b0995e453c4a7945a9c8093",
+    "backend/build.rs": "5d2c87cd8027d9bc9f5a5f5088d788d93ef8c9a8a35e90ef1e20a5d3f2b83877",
+    "backend/Cargo.toml": "a6110441d244300c36a1f5436a7d0a368cfbc4ce9295d33ee7fdb054b576e556",
+    "pruebas/capacidad/observacion-m.ts": "5347b321c78663eeaad317f6692d82faff1f6fd5a9ed3a22c1bf40a226bed563",
+    "pruebas/capacidad/ensayo-m-observado.ts": "c3b833727fbfaeeab030ada9ef5ee70c80d7050af2d44cdc52763f1a6a4252a0"
+  },
+  "sqlite_amalgamacion_sha256": "c0a93af27f3827242416e500ac0681e34b16f023e4e34de5d23ec851e76055ab",
+  "causa_ausencias": "No se demostró cobertura completa de rutas de escritura ni de copias y hay eventos sin referencia."
+}

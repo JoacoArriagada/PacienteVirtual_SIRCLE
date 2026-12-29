@@ -1,0 +1,96 @@
+{
+  "schema": "sircle.e12-citas-enum.v1",
+  "created_at": "2026-12-28",
+  "source": {
+    "branch": "experimental/e12-citas",
+    "commit": "490c242fd6c79e8f89f1eca6b7999f62a22c4afa",
+    "feature": "e12-tabular-experimental",
+    "file": "backend/src/agentes/evaluador/inferencia.rs"
+  },
+  "r4_prior_result": {
+    "input_tokens": 690,
+    "output_tokens": 497,
+    "elapsed_seconds": 77,
+    "worker_category": "cita_repetida",
+    "evaluation_persisted": false,
+    "status": "manual_revision_tecnica"
+  },
+  "runner_schema_support": {
+    "pilot_inference_image": "sircle-exp-qwen-inferencia:e1a233bd",
+    "pilot_inference_image_id": "sha256:f3e38d1cd938b16ab1e0c9220ee7af30b77c9259061322d249031d6ebc155080",
+    "local_command": "docker run --rm --network none --entrypoint /usr/lib/ollama/llama-server sircle-exp-qwen-inferencia:e1a233bd --version",
+    "ollama_version": "0.40.5",
+    "llama_server_version": "0.7.0-dev",
+    "llama_cpp_commit": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+    "source_test": "https://github.com/ggml-org/llama.cpp/blob/620d2225c/tests/test-json-schema-to-grammar.cpp#L3029-L3041",
+    "source_converter": "https://github.com/ggml-org/llama.cpp/blob/620d2225c/common/json-schema-to-grammar.cpp#L3728-L3739",
+    "source_semantics": "The pinned converter emits each enum value as a complete JSON literal; its exact-commit test includes an array-valued enum. Enum short-circuits sibling constraints in the grammar. The backend independently reads items.enum, checks the criterion allowlist, resolves IDs, and rejects repetitions.",
+    "model_or_generation_used_for_compatibility_check": false
+  },
+  "citation_schema": {
+    "n_le_3": {
+      "constraint": "enum contains every nonempty ordered permutation of the per-criterion allowed IDs",
+      "n3_alternative_count": 15,
+      "type_min_items_max_items_unique_items_retained": true,
+      "items_enum_retained_for_backend_validator": true
+    },
+    "n_ge_4": {
+      "constraint": "existing array schema plus maxItems equal to allowed-ID count",
+      "items_enum_retained": true,
+      "unique_items_retained": true
+    },
+    "empty_allowlist": "maxItems=0 unchanged"
+  },
+  "budget": {
+    "window_required": 4096,
+    "output_reserve": 1400,
+    "margin": 1,
+    "entry_limit": 2695,
+    "template_sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "fixtures": [
+      {
+        "name": "A / tres_de_cuatro",
+        "fixture_sha256": "f2760e7263827c4302b2c124da576e0badd89427c87610e7cb5620375226749d",
+        "entry_upper_bound": 2654,
+        "headroom": 41,
+        "admitted_by_byte_bound": true
+      },
+      {
+        "name": "B / uno_de_cuatro",
+        "fixture_sha256": "2a578e896a8e8702b8d2e1154bea7777a5ca776a9f5c50268f63af6bf78424b3",
+        "entry_upper_bound": 2587,
+        "headroom": 108,
+        "admitted_by_byte_bound": true
+      }
+    ],
+    "generation_performed": false
+  },
+  "verification": {
+    "commands": [
+      "cargo test --offline -j2 --features e12-tabular-experimental --lib",
+      "cargo test --offline -j2 --lib",
+      "SIRCLE_E12_FIXTURE_EXPORT_DIR=<private-0700-dir> cargo test --offline -j2 --features dobles-m02,e12-tabular-experimental --test agente_evaluador exporta_cotas_de_fixtures_e12_a_y_b_sin_inferencia -- --exact",
+      "cargo test --offline -j2 --features dobles-m02,e12-tabular-experimental --test e12_vector_export --no-run"
+    ],
+    "feature_unit_tests": "50 passed, 0 failed",
+    "default_unit_tests": "48 passed, 0 failed",
+    "fixture_budget_test": "1 passed, 0 failed; no inference",
+    "all_three_id_permutations_preserved": true,
+    "duplicate_arrays_absent_from_enum": true,
+    "duplicate_backend_validation_retained": true,
+    "exporter": {
+      "path": "backend/target/debug/build/sircle/1f65bb96062c079e/out/e12_vector_export-1f65bb96062c079e",
+      "sha256": "1606b8591f71a2876bca5de6880d84153c50bac9cf15759b8b2f38e9bce4c9a1"
+    }
+  },
+  "docker": {
+    "command": "docker build -f backend/Dockerfile.e12-tabular-experimental -t sircle-exp-qwen-backend:e12-tabular-citas-enum-20261228 --build-arg CARGO_BUILD_JOBS=2 --label org.opencontainers.image.revision=490c242fd6c79e8f89f1eca6b7999f62a22c4afa --label org.opencontainers.image.version=e12-citas-enum-20261228 --label org.opencontainers.image.description='SIRCLE E12 citation arrays constrained to unique allowed permutations' .",
+    "tag": "sircle-exp-qwen-backend:e12-tabular-citas-enum-20261228",
+    "image_id": "sha256:d4f004900bc923c52c7697288d7abcf98b72208a539898fff2281cc7ad923e19",
+    "labels_verified": true,
+    "features": ["e12-tabular-experimental"],
+    "cargo_build_jobs": 2,
+    "services_started": false,
+    "inference_performed": false
+  }
+}

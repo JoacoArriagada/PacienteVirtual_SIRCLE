@@ -1,0 +1,30 @@
+# Evidence SHA-256 inventory for proposed T146 review
+Product commit: b87a49e278c0a10577399dcbfc98f487ed6cc5f2
+Product tree: bba53bc9fa67215d083e2ce855b8afa8a4345fef
+Coordination checkout HEAD at capture: 2903c13fe2b00e09bac37c3e9711b9ca56cc2597
+The product worktree is clean and detached. Evidence below is hashed by path relative to the workspace root.
+
+f1ed079fdfa0a594c3f2573ee50d3f5709da97dda672f4488a4b08b29b6fd9a5  specs/002-optimizacion-recursos/evidencias/I6/20261223-T090-cierre/informe.md
+bfa6d14376ff4435fdf4678862193e70795949b85212589383f949e9c79fa4aa  specs/002-optimizacion-recursos/evidencias/I6/20261223-T090-cierre/SHA256SUMS
+bcaf413dd9b8dbdc4a364be94d18f5d7a75dd0e71915b8b89d1d4d71d5704a28  specs/002-optimizacion-recursos/evidencias/I9/20261224-T139-cierre-ca18f78e/informe.md
+ff23b9525d0c215e5cd1a2400a40d5d16e3cfa7647870b7e86c80494650d87cd  specs/002-optimizacion-recursos/evidencias/I9/20261224-T139-cierre-ca18f78e/SHA256SUMS
+a1929574a6159151f816f74c657c84bde981405b743cf5ad1654d8097e2e6f9a  specs/002-optimizacion-recursos/evidencias/I9/20261224-T139-evaluador-d88efa3f/informe.md
+2ac0a6b8cf019349c3213a7b890be3dd7f15738572732cf3d35a520b1ed0701a  specs/002-optimizacion-recursos/evidencias/I9/20261224-T139-evaluador-d88efa3f/SHA256SUMS
+189f01c18943f2ca67a44a60767e586e854f63fb38a4658f2e5a9a709155e820  specs/002-optimizacion-recursos/evidencias/I9/20261224-T139-T143-funcional-3579dbc5/T139-informe.md
+8a900fb7475907673f0ae507bf9b28a26623756c28b6b52c008ae900fd3b45ea  specs/002-optimizacion-recursos/evidencias/I9/20261224-rechecks-T140-T141-d88efa3f/informe.md
+a0b7035d3f1cfc15b62f637fae9c4a03e58fb8629ca6924f441079b8e5b8dcf7  specs/002-optimizacion-recursos/evidencias/I9/20261224-rechecks-T140-T141-d88efa3f/SHA256SUMS
+c8102349607ff3ff2bfdccb0fd1a5da9efe51ff98014429e001eb957f1ced5e6  specs/002-optimizacion-recursos/evidencias/I9/20261224-T141-integracion-b87a49e2/informe.md
+7b293879a8c07b18b502f36ec0e6d5bccbd2b8cce3e0b1854722266e1a72f766  specs/002-optimizacion-recursos/evidencias/I9/20261224-T141-integracion-b87a49e2/SHA256SUMS
+a37c24c2cb121b029199c49e4f3b34fb08e333c0d8c52fc37fc44a9338c007e5  specs/002-optimizacion-recursos/evidencias/I9/20261224-integracion-6g-b87a49e2/informe.md
+6df812f6348deb41fb84c8e623b355d9027a889fee1a5f5f4864765c643f8266  specs/002-optimizacion-recursos/evidencias/I9/20261224-integracion-6g-b87a49e2/SHA256SUMS
+d5bbfec5ff13bf19a1d13058eb06637d8d0868a54e872f632330794985443750  specs/002-optimizacion-recursos/evidencias/I9/20261224-T142-T143-b87a49e2/informe.md
+a414a5962e0d2d92ea56ff4daa3e48c2328bdc7e80b46a46608b3652f8f3842c  specs/002-optimizacion-recursos/evidencias/I9/20261224-T142-T143-b87a49e2/SHA256SUMS
+15b559a675410cbe2e300e2af035daa1b32ba174e6b58318246a936020fa344e  specs/002-optimizacion-recursos/evidencias/I9/20261224-T144-T145-b87a49e2/T144-auditoria.md
+349e04f47c45a13f52723131509d340aeab73ca470cb50b1a225ad1a104e9e9e  specs/002-optimizacion-recursos/evidencias/I9/20261224-T144-T145-b87a49e2/T145-informe-funcional.md
+32452581cbbc1ca4140c22c0b796b6371ba578dba000b99501844997a51cbe1e  specs/002-optimizacion-recursos/evidencias/I9/20261224-T144-T145-b87a49e2/SHA256SUMS
+4ee4b83e4c906af5f12a367c33e902938f3bf953f8e7d513467229c0a5139fe9  specs/002-optimizacion-recursos/evidencias/I9/20261224-integracion-6g-b87a49e2/T005-T115-recursos-qwen/informe.md
+c051b4434d42f1fe5d753e3b4dc956e5f8069290f4923433e2d0653d6fbc2e7a  specs/002-optimizacion-recursos/evidencias/I9/20261224-integracion-6g-b87a49e2/T005-T115-recursos-qwen/SHA256SUMS
+71ecc6e8a3e569ae87788b7f0af6464521bd2c6f93d3be8324d5d6765f128e24  specs/002-optimizacion-recursos/evidencias/I9/20261224-T121-catalogo-sc15-preparacion/informe.md
+594a0105e1cfe0cd36731c25858b9cc6f405b9231d308785642e217213db042e  specs/002-optimizacion-recursos/evidencias/I9/20261224-T121-catalogo-sc15-preparacion/SHA256SUMS
+e8eccf44f7e0cc929c22697ead81d2c422b71c23267e243bac24330a4cf6bcad  specs/002-optimizacion-recursos/evidencias/I9/20261224-T146-preparacion-b87a49e2/estado-resumen.json
+e8eccf44f7e0cc929c22697ead81d2c422b71c23267e243bac24330a4cf6bcad  specs/002-optimizacion-recursos/evidencias/I9/20261224-T146-preparacion-b87a49e2/estado-resumen.json

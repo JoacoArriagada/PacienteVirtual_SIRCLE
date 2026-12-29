@@ -1,0 +1,18 @@
+{
+  "fuente": "T002/T060/T125 candidate inventory; original authorized scripts verified by cited line+SHA only",
+  "source_candidates": 61,
+  "distinct_preliminary_objectives": 43,
+  "anchors_exactly_verified": 61,
+  "existing_fixture_candidate_rows": 5,
+  "pending_human_review_rows": 56,
+  "objectives_with_support_in_3_cases": "5 (descriptivo; no es requisito ni prueba de equivalencia A/B)",
+  "common_target_floor": 50,
+  "gap_to_floor_from_all_43_preliminaries": 7,
+  "C_accessed": false,
+  "C_used_for_adjustment": false,
+  "interpretation": "No objective is promoted from textual presence alone. Five already approved fixture entries are retained as fixtures; remaining candidates need clinical adjudication. Even if all 43 preliminary objectives survived, the minimum 50 common-target count remains short by 7. Do not synthesize objectives, voice variants, negation/time flips or C labels.",
+  "common_definition": "“Comunes” para elegibilidad de T125 significa la misma intención presente en A y B bajo hechos, estado y oportunidades equivalentes; no requiere que cada intención aparezca en todos los casos o voces.",
+  "additional_source_candidates_reviewed": 4,
+  "additional_candidates_approved": 0,
+  "additional_candidate_disposition": "Cuatro proposiciones explícitas fuera de las 61 filas identificadas dentro de los mismos tres guiones autorizados; se mantienen fuera del conteo hasta revisión por voz/fase/ámbito. El déficit 7 se calcula sólo contra las 43 preliminares y podría reducirse tras adjudicar candidatas; no se afirma que sea el déficit final."
+}

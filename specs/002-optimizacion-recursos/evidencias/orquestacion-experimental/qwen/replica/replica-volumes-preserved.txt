@@ -1,0 +1,2 @@
+m02-qwen-replica-20261228_sircle-datos /var/lib/docker/volumes/m02-qwen-replica-20261228_sircle-datos/_data
+m02-qwen-experiment-20261227_sircle-pesos /var/lib/docker/volumes/m02-qwen-experiment-20261227_sircle-pesos/_data

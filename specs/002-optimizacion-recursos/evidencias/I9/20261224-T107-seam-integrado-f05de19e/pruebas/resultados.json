@@ -1,0 +1,79 @@
+{
+  "tarea_principal": "T107",
+  "revision_candidato": "f05de19e5a4a2b39e024440b5bedca09864651fc",
+  "arbol": "962b6e64144ca5b7bf8752fd39b2e513580f071f",
+  "suite": [
+    {
+      "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --test preparacion",
+      "esperado": "3/3",
+      "observado": "3/3",
+      "codigo_salida": 0
+    },
+    {
+      "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --test router",
+      "esperado": "4/4",
+      "observado": "4/4",
+      "codigo_salida": 0
+    },
+    {
+      "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --lib app::recursos::pruebas",
+      "esperado": "13/13",
+      "observado": "13/13",
+      "codigo_salida": 0
+    },
+    {
+      "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --lib app::planificacion::pruebas",
+      "esperado": "15/15",
+      "observado": "15/15",
+      "codigo_salida": 0
+    },
+    {
+      "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --lib modules::entrevista::turnos::pruebas",
+      "esperado": "1/1",
+      "observado": "1/1",
+      "codigo_salida": 0
+    }
+  ],
+  "proteccion_y_cola_llena_http_simultaneas": true,
+  "respuestas": {
+    "protegida": "503 proteccion_activa",
+    "rapida": "201",
+    "cola_sin_cupo_recuperada": "429 cola_saturada"
+  },
+  "fin_acreditado_requerido_para_liberar_permiso": true,
+  "inferencia_real": false,
+  "compose": false,
+  "tareas_marcadas": [],
+  "t109_t113": "evidencia parcial por componente",
+  "t114_t116": "pendientes",
+  "ejecucion": {
+    "momento": "antes del commit f05de19e",
+    "arbol_archivos_probado": "962b6e64144ca5b7bf8752fd39b2e513580f071f",
+    "coincide_con_arbol_commit": true
+  },
+  "mapeo_t107": {
+    "sensor_perdido_activo": [
+      "app::recursos::pruebas::perder_la_fuente_durante_la_actividad_exige_dos_lecturas_para_reabrir",
+      "app::planificacion::pruebas::la_proteccion_desaloja_pendientes_y_retiene_la_inferencia_activa",
+      "tests/router.rs::proteccion_http_precede_a_429_con_cola_llena_y_retenida_activa"
+    ],
+    "repetida_futura_vencida": [
+      "app::recursos::pruebas::exige_dos_muestras_nuevas_y_no_renueva_una_lectura_repetida",
+      "app::recursos::pruebas::una_fuente_ausente_futura_o_vencida_cierra_el_despacho",
+      "app::recursos::pruebas::preflight_rechaza_muestras_futuras_y_vencidas"
+    ],
+    "saturacion_y_503_antes_429": [
+      "app::planificacion::pruebas::la_proteccion_precede_a_la_saturacion_con_dos_pendientes",
+      "modules::entrevista::turnos::pruebas::proteccion_precede_a_la_respuesta_de_saturacion",
+      "tests/router.rs::proteccion_http_precede_a_429_con_cola_llena_y_retenida_activa"
+    ],
+    "barrera_y_recuperacion": [
+      "app::planificacion::pruebas::la_guardia_reabre_con_activo_y_solo_acepta_reintento_con_cupo",
+      "tests/router.rs::proteccion_http_precede_a_429_con_cola_llena_y_retenida_activa"
+    ],
+    "ruta_segura_sin_ia": [
+      "tests/router.rs::arranque_sin_observador_preserva_la_ruta_segura_con_despacho_protegido",
+      "tests/router.rs::proteccion_http_precede_a_429_con_cola_llena_y_retenida_activa"
+    ]
+  }
+}

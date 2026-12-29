@@ -1,0 +1,22 @@
+{
+  "identity": {
+    "entrega_id": "6980b05b2b3f1555d0c5dcdde16ce08c",
+    "intento_id": "9faf21a92d1a20307a4af2d7df43cc01"
+  },
+  "budget": {
+    "admitted": true,
+    "decision": "Ok(Presupuesto { entrada: 2587, ventana: 4096, salida: 1400, margen: 1 })",
+    "entry_limit": 2695,
+    "entry_upper_bound": 2587,
+    "margin": 1,
+    "output_reserve": 1400,
+    "window_effective_required": 4096
+  },
+  "source": {
+    "database_copy_only": true,
+    "database_sha256_after": "9f83b99a66884eab95f2c06c676a44ced2fdc3f14aad74f757ae777f37d9603f",
+    "database_sha256_before": "9f83b99a66884eab95f2c06c676a44ced2fdc3f14aad74f757ae777f37d9603f",
+    "opened_read_only": true
+  },
+  "vector_sha256": "f757272fcbfc4591cbd77e79eda48d0029ef39a4304b04e0b67279bf017b6128"
+}

@@ -1,0 +1,9 @@
+{
+  "rondas": 259,
+  "estados_http": {
+    "200": 259
+  },
+  "primera_ronda_ms": 1000.5,
+  "ultima_ronda_ms": 259000.2,
+  "positivos_lista": 0
+}

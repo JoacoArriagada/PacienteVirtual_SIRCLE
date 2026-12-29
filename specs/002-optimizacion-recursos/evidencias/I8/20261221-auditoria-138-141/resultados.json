@@ -1,0 +1,103 @@
+{
+  "formato": "sircle-i8-auditoria-T138-T140-T141-v1",
+  "candidato": "2fd35868ec2e1490220b9ce17950930320db37b9",
+  "copia": "git archive del candidato en /tmp; SQLite temporales creadas por cada fixture",
+  "sin_C": true,
+  "controles": [
+    {
+      "id": "T138",
+      "suite": "rubricas",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --features dobles-m02 --test rubricas -- --nocapture",
+      "resultado": "3 passed, 0 failed",
+      "verifica": [
+        "Una constancia se liga al tipo, docente, fecha, código, versión y SHA de la rúbrica.",
+        "Rechaza constancia ajena, alterada o con material distinto sin sustituir el registro aprobado.",
+        "La aprobación particular de una actividad no se transfiere a otra; el docente responsable de la segunda actividad puede aprobarla."
+      ]
+    },
+    {
+      "id": "T138",
+      "suite": "actividad_formal",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --features dobles-m02 --test actividad_formal -- --nocapture",
+      "resultado": "2 passed, 0 failed",
+      "verifica": [
+        "La alta formal se rechaza sin autorización.",
+        "El material exige tres constancias coherentes; huella incorrecta se rechaza.",
+        "La actividad secundaria responde por catálogo sin Ollama ni trabajadores y no altera versión ni huellas."
+      ]
+    },
+    {
+      "id": "T140",
+      "suite": "catalogo_reversion",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --features dobles-m02 --test catalogo_reversion -- --nocapture",
+      "resultado": "1 passed, 0 failed",
+      "verifica": [
+        "La activación de V2 afecta solo altas nuevas.",
+        "El intento abierto y la entrega previa conservan respuesta, revisión, rúbrica, instantánea y traza original.",
+        "La reversión a V1 restaura altas posteriores; los intentos nacidos con V2 mantienen su versión."
+      ]
+    },
+    {
+      "id": "T140",
+      "suite": "catalogo",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --features dobles-m02 --test catalogo -- --nocapture",
+      "resultado": "6 passed, 0 failed",
+      "verifica": [
+        "Procedencia y hash incompatibles se rechazan.",
+        "Regresiones de voces y cronologías de P01/P02/P03.",
+        "Límites de selección, citas y consultas reservadas permanecen protegidos."
+      ]
+    },
+    {
+      "id": "T141",
+      "suite": "rectificacion_aislada",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --features dobles-m02 --test agente_evaluador rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 -- --exact --nocapture",
+      "resultado": "1 passed, 0 failed",
+      "verifica": [
+        "La rectificación válida exige motivo, docente asignado y evidencia del mismo intento.",
+        "Una rectificación aceptada de 1/1 tiene motivo; genera revisión 2 y conserva la revisión 1.",
+        "Rechaza estudiante/docente ajeno, motivo vacío, cita ajena y revisión obsoleta; el reenvío idempotente devuelve el mismo resultado.",
+        "La rúbrica y desglose V1 se reproducen intactos después de cargar V2; la revisión previa permanece recuperable."
+      ]
+    }
+  ],
+  "resumen": {
+    "tests_seleccionados": 13,
+    "pasados": 13,
+    "fallidos": 0,
+    "T138": "5/5",
+    "T140": "7/7",
+    "T141": "1/1",
+    "decisiones_de_rectificacion_aceptadas_con_motivo": "1/1",
+    "controles_negativos_de_rectificacion": "rechazados según expectativa"
+  },
+  "incidencias_y_reanudacion": [
+    {
+      "comando": "cargo test --offline --locked --features dobles-m02 --test <suite>",
+      "esperado": "Compilar los controles desde la copia del commit.",
+      "resultado": "Las primeras cinco invocaciones finalizaron antes de los tests.",
+      "causa": "libsqlite3-sys llamó ccache y este no pudo escribir en su caché de solo lectura fuera de workspace.",
+      "reanudacion": "CCACHE_DISABLE=1; después pasaron rubricas 3/3, actividad_formal 2/2, catalogo_reversion 1/1 y catalogo 6/6."
+    },
+    {
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --features dobles-m02 --test agente_evaluador rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 -- --exact --nocapture",
+      "esperado": "Levantar el mock local del evaluador.",
+      "resultado": "La primera ejecución no ampliada falló al enlazar 127.0.0.1:0 con PermissionDenied.",
+      "causa": "El sandbox bloquea sockets loopback.",
+      "reanudacion": "Ejecución local ampliada aprobada; 1/1 pasó. No se usó red externa."
+    }
+  ],
+  "dependencias_y_limites": {
+    "T069": "cerrada",
+    "T102": "abierta",
+    "T137": "cerrada",
+    "T138": "abierta por dependencia T102",
+    "T139": "abierta; este artefacto no sustituye el crosswalk histórico V→traza",
+    "T140": "controles pasan; no cerrable mientras dependa de T139 abierto",
+    "T141": "controles pasan; no cerrable mientras dependa de T140 abierto",
+    "T140_alcance_version": "V2 de prueba retira una variante para ejercitar activación/reversión; no adopta nuevos ejemplos diagnósticos T139",
+    "pares": "cotejo por control dentro de fixtures aisladas; no es una única campaña ni reconcilia los 17 originales",
+    "corpus_C_consultado_o_copiado": false,
+    "tasks_o_matriz_modificadas": false
+  }
+}

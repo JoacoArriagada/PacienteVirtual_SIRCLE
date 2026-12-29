@@ -1,0 +1,31 @@
+services:
+  backend:
+    image: sircle-i6-auditoria-complementaria-backend:local
+    build:
+      context: /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE
+      dockerfile: backend/Dockerfile
+    command: ["servir", "--db", "/var/lib/sircle/sircle.sqlite", "--direccion", "0.0.0.0:8081"]
+    environment:
+      OLLAMA_URL: "http://inferencia-sin-modelo:11434"
+      SIRCLE_CATALOGO_ENSAYO: "0"
+    volumes:
+      - db:/var/lib/sircle
+    healthcheck:
+      test: ["CMD-SHELL", "bash -lc 'echo > /dev/tcp/127.0.0.1/8081'"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  frontend:
+    image: sircle-i6-auditoria-complementaria-frontend:local
+    build:
+      context: /home/joaquin/Descargas/2026-2/Practicas/PacienteVirtual_SIRCLE
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  db:
+    external: true
+    name: m02-i6-auditoria-complementaria-20261221-db

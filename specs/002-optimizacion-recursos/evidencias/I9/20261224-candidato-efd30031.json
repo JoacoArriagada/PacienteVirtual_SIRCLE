@@ -1,0 +1,16 @@
+{
+  "commit": "efd300311313aea5d15dc8545da31e7efe2f5c85",
+  "tree": "aab6cbccddee3f67db401f90f24658ccaed25357",
+  "worktree": "../PacienteVirtual_M02_candidato_efd30031",
+  "detached": true,
+  "status_porcelain": "",
+  "change": "NJS-compatible explicit undefined check for read-only cgroup mount options",
+  "compose_project": "sircle-m02-i9-20261224-efd30031",
+  "compose_config_static": "passed with temporary host sensor overlay",
+  "inference_build": "passed nginx -t after compatibility fix",
+  "preflight": "20261224-preflight-reanudacion/preflight-candidato-efd30031.json",
+  "preflight_result": "rechazada por temperatura 66/79 C; no model or container started",
+  "model_contract": "qwen3.5:4b",
+  "digest_contractual": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "dispatch_authorized": false
+}

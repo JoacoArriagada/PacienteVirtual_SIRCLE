@@ -1,0 +1,63 @@
+{
+  "collection": "read-only host and cgroup sampling; no HTTP or application requests",
+  "samples": 120,
+  "duration_seconds": 120.0,
+  "interval_seconds": 1,
+  "quota_bytes": 5905580032,
+  "threshold_95_bytes": 5610301030.4,
+  "cgroup_memory_current_bytes": {
+    "first": 5795495936,
+    "last": 5444186112,
+    "min": 5443158016,
+    "max": 5801439232,
+    "p95": 5797789696,
+    "first_pct": 98.136,
+    "last_pct": 92.187,
+    "max_pct": 98.237
+  },
+  "host_mem_available_bytes": {
+    "min": 9384611840,
+    "max": 10054004736
+  },
+  "psi_full_avg10": {
+    "min": 0.0,
+    "max": 0.0,
+    "p95": 0.0
+  },
+  "temperature_millic": {
+    "min": 42000,
+    "max": 70000
+  },
+  "ac_online_all": true,
+  "battery_pct": {
+    "min": 81,
+    "max": 82
+  },
+  "swap_current_bytes": {
+    "min": 0,
+    "max": 0
+  },
+  "swap_max_bytes": [
+    0
+  ],
+  "oom_counters_first": {
+    "low": 0,
+    "high": 0,
+    "max": 1004,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "oom_counters_last": {
+    "low": 0,
+    "high": 0,
+    "max": 1004,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "over_95_samples": 115,
+  "under_95_samples": 5
+}

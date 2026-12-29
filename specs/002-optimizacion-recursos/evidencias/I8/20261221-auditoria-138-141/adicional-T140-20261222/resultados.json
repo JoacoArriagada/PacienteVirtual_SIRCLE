@@ -1,0 +1,108 @@
+{
+  "formato": "sircle-i8-T140-reversion-variante-sintetica-v1",
+  "fecha": "2026-12-22",
+  "candidato": "2fd35868ec2e1490220b9ce17950930320db37b9",
+  "alcance": "solo test de reversión y SQLite temporal de fixtures; no cambia catálogo productivo, B, C, tasks.md ni matriz.csv",
+  "origen_t139": {
+    "archivo": "specs/002-optimizacion-recursos/evidencias/I8/20261221-T139-replay/datos/correlacion-replay.csv",
+    "archivo_sha256": "37366fd5ef924d4c0bc1ef7017715b43a74a3c22cfacecac00a1044dc8b041db",
+    "manifiesto_sha256": "6320770c515e1029ce88a11546c0857b00becb3333ad98c08bd0f3a8ae7f139d",
+    "referencia_opaca": "V03",
+    "operacion_replay_t139": "89a980d6290f140071a9794e46ee1007",
+    "clase": "seleccion_catalogo",
+    "decision": "aceptar",
+    "hecho": "lr-inicio",
+    "familia": "desarrollo-inicio-disnea-lr",
+    "fuente_sha256": "d8f99a42e1d27ccef03f4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257",
+    "fuente_sha256_verificada_en_traza_t139": true,
+    "motivo_codigo_original": "seleccion_respaldada_por_pasaje",
+    "motivo_traza_replay": "seleccion_respaldada_por_pasaje",
+    "revision_origen_sha256": "a61cf8d9b5aa6eb1e96c0d57ca8eb1da74d569f5c8ba717248779efcf79fa188",
+    "limite": "La fila respalda el hecho fuente; no afirma que la variante sintética aparezca en una conversación o fuente original."
+  },
+  "variante_sintetica": {
+    "texto": "¿En qué momento notaste por primera vez que te faltaba el aire?",
+    "hecho_destino": "lr-inicio",
+    "version_temporal": "entrevista-ensayo-prueba-reversion-v2",
+    "huella_v2": "0da1a187fb44c331e658d7a9481dc30b153fe0f36af8cea4b7888848b36bdadb",
+    "operacion_id_nueva": "2b2798aaf1623573355bb28b68c9ba84"
+  },
+  "pares": "datos/pares.csv",
+  "controles": [
+    {
+      "suite": "catalogo_reversion",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo_reversion -- --nocapture",
+      "resultado": "código 0; 1 passed, 0 failed"
+    },
+    {
+      "suite": "catalogo",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo -- --nocapture",
+      "resultado": "código 0; 6 passed, 0 failed"
+    }
+  ],
+  "resultados_funcionales": {
+    "v2_alta_nueva": {
+      "variante_sintetica_http": 201,
+      "variante_v1_retirada_http": 503,
+      "version_fijada": "entrevista-ensayo-prueba-reversion-v2",
+      "intencion_traza": "inicio-disnea",
+      "hecho_traza": "lr-inicio",
+      "huella_traza_igual_a_catalogo_v2": true
+    },
+    "v1_alta_abierta_antes_de_v2": {
+      "variante_nueva_v2_http": 503,
+      "variante_v1_http": 201,
+      "version_fijada": "entrevista-m02-ensayo-v1"
+    },
+    "v1_alta_nueva_tras_reversion": {
+      "variante_v1_http": 201,
+      "variante_nueva_v2_http": 503,
+      "version_fijada": "entrevista-m02-ensayo-v1"
+    },
+    "v2_alta_previa_tras_reversion": {
+      "version_fijada": "entrevista-ensayo-prueba-reversion-v2",
+      "variante_v1_retirada_http": 503
+    },
+    "entrega_v1_previa": {
+      "registro_entrega_e_intento_sin_cambio": true,
+      "campos": ["entrega_id", "revision_entrega", "caso", "version_caso", "version_rubrica", "sha_rubrica", "instantanea", "estado_intento", "revision_intento"],
+      "traza_previa_completa_igual": true
+    },
+    "intento_v1_abierto": {
+      "estado_y_revision_sin_cambio_por_reversion": true,
+      "traza_igual_tras_reversion": true
+    }
+  },
+  "fallos_de_preparacion_repetidos_y_corregidos": [
+    {
+      "control": "compilación inicial de catalogo_reversion",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo_reversion -- --nocapture",
+      "esperado": "compilar la fixture y ejecutar el test",
+      "resultado": "E0609: no existe campo estado en serde_json::Value",
+      "causa": "wrapper de test devolvía el cuerpo JSON; la aserción intentó leer el status del cuerpo",
+      "reanudacion": "usar StatusCode esperado comprobado por el helper; recompilar y continuar"
+    },
+    {
+      "control": "primera pasada funcional de catalogo_reversion",
+      "comando": "CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test catalogo_reversion -- --nocapture",
+      "esperado": "confirmar que el alta V2 mantiene su selección tras volver a V1",
+      "resultado": "409 revision_obsoleta",
+      "causa": "la prueba reutilizó una clave idempotente anterior después de cambiar la revisión",
+      "reanudacion": "usar una clave nueva para esa petición; suite final 1/1 pasada"
+    }
+  ],
+  "huellas": {
+    "backend/tests/catalogo_reversion.rs": "e96231341bf1620cfd6507eb98508033d774ff399665d8e50e01689b03a5fbc4",
+    "backend/src/modules/entrevista/catalogo/intenciones.json": "0e1a8c8c0ae5dc4d11fb7724579659387b3c0b8aaec2eda5d6f7ada44f3d9e08",
+    "catalogo_base_sin_diff": true,
+    "manifiesto_expediente_138_141_sha256": "92a5017b3a5b1a072b712dc1f90a24aa6046d0409de5a1d6733fe2172133a430"
+  },
+  "dependencias_y_limites": {
+    "cuerpo_del_test": "incluye la referencia opaca V03 y la variante sintética; familia, fuente y motivos quedan en este expediente",
+    "motivo_anadido_al_catalogo": false,
+    "variante_anadida_a_catalogo_productivo": false,
+    "corpus_C_consultado_o_copiado": false,
+    "tasks_o_matriz_modificadas": false,
+    "marca_tarea_actualizada": false
+  }
+}

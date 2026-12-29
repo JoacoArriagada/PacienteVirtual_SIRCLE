@@ -1,0 +1,57 @@
+{
+  "anchors_checked": 4,
+  "candidate_decisions": 4,
+  "old_labels": 61,
+  "old_preliminary_targets": 43,
+  "new_common_intents_promoted": 0,
+  "sealed_C_opened": false,
+  "docker_used": false,
+  "source_results": [
+    {
+      "id": "X01",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": "5",
+      "observed_text_sha256": "dffd58e55417e797a3af5202aaf1ed823fb066fb7e61a0cd60cf89e18713a263",
+      "source_file_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+      "source_hash_matches_origin": true,
+      "source_lines_exist": true
+    },
+    {
+      "id": "X02",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": "18",
+      "observed_text_sha256": "4cac87b6c6837cd0bbec143631376a6cc3bb68c8e24a67a8f2baf8f574114d8c",
+      "source_file_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+      "source_hash_matches_origin": true,
+      "source_lines_exist": true
+    },
+    {
+      "id": "X03",
+      "source": "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md",
+      "line": "13",
+      "observed_text_sha256": "1cb5cf371a892ca6ecf1dbfaef3a07e32657cbd04905ad6c5f1ac7f4f4f50567",
+      "source_file_sha256": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257",
+      "source_hash_matches_origin": true,
+      "source_lines_exist": true
+    },
+    {
+      "id": "X04",
+      "source": "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md",
+      "line": "20-22",
+      "observed_text_sha256": "35737903b1f7da3038b5f432396c61b30dbbe1916edae86aee1be678f791456a",
+      "source_file_sha256": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+      "source_hash_matches_origin": true,
+      "source_lines_exist": true
+    }
+  ],
+  "source_files_sha256": {
+    "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+    "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257"
+  },
+  "inputs_sha256": {
+    "candidatas-fuera-de-61.tsv": "873f6f7326fe71b4d3c01d8bb3c96ac35ddd9de2a335681a73a230cea5bb8fc7",
+    "inventario-curado-61.tsv": "223595c87747fd617e39cf9cba6cceee584bb830d7e83bca02c139c12e8f19ec",
+    "contract-validacion.md": "e9af82072270037484076f159ef3365746b31a2a14de0e8a27fe98c76a15c91d",
+    "adjudicacion.tsv": "4abe8c7920f1bc28aa185ab442922e876665eb4d35527b2abdf48d59837183be"
+  }
+}

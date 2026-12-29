@@ -1,0 +1,50 @@
+{
+  "proyecto": "m02-qwen-experiment-20261227",
+  "perfil": {
+    "totalBytes": 6442450944,
+    "volumenes": [
+      "m02-qwen-experiment-20261227_sircle-datos",
+      "m02-qwen-experiment-20261227_sircle-pesos"
+    ]
+  },
+  "opciones": {
+    "energia": "bateria",
+    "extraBytes": 0,
+    "discoMinBytes": 1073741824
+  },
+  "motor": {
+    "memoriaBytes": 16420769792,
+    "cgroup": "2",
+    "cuotas": true,
+    "swap": true,
+    "version": "29.10.2"
+  },
+  "discoBytes": 341508419584,
+  "muestras": [
+    {
+      "momento": "2026-12-27T17:42:54.504Z",
+      "memoriaBytes": 16420769792,
+      "disponibleBytes": 13604507648,
+      "cpuMiligrados": 33000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 85
+    },
+    {
+      "momento": "2026-12-27T17:42:55.516Z",
+      "memoriaBytes": 16420769792,
+      "disponibleBytes": 13600161792,
+      "cpuMiligrados": 33000,
+      "psiFull10": 0,
+      "red": false,
+      "bateriaPct": 85
+    }
+  ],
+  "causas": [],
+  "problemaDocker": null,
+  "problemaDisco": null,
+  "margenMinimoBytes": 2147483648,
+  "preparacion": "previa_apta",
+  "instancia_verificada": false,
+  "despacho_autorizado": false
+}

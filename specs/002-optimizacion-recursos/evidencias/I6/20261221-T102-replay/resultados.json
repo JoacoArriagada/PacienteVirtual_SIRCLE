@@ -1,0 +1,81 @@
+{
+  "tarea": "T102",
+  "candidato": "2fd35868ec2e1490220b9ce17950930320db37b9",
+  "dictamen_recorrido": "PASA según la ejecución Playwright ya registrada y cotejada",
+  "ejecucion_reutilizada": {
+    "ruta_fuente": "specs/002-optimizacion-recursos/evidencias/I6/20261221-auditoria-complementaria",
+    "sha256sum_fuente_verificado": true,
+    "sha256sum_fuente_sha256": "e61d4cb3203b73b2c84d0175abb31b5146d71237a4a3191cdbc3cc4a51d4c160",
+    "script": "frontend/scripts/verificar-revision-docente.mjs",
+    "script_sha256": "1b8a037b1dae8823d1b436117a692413266806daf7236ab1324fbeb179952cc4",
+    "resultado_playwright": "código 0",
+    "compose": {
+      "servicios": ["backend", "frontend"],
+      "inferencia_iniciada": false,
+      "proyecto": "m02-i6-auditoria-complementaria-20261221",
+      "red_y_volumen": "propios del proyecto",
+      "volumen": "m02-i6-auditoria-complementaria-20261221-db",
+      "puerto_frontend": "127.0.0.1:8080:8080",
+      "compose_sha256": "41f5deb3cd8aef08c9a81a0f48911d46a1c05b31dea1406331c4d68da07e83ac",
+      "compose_ps_sha256": "369480cddc1d6a5cc5ad21981ffe41c405adeefe685970e3c824a43619c0ecf1",
+      "imagenes": {
+        "backend": "sha256:270870e4e05d18a7569b6636bb7ba5faa832110570ed4b56845e681fbfcf1fec",
+        "frontend": "sha256:ad399986f5690557bb2811bea240044867b4434e20b4e8d04920c323d4464307"
+      }
+    },
+    "criterios": {
+      "listado_docente_http": 200,
+      "detalle_http": 200,
+      "version_rubrica": "1",
+      "revision_previa": 2,
+      "motivo_y_autor_previos_conservados": true,
+      "rectificacion": {
+        "http": 201,
+        "revision_anterior": 2,
+        "revision_nueva": 3,
+        "motivo_conservado": true,
+        "credito_anterior": 75,
+        "credito_nuevo": 50
+      },
+      "publicacion_docente_http": 201,
+      "titular": {
+        "post_pendiente": "devolución bloqueada",
+        "post_omitido": "visible revisión publicada 3"
+      },
+      "docente_ajeno": {
+        "actividades_http": 200,
+        "asignaciones": 0,
+        "listado_http": 403,
+        "detalle_http": 403,
+        "reactivacion_http": 403
+      },
+      "handler_real_entrega_ya_evaluada_http": 409,
+      "reactivacion_positiva_ui": "fixture de ruta",
+      "reactivacion_positiva_handler": "cobertura separada en backend/tests/recuperacion_e22.rs"
+    },
+    "artefactos_copiados_byte_a_byte": [
+      "pruebas/compose.yaml",
+      "pruebas/compose-ps.json",
+      "pruebas/compose.log",
+      "pruebas/navegador/navegador.json",
+      "pruebas/navegador/desglose.png",
+      "pruebas/navegador/post-pendiente.png",
+      "pruebas/navegador/publicada-docente.png",
+      "pruebas/navegador/publicada-titular.png",
+      "pruebas/navegador/reactivacion-por-ciclo.png",
+      "pruebas/navegador/rectificada.png",
+      "fuente/SHA256SUMS",
+      "fuente/resultados.json"
+    ]
+  },
+  "repeticion_ambiental": {
+    "comando": "SIRCLE_T062_DB=/tmp/m02-T102-replay-seed.sqlite CCACHE_DISABLE=1 cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test agente_evaluador rectifica_con_motivo_y_reproduce_desglose_de_v1_despues_de_v2 -- --exact --nocapture",
+    "esperado": "crear una copia sintética local con el doble para levantar el recorrido",
+    "resultado": "código 101; falla en TcpListener::bind de 127.0.0.1:0 antes de Playwright",
+    "causa": "sandbox negó el socket: PermissionDenied / Operation not permitted",
+    "reanudacion": "habilitar bind de loopback para la prueba de seed",
+    "chromium": "no disponible en PATH ni ubicaciones locales revisadas; solo /usr/bin/firefox",
+    "reanudacion_playwright": "disponer de Chromium local; no se instalaron dependencias"
+  },
+  "no_se_editaron": ["specs/002-optimizacion-recursos/tasks.md", "specs/002-optimizacion-recursos/evidencias/matriz.csv"]
+}

@@ -153,7 +153,12 @@ def cola(tareas, grafo, bloqueos, revision, dictamen):
         pausas["T068"] = "Custodiar la revisión ciega de Joaquín"
     if not dictamen and "T146" in tareas and not tareas["T146"].marcada:
         pausas["T146"] = "Incorporar el dictamen de Joaquín para el candidato"
-    salida = {"listas": [], "bloqueadas": {}, "marcadas_con_dependencias_abiertas": {}}
+    salida = {"listas": [], "bloqueadas": {}, "marcadas_con_dependencias_abiertas": {},
+              "marcadas_con_evidencia_invalida": {}}
+    if "T146" in tareas and tareas["T146"].marcada and not dictamen:
+        salida["marcadas_con_evidencia_invalida"]["T146"] = (
+            "Dictamen ausente, no aprobado o no vigente para el SHA y la huella de evidencia actuales"
+        )
     for clave, tarea in sorted(tareas.items()):
         pendientes = sorted(d for d in grafo[clave] if not tareas[d].marcada or d in pausas)
         if tarea.opcional:

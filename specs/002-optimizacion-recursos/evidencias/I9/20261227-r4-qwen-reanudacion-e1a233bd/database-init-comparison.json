@@ -1,0 +1,472 @@
+{
+  "before": {
+    "quick_check": [
+      "ok"
+    ],
+    "user_version": 29,
+    "schema_sha256": "4e43369a416daa8fb9f584a5b1b35df18521460ae20c85ef8399c7f280ea0a33",
+    "tables": {
+      "actividades": {
+        "count": 4,
+        "rows_sha256": "42822e3a881be9e4ec3cbab29ca09fa41eeb26e74d6fd1de0d4e3aa13a6aea8f"
+      },
+      "aprobaciones_clinicas": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "apuntes": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "asignaciones": {
+        "count": 202,
+        "rows_sha256": "f54ae5d232e7010bade2da9e81ed955439e77579d1d0aa27ac666ad9ad155153"
+      },
+      "borradores_hipotesis": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "catalogo_intento": {
+        "count": 201,
+        "rows_sha256": "6b3ac77e78c15b875be37d4eac53e156bf3017f2bd9fddec4171b2add169fde8"
+      },
+      "catalogos": {
+        "count": 2,
+        "rows_sha256": "791263823aa34023f69a507e82c50aa1b7d944c53d159b8e1e48f2f24d4fe620"
+      },
+      "ciclos_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "configuraciones_ensayo": {
+        "count": 3,
+        "rows_sha256": "498ef6861da2fc4829c530117ebb1edaa8376a1ce4b64f892c006ee43d8155fe"
+      },
+      "configuraciones_formales": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "ejecuciones": {
+        "count": 2,
+        "rows_sha256": "f8937d0e10f8b8d24c54bb595f83918d2fccc4bc7de78139ed3b0ebb809e8a6e"
+      },
+      "entregas": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "epoca_inferencia": {
+        "count": 1,
+        "rows_sha256": "f21649abf19337710d2b23207e16d32408284920d4434f12a2f0ff8accf374fd"
+      },
+      "escenarios": {
+        "count": 3,
+        "rows_sha256": "9dfe65303b73b1763e038bd4d9d33d8cf8845be0efd821fb9e534202e3257c74"
+      },
+      "evaluaciones": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "examenes_versionados": {
+        "count": 1,
+        "rows_sha256": "c1b68d435b0c26e92757260f514bc5b1a529a80b5f7b438c339fa0eb4896e6ba"
+      },
+      "exploraciones": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "fichas_lr_verificadas": {
+        "count": 1,
+        "rows_sha256": "1785e84d50ff98515af6648073a76c30e8ae873526d4fdaabb3873e612d5e31b"
+      },
+      "fuentes": {
+        "count": 14,
+        "rows_sha256": "435fed547a6fa08ddac7efd72d75730435c7c6e3e801cb90e1e8051d9cf997cc"
+      },
+      "hallazgos_exploracion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "hechos": {
+        "count": 5,
+        "rows_sha256": "76cd8b3597a402792752591315c5c54d05001b33d3c265242852d8d67405835c"
+      },
+      "hipotesis": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "identidades": {
+        "count": 203,
+        "rows_sha256": "eea9e76d5f9fc7b4477cfd06c0b81ba9ff617b98dc9e450a24919d8996d16fa3"
+      },
+      "informes": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "instrumentos_educativos": {
+        "count": 1,
+        "rows_sha256": "2edac9244fb22ca6f4c44fb101790fd5048c73e26d2441265ff37b60e8cd1df5"
+      },
+      "intenciones": {
+        "count": 4,
+        "rows_sha256": "6093aaa5fb660a07c7ac2c24d980233a39a08e069445496929b0fd3a5cf3c2b8"
+      },
+      "intenciones_hechos": {
+        "count": 5,
+        "rows_sha256": "f176b42aee3cbcd6989d74850cd28802862b8cc35992f9c8ff21243e38682a19"
+      },
+      "intentos": {
+        "count": 201,
+        "rows_sha256": "fc58cdb6cc6fb61db42ea49f976286aa237c893a5ff253d7710c7391e46687b1"
+      },
+      "lecturas_versionadas": {
+        "count": 6,
+        "rows_sha256": "168d08871241c27a9f21d0d9b0cab73a3936d6e72e6dba798e7d4937eae87c23"
+      },
+      "mediciones": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "medios_referidos": {
+        "count": 1,
+        "rows_sha256": "528c64e5dcf223374b721e0a6b6edb3b3b9173f4914b29ebb10d868c2d070761"
+      },
+      "operaciones": {
+        "count": 402,
+        "rows_sha256": "3f357d6f47716a4a80e8a1bcc70bb16136e7d6ffd0b21d7dce3bf5bd9b2a8951"
+      },
+      "ordenes": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "post_ensayo": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "publicaciones_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "rechazos_mensajes": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "referencias_turno": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "reservas_operaciones": {
+        "count": 2,
+        "rows_sha256": "04eaab5ada2ee3ce084a49da749a62d09f7dd427cc45530ee364145db618292f"
+      },
+      "respuestas_educativas": {
+        "count": 201,
+        "rows_sha256": "3bf80726922d2fb9cc4075dc2ebfe16c31c91aea9621127331e95955463c4260"
+      },
+      "revisiones_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "revisiones_fuente": {
+        "count": 14,
+        "rows_sha256": "2ea09568d7c61d26019dc7556a15eee64e0ab55f440bd26c050cdafc03a335aa"
+      },
+      "rubricas": {
+        "count": 1,
+        "rows_sha256": "c620fbb4bda1e2c6dc901c5235a0f1db337d09cb6abefccbe737a7ae80718cf3"
+      },
+      "rubricas_activas_ensayo": {
+        "count": 1,
+        "rows_sha256": "4d855afca73e1576aa9064f4c31056dd11d86280fc7edc2c0a5b6b63596cd2f0"
+      },
+      "secuencias_educativas": {
+        "count": 201,
+        "rows_sha256": "51033be35145accd44f454d35edf5f7417836dcc938f6916123e5f4131e43107"
+      },
+      "sesiones": {
+        "count": 205,
+        "rows_sha256": "4a82404637381484b2e14c3b12e6ef30ac68d5c11f8d5c76483875dc450c0230"
+      },
+      "trabajos_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "trazas_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "trazas_turno": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "turnos": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "versiones_clinicas": {
+        "count": 6,
+        "rows_sha256": "939f16b787684079b014192f80e3535368f421a68d116d21a0515b651fe28fb9"
+      },
+      "versiones_fuentes": {
+        "count": 28,
+        "rows_sha256": "dd362e4accade0f08947a3e8c795ddab9bfd86a4e877cb25381023ca9935c60a"
+      },
+      "vinculos_hipotesis": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "zonas_exploracion": {
+        "count": 10,
+        "rows_sha256": "438fc4e11a8715ce67d0c9676bd54b70a5cec6d4ef8132971fa936c5e313e3be"
+      }
+    },
+    "catalogos": [
+      [
+        "entrevista-m02-ensayo-v1",
+        "a3aa855dc2106a3396b75a1a3f642c9fd92a71629390b9bc68d5f5ad87521414"
+      ],
+      [
+        "legado-m01",
+        "c7673e0017d5aace799a1c2af7851f333a7dc1e898d6f25bd76cc2d6b6c8c83b"
+      ]
+    ],
+    "intentos_count": 201,
+    "catalogo_intento_count": 201
+  },
+  "after": {
+    "quick_check": [
+      "ok"
+    ],
+    "user_version": 29,
+    "schema_sha256": "4e43369a416daa8fb9f584a5b1b35df18521460ae20c85ef8399c7f280ea0a33",
+    "tables": {
+      "actividades": {
+        "count": 4,
+        "rows_sha256": "42822e3a881be9e4ec3cbab29ca09fa41eeb26e74d6fd1de0d4e3aa13a6aea8f"
+      },
+      "aprobaciones_clinicas": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "apuntes": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "asignaciones": {
+        "count": 202,
+        "rows_sha256": "f54ae5d232e7010bade2da9e81ed955439e77579d1d0aa27ac666ad9ad155153"
+      },
+      "borradores_hipotesis": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "catalogo_intento": {
+        "count": 201,
+        "rows_sha256": "6b3ac77e78c15b875be37d4eac53e156bf3017f2bd9fddec4171b2add169fde8"
+      },
+      "catalogos": {
+        "count": 2,
+        "rows_sha256": "791263823aa34023f69a507e82c50aa1b7d944c53d159b8e1e48f2f24d4fe620"
+      },
+      "ciclos_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "configuraciones_ensayo": {
+        "count": 3,
+        "rows_sha256": "498ef6861da2fc4829c530117ebb1edaa8376a1ce4b64f892c006ee43d8155fe"
+      },
+      "configuraciones_formales": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "ejecuciones": {
+        "count": 2,
+        "rows_sha256": "f8937d0e10f8b8d24c54bb595f83918d2fccc4bc7de78139ed3b0ebb809e8a6e"
+      },
+      "entregas": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "epoca_inferencia": {
+        "count": 1,
+        "rows_sha256": "f21649abf19337710d2b23207e16d32408284920d4434f12a2f0ff8accf374fd"
+      },
+      "escenarios": {
+        "count": 3,
+        "rows_sha256": "9dfe65303b73b1763e038bd4d9d33d8cf8845be0efd821fb9e534202e3257c74"
+      },
+      "evaluaciones": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "examenes_versionados": {
+        "count": 1,
+        "rows_sha256": "c1b68d435b0c26e92757260f514bc5b1a529a80b5f7b438c339fa0eb4896e6ba"
+      },
+      "exploraciones": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "fichas_lr_verificadas": {
+        "count": 1,
+        "rows_sha256": "1785e84d50ff98515af6648073a76c30e8ae873526d4fdaabb3873e612d5e31b"
+      },
+      "fuentes": {
+        "count": 14,
+        "rows_sha256": "435fed547a6fa08ddac7efd72d75730435c7c6e3e801cb90e1e8051d9cf997cc"
+      },
+      "hallazgos_exploracion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "hechos": {
+        "count": 5,
+        "rows_sha256": "76cd8b3597a402792752591315c5c54d05001b33d3c265242852d8d67405835c"
+      },
+      "hipotesis": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "identidades": {
+        "count": 203,
+        "rows_sha256": "eea9e76d5f9fc7b4477cfd06c0b81ba9ff617b98dc9e450a24919d8996d16fa3"
+      },
+      "informes": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "instrumentos_educativos": {
+        "count": 1,
+        "rows_sha256": "2edac9244fb22ca6f4c44fb101790fd5048c73e26d2441265ff37b60e8cd1df5"
+      },
+      "intenciones": {
+        "count": 4,
+        "rows_sha256": "6093aaa5fb660a07c7ac2c24d980233a39a08e069445496929b0fd3a5cf3c2b8"
+      },
+      "intenciones_hechos": {
+        "count": 5,
+        "rows_sha256": "f176b42aee3cbcd6989d74850cd28802862b8cc35992f9c8ff21243e38682a19"
+      },
+      "intentos": {
+        "count": 201,
+        "rows_sha256": "fc58cdb6cc6fb61db42ea49f976286aa237c893a5ff253d7710c7391e46687b1"
+      },
+      "lecturas_versionadas": {
+        "count": 6,
+        "rows_sha256": "168d08871241c27a9f21d0d9b0cab73a3936d6e72e6dba798e7d4937eae87c23"
+      },
+      "mediciones": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "medios_referidos": {
+        "count": 1,
+        "rows_sha256": "528c64e5dcf223374b721e0a6b6edb3b3b9173f4914b29ebb10d868c2d070761"
+      },
+      "operaciones": {
+        "count": 402,
+        "rows_sha256": "3f357d6f47716a4a80e8a1bcc70bb16136e7d6ffd0b21d7dce3bf5bd9b2a8951"
+      },
+      "ordenes": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "post_ensayo": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "publicaciones_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "rechazos_mensajes": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "referencias_turno": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "reservas_operaciones": {
+        "count": 2,
+        "rows_sha256": "04eaab5ada2ee3ce084a49da749a62d09f7dd427cc45530ee364145db618292f"
+      },
+      "respuestas_educativas": {
+        "count": 201,
+        "rows_sha256": "3bf80726922d2fb9cc4075dc2ebfe16c31c91aea9621127331e95955463c4260"
+      },
+      "revisiones_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "revisiones_fuente": {
+        "count": 14,
+        "rows_sha256": "2ea09568d7c61d26019dc7556a15eee64e0ab55f440bd26c050cdafc03a335aa"
+      },
+      "rubricas": {
+        "count": 1,
+        "rows_sha256": "c620fbb4bda1e2c6dc901c5235a0f1db337d09cb6abefccbe737a7ae80718cf3"
+      },
+      "rubricas_activas_ensayo": {
+        "count": 1,
+        "rows_sha256": "4d855afca73e1576aa9064f4c31056dd11d86280fc7edc2c0a5b6b63596cd2f0"
+      },
+      "secuencias_educativas": {
+        "count": 201,
+        "rows_sha256": "51033be35145accd44f454d35edf5f7417836dcc938f6916123e5f4131e43107"
+      },
+      "sesiones": {
+        "count": 205,
+        "rows_sha256": "4a82404637381484b2e14c3b12e6ef30ac68d5c11f8d5c76483875dc450c0230"
+      },
+      "trabajos_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "trazas_evaluacion": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "trazas_turno": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "turnos": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "versiones_clinicas": {
+        "count": 6,
+        "rows_sha256": "939f16b787684079b014192f80e3535368f421a68d116d21a0515b651fe28fb9"
+      },
+      "versiones_fuentes": {
+        "count": 28,
+        "rows_sha256": "dd362e4accade0f08947a3e8c795ddab9bfd86a4e877cb25381023ca9935c60a"
+      },
+      "vinculos_hipotesis": {
+        "count": 0,
+        "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "zonas_exploracion": {
+        "count": 10,
+        "rows_sha256": "438fc4e11a8715ce67d0c9676bd54b70a5cec6d4ef8132971fa936c5e313e3be"
+      }
+    },
+    "catalogos": [
+      [
+        "entrevista-m02-ensayo-v1",
+        "a3aa855dc2106a3396b75a1a3f642c9fd92a71629390b9bc68d5f5ad87521414"
+      ],
+      [
+        "legado-m01",
+        "c7673e0017d5aace799a1c2af7851f333a7dc1e898d6f25bd76cc2d6b6c8c83b"
+      ]
+    ],
+    "intentos_count": 201,
+    "catalogo_intento_count": 201
+  },
+  "changed_tables": [],
+  "schema_same": true,
+  "catalogos_same": true,
+  "attempt_counts_same": true
+}

@@ -1,0 +1,37 @@
+E12 experimental validation (2026-12-28)
+
+Offline baseline fixture exporter, default constructor:
+  cargo test --manifest-path backend/Cargo.toml --features dobles-m02 --test agente_evaluador exporta_cotas_de_fixtures_e12_a_y_b_sin_inferencia -j 2 -- --exact
+  PASS 1/1; baseline bounds 3585 and 3518 bytes; no inference.
+
+Offline lossless compact constructor fixture exporter:
+  cargo test --manifest-path backend/Cargo.toml --features 'dobles-m02 e12-tabular-experimental' --test agente_evaluador exporta_cotas_de_fixtures_e12_a_y_b_sin_inferencia -j 2 -- --exact --nocapture
+  PASS 1/1; candidate bounds 2630 and 2563 bytes; limit 2695; no inference.
+
+Roundtrip test:
+  cargo test --manifest-path backend/Cargo.toml --features 'dobles-m02 e12-tabular-experimental' --lib tablas_compactas_reconstruyen_exactamente_todos_los_datos -j 2
+  PASS 1/1.
+
+Historical controls:
+  cargo test --manifest-path backend/Cargo.toml --features 'dobles-m02 e12-tabular-experimental' --test e12_vector_export 't059_y_t060_históricos_reproducen_cota_y_rechazo_e12' -j 2
+  PASS 1/1; both historical vectors retain their prior rejection.
+
+Rubric fixture preparation:
+  cargo test --manifest-path backend/Cargo.toml --features 'dobles-m02 e12-tabular-experimental' --test e12_vector_export exporta_rubrica_e12_aprobada_para_ensayo -j 2 -- --ignored --nocapture
+  PASS 1/1; exported fixture rubric SHA 20ff3e9b8cf0afc3c3ef0d47b8766319eea392b98af4c889c56815d3c6b0728b.
+
+Direct immutable-copy exporter:
+  Precompiled test binary ran `exporta_vector_durable_de_copia_db_sin_modificarla`
+  with `--ignored --nocapture --exact`, using a private A/B SQLite copy and its acknowledged delivery ID.
+  PASS 1/1; SHA before/after matched; candidate cota 2630; admitted=true; no inference.
+
+HTTP harness:
+  node --experimental-strip-types --test pruebas/capacidad/e12-split-http.test.ts pruebas/capacidad/e12-http.test.ts pruebas/capacidad/visibilidad.test.ts
+  PASS 9/9.
+
+Static checks:
+  sh -n inferencia/preparar-4096-solo-carga.experimental.sh
+  git diff --check
+  PASS.
+
+Exact Qwen GGUF BPE count is unavailable offline. All admission results above use the byte upper bound from the pinned template.

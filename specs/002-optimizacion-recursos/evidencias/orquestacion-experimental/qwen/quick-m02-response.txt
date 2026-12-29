@@ -1,0 +1,3 @@
+{"turno_id":"8c8bce9ca62bbe67a0bd9fb0644bda9b","intento_id":"e57f0a3dc31ae8902d449d5d71a747bc","orden":1,"agente":"lr","hablante":"LR","pregunta":"¿Desde cuándo te falta el aire?","respuesta":"Empecé a notar que me faltaba el aire hace dos días.","tipo_respuesta":"hecho","operacion_id":"66f2c92dada0b1b547a3990bda927ffe","revision":2}
+http_code=201
+time_total=0.019127

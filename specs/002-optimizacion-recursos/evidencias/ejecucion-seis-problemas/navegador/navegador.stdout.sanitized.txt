@@ -1,0 +1,5 @@
+T120 Chromium M02
+Frontend build: exit 0.
+Cargo test navegador_m02 navegador_rapida_contextual_y_evaluacion_con_permisos_de_un_solo_uso -- --ignored --nocapture: exit 0.
+Resultado Rust: 1 passed, 0 failed, 0 ignored; 8.84 s.
+Recorrido: guion rápido, contextual y evaluación con permisos de un solo uso; navegador Chromium; modo doble local.

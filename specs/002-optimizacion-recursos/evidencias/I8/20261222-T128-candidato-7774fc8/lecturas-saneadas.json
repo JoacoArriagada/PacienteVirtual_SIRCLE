@@ -1,0 +1,4043 @@
+{
+  "schema": "T128-lecturas-saneadas-v1",
+  "serie": "B-lectura-pura",
+  "lectura_por_ronda": [
+    {
+      "ronda": 1,
+      "ofrecidas": 100,
+      "propias": 100,
+      "p95_ms": 323
+    },
+    {
+      "ronda": 2,
+      "ofrecidas": 100,
+      "propias": 100,
+      "p95_ms": 311
+    }
+  ],
+  "historiales": [
+    {
+      "identidad": "estudiante-001",
+      "intento": "intento-094",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-013",
+      "intento": "intento-056",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-024",
+      "intento": "intento-083",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-035",
+      "intento": "intento-031",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-046",
+      "intento": "intento-048",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-057",
+      "intento": "intento-028",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-068",
+      "intento": "intento-036",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-079",
+      "intento": "intento-073",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-090",
+      "intento": "intento-099",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-002",
+      "intento": "intento-038",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-004",
+      "intento": "intento-008",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-005",
+      "intento": "intento-088",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-006",
+      "intento": "intento-078",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-007",
+      "intento": "intento-064",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-008",
+      "intento": "intento-075",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-009",
+      "intento": "intento-067",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-010",
+      "intento": "intento-012",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-011",
+      "intento": "intento-047",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-012",
+      "intento": "intento-059",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-014",
+      "intento": "intento-076",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-015",
+      "intento": "intento-089",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-016",
+      "intento": "intento-058",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-017",
+      "intento": "intento-091",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-018",
+      "intento": "intento-063",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-019",
+      "intento": "intento-077",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-020",
+      "intento": "intento-033",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-021",
+      "intento": "intento-074",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-022",
+      "intento": "intento-065",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-023",
+      "intento": "intento-090",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-025",
+      "intento": "intento-053",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-026",
+      "intento": "intento-054",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-027",
+      "intento": "intento-079",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-028",
+      "intento": "intento-007",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-029",
+      "intento": "intento-085",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-030",
+      "intento": "intento-005",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-031",
+      "intento": "intento-042",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-032",
+      "intento": "intento-072",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-033",
+      "intento": "intento-006",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-034",
+      "intento": "intento-016",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-036",
+      "intento": "intento-050",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-037",
+      "intento": "intento-029",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-038",
+      "intento": "intento-014",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-039",
+      "intento": "intento-044",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-040",
+      "intento": "intento-080",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-041",
+      "intento": "intento-093",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-042",
+      "intento": "intento-011",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-043",
+      "intento": "intento-071",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-044",
+      "intento": "intento-037",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-045",
+      "intento": "intento-061",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-047",
+      "intento": "intento-081",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-048",
+      "intento": "intento-055",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-049",
+      "intento": "intento-049",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-050",
+      "intento": "intento-069",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-051",
+      "intento": "intento-001",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-052",
+      "intento": "intento-015",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-053",
+      "intento": "intento-096",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-054",
+      "intento": "intento-098",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-055",
+      "intento": "intento-017",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-056",
+      "intento": "intento-027",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-058",
+      "intento": "intento-060",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-059",
+      "intento": "intento-082",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-060",
+      "intento": "intento-009",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-061",
+      "intento": "intento-046",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-062",
+      "intento": "intento-052",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-063",
+      "intento": "intento-035",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-064",
+      "intento": "intento-024",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-065",
+      "intento": "intento-100",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-066",
+      "intento": "intento-023",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-067",
+      "intento": "intento-010",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-069",
+      "intento": "intento-030",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-070",
+      "intento": "intento-004",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-071",
+      "intento": "intento-092",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-072",
+      "intento": "intento-097",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-073",
+      "intento": "intento-084",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-074",
+      "intento": "intento-041",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-075",
+      "intento": "intento-045",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-076",
+      "intento": "intento-018",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-077",
+      "intento": "intento-068",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-078",
+      "intento": "intento-086",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-080",
+      "intento": "intento-057",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-081",
+      "intento": "intento-070",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-082",
+      "intento": "intento-026",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-083",
+      "intento": "intento-095",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-084",
+      "intento": "intento-051",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-085",
+      "intento": "intento-034",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-086",
+      "intento": "intento-021",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-087",
+      "intento": "intento-020",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-088",
+      "intento": "intento-062",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-089",
+      "intento": "intento-025",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-091",
+      "intento": "intento-043",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-092",
+      "intento": "intento-019",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-093",
+      "intento": "intento-013",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-094",
+      "intento": "intento-022",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-095",
+      "intento": "intento-040",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-096",
+      "intento": "intento-003",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-097",
+      "intento": "intento-087",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-098",
+      "intento": "intento-039",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-099",
+      "intento": "intento-066",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-100",
+      "intento": "intento-002",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    },
+    {
+      "identidad": "estudiante-003",
+      "intento": "intento-032",
+      "http": 200,
+      "propia": true,
+      "turnos": 0,
+      "mediciones": 0,
+      "entrega": null
+    }
+  ],
+  "accesos_ajenos": [
+    {
+      "identidad": "estudiante-001",
+      "intento_ajeno": "intento-056",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-013",
+      "intento_ajeno": "intento-083",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-024",
+      "intento_ajeno": "intento-031",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-035",
+      "intento_ajeno": "intento-048",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-046",
+      "intento_ajeno": "intento-028",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-057",
+      "intento_ajeno": "intento-036",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-068",
+      "intento_ajeno": "intento-073",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-079",
+      "intento_ajeno": "intento-099",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-090",
+      "intento_ajeno": "intento-038",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-002",
+      "intento_ajeno": "intento-008",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-004",
+      "intento_ajeno": "intento-088",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-005",
+      "intento_ajeno": "intento-078",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-006",
+      "intento_ajeno": "intento-064",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-007",
+      "intento_ajeno": "intento-075",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-008",
+      "intento_ajeno": "intento-067",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-009",
+      "intento_ajeno": "intento-012",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-010",
+      "intento_ajeno": "intento-047",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-011",
+      "intento_ajeno": "intento-059",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-012",
+      "intento_ajeno": "intento-076",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-014",
+      "intento_ajeno": "intento-089",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-015",
+      "intento_ajeno": "intento-058",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-016",
+      "intento_ajeno": "intento-091",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-017",
+      "intento_ajeno": "intento-063",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-018",
+      "intento_ajeno": "intento-077",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-019",
+      "intento_ajeno": "intento-033",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-020",
+      "intento_ajeno": "intento-074",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-021",
+      "intento_ajeno": "intento-065",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-022",
+      "intento_ajeno": "intento-090",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-023",
+      "intento_ajeno": "intento-053",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-025",
+      "intento_ajeno": "intento-054",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-026",
+      "intento_ajeno": "intento-079",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-027",
+      "intento_ajeno": "intento-007",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-028",
+      "intento_ajeno": "intento-085",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-029",
+      "intento_ajeno": "intento-005",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-030",
+      "intento_ajeno": "intento-042",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-031",
+      "intento_ajeno": "intento-072",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-032",
+      "intento_ajeno": "intento-006",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-033",
+      "intento_ajeno": "intento-016",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-034",
+      "intento_ajeno": "intento-050",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-036",
+      "intento_ajeno": "intento-029",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-037",
+      "intento_ajeno": "intento-014",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-038",
+      "intento_ajeno": "intento-044",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-039",
+      "intento_ajeno": "intento-080",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-040",
+      "intento_ajeno": "intento-093",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-041",
+      "intento_ajeno": "intento-011",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-042",
+      "intento_ajeno": "intento-071",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-043",
+      "intento_ajeno": "intento-037",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-044",
+      "intento_ajeno": "intento-061",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-045",
+      "intento_ajeno": "intento-081",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-047",
+      "intento_ajeno": "intento-055",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-048",
+      "intento_ajeno": "intento-049",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-049",
+      "intento_ajeno": "intento-069",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-050",
+      "intento_ajeno": "intento-001",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-051",
+      "intento_ajeno": "intento-015",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-052",
+      "intento_ajeno": "intento-096",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-053",
+      "intento_ajeno": "intento-098",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-054",
+      "intento_ajeno": "intento-017",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-055",
+      "intento_ajeno": "intento-027",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-056",
+      "intento_ajeno": "intento-060",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-058",
+      "intento_ajeno": "intento-082",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-059",
+      "intento_ajeno": "intento-009",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-060",
+      "intento_ajeno": "intento-046",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-061",
+      "intento_ajeno": "intento-052",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-062",
+      "intento_ajeno": "intento-035",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-063",
+      "intento_ajeno": "intento-024",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-064",
+      "intento_ajeno": "intento-100",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-065",
+      "intento_ajeno": "intento-023",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-066",
+      "intento_ajeno": "intento-010",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-067",
+      "intento_ajeno": "intento-030",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-069",
+      "intento_ajeno": "intento-004",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-070",
+      "intento_ajeno": "intento-092",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-071",
+      "intento_ajeno": "intento-097",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-072",
+      "intento_ajeno": "intento-084",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-073",
+      "intento_ajeno": "intento-041",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-074",
+      "intento_ajeno": "intento-045",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-075",
+      "intento_ajeno": "intento-018",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-076",
+      "intento_ajeno": "intento-068",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-077",
+      "intento_ajeno": "intento-086",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-078",
+      "intento_ajeno": "intento-057",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-080",
+      "intento_ajeno": "intento-070",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-081",
+      "intento_ajeno": "intento-026",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-082",
+      "intento_ajeno": "intento-095",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-083",
+      "intento_ajeno": "intento-051",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-084",
+      "intento_ajeno": "intento-034",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-085",
+      "intento_ajeno": "intento-021",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-086",
+      "intento_ajeno": "intento-020",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-087",
+      "intento_ajeno": "intento-062",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-088",
+      "intento_ajeno": "intento-025",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-089",
+      "intento_ajeno": "intento-043",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-091",
+      "intento_ajeno": "intento-019",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-092",
+      "intento_ajeno": "intento-013",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-093",
+      "intento_ajeno": "intento-022",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-094",
+      "intento_ajeno": "intento-040",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-095",
+      "intento_ajeno": "intento-003",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-096",
+      "intento_ajeno": "intento-087",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-097",
+      "intento_ajeno": "intento-039",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-098",
+      "intento_ajeno": "intento-066",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-099",
+      "intento_ajeno": "intento-002",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-100",
+      "intento_ajeno": "intento-032",
+      "http": 403
+    },
+    {
+      "identidad": "estudiante-003",
+      "intento_ajeno": "intento-094",
+      "http": 403
+    }
+  ],
+  "muestras": [
+    {
+      "identidad": "estudiante-079",
+      "intento": "intento-073",
+      "accion": "abrir",
+      "duracion_ms": 110,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-057",
+      "intento": "intento-028",
+      "accion": "abrir",
+      "duracion_ms": 112,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-001",
+      "intento": "intento-094",
+      "accion": "abrir",
+      "duracion_ms": 113,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-015",
+      "intento": "intento-089",
+      "accion": "abrir",
+      "duracion_ms": 111,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-090",
+      "intento": "intento-099",
+      "accion": "abrir",
+      "duracion_ms": 113,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-007",
+      "intento": "intento-064",
+      "accion": "abrir",
+      "duracion_ms": 113,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-068",
+      "intento": "intento-036",
+      "accion": "abrir",
+      "duracion_ms": 115,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-019",
+      "intento": "intento-077",
+      "accion": "abrir",
+      "duracion_ms": 115,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-035",
+      "intento": "intento-031",
+      "accion": "abrir",
+      "duracion_ms": 117,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-020",
+      "intento": "intento-033",
+      "accion": "abrir",
+      "duracion_ms": 119,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-014",
+      "intento": "intento-076",
+      "accion": "abrir",
+      "duracion_ms": 119,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-016",
+      "intento": "intento-058",
+      "accion": "abrir",
+      "duracion_ms": 119,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-017",
+      "intento": "intento-091",
+      "accion": "abrir",
+      "duracion_ms": 120,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-002",
+      "intento": "intento-038",
+      "accion": "abrir",
+      "duracion_ms": 122,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-030",
+      "intento": "intento-005",
+      "accion": "abrir",
+      "duracion_ms": 121,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-025",
+      "intento": "intento-053",
+      "accion": "abrir",
+      "duracion_ms": 124,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-021",
+      "intento": "intento-074",
+      "accion": "abrir",
+      "duracion_ms": 124,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-012",
+      "intento": "intento-059",
+      "accion": "abrir",
+      "duracion_ms": 125,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-031",
+      "intento": "intento-042",
+      "accion": "abrir",
+      "duracion_ms": 125,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-023",
+      "intento": "intento-090",
+      "accion": "abrir",
+      "duracion_ms": 125,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-046",
+      "intento": "intento-048",
+      "accion": "abrir",
+      "duracion_ms": 127,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-028",
+      "intento": "intento-007",
+      "accion": "abrir",
+      "duracion_ms": 127,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-013",
+      "intento": "intento-056",
+      "accion": "abrir",
+      "duracion_ms": 130,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-026",
+      "intento": "intento-054",
+      "accion": "abrir",
+      "duracion_ms": 128,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-005",
+      "intento": "intento-088",
+      "accion": "abrir",
+      "duracion_ms": 130,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-027",
+      "intento": "intento-079",
+      "accion": "abrir",
+      "duracion_ms": 130,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-004",
+      "intento": "intento-008",
+      "accion": "abrir",
+      "duracion_ms": 131,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-018",
+      "intento": "intento-063",
+      "accion": "abrir",
+      "duracion_ms": 133,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-022",
+      "intento": "intento-065",
+      "accion": "abrir",
+      "duracion_ms": 133,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-024",
+      "intento": "intento-083",
+      "accion": "abrir",
+      "duracion_ms": 136,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-006",
+      "intento": "intento-078",
+      "accion": "abrir",
+      "duracion_ms": 136,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-029",
+      "intento": "intento-085",
+      "accion": "abrir",
+      "duracion_ms": 135,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-036",
+      "intento": "intento-050",
+      "accion": "abrir",
+      "duracion_ms": 203,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-008",
+      "intento": "intento-075",
+      "accion": "abrir",
+      "duracion_ms": 204,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-037",
+      "intento": "intento-029",
+      "accion": "abrir",
+      "duracion_ms": 204,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-011",
+      "intento": "intento-047",
+      "accion": "abrir",
+      "duracion_ms": 208,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-034",
+      "intento": "intento-016",
+      "accion": "abrir",
+      "duracion_ms": 208,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-032",
+      "intento": "intento-072",
+      "accion": "abrir",
+      "duracion_ms": 208,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-038",
+      "intento": "intento-014",
+      "accion": "abrir",
+      "duracion_ms": 211,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-033",
+      "intento": "intento-006",
+      "accion": "abrir",
+      "duracion_ms": 212,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-009",
+      "intento": "intento-067",
+      "accion": "abrir",
+      "duracion_ms": 213,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-041",
+      "intento": "intento-093",
+      "accion": "abrir",
+      "duracion_ms": 213,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-040",
+      "intento": "intento-080",
+      "accion": "abrir",
+      "duracion_ms": 214,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-010",
+      "intento": "intento-012",
+      "accion": "abrir",
+      "duracion_ms": 215,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-047",
+      "intento": "intento-081",
+      "accion": "abrir",
+      "duracion_ms": 215,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-042",
+      "intento": "intento-011",
+      "accion": "abrir",
+      "duracion_ms": 217,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-043",
+      "intento": "intento-071",
+      "accion": "abrir",
+      "duracion_ms": 217,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-052",
+      "intento": "intento-015",
+      "accion": "abrir",
+      "duracion_ms": 217,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-039",
+      "intento": "intento-044",
+      "accion": "abrir",
+      "duracion_ms": 220,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-054",
+      "intento": "intento-098",
+      "accion": "abrir",
+      "duracion_ms": 220,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-044",
+      "intento": "intento-037",
+      "accion": "abrir",
+      "duracion_ms": 225,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-045",
+      "intento": "intento-061",
+      "accion": "abrir",
+      "duracion_ms": 226,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-056",
+      "intento": "intento-027",
+      "accion": "abrir",
+      "duracion_ms": 227,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-058",
+      "intento": "intento-060",
+      "accion": "abrir",
+      "duracion_ms": 229,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-049",
+      "intento": "intento-049",
+      "accion": "abrir",
+      "duracion_ms": 230,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-051",
+      "intento": "intento-001",
+      "accion": "abrir",
+      "duracion_ms": 230,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-055",
+      "intento": "intento-017",
+      "accion": "abrir",
+      "duracion_ms": 231,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-050",
+      "intento": "intento-069",
+      "accion": "abrir",
+      "duracion_ms": 232,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-060",
+      "intento": "intento-009",
+      "accion": "abrir",
+      "duracion_ms": 232,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-059",
+      "intento": "intento-082",
+      "accion": "abrir",
+      "duracion_ms": 233,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-053",
+      "intento": "intento-096",
+      "accion": "abrir",
+      "duracion_ms": 234,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-061",
+      "intento": "intento-046",
+      "accion": "abrir",
+      "duracion_ms": 237,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-062",
+      "intento": "intento-052",
+      "accion": "abrir",
+      "duracion_ms": 238,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-064",
+      "intento": "intento-024",
+      "accion": "abrir",
+      "duracion_ms": 241,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-066",
+      "intento": "intento-023",
+      "accion": "abrir",
+      "duracion_ms": 292,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-069",
+      "intento": "intento-030",
+      "accion": "abrir",
+      "duracion_ms": 300,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-063",
+      "intento": "intento-035",
+      "accion": "abrir",
+      "duracion_ms": 302,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-067",
+      "intento": "intento-010",
+      "accion": "abrir",
+      "duracion_ms": 303,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-073",
+      "intento": "intento-084",
+      "accion": "abrir",
+      "duracion_ms": 303,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-065",
+      "intento": "intento-100",
+      "accion": "abrir",
+      "duracion_ms": 305,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-071",
+      "intento": "intento-092",
+      "accion": "abrir",
+      "duracion_ms": 307,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-072",
+      "intento": "intento-097",
+      "accion": "abrir",
+      "duracion_ms": 312,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-076",
+      "intento": "intento-018",
+      "accion": "abrir",
+      "duracion_ms": 312,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-082",
+      "intento": "intento-026",
+      "accion": "abrir",
+      "duracion_ms": 312,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-078",
+      "intento": "intento-086",
+      "accion": "abrir",
+      "duracion_ms": 312,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-077",
+      "intento": "intento-068",
+      "accion": "abrir",
+      "duracion_ms": 312,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-074",
+      "intento": "intento-041",
+      "accion": "abrir",
+      "duracion_ms": 313,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-080",
+      "intento": "intento-057",
+      "accion": "abrir",
+      "duracion_ms": 313,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-081",
+      "intento": "intento-070",
+      "accion": "abrir",
+      "duracion_ms": 313,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-048",
+      "intento": "intento-055",
+      "accion": "abrir",
+      "duracion_ms": 314,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-070",
+      "intento": "intento-004",
+      "accion": "abrir",
+      "duracion_ms": 314,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-075",
+      "intento": "intento-045",
+      "accion": "abrir",
+      "duracion_ms": 314,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-091",
+      "intento": "intento-043",
+      "accion": "abrir",
+      "duracion_ms": 319,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-087",
+      "intento": "intento-020",
+      "accion": "abrir",
+      "duracion_ms": 319,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-093",
+      "intento": "intento-013",
+      "accion": "abrir",
+      "duracion_ms": 320,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-088",
+      "intento": "intento-062",
+      "accion": "abrir",
+      "duracion_ms": 320,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-083",
+      "intento": "intento-095",
+      "accion": "abrir",
+      "duracion_ms": 321,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-089",
+      "intento": "intento-025",
+      "accion": "abrir",
+      "duracion_ms": 321,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-084",
+      "intento": "intento-051",
+      "accion": "abrir",
+      "duracion_ms": 321,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-085",
+      "intento": "intento-034",
+      "accion": "abrir",
+      "duracion_ms": 322,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-094",
+      "intento": "intento-022",
+      "accion": "abrir",
+      "duracion_ms": 322,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-095",
+      "intento": "intento-040",
+      "accion": "abrir",
+      "duracion_ms": 322,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-086",
+      "intento": "intento-021",
+      "accion": "abrir",
+      "duracion_ms": 323,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-096",
+      "intento": "intento-003",
+      "accion": "abrir",
+      "duracion_ms": 323,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-092",
+      "intento": "intento-019",
+      "accion": "abrir",
+      "duracion_ms": 323,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-097",
+      "intento": "intento-087",
+      "accion": "abrir",
+      "duracion_ms": 323,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-100",
+      "intento": "intento-002",
+      "accion": "abrir",
+      "duracion_ms": 327,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-003",
+      "intento": "intento-032",
+      "accion": "abrir",
+      "duracion_ms": 327,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-099",
+      "intento": "intento-066",
+      "accion": "abrir",
+      "duracion_ms": 327,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-098",
+      "intento": "intento-039",
+      "accion": "abrir",
+      "duracion_ms": 327,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 1,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-014",
+      "intento": "intento-076",
+      "accion": "abrir",
+      "duracion_ms": 91,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-005",
+      "intento": "intento-088",
+      "accion": "abrir",
+      "duracion_ms": 94,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-013",
+      "intento": "intento-056",
+      "accion": "abrir",
+      "duracion_ms": 95,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-039",
+      "intento": "intento-044",
+      "accion": "abrir",
+      "duracion_ms": 95,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-090",
+      "intento": "intento-099",
+      "accion": "abrir",
+      "duracion_ms": 96,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-043",
+      "intento": "intento-071",
+      "accion": "abrir",
+      "duracion_ms": 95,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-010",
+      "intento": "intento-012",
+      "accion": "abrir",
+      "duracion_ms": 96,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-009",
+      "intento": "intento-067",
+      "accion": "abrir",
+      "duracion_ms": 97,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-079",
+      "intento": "intento-073",
+      "accion": "abrir",
+      "duracion_ms": 98,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-008",
+      "intento": "intento-075",
+      "accion": "abrir",
+      "duracion_ms": 98,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-044",
+      "intento": "intento-037",
+      "accion": "abrir",
+      "duracion_ms": 98,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-001",
+      "intento": "intento-094",
+      "accion": "abrir",
+      "duracion_ms": 102,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-024",
+      "intento": "intento-083",
+      "accion": "abrir",
+      "duracion_ms": 102,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-015",
+      "intento": "intento-089",
+      "accion": "abrir",
+      "duracion_ms": 104,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-040",
+      "intento": "intento-080",
+      "accion": "abrir",
+      "duracion_ms": 103,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-057",
+      "intento": "intento-028",
+      "accion": "abrir",
+      "duracion_ms": 105,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-068",
+      "intento": "intento-036",
+      "accion": "abrir",
+      "duracion_ms": 106,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-011",
+      "intento": "intento-047",
+      "accion": "abrir",
+      "duracion_ms": 106,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-016",
+      "intento": "intento-058",
+      "accion": "abrir",
+      "duracion_ms": 107,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-007",
+      "intento": "intento-064",
+      "accion": "abrir",
+      "duracion_ms": 107,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-073",
+      "intento": "intento-084",
+      "accion": "abrir",
+      "duracion_ms": 106,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-006",
+      "intento": "intento-078",
+      "accion": "abrir",
+      "duracion_ms": 108,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-019",
+      "intento": "intento-077",
+      "accion": "abrir",
+      "duracion_ms": 111,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-018",
+      "intento": "intento-063",
+      "accion": "abrir",
+      "duracion_ms": 111,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-041",
+      "intento": "intento-093",
+      "accion": "abrir",
+      "duracion_ms": 111,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-002",
+      "intento": "intento-038",
+      "accion": "abrir",
+      "duracion_ms": 112,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-012",
+      "intento": "intento-059",
+      "accion": "abrir",
+      "duracion_ms": 112,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-035",
+      "intento": "intento-031",
+      "accion": "abrir",
+      "duracion_ms": 113,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-046",
+      "intento": "intento-048",
+      "accion": "abrir",
+      "duracion_ms": 114,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-042",
+      "intento": "intento-011",
+      "accion": "abrir",
+      "duracion_ms": 114,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-017",
+      "intento": "intento-091",
+      "accion": "abrir",
+      "duracion_ms": 120,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-004",
+      "intento": "intento-008",
+      "accion": "abrir",
+      "duracion_ms": 121,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-047",
+      "intento": "intento-081",
+      "accion": "abrir",
+      "duracion_ms": 188,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-020",
+      "intento": "intento-033",
+      "accion": "abrir",
+      "duracion_ms": 190,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-021",
+      "intento": "intento-074",
+      "accion": "abrir",
+      "duracion_ms": 195,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-048",
+      "intento": "intento-055",
+      "accion": "abrir",
+      "duracion_ms": 195,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-050",
+      "intento": "intento-069",
+      "accion": "abrir",
+      "duracion_ms": 195,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-060",
+      "intento": "intento-009",
+      "accion": "abrir",
+      "duracion_ms": 198,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-049",
+      "intento": "intento-049",
+      "accion": "abrir",
+      "duracion_ms": 198,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-053",
+      "intento": "intento-096",
+      "accion": "abrir",
+      "duracion_ms": 198,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-022",
+      "intento": "intento-065",
+      "accion": "abrir",
+      "duracion_ms": 200,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-051",
+      "intento": "intento-001",
+      "accion": "abrir",
+      "duracion_ms": 199,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-052",
+      "intento": "intento-015",
+      "accion": "abrir",
+      "duracion_ms": 202,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-056",
+      "intento": "intento-027",
+      "accion": "abrir",
+      "duracion_ms": 202,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-055",
+      "intento": "intento-017",
+      "accion": "abrir",
+      "duracion_ms": 204,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-054",
+      "intento": "intento-098",
+      "accion": "abrir",
+      "duracion_ms": 205,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-061",
+      "intento": "intento-046",
+      "accion": "abrir",
+      "duracion_ms": 206,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-023",
+      "intento": "intento-090",
+      "accion": "abrir",
+      "duracion_ms": 207,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-045",
+      "intento": "intento-061",
+      "accion": "abrir",
+      "duracion_ms": 207,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-025",
+      "intento": "intento-053",
+      "accion": "abrir",
+      "duracion_ms": 209,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-062",
+      "intento": "intento-052",
+      "accion": "abrir",
+      "duracion_ms": 210,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-065",
+      "intento": "intento-100",
+      "accion": "abrir",
+      "duracion_ms": 211,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-026",
+      "intento": "intento-054",
+      "accion": "abrir",
+      "duracion_ms": 212,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-063",
+      "intento": "intento-035",
+      "accion": "abrir",
+      "duracion_ms": 213,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-058",
+      "intento": "intento-060",
+      "accion": "abrir",
+      "duracion_ms": 214,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-066",
+      "intento": "intento-023",
+      "accion": "abrir",
+      "duracion_ms": 214,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-028",
+      "intento": "intento-007",
+      "accion": "abrir",
+      "duracion_ms": 215,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-059",
+      "intento": "intento-082",
+      "accion": "abrir",
+      "duracion_ms": 217,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-069",
+      "intento": "intento-030",
+      "accion": "abrir",
+      "duracion_ms": 218,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-064",
+      "intento": "intento-024",
+      "accion": "abrir",
+      "duracion_ms": 218,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-029",
+      "intento": "intento-085",
+      "accion": "abrir",
+      "duracion_ms": 220,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-070",
+      "intento": "intento-004",
+      "accion": "abrir",
+      "duracion_ms": 219,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-027",
+      "intento": "intento-079",
+      "accion": "abrir",
+      "duracion_ms": 222,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-067",
+      "intento": "intento-010",
+      "accion": "abrir",
+      "duracion_ms": 229,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-032",
+      "intento": "intento-072",
+      "accion": "abrir",
+      "duracion_ms": 285,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-033",
+      "intento": "intento-006",
+      "accion": "abrir",
+      "duracion_ms": 292,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-088",
+      "intento": "intento-062",
+      "accion": "abrir",
+      "duracion_ms": 292,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-086",
+      "intento": "intento-021",
+      "accion": "abrir",
+      "duracion_ms": 292,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-037",
+      "intento": "intento-029",
+      "accion": "abrir",
+      "duracion_ms": 293,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-098",
+      "intento": "intento-039",
+      "accion": "abrir",
+      "duracion_ms": 292,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-031",
+      "intento": "intento-042",
+      "accion": "abrir",
+      "duracion_ms": 295,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-072",
+      "intento": "intento-097",
+      "accion": "abrir",
+      "duracion_ms": 295,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-034",
+      "intento": "intento-016",
+      "accion": "abrir",
+      "duracion_ms": 298,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-099",
+      "intento": "intento-066",
+      "accion": "abrir",
+      "duracion_ms": 297,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-089",
+      "intento": "intento-025",
+      "accion": "abrir",
+      "duracion_ms": 298,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-030",
+      "intento": "intento-005",
+      "accion": "abrir",
+      "duracion_ms": 299,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-076",
+      "intento": "intento-018",
+      "accion": "abrir",
+      "duracion_ms": 299,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-036",
+      "intento": "intento-050",
+      "accion": "abrir",
+      "duracion_ms": 301,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-077",
+      "intento": "intento-068",
+      "accion": "abrir",
+      "duracion_ms": 300,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-093",
+      "intento": "intento-013",
+      "accion": "abrir",
+      "duracion_ms": 302,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-075",
+      "intento": "intento-045",
+      "accion": "abrir",
+      "duracion_ms": 302,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-071",
+      "intento": "intento-092",
+      "accion": "abrir",
+      "duracion_ms": 304,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-096",
+      "intento": "intento-003",
+      "accion": "abrir",
+      "duracion_ms": 304,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-074",
+      "intento": "intento-041",
+      "accion": "abrir",
+      "duracion_ms": 305,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-038",
+      "intento": "intento-014",
+      "accion": "abrir",
+      "duracion_ms": 307,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-087",
+      "intento": "intento-020",
+      "accion": "abrir",
+      "duracion_ms": 307,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-092",
+      "intento": "intento-019",
+      "accion": "abrir",
+      "duracion_ms": 308,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-083",
+      "intento": "intento-095",
+      "accion": "abrir",
+      "duracion_ms": 309,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-082",
+      "intento": "intento-026",
+      "accion": "abrir",
+      "duracion_ms": 309,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-091",
+      "intento": "intento-043",
+      "accion": "abrir",
+      "duracion_ms": 310,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-094",
+      "intento": "intento-022",
+      "accion": "abrir",
+      "duracion_ms": 310,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-095",
+      "intento": "intento-040",
+      "accion": "abrir",
+      "duracion_ms": 310,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-084",
+      "intento": "intento-051",
+      "accion": "abrir",
+      "duracion_ms": 311,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-080",
+      "intento": "intento-057",
+      "accion": "abrir",
+      "duracion_ms": 311,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-081",
+      "intento": "intento-070",
+      "accion": "abrir",
+      "duracion_ms": 311,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-097",
+      "intento": "intento-087",
+      "accion": "abrir",
+      "duracion_ms": 311,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-078",
+      "intento": "intento-086",
+      "accion": "abrir",
+      "duracion_ms": 315,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-100",
+      "intento": "intento-002",
+      "accion": "abrir",
+      "duracion_ms": 315,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-085",
+      "intento": "intento-034",
+      "accion": "abrir",
+      "duracion_ms": 316,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    },
+    {
+      "identidad": "estudiante-003",
+      "intento": "intento-032",
+      "accion": "abrir",
+      "duracion_ms": 316,
+      "http": 200,
+      "confirmada": true,
+      "cruce": false,
+      "en_curso": false,
+      "recuperacion": false,
+      "ronda": 2,
+      "registro_coincide_con_intento": true
+    }
+  ],
+  "telemetria": {
+    "modelo_disponible": false,
+    "registro_axum": true,
+    "log_truncado": false,
+    "eventos_invalidos": 0,
+    "recepciones_observadas": 0,
+    "intervalos_entrevista": 0,
+    "intervalos_evaluacion": 0,
+    "pico_inferencias": null
+  },
+  "conciliacion": {
+    "historiales_propios": 100,
+    "accesos_ajenos_denegados": 100,
+    "cruces": 0,
+    "duplicados": 0,
+    "perdidos": 0,
+    "persistidos_sin_acuse": 0,
+    "eventos_sqlite_ocupada": 0
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "source_revision": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+  "source_tree_clean": true,
+  "source_dockerfile_sha256": "0a4d60ef312b8537681fedfcbcfe70d2221a52bd9e1a373c4a6130bcfac40019",
+  "temporary_dockerfile_sha256": "0e8863e0292dfb7a47ceece8059ec0ec610d8b7e2bc1fa5cd6c50aa5e8c15b00",
+  "temporary_dockerfile_diff_sha256": "78812d21cc4b4a7f9f21e0b7bb6f1e3a0aa67201f9d6edb5acfae58432427b73",
+  "docker_flags": ["--pull", "--no-cache", "--progress=plain"],
+  "cargo_flags": ["--release", "--locked", "--bin", "sircle", "-j", "2"],
+  "rust_base_digest": "sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d",
+  "debian_base_digest": "sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "image_tag": "sircle-t005-a0-backend:ee733de",
+  "image_id": "sha256:13140f72483952faf3ed00782610394507bc77ce81fab414c31f54042f0e7195",
+  "image_created": "2026-12-28T20:10:55.381976044-03:00",
+  "services_started": false,
+  "cargo_result": "Finished release profile [optimized] target(s) in 2m 20s",
+  "result": "PASS_A0_IMAGE_BUILD"
+}

@@ -1,0 +1,29 @@
+services:
+  backend:
+    volumes:
+      - type: bind
+        source: /sys/devices/platform/coretemp.0/hwmon/hwmon5/temp1_input
+        target: /run/sircle/recursos/temperatura
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /sys/devices/pci0000:00/0000:00:1f.0/PNP0C09:01/ACPI0003:00/power_supply/AC0/online
+        target: /run/sircle/recursos/alimentacion
+        read_only: true
+        bind:
+          create_host_path: false
+  inferencia:
+    volumes:
+      - type: bind
+        source: /sys/devices/platform/coretemp.0/hwmon/hwmon5/temp1_input
+        target: /run/sircle/recursos/temperatura
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /sys/devices/pci0000:00/0000:00:1f.0/PNP0C09:01/ACPI0003:00/power_supply/AC0/online
+        target: /run/sircle/recursos/alimentacion
+        read_only: true
+        bind:
+          create_host_path: false

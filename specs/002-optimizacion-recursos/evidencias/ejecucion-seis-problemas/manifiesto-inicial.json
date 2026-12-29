@@ -1,0 +1,74 @@
+{
+  "estado": "preparacion_experimental",
+  "revisiones": {
+    "A0": {
+      "commit": "ee733de7a03083c3c1492aba041c21ed16ab37de",
+      "arbol": "f32678e424dd6db4214c362efc59dbc6eff1bb55"
+    },
+    "A": {
+      "commit": "e20c4849baab36fd9a84e668872d854b7a6c315c",
+      "arbol": "78b4a438f1e4e521818ff4c40ee561d44994a856"
+    },
+    "B_producto": {
+      "commit": "e1a233bddfdba77163c3f9fc501b329845bdeb68",
+      "arbol": "8778f6dcf9154daac7a7cb7ab1e0b46a083d582c"
+    },
+    "coordinador": {
+      "commit": "2903c13fe2b00e09bac37c3e9711b9ca56cc2597",
+      "arbol": "97fb2b87b596b449fab12588abe9c89bf00fcbd2"
+    }
+  },
+  "perfil_objetivo_mib": {
+    "servicios": 6144,
+    "margen_anfitrion": 2048,
+    "total_preflight": 8192,
+    "B": {
+      "inferencia": 5632,
+      "backend": 256,
+      "frontend": 128,
+      "sqlite_init": 128
+    }
+  },
+  "fuentes_coord": {
+    "Validación de los seis problemas del Módulo 02.md": "e3e9c18ead076852974577176f8dc7f3ac742030867b655d200036dc38281937",
+    "specs/002-optimizacion-recursos/tasks.md": "2e0f5eb46573d41d8450477dd3f50eace000bfa438a5d6a99d9c29802bdb684e",
+    "specs/002-optimizacion-recursos/contracts/validacion.md": "e9af82072270037484076f159ef3365746b31a2a14de0e8a27fe98c76a15c91d",
+    "specs/002-optimizacion-recursos/contracts/recursos.md": "bc5f93fc03400401c44eb664c734a1081a1960de7cce936f43e3a8f3350bbe8a",
+    "specs/002-optimizacion-recursos/contracts/clinica.md": "ea5013162395ef21de7a64da6238f8a9cdee589e5f007673eac722818424cc4d",
+    "specs/002-optimizacion-recursos/contracts/planificacion.md": "3213296a6cc0126c86414fd74f3007d333e9f88719289ef74f23aa958a4f2abd"
+  },
+  "orden_A_B": [
+    "AB",
+    "BA",
+    "BA",
+    "AB",
+    "AB",
+    "BA"
+  ],
+  "semillas_A_A": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05"
+  ],
+  "semillas_A_B": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06"
+  ],
+  "exclusividad_host": true,
+  "C": {
+    "custodia": "sellado",
+    "apto": false
+  },
+  "campana_SC15": {
+    "A_A": null,
+    "A_B": null,
+    "motivo": "La preparación inicial no acredita equivalencia física, calibración real ni ejecución de pares."
+  },
+  "A_evidencia_equivalencia_focal": "../I1/20261217T135500Z-I1-T014-T015/informe.md"
+}

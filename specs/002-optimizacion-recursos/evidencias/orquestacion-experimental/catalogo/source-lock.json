@@ -1,0 +1,32 @@
+{
+  "origin_sha256": {
+    "datos/medsp1000/mededportal_10181/scenario1/sp_actor/Case A-Asthma.md": "d8f99a42e1d27ccef03a8d3056360635f2a58a313ea1d506c5c7a60ea634befb",
+    "datos/medsp1000/mededportal_3171/scenario1/sp_actor/Pulmonary Embolism Case Description.md": "1d2894f6a9e8da0f4cbbf4d0a0d2f03f0e20483cb1eb2a98ebc03b4c0bf1a257",
+    "specs/002-optimizacion-recursos/contracts/validacion.md": "e9af82072270037484076f159ef3365746b31a2a14de0e8a27fe98c76a15c91d",
+    "candidatas-fuera-de-61.tsv": "873f6f7326fe71b4d3c01d8bb3c96ac35ddd9de2a335681a73a230cea5bb8fc7",
+    "inventario-curado-61.tsv": "223595c87747fd617e39cf9cba6cceee584bb830d7e83bca02c139c12e8f19ec",
+    "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/sp_actor/C. Pneumonia with Septic Shock.md": "2d66213b06e33e3263043d252fcebbde478904e10b7be743e0574431ac3821cb",
+    "datos/adaptaciones/lr/entrevista-lr.json": "2cc98da15f6e6695008dece50814149f756b9c24c0f21de2bbe652a81f482f67",
+    "datos/adaptaciones/lr/procedencia.md": "497910ce90b8564bb0f98cf1004bad50c3b6d61ec5ad9ceb1b42538b0552a0eb",
+    "specs/002-optimizacion-recursos/evidencias/I6/20261223-T090-cierre/datos/oferta-fijada.json": "64c12deda2a688eda16ea5bb01fe7a9234e480a57c919a546fee9f17665de550",
+    "datos/medsp1000/mededportal_10181/scenario1/environment_controller/Case A-Asthma.md": "2aaaecd5124ed5b212c5565265585b7eb8b0621766f123c66374304b15dc01d5",
+    "datos/medsp1000/mededportal_10181/scenario1/evaluator/Case A-Asthma.md": "2a02cc2ad45313d58de24407f0977323932ebec2e948e27fa2b599b155bb4f97",
+    "datos/medsp1000/mededportal_10181/scenario1/examinee/Case A-Asthma.md": "b13f04c4f3b00028982a71cf0ac20d8aed84f8dbf1fb013d44429ce9203720ca",
+    "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/environment_controller/C. Pneumonia with Septic Shock.md": "d8538801062551a4cd8db3f59fce3c08fd11a6b7ce71385adfa2c8af0d431b97",
+    "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/evaluator/C. Pneumonia with Septic Shock.md": "a65ff9ec2a1436def233b33aa253770384c610ad87984308eba5202c34960808",
+    "datos/medsp1000/mep_2374-8265.10924-s001/scenario3/examinee/C. Pneumonia with Septic Shock.md": "12e238681d4b4f5fe50a68f3055299618d7d5cbb388746b50deb3de4e08d1eb0",
+    "datos/medsp1000/mededportal_3171/scenario1/environment_controller/Pulmonary Embolism Case Description.md": "8f2f55ce57d1681c25e44d4c0299e6f2d37ae1c4c038c71e471b4c1141a4800a",
+    "datos/medsp1000/mededportal_3171/scenario1/environment_controller/Pulmonary Embolism EKG.md": "0ea78a56dca59855367a2ade91dc5c78e9a593d2749e5ed589af5caf9f40cfa5",
+    "datos/medsp1000/mededportal_3171/scenario1/evaluator/Pulmonary Embolism Case Description.md": "9d43944a506fca3319295eb716ae37ece59ee3b180cdc56da69d4b6a35fae25e",
+    "datos/medsp1000/mededportal_3171/scenario1/evaluator/Pulmonary Embolism EKG.md": "0ea78a56dca59855367a2ade91dc5c78e9a593d2749e5ed589af5caf9f40cfa5",
+    "datos/medsp1000/mededportal_3171/scenario1/examinee/Pulmonary Embolism Case Description.md": "356d37b1191f9f302b047a15e641555c5ad6f490e6e4ed3be7ec6749df9f818a",
+    "backend/src/modules/entrevista/catalogo/intenciones.json": "0e1a8c8c0ae5dc4d11fb7724579659387b3c0b8aaec2eda5d6f7ada44f3d9e08",
+    "backend/src/modules/entrevista/hechos.rs": "c71eda69f92b4ca2ad6582cc915da37167ea6b8ebb31a372bfcef73f3f1ee473",
+    "backend/tests/fixtures/lr/hechos_iniciales.json": "3b35c610608ecd43dfab2650b2cdb305d4e8f80fc3bad09c036151d0340f931b",
+    "backend/tests/fixtures/nannu/hechos_iniciales.json": "d0f68d0b8fe8df4c6d4049740c33fc35b2f7f681528725d9fadd60821ccc5834",
+    "backend/tests/fixtures/dan_sparks/hechos_iniciales.json": "b7181846ae14d3a1eab7cf8fbf4fc89f32929b64a037004ef1ec53de23a71e2c",
+    "specs/001-simulacion-clinica/evidencias/h3/T065/p02-p03.json": "2bd996cf720e60bb44a065d06fb6453b571c5b879483cf234c41d4e0e4969e66",
+    "specs/001-simulacion-clinica/evidencias/h3/T065/lr-e17.json": "6688d3036f1dd5a65913b07dadbfc55815a5dc605fd8d074dcd942d0f7034e61",
+    "specs/001-simulacion-clinica/evidencias/h3/T042/contextos.json": "345698b08acca4a4444c1129269c93d0194f6b57c18750887da72294d06150c2"
+  }
+}

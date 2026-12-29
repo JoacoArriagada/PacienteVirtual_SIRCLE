@@ -1,0 +1,28 @@
+{
+  "arms": {
+    "A0": {
+      "base_url": "http://127.0.0.1:8081",
+      "actors": {
+        "LR": {"attempt_id": "<preseeded-attempt-id>", "cookie": "sircle_sesion=<token>"},
+        "Nannu": {"attempt_id": "<preseeded-attempt-id>", "cookie": "sircle_sesion=<token>"},
+        "Dan Sparks": {"attempt_id": "<preseeded-attempt-id>", "cookie": "sircle_sesion=<token>"}
+      }
+    },
+    "A": {
+      "base_url": "http://127.0.0.1:8082",
+      "actors": {
+        "LR": {"attempt_id": "<preseeded-attempt-id>", "cookie": "sircle_sesion=<token>"},
+        "Nannu": {"attempt_id": "<preseeded-attempt-id>", "cookie": "sircle_sesion=<token>"},
+        "Dan Sparks": {"attempt_id": "<preseeded-attempt-id>", "cookie": "sircle_sesion=<token>"}
+      }
+    },
+    "B": {
+      "base_url": "http://127.0.0.1:8083",
+      "actors": {
+        "LR": {"attempt_id": "<preseeded-attempt-id>", "cookie": "sircle_sesion=<token>"},
+        "Nannu": {"attempt_id": "<preseeded-attempt-id>", "cookie": "sircle_sesion=<token>"},
+        "Dan Sparks": {"attempt_id": "<preseeded-attempt-id>", "cookie": "sircle_sesion=<token>"}
+      }
+    }
+  }
+}

@@ -20,3 +20,5 @@ Thumbs.db
 /datos/adaptaciones/lr/rubricas/
 /.graphify-venv/
 /graphify-out/
+/.cache/m02-docente-browser/
+/.cache/m02-docente-tmp/

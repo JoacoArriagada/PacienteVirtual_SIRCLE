@@ -1,0 +1,39 @@
+{
+  "sha_head_anotado": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "atribucion": "Binario local; compilación del SHA anotado no verificada",
+  "entrada": {
+    "listado": 200,
+    "detalle": 200,
+    "revision_anterior": 2,
+    "version_rubrica": "1"
+  },
+  "rectificacion": {
+    "http": 201,
+    "anterior": 2,
+    "revision": 3,
+    "total_centesimas": 3000
+  },
+  "publicacion": {
+    "http": 201,
+    "revision": 3
+  },
+  "acceso_ajeno": {
+    "actividades": 200,
+    "listado": 403,
+    "detalle": 403,
+    "reactivacion": 403
+  },
+  "reactivacion_backend_real": {
+    "http_con_motor_ausente": 409
+  },
+  "reactivacion_ui_fixture": {
+    "replay_http": 200,
+    "replay_cuerpo_distinto_http": 409,
+    "competencia": [
+      200,
+      409
+    ]
+  },
+  "post": "bloqueado mientras pendiente y visible después de omitir",
+  "limites": "seed con doble; reactivación positiva UI mediante fixture; sin Qwen real"
+}

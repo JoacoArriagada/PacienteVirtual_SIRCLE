@@ -1,0 +1,16 @@
+id,source_line,r4_sha256,source_text
+T01,1316,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,| T01 | Contexto de 30–50 turnos y antecedentes antiguos | Recuperar hechos pertinentes sin reenviar historial completo |
+T02,1317,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,"| T02 | Entradas de frontera de tokens | Abstención, recorte controlado o reformulación; sin pérdida silenciosa de hechos obligatorios |"
+T03,1318,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,| T03 | Preguntas alusivas en todas las voces | Referente válido o aclaración; no confundir con indisponibilidad |
+T04,1319,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,"| T04 | Cinco intentos con marcadores únicos | Cero cruces en payload, respuesta, traza y base |"
+T05,1320,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,| T05 | Dos solicitudes del mismo intento | Orden controlado y sin confirmaciones duplicadas |
+T06,1321,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,| T06 | Misma clave y contenido repetidos | Reutilizar acuse o informar pendiente; una sola confirmación |
+T07,1322,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,| T07 | Misma clave con otro contenido | Rechazo consistente; conservar operación original |
+T08,1323,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,"| T08 | Cola llena y plazo insuficiente | Rechazo explícito, reserva recuperable y sin fuga de permisos |"
+T09,1324,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,| T09 | Motor detenido y recuperado | Rutas no IA disponibles; reintento seguro de trabajo admitido |
+T10,1325,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,"| T10 | Evaluación y entrevistas | Medir plazo por clase, estado durable y ausencia de inanición |"
+T11,1326,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,"| T11 | Carga de 1, 2, 3, 4 y 5 alumnos | Repetir con corpus y perfil iguales; incluir escalón 4 faltante |"
+T12,1327,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,"| T12 | Resistencia de 15, 30 y 60 min | Goodput, p95, temperatura y memoria estables para el perfil medido |"
+T13,1328,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,"| T13 | Lecturas de 100 sesiones | Identidades correctas, sin inferencia y sin regresión de latencia |"
+T14,1329,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,| T14 | Corrección docente y cambio de versión | Conservar intentos anteriores y ejecutar regresiones de catálogo |
+T15,1330,bb8671516c8259dd3486d150a5ab775013882dff57539c62a5ca26ff3441cee3,"| T15 | Instalación limpia y reinicio de Compose | Migraciones, volúmenes, salud, digest y restauración reproducibles |"

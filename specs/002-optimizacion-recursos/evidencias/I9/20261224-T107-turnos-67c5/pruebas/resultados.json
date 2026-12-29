@@ -1,0 +1,17 @@
+{
+  "tarea": "T107",
+  "revision_producto": "67c5e2446b6560e57df0f4cdebc34bf095e75488",
+  "arbol_producto": "0d236e5b69fe101d16907ebbe0dc827b337e61c2",
+  "filtro_solicitado_no_existente": "app::turnos::pruebas",
+  "filtro_ejecutado": "modules::entrevista::turnos::pruebas",
+  "comando": "CARGO_BUILD_JOBS=1 cargo test --offline --locked --features dobles-m02 --lib modules::entrevista::turnos::pruebas",
+  "prueba": "proteccion_precede_a_la_respuesta_de_saturacion",
+  "esperado": "1 aprobada, 0 fallidas",
+  "observado": "1 aprobada, 0 fallidas",
+  "codigo_salida": 0,
+  "verifica": ["protección mapea a HTTP 503", "saturación mapea a HTTP 429"],
+  "compose_iniciado": false,
+  "descarga_modelo": false,
+  "inferencia": false,
+  "gap_integracion": "No hay solicitud HTTP con cola llena y protección simultáneas; faltan interfaces públicas para inyectar muestras deterministas sin tocar producción."
+}

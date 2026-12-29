@@ -1,0 +1,61 @@
+utc=2026-12-24T17:31:38Z
+MemAvailable_kB=6710592
+temperature_millic=44000
+battery_pct=71
+container=d9bd205e71ce6eef200caf5de9973f2c5964969130898915af14e22a2482f434
+32604160
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+usage_usec 15527095
+user_usec 13371318
+system_usec 2155776
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+container=5a9a77bb5f3c20642066aab328adc530cb034b31890c48636785a0f9acfd4bcb
+17899520
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+usage_usec 692545
+user_usec 465561
+system_usec 226984
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+container=7d087ee1837a55755488a40a0c2636195696a8daaa6562cd39b6b6fc8612123c
+5242540032
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 0
+usage_usec 13353959
+user_usec 9819336
+system_usec 3534622
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0

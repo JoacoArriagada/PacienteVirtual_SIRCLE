@@ -36,7 +36,7 @@ services:
     command: ["servir", "--db", "/var/lib/sircle/sircle.sqlite", "--direccion", "0.0.0.0:8081"]
     environment:
       OLLAMA_URL: http://inferencia:11434
-      SIRCLE_INFERENCIA_MIB: "${SIRCLE_INFERENCIA_MIB:-7168}"
+      SIRCLE_INFERENCIA_MIB: "${SIRCLE_INFERENCIA_MIB:-5120}"
       SIRCLE_CATALOGO_ENSAYO: "${SIRCLE_CATALOGO_ENSAYO:-0}"
     volumes:
       - sircle-datos:/var/lib/sircle
@@ -54,10 +54,10 @@ services:
     build:
       context: .
       dockerfile: inferencia/Dockerfile
-    mem_limit: "${SIRCLE_INFERENCIA_MIB:-7168}m"
-    memswap_limit: "${SIRCLE_INFERENCIA_MIB:-7168}m"
+    mem_limit: "${SIRCLE_INFERENCIA_MIB:-5120}m"
+    memswap_limit: "${SIRCLE_INFERENCIA_MIB:-5120}m"
     environment:
-      SIRCLE_INFERENCIA_MIB: "${SIRCLE_INFERENCIA_MIB:-7168}"
+      SIRCLE_INFERENCIA_MIB: "${SIRCLE_INFERENCIA_MIB:-5120}"
       CUDA_VISIBLE_DEVICES: "-1"
       GGML_VK_VISIBLE_DEVICES: "-1"
       HIP_VISIBLE_DEVICES: "-1"

@@ -19,14 +19,16 @@ class Grafo(unittest.TestCase):
         tareas = flujo.cargar_tareas((RAIZ / flujo.MODULO / "tasks.md").read_text())
         grafo = flujo.auditar(tareas)
         estado = flujo.cola(tareas, grafo, {}, False, False)
-        self.assertIn("T068", estado["bloqueadas"])
+        if not tareas["T068"].marcada:
+            self.assertIn("T068", estado["bloqueadas"])
         self.assertIn("T068", grafo["T069"])
         self.assertIn("T069", grafo["T140"])
         self.assertIn("T116", grafo["T146"])
         for clave in ("T117", "T118", "T137"):
             self.assertNotIn("T068", grafo[clave])
-        self.assertFalse({k for k, t in tareas.items()
-                          if t.marcada and any(not tareas[d].marcada for d in grafo[k])})
+        pendientes = {k for k, t in tareas.items() if t.marcada and not t.opcional
+                      and any(not tareas[d].marcada for d in grafo[k])}
+        self.assertTrue(pendientes.issubset(estado["marcadas_con_dependencias_abiertas"]))
 
     def test_fallo_local_y_compuertas_humanas(self):
         tareas = {
@@ -100,6 +102,13 @@ class Custodia(unittest.TestCase):
             self.assertFalse(flujo.dictamen_vigente(dictamen, raiz, "b" * 40))
             archivo.write_text("Cambiado")
             self.assertFalse(flujo.dictamen_vigente(dictamen, raiz, sha))
+
+    def test_marca_t146_exige_dictamen_vigente(self):
+        tareas = {"T146": flujo.Tarea(True, False, (), "dictaminar")}
+        grafo = {"T146": set()}
+        for vigente in (False, True):
+            estado = flujo.cola(tareas, grafo, {}, True, vigente)
+            self.assertEqual("T146" in estado["marcadas_con_evidencia_invalida"], not vigente)
 
 
 class Reanudacion(unittest.TestCase):

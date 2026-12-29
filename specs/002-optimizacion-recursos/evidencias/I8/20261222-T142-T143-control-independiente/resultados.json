@@ -1,0 +1,122 @@
+{
+  "id": "I8-T142-T143-control-independiente",
+  "fecha": "2026-12-22",
+  "head_al_inspeccionar": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+  "arbol_limpio": false,
+  "entradas_git_no_limpias": 24,
+  "sha256_fuentes": {
+    "backend/tests/recuperacion_e22.rs": "1664fe0a5d208eac4c3832cb103ec9bacd85e6db6c8a4a7fb63eeef29241952d",
+    "backend/tests/turnos_reenvio.rs": "dcf91cb6988ac63c76884b3a2d747981481c4df6ec8fa5b1a8d7878788109898",
+    "backend/tests/entregas.rs": "c2b8df7d61646309967d93c162089521fdee056d3f0e06554685eda66600dab7",
+    "backend/tests/observabilidad.rs": "ad6efe069ae1da968ff30b377cb521476882d27eebd52e9de107676d7ce6a2d2",
+    "frontend/tests/fixtures/reserva-publica.json": "c9240f57a9e667da9b9acf37587bc2b348bd558461e72e6d998847bd94b0e3e1",
+    "frontend/scripts/build.mjs": "81c50034dde71493ef0644ce6d886ca82d69f0658c2436e796dce0a520a72c7c"
+  },
+  "pruebas": [
+    {
+      "id": "T142-E22",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test recuperacion_e22",
+      "resultado": "23 passed; 0 failed; 0 ignored; 32.82 s",
+      "entorno": "worktree compartido; ejecución inicial sin loopback falló por PermissionDenied y repetición autorizada pasó"
+    },
+    {
+      "id": "T142-E12-E22",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test entregas --test turnos_reenvio --test recuperacion_e22",
+      "resultado": "entregas 2/2; recuperacion_e22 23/23; turnos_reenvio 5/5; 30/30 total",
+      "entorno": "worktree compartido; sockets loopback y SQLite temporales, `dobles-m02`"
+    },
+    {
+      "id": "CHK090",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test observabilidad chk090_busca_los_ocho_testigos_en_entrada_salida_traza_y_registros",
+      "resultado": "1 passed; 0 failed; salida HTTP negativa 403; 5 respuestas y 55 eventos; 0 coincidencias; en traza docente solo testigo permitido",
+      "entorno": "SQLite temporal y doble; sin Qwen real"
+    },
+    {
+      "id": "scripts",
+      "comando": "node --check frontend/scripts/verificar-recorrido-modulo01.mjs && node --check frontend/scripts/verificar-chat-integrado.mjs && node --check frontend/scripts/controles-entrevista-m02.mjs",
+      "resultado": "3/3 exit 0",
+      "entorno": "Node v22.23.4; no satisface Node 24 requerido para recorrido Playwright"
+    },
+    {
+      "id": "T143-paquete-publico",
+      "comando": "node frontend/scripts/build.mjs && node scan_public.mjs frontend/dist frontend/tests/fixtures/reserva-publica.json",
+      "resultado": "86 archivos; 806274 bytes; 8 testigos; 0 coincidencias; 0 archivos de datos prohibidos",
+      "entorno": "worktree limpio fijado a 7774fc8fe3e386bf955eb730e66d44507e214cba; Node v22.23.4; no navegador ni runtime backend"
+    },
+    {
+      "id": "T142-clean-clone-attempt",
+      "comando": "cargo test --offline --locked --manifest-path backend/Cargo.toml --features dobles-m02 --test entregas --test turnos_reenvio --test recuperacion_e22",
+      "resultado": "intento de clon con target local falló antes de tests por `No space left on device` / `Disk quota exceeded`; fallo resuelto por repetición completa con TMPDIR dentro del workspace",
+      "entorno": "clon limpio pinned a 7774fc8fe3e386bf955eb730e66d44507e214cba; no hubo resultado de pruebas; se detuvo para evitar presión adicional; directorio temporal propio eliminado; no es bloqueo vigente"
+    },
+    {
+      "id": "T142-suite-limpia-candidato",
+      "comando": "suite completa Rust M02 con dobles; TMPDIR ubicado dentro del workspace (comando detallado en el expediente central de la suite)",
+      "resultado": "39 suites; 214 passed; 0 failed; 11 ignored",
+      "entorno": "clon limpio fijado a 7774fc8fe3e386bf955eb730e66d44507e214cba; segunda ejecución tras resolver la cuota de disco"
+    },
+    {
+      "id": "T142-navegador-historico-no-reutilizable",
+      "expediente": "../20261220-T120-fd41f4e/informe.md; SHA256SUMS verificado",
+      "resultado": "T120 pasó 1/1 en fd41f4e, pero no se usa como evidencia de ejecución sobre 7774fc8",
+      "blobs_harness_iguales": {
+        "verificar-chat-integrado.mjs": "0a1d98c23e02ef0744bb662c3d35538ff66a42c9",
+        "verificar-recorrido-modulo01.mjs": "7d4b0c6ebf8542757ea4fe0f6de6bf815eb0f6a7",
+        "navegador_m02.rs": "b3ef4a6149d05401e274f556e46fd9cf08462497"
+      },
+      "diferencias_producto": {
+        "archivos_fuente_backend_frontend": 27,
+        "ejemplos": [
+          "backend/src/app/router.rs",
+          "backend/src/modules/evaluacion/revisiones.rs",
+          "backend/src/modules/evaluacion/trabajos.rs",
+          "frontend/src/app/api.ts",
+          "frontend/src/modules/devolucion/revision.ts",
+          "frontend/src/modules/intentos/seleccion.ts"
+        ]
+      },
+      "limite": "La identidad de los guiones/arnés no prueba la aplicación. Falta E2E en la revisión 7774fc8."
+    },
+    {
+      "id": "T142-browser-smoke-local",
+      "comando": "PATH=/home/joaquin/.nvm/versions/node/v24.18.0/bin:$PATH node --input-type=module -e import firefox.launch con executablePath=/usr/bin/firefox",
+      "esperado": "arranque de navegador Playwright para determinar si hay motor usable localmente",
+      "resultado": "Playwright Juggler lanzó /usr/bin/firefox y el proceso terminó SIGSEGV antes de abrir página",
+      "causa": "no hay Chromium/Chrome instalado en los caminos locales y Firefox del sistema no es un binario usable por el driver Playwright instalado",
+      "condicion_reanudacion": "instalar o proporcionar Chromium compatible, exportar SIRCLE_CHROMIUM y ejecutar navegador_m02 sobre 7774fc8"
+    }
+  ],
+  "paquete_publico": {
+    "archivos": 86,
+    "bytes": 806274,
+    "manifest_sha256": "77cb9044346f3d13cc4e1c8921679f4a71655d188b31d0b8b1f519d122198492",
+    "scan_sha256": "d3ef6e6166913cc27c4e6f35a5e60d1bebd3cd1f02713d7dbdcc0c4dd1bc52a8",
+    "coincidencias": 0,
+    "archivos_prohibidos": 0,
+    "dist_digest": "34b889350d9528337607ec4603c76c2a3b6e7d1ebaec1219c75a1d3e36655e5c",
+    "candidate_sha": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+    "node": "v22.23.4"
+  },
+  "custodia": {
+    "C_abierto": false,
+    "originales_sellados_consultados": false,
+    "datos_reales": false,
+    "qwen_real": false
+  },
+  "estado": "Suite limpia, CHK090 y escaneo público pasan. T142 sigue abierta porque falta un recorrido de navegador sobre la aplicación 7774fc8; T143 permanece abierta por dependencia, aunque su escaneo y CHK090 pasan.",
+  "fuentes_coinciden_byte_a_byte_con_head": true,
+  "suite_limpia_candidato": {
+    "sha": "7774fc8fe3e386bf955eb730e66d44507e214cba",
+    "tmpdir": "workspace",
+    "suites": 39,
+    "passed": 214,
+    "failed": 0,
+    "ignored": 11,
+    "resultado": "aprobado"
+  },
+  "referencia_suite_limpia": "../../I6/20261222-candidato-7774fc8/pruebas/resultados.json",
+  "cierre_pendiente": {
+    "T142": "E2E en 7774fc8 con Chromium y capturas; T120 de fd41f4e no se reutiliza por 27 archivos de producto diferentes",
+    "T143": "CHK090 y escaneo satisfechos, pero depende de T142"
+  }
+}

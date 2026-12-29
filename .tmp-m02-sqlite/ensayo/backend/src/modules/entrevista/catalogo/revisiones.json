@@ -1,0 +1,32 @@
+[
+  {
+    "hecho": "lr-inicio",
+    "familia": "desarrollo-inicio-disnea-lr",
+    "decision": "ensayo",
+    "motivo": "Conservar inicio de disnea y sus dos días. Excluir comparaciones, otras voces y preguntas de evolución."
+  },
+  {
+    "hecho": "lr-antecedentes-familiares",
+    "familia": "desarrollo-familia-lr",
+    "decision": "ensayo",
+    "motivo": "Conservar el desconocimiento explícito por adopción. Evitar inferir ausencia de enfermedades."
+  },
+  {
+    "hecho": "p02-dolor",
+    "familia": "desarrollo-dolor-nannu",
+    "decision": "ensayo",
+    "motivo": "Conservar el dolor al respirar desde la voz de la paciente y derivar cambios de tiempo o negaciones."
+  },
+  {
+    "hecho": "p02-tos-productiva",
+    "familia": "desarrollo-tos-acompanante",
+    "decision": "ensayo",
+    "motivo": "Reservar el relato sobre la tos productiva para el acompañante. La paciente no lo hereda."
+  },
+  {
+    "hecho": "p03-inicio",
+    "familia": "desarrollo-inicio-disnea-dan",
+    "decision": "ensayo",
+    "motivo": "Conservar cuatro horas y trabajo en el jardín. Separar la pregunta de inicio del informe ECG reservado."
+  }
+]

@@ -1,0 +1,2 @@
+[GIN] 2026/12/28 - 12:14:06 | 200 |  6.130778147s |       127.0.0.1 | POST     "/api/generate"
+{"name":"qwen3.5:4b","digest":"d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04","context_length":4096,"size":3146734631,"size_vram":0,"expires_at":"2026-12-28T12:24:06.325712951Z"}

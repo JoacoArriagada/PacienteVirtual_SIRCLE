@@ -1,0 +1,7 @@
+78cbbd3ab2effb439ba2d1f97ca5bdea209c52dc3bf6cc68cb0ecaf797a6bb55  ./api-log-saneado.txt
+973576a57ca64f68ccc6db5107e97fae49a64bab5203c5d035332e983c7ed881  ./datos/metricas.csv
+0a591b660356a88dbdc7f406857e785f82474889256e0c0defe53b99f3d2eb01  ./informe.md
+91a77f8a172fe9b7d2d78a00f4c3104e49adbd8dbde2c7637d82ebc453613027  ./lecturas-saneadas.json
+47d4090e2a89d4901bcc816a0022de47ce5cc6a34bdd3ca8bf8481a2e12bea69  ./manifiesto.json
+1493fd92f157a9f82e43bb175b74e2b4d19ea148a9d8c760250a754bac993fdd  ./resultados.json
+ac435fdf46b2b5c5a46055e1c1a57ecd2a53bd089e41a164528725921bbd14b2  ./sanear.py

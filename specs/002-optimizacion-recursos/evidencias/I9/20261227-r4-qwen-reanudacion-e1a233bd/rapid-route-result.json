@@ -1,0 +1,24 @@
+{
+  "route": "POST /api/intentos/{attempt}/turnos via frontend loopback",
+  "session_http": 201,
+  "http": 201,
+  "attempt_id": "b7b4aee8169b6abfee5ecbb44e61b462",
+  "scenario": "P01",
+  "voice_requested": "LR",
+  "question": "¿Cuándo empezó la disnea?",
+  "response": {
+    "turno_id": "34e9df8a823a7e166b496f5014335ca0",
+    "intento_id": "b7b4aee8169b6abfee5ecbb44e61b462",
+    "orden": 1,
+    "agente": "lr",
+    "hablante": "LR",
+    "pregunta": "¿Cuándo empezó la disnea?",
+    "respuesta": "Empecé a notar que me faltaba el aire hace dos días.",
+    "tipo_respuesta": "hecho",
+    "operacion_id": "6b87051d3c9e5177f9eb0de784f93c74",
+    "revision": 2
+  },
+  "direct_ollama_post": false,
+  "recibido_unix_ms": 1798377440745,
+  "recibido_at_utc": "2026-12-27T13:17:20.745+00:00"
+}

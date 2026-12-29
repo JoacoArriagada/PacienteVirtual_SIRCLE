@@ -1,0 +1,41 @@
+{
+  "observer": {
+    "rondas": 271,
+    "estados_http": {
+      "200": 271
+    },
+    "primera_ronda_ms": 1000.2,
+    "ultima_ronda_ms": 271000.4,
+    "primer_en_curso_ms": 7000.3,
+    "primer_manual_ms": 85000.4,
+    "primer_borrador_ms": null
+  },
+  "inferencia": {
+    "samples": 86,
+    "first_offset_ms": -352.914456,
+    "last_offset_ms": 84661.290548,
+    "current_bytes_min": 3686105088,
+    "current_bytes_median": 3953608704.0,
+    "current_bytes_sampled_max": 3958906880,
+    "max_swap_current": 0,
+    "initial_events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "final_events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "cpu_usage_usec_delta": 312578373
+  }
+}

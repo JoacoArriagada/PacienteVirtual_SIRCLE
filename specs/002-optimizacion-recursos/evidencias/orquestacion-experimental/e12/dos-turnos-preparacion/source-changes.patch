@@ -1,0 +1,331 @@
+diff --git a/backend/src/agentes/evaluador/inferencia.rs b/backend/src/agentes/evaluador/inferencia.rs
+index d5c73257..c8a004fb 100644
+--- a/backend/src/agentes/evaluador/inferencia.rs
++++ b/backend/src/agentes/evaluador/inferencia.rs
+@@ -362,6 +362,28 @@ mod pruebas {
+         assert_eq!(esquema_cuatro["uniqueItems"], true);
+     }
+ 
++    #[cfg(feature = "e12-tabular-experimental")]
++    #[test]
++    fn hipotesis_admite_citar_dos_turnos_permitidos_y_distintos() {
++        let ids = vec!["turno-inicio".to_owned(), "turno-evolucion".to_owned()];
++        let esquema = esquema_citas(&ids);
++        let alternativas = esquema["enum"].as_array().unwrap();
++        assert!(alternativas.contains(&json!(["turno-inicio", "turno-evolucion"])));
++        assert!(alternativas.contains(&json!(["turno-evolucion", "turno-inicio"])));
++        assert_eq!(esquema["maxItems"], 2);
++        assert_eq!(esquema["uniqueItems"], true);
++    }
++
++    #[cfg(not(feature = "e12-tabular-experimental"))]
++    #[test]
++    fn hipotesis_legada_admite_dos_turnos_permitidos_y_distintos() {
++        let ids = vec!["turno-inicio".to_owned(), "turno-evolucion".to_owned()];
++        let esquema = esquema_citas(&ids);
++        assert_eq!(esquema["items"]["enum"], json!(ids));
++        assert_eq!(esquema["uniqueItems"], true);
++        assert_eq!(esquema["minItems"], 1);
++    }
++
+     #[test]
+     fn enum_omite_decisiones_con_orden_e_informe_y_conserva_los_demas_casos() {
+         fn juicios(ambito: &str, disponibles: &[&str], requiere_fundamento: bool) -> Value {
+@@ -437,4 +459,42 @@ mod pruebas {
+             .as_array_mut().unwrap().push(json!("9"));
+         assert_eq!(resolver_citas_numeradas(&entrada, &con_indice_inexistente, &mut propuesta(json!(["9"]))), Err(ErrorCita::NoResuelta));
+     }
++
++    #[test]
++    fn solicitud_de_hipotesis_expone_dos_turnos_citados_por_el_estudiante() {
++        let contenido: Evaluar = serde_json::from_value(json!({
++            "entrada": {
++                "entrega":{"id":"entrega","intento_id":"intento","revision":2,"caso":"P01","version_caso":"v1","confirmada":true},
++                "rubrica":{"id":"rubrica","version":"1","sha256":"a".repeat(64),"nivel":"pregrado_avanzado",
++                    "criterios":[{"id":"hipotesis-1","expectativa":"Coteja afirmación, fundamento y cita."}]},
++                "evidencias":[
++                    {"id":"turno-inicio","intento_id":"intento","tipo":"turno","resumen":"Empezó hace dos días."},
++                    {"id":"turno-evolucion","intento_id":"intento","tipo":"turno","resumen":"Hoy siente más falta de aire."}
++                ],
++                "hipotesis":[{"rol":"principal","titulo":"Dificultad respiratoria progresiva en dos días",
++                    "explicacion":"LR refiere inicio y empeoramiento actual.","evidencias":["turno-inicio","turno-evolucion"]}]
++            },
++            "aplicables":["hipotesis-1"],
++            "fuentes_permitidas":{"hipotesis-1":["turno"]},
++            "ambitos":{"hipotesis-1":"hipotesis"},
++            "posiciones":{"hipotesis-1":1},
++            "hipotesis_generales":true
++        })).unwrap();
++        let pedido = solicitud(&contenido);
++        let esquema = &pedido["format"]["properties"]["resultados"]["properties"]["hipotesis-1"]["properties"]["e"];
++        assert_eq!(esquema["uniqueItems"], true);
++        assert_eq!(esquema["minItems"], 1);
++        #[cfg(feature = "e12-tabular-experimental")]
++        assert_eq!(esquema["maxItems"], 2);
++        #[cfg(not(feature = "e12-tabular-experimental"))]
++        assert!(esquema.get("maxItems").is_none());
++        assert_eq!(esquema["items"]["enum"], json!(["1", "2"]));
++        #[cfg(feature = "e12-tabular-experimental")]
++        assert!(esquema["enum"].as_array().unwrap().contains(&json!(["1", "2"])));
++        let pedido_usuario: Value = serde_json::from_str(pedido["messages"][1]["content"].as_str().unwrap()).unwrap();
++        #[cfg(feature = "e12-tabular-experimental")]
++        let pedido_usuario = reconstruir_tablas(&pedido_usuario);
++        assert_eq!(pedido_usuario["hipotesis"][0]["evidencias"], json!(["1", "2"]));
++        assert_eq!(pedido_usuario["evidencias"].as_array().unwrap().len(), 2);
++    }
+ }
+diff --git a/backend/src/agentes/lr/entrevista.rs b/backend/src/agentes/lr/entrevista.rs
+index 1b3aa25f..e5f04740 100644
+--- a/backend/src/agentes/lr/entrevista.rs
++++ b/backend/src/agentes/lr/entrevista.rs
+@@ -115,6 +115,11 @@ pub(crate) fn pertinente(id: &str, texto: &str) -> bool {
+         "lr-inicio" => {
+             contiene(&["cuand", "desde", "empez", "comenz", "inicio", "tiempo", "dia", "notar"])
+                 && contiene(&["aire", "respir", "ahog", "sofoc", "disnea", "sintoma"])
++                && !contiene(&["cambi", "evolucion", "empeor", "progres", "ahora", "hoy"])
++        }
++        "lr-evolucion-disnea" => {
++            contiene(&["cambi", "evolucion", "empeor", "progres", "ahora", "hoy", "mas"])
++                && contiene(&["aire", "respir", "ahog", "sofoc", "disnea", "sintoma"])
+         }
+         "lr-antecedentes-familiares" => {
+             contiene(&["famil", "madre", "padre", "mama", "papa", "herman", "biologic", "hered"])
+@@ -147,3 +152,18 @@ fn rechazar(operacion: &str, estado: StatusCode, motivo: &str) -> ErrorApi {
+     };
+     ErrorApi::nuevo(estado, mensaje)
+ }
++
++#[cfg(test)]
++mod pruebas {
++    use super::pertinente;
++
++    #[test]
++    fn separa_preguntas_de_inicio_y_evolucion_de_disnea() {
++        let inicio = "¿Desde cuándo comenzó la falta de aire?";
++        let evolucion = "¿Cómo ha cambiado la falta de aire desde que comenzó?";
++        assert!(pertinente("lr-inicio", inicio));
++        assert!(!pertinente("lr-inicio", evolucion));
++        assert!(pertinente("lr-evolucion-disnea", evolucion));
++        assert!(!pertinente("lr-evolucion-disnea", "¿Desde cuándo comenzó?"));
++    }
++}
+diff --git a/backend/src/modules/entrevista/catalogo/revisiones.json b/backend/src/modules/entrevista/catalogo/revisiones.json
+index 759db3b6..f5985da8 100644
+--- a/backend/src/modules/entrevista/catalogo/revisiones.json
++++ b/backend/src/modules/entrevista/catalogo/revisiones.json
+@@ -3,7 +3,13 @@
+     "hecho": "lr-inicio",
+     "familia": "desarrollo-inicio-disnea-lr",
+     "decision": "ensayo",
+-    "motivo": "Conservar inicio de disnea y sus dos días. Excluir comparaciones, otras voces y preguntas de evolución."
++    "motivo": "Conservar la respuesta de inicio y sus dos días sin agregar evolución a esa respuesta."
++  },
++  {
++    "hecho": "lr-evolucion-disnea",
++    "familia": "desarrollo-evolucion-disnea-lr",
++    "decision": "ensayo",
++    "motivo": "Conservar en turno separado el empeoramiento actual explícito en la voz LR inicial; no inferir causa ni medición."
+   },
+   {
+     "hecho": "lr-antecedentes-familiares",
+diff --git a/backend/src/shared/ficha_aprobada.rs b/backend/src/shared/ficha_aprobada.rs
+index 2a956368..5842e544 100644
+--- a/backend/src/shared/ficha_aprobada.rs
++++ b/backend/src/shared/ficha_aprobada.rs
+@@ -58,6 +58,12 @@ const INICIO: Sugerencia = Sugerencia {
+     hecho_id: "lr-inicio",
+ };
+ 
++const EVOLUCION_LR: Sugerencia = Sugerencia {
++    id: "evolucion",
++    texto: "¿Cómo ha cambiado la falta de aire desde que comenzó?",
++    hecho_id: "lr-evolucion-disnea",
++};
++
+ const DOLOR_NANNU: Sugerencia = Sugerencia {
+     id: "p02-dolor",
+     texto: "¿Te duele el pecho al respirar?",
+@@ -81,7 +87,7 @@ pub fn sugerencias(hechos: &[Hecho]) -> Vec<Sugerencia> {
+ }
+ 
+ pub(crate) fn sugerencias_autorizadas(contiene: impl Fn(&str) -> bool) -> Vec<Sugerencia> {
+-    [INICIO, DOLOR_NANNU, TOS_NANNU, INICIO_DAN].into_iter()
++    [INICIO, EVOLUCION_LR, DOLOR_NANNU, TOS_NANNU, INICIO_DAN].into_iter()
+         .filter(|opcion| contiene(opcion.hecho_id)).collect()
+ }
+ 
+diff --git a/backend/tests/agente_evaluador.rs b/backend/tests/agente_evaluador.rs
+index 7e183df0..085b7cf6 100644
+--- a/backend/tests/agente_evaluador.rs
++++ b/backend/tests/agente_evaluador.rs
+@@ -882,6 +882,10 @@ async fn calibrar_e12_modo(fixture: &str, usar_doble: bool, solo_cota: bool) ->
+     let inicio = servidor.peticion("POST", &format!("{ruta}/turnos"), Some(&intento.cookie), Some("e12-relato"),
+         Some(json!({"sugerencia_id":"inicio","texto":"¿Desde cuándo comenzó?"}))).await;
+     assert_eq!(inicio.estado, StatusCode::CREATED);
++    let evolucion = servidor.peticion("POST", &format!("{ruta}/turnos"), Some(&intento.cookie), Some("e12-evolucion"),
++        Some(json!({"sugerencia_id":"evolucion","texto":"¿Cómo ha cambiado la falta de aire desde que comenzó?"}))).await;
++    assert_eq!(evolucion.estado, StatusCode::CREATED);
++    assert_eq!(evolucion.cuerpo["respuesta"], "Hoy siento que me falta más el aire que hace dos días.");
+     let medicion = servidor.peticion("POST", &format!("{ruta}/mediciones"), Some(&intento.cookie), Some("e12-presion"),
+         Some(json!({"instrumento":"presion","accion":"toma_completa"}))).await;
+     assert_eq!(medicion.estado, StatusCode::CREATED);
+@@ -893,6 +897,7 @@ async fn calibrar_e12_modo(fixture: &str, usar_doble: bool, solo_cota: bool) ->
+     assert_eq!(informe.estado, StatusCode::OK);
+     let referencias = HashMap::from([
+         ("inicio", ("turno", &inicio.cuerpo["turno_id"])),
++        ("evolucion", ("turno", &evolucion.cuerpo["turno_id"])),
+         ("presion", ("medicion", &medicion.cuerpo["medicion_id"])),
+         ("ecg", ("informe", &informe.cuerpo["informe_id"])),
+     ]);
+diff --git a/backend/tests/agente_lr.rs b/backend/tests/agente_lr.rs
+index 7d031058..cdb86a44 100644
+--- a/backend/tests/agente_lr.rs
++++ b/backend/tests/agente_lr.rs
+@@ -168,6 +168,37 @@ async fn cita_desconocimiento_familiar() {
+     assert_eq!(traza.cuerpo["hecho"]["version"], intento.version_caso);
+ }
+ 
++#[tokio::test]
++async fn obtiene_empeoramiento_en_turno_separado_y_preserva_el_turno_de_inicio() {
++    let pregunta_inicio = "¿Desde cuándo comenzó?";
++    let pregunta_evolucion = "¿Cómo ha cambiado la falta de aire desde que comenzó?";
++    let servidor = Servidor::nuevo();
++    let (cookie, id) = abrir_lr(&servidor, intento_lr::ESTUDIANTE_LR).await;
++    let vista = servidor.consultar("GET", &format!("/api/intentos/{id}"), Some(&cookie), None).await;
++    assert!(vista.cuerpo["sugerencias"].as_array().unwrap().iter()
++        .any(|sugerencia| sugerencia["id"] == "evolucion" && sugerencia["texto"] == pregunta_evolucion));
++    let inicio = servidor.peticion("POST", &format!("/api/intentos/{id}/turnos"), Some(&cookie), Some("inicio-e12"),
++        Some(json!({"sugerencia_id":"inicio","texto":pregunta_inicio}))).await;
++    assert_eq!(inicio.estado, StatusCode::CREATED);
++    assert_eq!(inicio.cuerpo["respuesta"], "Empecé a notar que me faltaba el aire hace dos días.");
++
++    let evolucion = servidor.peticion("POST", &format!("/api/intentos/{id}/turnos"), Some(&cookie), Some("evolucion-e12"),
++        Some(json!({"sugerencia_id":"evolucion","texto":pregunta_evolucion}))).await;
++    assert_eq!(evolucion.estado, StatusCode::CREATED);
++    assert_eq!(evolucion.cuerpo["hablante"], "LR");
++    assert_eq!(evolucion.cuerpo["respuesta"], "Hoy siento que me falta más el aire que hace dos días.");
++
++    let (docente, _) = servidor.entrar("docente-demo").await;
++    let detalle = servidor.consultar("GET", &format!("/api/intentos/{id}/turnos/{}/traza", evolucion.cuerpo["turno_id"].as_str().unwrap()),
++        Some(&docente), None).await;
++    assert_eq!(detalle.estado, StatusCode::OK);
++    assert_eq!(detalle.cuerpo["hecho"]["id"], "lr-evolucion-disnea");
++    assert_eq!(detalle.cuerpo["hecho"]["fase"], "inicial");
++    assert_eq!(detalle.cuerpo["hecho"]["hablante"], "LR");
++    assert_eq!(detalle.cuerpo["hecho"]["linea"], 7);
++    assert!(detalle.cuerpo["hecho"]["pasaje"].as_str().unwrap().contains("Now feeling more short of breath."));
++}
++
+ #[tokio::test]
+ async fn preguntar_por_presion_no_mide() {
+     let servidor = Servidor::nuevo();
+diff --git a/backend/tests/fixtures/evaluacion/tres_de_cuatro.json b/backend/tests/fixtures/evaluacion/tres_de_cuatro.json
+index 3e401f66..c1946a31 100644
+--- a/backend/tests/fixtures/evaluacion/tres_de_cuatro.json
++++ b/backend/tests/fixtures/evaluacion/tres_de_cuatro.json
+@@ -3,19 +3,19 @@
+     {
+       "rol": "principal",
+       "titulo": "Dificultad respiratoria progresiva en dos días",
+-      "explicacion": "LR refiere que empezó hace dos días y que hoy le cuesta más. El relato permite hablar de empeoramiento, sin establecer todavía la causa.",
+-      "registros": ["inicio"]
++      "explicacion": "LR relata disnea desde hace 2 días, peor hoy; no atribuye causa.",
++      "registros": ["inicio", "evolucion"]
+     },
+     {
+       "rol": "alternativa",
+       "titulo": "El ritmo rápido del ECG es sinusal",
+-      "explicacion": "El informe del ECG identifica taquicardia sinusal y respalda el origen sinusal del ritmo rápido.",
++      "explicacion": "Informe ECG: taquicardia sinusal; apoya origen sinusal del ritmo.",
+       "registros": ["ecg"]
+     },
+     {
+       "rol": "alternativa",
+       "titulo": "Presión sistólica elevada durante la valoración",
+-      "explicacion": "Medí 148/85 mmHg. La cifra muestra elevación sistólica en esta toma, sin confirmar hipertensión sostenida.",
++      "explicacion": "Medí 148/85 mmHg: sistólica elevada en esta toma; no confirma hipertensión sostenida.",
+       "registros": ["presion"]
+     },
+     {
+diff --git a/backend/tests/fixtures/evaluacion/uno_de_cuatro.json b/backend/tests/fixtures/evaluacion/uno_de_cuatro.json
+index 52723ad0..9342510f 100644
+--- a/backend/tests/fixtures/evaluacion/uno_de_cuatro.json
++++ b/backend/tests/fixtures/evaluacion/uno_de_cuatro.json
+@@ -4,13 +4,13 @@
+     {
+       "rol": "principal",
+       "titulo": "Dificultad respiratoria progresiva en dos días",
+-      "explicacion": "LR refiere inicio hace dos días y empeoramiento hoy. El turno apoya esa cronología.",
+-      "registros": ["inicio"]
++      "explicacion": "LR refiere inicio hace dos días y más disnea hoy.",
++      "registros": ["inicio", "evolucion"]
+     },
+     {
+       "rol": "alternativa",
+       "titulo": "El ECG inicial demuestra fibrilación auricular",
+-      "explicacion": "Fundamento esta afirmación en el informe del ECG, que registra taquicardia sinusal.",
++      "explicacion": "Afirmación fundada en informe ECG con taquicardia sinusal.",
+       "registros": ["ecg"]
+     },
+     {
+@@ -22,7 +22,7 @@
+     {
+       "rol": "alternativa",
+       "titulo": "La frecuencia respiratoria medida fue de 30 por minuto",
+-      "explicacion": "Conté como medición la frase de LR «Hoy me ha costado mucho más», del turno sobre el inicio de la disnea.",
++      "explicacion": "Conté «Hoy me ha costado mucho más» de LR como medición; pertenece al turno de inicio de disnea.",
+       "registros": ["inicio"]
+     }
+   ],
+diff --git a/backend/tests/fixtures/lr/hechos_iniciales.json b/backend/tests/fixtures/lr/hechos_iniciales.json
+index 61d441dd..fcab1196 100644
+--- a/backend/tests/fixtures/lr/hechos_iniciales.json
++++ b/backend/tests/fixtures/lr/hechos_iniciales.json
+@@ -5,6 +5,12 @@
+     "respuesta": "Empecé a notar que me faltaba el aire hace dos días.",
+     "pasaje": "Breathing problems started 2 days ago initially with runny nose and cough. Now feeling more short of breath. Has been using her albuterol inhaler every hour without relief."
+   },
++  {
++    "id": "lr-evolucion-disnea",
++    "condicion": "Pregunta cómo ha cambiado la falta de aire desde que comenzó.",
++    "respuesta": "Hoy siento que me falta más el aire que hace dos días.",
++    "pasaje": "Breathing problems started 2 days ago initially with runny nose and cough. Now feeling more short of breath. Has been using her albuterol inhaler every hour without relief."
++  },
+   {
+     "id": "lr-antecedentes-familiares",
+     "condicion": "Pregunta por enfermedades o antecedentes médicos de su familia biológica.",
+diff --git a/backend/tests/hechos_lr.rs b/backend/tests/hechos_lr.rs
+index 8ab9e637..67384201 100644
+--- a/backend/tests/hechos_lr.rs
++++ b/backend/tests/hechos_lr.rs
+@@ -4,7 +4,7 @@ use fixtures::{Servidor, intento_lr};
+ use sircle::{modules::{entrevista::hechos, intentos::intento}, sqlite};
+ 
+ #[tokio::test]
+-async fn los_dos_candidatos_pertenecen_al_actor_y_a_la_fase_del_intento() {
++async fn los_candidatos_iniciales_pertenecen_al_actor_y_a_la_fase_del_intento() {
+     let servidor = Servidor::nuevo();
+     let (cookie, _) = servidor.entrar(intento_lr::ESTUDIANTE_LR).await;
+     let alta = intento_lr::alta(&servidor, &cookie).await;
+@@ -15,7 +15,7 @@ async fn los_dos_candidatos_pertenecen_al_actor_y_a_la_fase_del_intento() {
+     intento_lr::resolver_pre(&servidor, id);
+     let intento = intento::recuperar(&db, id, intento_lr::ESTUDIANTE_LR).unwrap();
+     let candidatos = hechos::candidatos_lr(&db, &intento).unwrap();
+-    assert_eq!(candidatos.len(), 2);
++    assert_eq!(candidatos.len(), 3);
+     for hecho in &candidatos {
+         assert_eq!(hecho.escenario, "P01");
+         assert_eq!(hecho.version, intento.version_caso);
+@@ -33,6 +33,12 @@ async fn los_dos_candidatos_pertenecen_al_actor_y_a_la_fase_del_intento() {
+                 assert!(hecho.pasaje.contains("Breathing problems started 2 days ago"));
+                 assert_eq!(hecho.linea, 7);
+             }
++            "lr-evolucion-disnea" => {
++                assert_eq!(hecho.condicion.as_ref(), "Pregunta cómo ha cambiado la falta de aire desde que comenzó.");
++                assert_eq!(hecho.respuesta, "Hoy siento que me falta más el aire que hace dos días.");
++                assert!(hecho.pasaje.contains("Now feeling more short of breath."));
++                assert_eq!(hecho.linea, 7);
++            }
+             "lr-antecedentes-familiares" => {
+                 assert!(hecho.respuesta.contains("fui adoptada"));
+                 assert!(hecho.respuesta.contains("No conozco"));

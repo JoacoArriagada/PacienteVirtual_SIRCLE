@@ -1,0 +1,3 @@
+[sircle-exp-qwen-backend:e1a233bd] sha256:08362fa746f927991fed00096ca69893b3def26fe79b4c8c4e69f54a006843a7
+[sircle-exp-qwen-frontend:e1a233bd] sha256:26dbc043349333f367ee54642a31a23344afb0ebde09ab2af4f3db71f0615531
+[sircle-exp-qwen-inferencia:e1a233bd] sha256:f3e38d1cd938b16ab1e0c9220ee7af30b77c9259061322d249031d6ebc155080

@@ -79,6 +79,8 @@ struct Coordinacion {
     contraste: Option<ContrasteAutorizado>,
     #[cfg(feature="dobles-m02")]
     doble_http: Option<(u64, Duration)>,
+    #[cfg(feature="dobles-m02")]
+    doble_planificacion_test: bool,
     regimen: Option<Arc<Regimen>>,
     ensayo: Option<Arc<Ensayo>>,
     guardia: Option<Guardia>,
@@ -227,7 +229,8 @@ impl Planificador {
             } else {
                 #[cfg(feature="dobles-m02")]
                 if let Some((_, coste)) = estado.doble_http
-                    && std::env::var("SIRCLE_M02_HTTP_DOBLE").as_deref() == Ok("1")
+                    && (std::env::var("SIRCLE_M02_HTTP_DOBLE").as_deref() == Ok("1")
+                        || estado.doble_planificacion_test)
                 {
                     llegada.coste=coste;
                 }
@@ -436,6 +439,36 @@ impl Planificador {
             estado.guardia=Some(Guardia::nueva(pausado));
             estado.colas.pausa=if pausado { PAUSA_ENTRE_DESPACHOS } else { Duration::ZERO };
         }
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub(crate) fn iniciar_guardia_doble(&self) {
+        self.iniciar_guardas(false);
+        if let Ok(mut estado) = self.estado.lock() {
+            estado.colas.set_motor(DisposicionMotor::Operativo);
+            estado.doble_http = Some((1, Duration::from_secs(1)));
+            estado.doble_planificacion_test = true;
+        }
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub(crate) fn observar_doble(&self, sana: bool) {
+        let muestra = sana.then(|| super::recursos::Muestra::sana_para_doble(Instant::now()));
+        self.observar_recursos(muestra);
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub(crate) fn invalidar_muestra_doble_sin_avanzar(&self) {
+        if let Ok(mut estado) = self.estado.lock()
+            && let Some(guardia) = &mut estado.guardia
+        {
+            guardia.observar(None, Instant::now());
+        }
+    }
+
+    #[cfg(feature = "dobles-m02")]
+    pub(crate) fn pendientes_doble(&self) -> usize {
+        self.estado.lock().map(|estado| estado.colas.pendientes_totales()).unwrap_or(0)
     }
 
     pub(crate) fn observar_recursos(&self, muestra: Option<Muestra>) {

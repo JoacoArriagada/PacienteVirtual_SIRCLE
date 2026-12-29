@@ -1,0 +1,24 @@
+{
+  "schema": "sircle.e12-vector-export.v1",
+  "identity": {
+    "entrega_id": "cda97b2a978385bca6d34dad69376d03",
+    "intento_id": "3b7d2c44f2f62786de050f1f6430da79"
+  },
+  "budget": {
+    "admitted": true,
+    "decision": "Ok(Presupuesto { entrada: 2563, ventana: 4096, salida: 1400, margen: 1 })",
+    "entry_limit": 2695,
+    "entry_upper_bound": 2563,
+    "margin": 1,
+    "output_reserve": 1400,
+    "window_effective_required": 4096
+  },
+  "vector_sha256": "366056efc2d46ae652d7738f8b8a8c6460c99cac7d7d763f2f02878131133e29",
+  "source": {
+    "database_copy_only": true,
+    "database_sha256_after": "e05654bb9fd12ce0fe75936453f936f894b61883713ccb2a54e8ff8d771e03f0",
+    "database_sha256_before": "e05654bb9fd12ce0fe75936453f936f894b61883713ccb2a54e8ff8d771e03f0",
+    "opened_read_only": true
+  },
+  "template_sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+}
