@@ -1,5 +1,7 @@
 import { api, ErrorHttp, escribir } from "../../app/api.js";
+import { inferenciaDisponible, textoEstadoPublico } from "../../app/disponibilidad.js";
 import { mostrarSupervision } from "../devolucion/revision.js";
+import { limpiarEntrevistasPendientes } from "../entrevista/chat.js";
 import { mostrarFicha, type VistaIntento } from "./ficha.js";
 
 interface Actividad {
@@ -14,6 +16,7 @@ interface Actividad {
 interface Disponibilidad {
   base: { disponible: boolean };
   modelo: { disponible: boolean; aviso?: string };
+  despacho?: { disponible: boolean; motivo: string | null };
 }
 
 const main = document.querySelector<HTMLElement>("#main")!;
@@ -105,6 +108,7 @@ async function cargarCatalogo(): Promise<void> {
 }
 
 function vistaAcceso(): void {
+  limpiarEntrevistasPendientes();
   iniciarVista();
   mostrarRol("estudiante");
   history.replaceState(null, "", "#pacientes");
@@ -256,7 +260,7 @@ function mostrarDisponibilidad(dialogo: HTMLDialogElement): void {
       const estado = await api<Disponibilidad>("/estado");
       if (!informe.isConnected || !dialogo.open) return;
       const practica = estado.base.disponible;
-      const inferencia = practica && estado.modelo.disponible;
+      const inferencia = inferenciaDisponible(practica, estado.despacho?.disponible);
       const lista = document.createElement("ul");
       for (const texto of [
         "Práctica · " + (practica ? "Disponible" : "No disponible"),
@@ -268,9 +272,10 @@ function mostrarDisponibilidad(dialogo: HTMLDialogElement): void {
         lista.append(linea);
       }
       informe.replaceChildren(lista);
-      if (estado.modelo.aviso && !estado.modelo.disponible) {
+      const motivo = estado.despacho?.motivo;
+      if (motivo) {
         const aviso = document.createElement("p");
-        aviso.textContent = estado.modelo.aviso;
+        aviso.textContent = textoEstadoPublico(practica, motivo, estado.modelo.aviso);
         informe.append(aviso);
       }
     } catch (error) {

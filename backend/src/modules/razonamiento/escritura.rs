@@ -1,10 +1,10 @@
 use axum::{Json, extract::{Path, State}, http::{HeaderMap, StatusCode}};
-use rusqlite::{TransactionBehavior, params};
+use rusqlite::TransactionBehavior;
 use serde::{Deserialize, Serialize};
 
 use crate::{
     app::{errores::ErrorApi, estado::Estado},
-    shared::{autorizacion, operaciones::Operacion},
+    shared::{autorizacion, operaciones::{self, Operacion}},
 };
 
 use super::{evidencias, hipotesis};
@@ -40,15 +40,17 @@ pub async fn guardar(
         if intento.estado != "atencion" || intento.pre == "pendiente" {
             return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El estado del intento impide guardar el razonamiento."));
         }
-        if intento.revision != esperada {
-            return Err(ErrorApi::nuevo(StatusCode::CONFLICT, "El intento cambió. Revisa la última versión guardada."));
+        if operaciones::revision_esperada(&cabeceras)?.is_some_and(|cabecera| cabecera != esperada) {
+            return Err(ErrorApi::nuevo(StatusCode::UNPROCESSABLE_ENTITY, "Las revisiones declaradas deben coincidir."));
         }
+        operaciones::verificar_revision(intento.revision, Some(esperada))?;
+        operaciones::verificar_exclusion(&tx, &id)?;
         let revision = intento.revision + 1;
         let acuse = match peticion {
             Escritura::Apunte(contenido) => Acuse::Apunte(evidencias::guardar(&tx, &id, &identidad.id, revision, &contenido.apunte)?),
             Escritura::Hipotesis(contenido) => Acuse::Hipotesis(hipotesis::guardar(&tx, &id, revision, contenido.hipotesis)?),
         };
-        tx.execute("UPDATE intentos SET revision=?1 WHERE id=?2", params![revision, id])?;
+        operaciones::avanzar_revision(&tx, &id, intento.revision)?;
         operacion.confirmar(&tx, &acuse)?;
         tx.commit()?;
         Ok(Json(acuse))

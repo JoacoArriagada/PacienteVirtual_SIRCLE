@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use anyhow::{Context as _, Result, ensure};
 use rusqlite::{Connection, params};
@@ -35,6 +35,50 @@ fn afecta(criterio: &Criterio, tipo: TipoEvidencia) -> bool {
     }
 }
 
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    use std::sync::Arc;
+
+    fn contexto() -> Contexto {
+        let expectativa = "Cita la medición propia.".to_owned();
+        let criterio = Criterio { id: "valoracion".into(), ambito: Ambito::Valoracion, peso: 100,
+            evidencias: vec![TipoEvidencia::Medicion], expectativa: expectativa.clone(), hipotesis_posicion: None };
+        let entrada = perfil::Entrada {
+            entrega: perfil::Entrega { id: "entrega".into(), intento_id: "intento".into(), revision: 2,
+                caso: "P01".into(), version_caso: "v1".into(), confirmada: true },
+            rubrica: perfil::RubricaFijada { id: "1".into(), version: "1".into(), sha256: "a".repeat(64),
+                nivel: perfil::NIVEL.into(), criterios: vec![perfil::Criterio { id: criterio.id.clone(), expectativa }] },
+            evidencias: vec![
+                perfil::Evidencia { id: "medicion-propia".into(), intento_id: "intento".into(), tipo: TipoEvidencia::Medicion, resumen: "120/80".into() },
+                perfil::Evidencia { id: "turno-propio".into(), intento_id: "intento".into(), tipo: TipoEvidencia::Turno, resumen: "Relato".into() },
+            ],
+            hipotesis: Vec::new(),
+        };
+        Contexto { entrada: Arc::new(entrada), rubrica: super::super::rubricas::Rubrica {
+            codigo: "ensayo".into(), version: "1".into(), actividad: "actividad".into(), caso: "P01".into(),
+            nivel: perfil::NIVEL.into(), criterios: vec![criterio], regla: super::super::rubricas::Regla::SumaPonderadaNormalizada,
+        }, acuses_sin_evento: Vec::new() }
+    }
+
+    fn propuesta(evidencias: Vec<&str>) -> Propuesta {
+        Propuesta { observaciones: vec![perfil::PropuestaCriterio {
+            criterio_id: "valoracion".into(), actuacion: "Midió.".into(),
+            evidencias: evidencias.into_iter().map(str::to_owned).collect(), juicio: Juicio::Acierto,
+            explicacion: "La medición está registrada.".into(), mejora: "Relaciona el valor.".into(),
+        }] }
+    }
+
+    #[test]
+    fn borrador_rechaza_citas_duplicadas_y_tipos_no_permitidos() {
+        let contexto = contexto();
+        let ids = vec!["valoracion".to_owned()];
+        assert!(aplicar(&contexto, &ids, propuesta(vec!["medicion-propia", "medicion-propia"])).is_err());
+        assert!(aplicar(&contexto, &ids, propuesta(vec!["medicion-propia", "turno-propio"])).is_err());
+        assert!(aplicar(&contexto, &ids, propuesta(vec!["medicion-propia"])).is_ok());
+    }
+}
+
 pub fn aplicar(contexto: &Contexto, aplicables: &[String], propuesta: Propuesta) -> Result<Borrador> {
     let entrada = &contexto.entrada;
     ensure!(propuesta.observaciones.len() == aplicables.len(), "Faltan observaciones de criterios aplicables");
@@ -66,8 +110,13 @@ pub fn aplicar(contexto: &Contexto, aplicables: &[String], propuesta: Propuesta)
                     .any(|tipo| !entrada.evidencias.iter().any(|e| e.tipo == tipo)),
                     "La entrega conserva la orden y el informe requeridos");
             }
+            let mut citas = HashSet::new();
             for id in &propuesta.evidencias {
-                ensure!(fuentes.contains_key(id.as_str()), "El resultado cita una evidencia fuera de la entrega");
+                let fuente = fuentes.get(id.as_str())
+                    .context("El resultado cita una evidencia fuera de la entrega")?;
+                ensure!(citas.insert(id.clone()), "El resultado repite una cita");
+                ensure!(criterio.evidencias.contains(&fuente.tipo),
+                    "El resultado cita un tipo de evidencia no permitido para el criterio {}", criterio.id);
             }
             if matches!(propuesta.juicio, Juicio::Acierto | Juicio::Error) {
                 if let Some(posicion) = criterio.hipotesis_posicion {

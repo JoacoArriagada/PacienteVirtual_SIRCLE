@@ -44,12 +44,18 @@ pub async fn leer(
     app.consultar(move |db| {
         let tx = db.transaction()?;
         autorizacion::docente_del_intento(&tx, &cabeceras, &intento_id)?;
-        let (operacion_id, detalle): (String, String) = tx.query_row(
-            "SELECT tr.operacion_id, tr.detalle
+        let (operacion_id, detalle, catalogo): (String, String, Option<(String, String)>) = tx.query_row(
+            "SELECT tr.operacion_id, tr.detalle, c.version, c.huella
              FROM trazas_turno tr JOIN turnos t ON t.id=tr.turno_id
+             LEFT JOIN catalogo_intento ci ON ci.intento_id=t.intento_id
+             LEFT JOIN catalogos c ON c.version=ci.catalogo_version
              WHERE t.intento_id=?1 AND t.id=?2",
             params![intento_id, turno_id],
-            |fila| Ok((fila.get(0)?, fila.get(1)?)),
+            |fila| {
+                let version: Option<String> = fila.get(2)?;
+                let huella: Option<String> = fila.get(3)?;
+                Ok((fila.get(0)?, fila.get(1)?, version.zip(huella)))
+            },
         ).optional()?.ok_or_else(reservada)?;
         let detalle: Value = serde_json::from_str(&detalle).map_err(ErrorApi::interno)?;
         let mut respuesta = json!({
@@ -64,11 +70,15 @@ pub async fn leer(
         if let Some(mensaje) = detalle.get("mensaje") {
             respuesta["mensaje"] = mensaje.clone();
         }
-        for campo in ["motivo", "hechos", "version_instrucciones", "medicion_id", "banda_temperatura",
-            "redirigio", "turnos_referidos", "partes_aplicadas"] {
-            if let Some(valor) = detalle.get(campo) {
-                respuesta[campo] = valor.clone();
-            }
+        if let Some(motivo) = detalle.get("motivo") {
+            respuesta["motivo"] = motivo.clone();
+        }
+        if let Some((version, huella)) = catalogo {
+            respuesta["catalogo"] = json!({
+                "version": version,
+                "huella": huella,
+                "intencion_id": detalle.get("intencion_id"),
+            });
         }
         Ok(Json(respuesta))
     }).await

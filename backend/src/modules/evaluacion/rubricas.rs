@@ -177,7 +177,7 @@ pub fn habilitar_ensayo(db: &Connection, id: i64) -> Result<()> {
     Ok(())
 }
 
-fn validar(rubrica: &Rubrica) -> Result<()> {
+pub(super) fn validar(rubrica: &Rubrica) -> Result<()> {
     ensure!(rubrica.nivel == NIVEL && [&rubrica.codigo, &rubrica.version, &rubrica.actividad, &rubrica.caso]
         .into_iter().all(|texto| !texto.trim().is_empty()), "Indica el caso, la actividad y el nivel de pregrado avanzado");
     let mut ids = HashSet::new();

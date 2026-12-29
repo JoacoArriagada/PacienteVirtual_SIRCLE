@@ -21,7 +21,7 @@ La copia conserva las rutas y el contenido de los **9.961 archivos** de la revis
 
 El índice distribuido enumera **1.639 rutas de escenario en 613 carpetas de origen**. La ficha de los autores reporta **1.638 casos**. Aquí se conserva el índice tal como se publicó. La ficha declara licencia MIT para la colección, identifica a MedEdPORTAL como fuente y contiene la cita bibliográfica de los autores. [Ficha original, licencia y cita](medsp1000/README.md)
 
-## Uso en el módulo 01
+## Uso en Paciente Virtual SIRCLE
 
 Docker incorpora al backend los 14 documentos de los siguientes escenarios. SQLite separa los documentos por rol y conserva la huella de cada fuente.
 
@@ -31,4 +31,4 @@ Docker incorpora al backend los 14 documentos de los siguientes escenarios. SQLi
 | P02 · Nannu | [mep_2374-8265.10924-s001, escenario 3](medsp1000/mep_2374-8265.10924-s001/scenario3/) |
 | P03 · Dan Sparks | [mededportal_3171, escenario 1](medsp1000/mededportal_3171/scenario1/) |
 
-El resto del catálogo está disponible para consulta y selección de casos en el repositorio. [Diseño del módulo 01](../docs/modulo-01/diseno.md)
+El resto del catálogo está disponible para consulta y selección de casos en el repositorio. [Datos y procedencia](../docs/datos.md)

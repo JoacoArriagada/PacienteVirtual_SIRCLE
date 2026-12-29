@@ -191,10 +191,7 @@ fn guardar_clinica(db: &Connection, base: i64, clinica: &Clinica, aprobacion: &C
     if nueva == 1 {
         for sql in [
             "INSERT INTO versiones_fuentes SELECT escenario_id,?1,fuente_id,revision_fuente_id FROM versiones_fuentes WHERE version_clinica_id=?2",
-            "INSERT INTO hechos (id,escenario_id,version_clinica_id,fase,hablante,condicion,respuesta,
-                 fuente_id,revision_fuente_id,linea,pasaje,tema,variantes)
-             SELECT id,escenario_id,?1,fase,hablante,condicion,respuesta,fuente_id,revision_fuente_id,linea,pasaje,tema,variantes
-             FROM hechos WHERE version_clinica_id=?2",
+            "INSERT INTO hechos (id,escenario_id,version_clinica_id,fase,hablante,condicion,respuesta,fuente_id,revision_fuente_id,linea,pasaje,tema,variantes) SELECT id,escenario_id,?1,fase,hablante,condicion,respuesta,fuente_id,revision_fuente_id,linea,pasaje,tema,variantes FROM hechos WHERE version_clinica_id=?2",
             "INSERT INTO lecturas_versionadas SELECT ?1,fase,instrumento,valor,unidad,revision_fuente_id,NULL FROM lecturas_versionadas WHERE version_caso_id=?2 AND procedencia_ensayo IS NULL",
             "INSERT INTO zonas_exploracion SELECT ?1,fase,instrumento,zona,etiqueta,
                 CASE WHEN procedencia_ensayo IS NULL THEN resultado END,
@@ -214,10 +211,8 @@ fn catalogo(db: &Connection, id: i64) -> Result<Value> {
          JOIN fuentes f ON f.id=v.fuente_id JOIN revisiones_fuente r ON r.id=v.revision_fuente_id
          WHERE v.version_clinica_id=?1 ORDER BY f.ruta")?;
     let hechos = filas_json(db, id,
-        "SELECT json_patch(json_object('id',h.id,'fase',h.fase,'hablante',h.hablante,'condicion',h.condicion,
-             'respuesta',h.respuesta,'fuente',f.ruta,'linea',h.linea,'pasaje',h.pasaje),
-             CASE WHEN h.tema='' AND h.variantes='[]' THEN '{}'
-                  ELSE json_object('tema',h.tema,'variantes',json(h.variantes)) END)
+        "SELECT json_object('id',h.id,'fase',h.fase,'hablante',h.hablante,'condicion',h.condicion,
+             'respuesta',h.respuesta,'fuente',f.ruta,'linea',h.linea,'pasaje',h.pasaje)
          FROM hechos h JOIN fuentes f ON f.id=h.fuente_id WHERE h.version_clinica_id=?1 ORDER BY h.fase,h.hablante,h.id")?;
     let lecturas = filas_json(db, id,
         "SELECT json_object('fase',l.fase,'instrumento',l.instrumento,'valor',json(l.valor),'unidad',l.unidad,'fuente',f.ruta)

@@ -1,20 +1,22 @@
-import { api, escribir } from "../../app/api.js";
+import { api, escribir, observarOperacion, type RevisionIntento } from "../../app/api.js";
 
 export interface Orden {
   orden_id: string;
   examen: string;
   momento?: string;
+  revision?: number;
 }
 
 interface Informe {
   informe_id: string;
   resultado: string;
   origen: string;
+  mensaje?: string;
 }
 
 const ECG_INICIAL = "ecg-inicial";
 
-export function montarEcg(panel: HTMLElement, intento: string, orden: Orden | undefined, alConsultar: () => void): void {
+export function montarEcg(panel: HTMLElement, intento: string, orden: Orden | undefined, alConsultar: () => void, revision: RevisionIntento): void {
   const ruta = "/intentos/" + encodeURIComponent(intento) + "/ordenes";
   panel.innerHTML = `
     <h4>Electrocardiograma inicial</h4>
@@ -45,7 +47,7 @@ export function montarEcg(panel: HTMLElement, intento: string, orden: Orden | un
   const cancelar = boton("[data-cancelar]");
   const consultar = boton("[data-consultar]");
   const resultado = elemento("[data-informe]");
-  let clave: string | undefined;
+  let envio: { clave: string; revision: number } | undefined;
   actualizar();
 
   function actualizar(): void {
@@ -67,9 +69,13 @@ export function montarEcg(panel: HTMLElement, intento: string, orden: Orden | un
     confirmar.disabled = true;
     cancelar.disabled = true;
     consultar.disabled = true;
-    clave ??= crypto.randomUUID();
+    envio ??= { clave: crypto.randomUUID(), revision: revision.actual };
     try {
-      orden = await api<Orden>(ruta, escribir("POST", { examen: ECG_INICIAL, accion: "confirmar" }, clave));
+      const confirmada = await api<Orden>(ruta,
+        escribir("POST", { examen: ECG_INICIAL, accion: "confirmar" }, envio.clave, envio.revision));
+      if (!panel.isConnected) return;
+      orden = confirmada;
+      revision.observar(confirmada.revision);
       confirmacion.hidden = true;
       actualizar();
     } catch (error) {
@@ -84,7 +90,15 @@ export function montarEcg(panel: HTMLElement, intento: string, orden: Orden | un
   consultar.addEventListener("click", async () => {
     consultar.disabled = true;
     try {
-      const informe = await api<Informe>(ruta + "/" + encodeURIComponent(orden?.orden_id ?? ECG_INICIAL));
+      const lectura = await observarOperacion<Informe>(ruta + "/" + encodeURIComponent(orden?.orden_id ?? ECG_INICIAL), {
+        headers: { "X-Revision-Esperada": String(revision.actual) },
+      });
+      if (!panel.isConnected) return;
+      if (lectura.estado !== 200 || !lectura.cuerpo) {
+        throw new Error(lectura.cuerpo?.mensaje ?? "No se pudo consultar el informe.");
+      }
+      const informe = lectura.cuerpo;
+      revision.observar(lectura.revision);
       elemento("[data-resultado]").textContent = informe.resultado;
       elemento("[data-origen]").textContent = informe.origen;
       resultado.dataset.informeId = informe.informe_id;

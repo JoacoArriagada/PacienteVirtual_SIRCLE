@@ -1,4 +1,5 @@
 import { montarEcg, type Orden } from "./ecg.js";
+import type { RevisionIntento } from "../../app/api.js";
 
 const examenes = [
   { nombre: "Radiografía de tórax", categoria: "Imágenes", palabras: "rx placa", disponible: false },
@@ -10,7 +11,7 @@ function normalizar(texto: string): string {
   return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 }
 
-export function montarAdicionales(panel: HTMLElement, intento: string, ordenes: Orden[], alConsultar: () => void): void {
+export function montarAdicionales(panel: HTMLElement, intento: string, ordenes: Orden[], alConsultar: () => void, revision: RevisionIntento): void {
   panel.innerHTML = `
     <div class="stack tight exam-filters">
       <div class="stack tight">
@@ -35,7 +36,7 @@ export function montarAdicionales(panel: HTMLElement, intento: string, ordenes: 
     const tarjeta = document.createElement("article");
     tarjeta.className = "tile stack tight";
     if (examen.disponible) {
-      montarEcg(tarjeta, intento, ordenes.find((orden) => orden.examen === "ecg-inicial"), alConsultar);
+      montarEcg(tarjeta, intento, ordenes.find((orden) => orden.examen === "ecg-inicial"), alConsultar, revision);
     } else {
       tarjeta.innerHTML = '<h4></h4><p class="small-text muted"></p>';
       tarjeta.querySelector("h4")!.textContent = examen.nombre;

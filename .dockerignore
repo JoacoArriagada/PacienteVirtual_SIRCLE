@@ -1,4 +1,6 @@
 .git
+origen/
+.m02-integracion/
 .agents/
 .aws/
 .codex/

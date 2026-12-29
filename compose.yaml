@@ -2,9 +2,12 @@ name: sircle
 
 services:
   frontend:
+    cgroup: private
     build:
       context: .
       dockerfile: frontend/Dockerfile
+    mem_limit: 256m
+    memswap_limit: 256m
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -12,20 +15,29 @@ services:
         condition: service_healthy
 
   sqlite-init:
-    image: sircle-backend:local
+    cgroup: private
+    image: ${COMPOSE_PROJECT_NAME:-sircle}-backend:local
     build:
       context: .
       dockerfile: backend/Dockerfile
-    command: ["preparar", "--db", "/var/lib/sircle/sircle.sqlite", "--fuentes", "/datos", "--rubrica-ensayo"]
+    mem_limit: 256m
+    memswap_limit: 256m
+    command: ["preparar", "--db", "/var/lib/sircle/sircle.sqlite", "--fuentes", "/datos", "--rubrica-ensayo", "--preflight-compose"]
     volumes:
       - sircle-datos:/var/lib/sircle
 
   backend:
-    image: sircle-backend:local
+    cgroup: private
+    image: ${COMPOSE_PROJECT_NAME:-sircle}-backend:local
     pull_policy: never
+    mem_limit: 512m
+    memswap_limit: 512m
+    stop_grace_period: 9m15s
     command: ["servir", "--db", "/var/lib/sircle/sircle.sqlite", "--direccion", "0.0.0.0:8081"]
     environment:
       OLLAMA_URL: http://inferencia:11434
+      SIRCLE_INFERENCIA_MIB: "${SIRCLE_INFERENCIA_MIB:-5120}"
+      SIRCLE_CATALOGO_ENSAYO: "${SIRCLE_CATALOGO_ENSAYO:-1}"
     volumes:
       - sircle-datos:/var/lib/sircle
     depends_on:
@@ -38,11 +50,26 @@ services:
       retries: 12
 
   inferencia:
-    # Ollama acepta su propio hostname cuando escucha en loopback.
-    hostname: inferencia
+    cgroup: private
     build:
       context: .
       dockerfile: inferencia/Dockerfile
+    mem_limit: "${SIRCLE_INFERENCIA_MIB:-5120}m"
+    memswap_limit: "${SIRCLE_INFERENCIA_MIB:-5120}m"
+    environment:
+      SIRCLE_INFERENCIA_MIB: "${SIRCLE_INFERENCIA_MIB:-5120}"
+      CUDA_VISIBLE_DEVICES: "-1"
+      GGML_VK_VISIBLE_DEVICES: "-1"
+      HIP_VISIBLE_DEVICES: "-1"
+      OLLAMA_VULKAN: "0"
+      ROCR_VISIBLE_DEVICES: "-1"
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "4"
+      OLLAMA_KV_CACHE_TYPE: f16
+      OLLAMA_KEEP_ALIVE: 10m
+      LLAMA_ARG_CACHE_RAM: "256"
     volumes:
       - sircle-pesos:/root/.ollama
     healthcheck:

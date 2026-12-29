@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::{collections::{HashMap, HashSet}, sync::Arc};
 
 use anyhow::{Context as _, Result, ensure};
 use rusqlite::{Connection, OptionalExtension};
@@ -12,7 +12,7 @@ use crate::{
 use super::{entregas::Instantanea, integridad, rubricas::Rubrica};
 
 pub struct Contexto {
-    pub entrada: Entrada,
+    pub entrada: Arc<Entrada>,
     pub rubrica: Rubrica,
     pub acuses_sin_evento: Vec<AcuseSinEvento>,
 }
@@ -36,8 +36,12 @@ pub fn construir(db: &Connection, entrega_id: &str) -> Result<Option<Contexto>> 
     let Some((entrega, rubrica_id, version, sha256, instantanea, bytes_rubrica)) = fila else {
         return Ok(None);
     };
+    crate::shared::trazas::registrar_copia(
+        "sqlite_a_instantanea_y_rubrica", instantanea.len() + bytes_rubrica.len(),
+    );
     ensure!(format!("{:x}", Sha256::digest(&bytes_rubrica)) == sha256, "La huella de la rúbrica congelada no coincide");
     let rubrica: Rubrica = serde_json::from_slice(&bytes_rubrica).context("Rúbrica congelada inválida")?;
+    super::rubricas::validar(&rubrica).context("La rúbrica congelada incumple sus invariantes")?;
     ensure!(rubrica.version == version && rubrica.caso == entrega.caso, "La rúbrica no corresponde a la entrega");
     let mut instantanea: Instantanea = serde_json::from_str(&instantanea).context("Instantánea confirmada inválida")?;
     let acuses_sin_evento = match instantanea.acuses_sin_evento.take() {
@@ -62,7 +66,7 @@ pub fn construir(db: &Connection, entrega_id: &str) -> Result<Option<Contexto>> 
                 let turno = turnos.get(evidencia.origen_id.as_str())
                     .filter(|turno| turno.intento_id == entrega.intento_id && turno.tipo_respuesta == "hecho")
                     .context("La declaración no tiene un turno propio recuperable en la instantánea")?;
-                (TipoEvidencia::Turno, format!("Pregunta: {}. {} respondió: {}", turno.pregunta, turno.hablante, texto(&evidencia)?))
+                (TipoEvidencia::Turno, format!("Pregunta: {}. {} respondió: {}", turno.pregunta, turno.hablante, turno.respuesta))
             }
             "medicion" => (
                 TipoEvidencia::Medicion, format!("{}: {} {}", evidencia.instrumento.as_deref().unwrap_or_default(),
@@ -96,7 +100,7 @@ pub fn construir(db: &Connection, entrega_id: &str) -> Result<Option<Contexto>> 
     }
     let entrada = Entrada { entrega, rubrica: rubrica_fijada, evidencias, hipotesis };
     perfil::validar_entrada(&entrada)?;
-    Ok(Some(Contexto { entrada, rubrica, acuses_sin_evento }))
+    Ok(Some(Contexto { entrada: Arc::new(entrada), rubrica, acuses_sin_evento }))
 }
 
 fn texto(evidencia: &Evidencia) -> Result<String> {

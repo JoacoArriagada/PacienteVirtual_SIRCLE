@@ -11,11 +11,9 @@ use serde_json::Value;
 use crate::{
     agentes::lr::perfil::FUENTE_ACTOR,
     app::{errores::ErrorApi, estado::Estado},
-    modules::{entrevista::turnos::Turno, intentos::intento::Intento},
-    shared::{autorizacion, operaciones::Operacion},
+    modules::intentos::intento::Intento,
+    shared::{autorizacion, operaciones::{self, Operacion}},
 };
-
-use super::temperatura;
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -35,18 +33,16 @@ pub struct Filtro {
 pub struct Medicion {
     pub(crate) medicion_id: String,
     pub(crate) intento_id: String,
-    pub(super) instrumento: String,
+    instrumento: String,
     accion: String,
-    pub(super) fase: String,
-    pub(super) valor: Value,
-    pub(super) unidad: String,
+    fase: String,
+    valor: Value,
+    unidad: String,
     momento: String,
     pub(crate) en_ficha: bool,
     revision: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     origen: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    reaccion: Option<Turno>,
 }
 
 pub(crate) fn preparar_presion_lr(db: &Transaction<'_>) -> anyhow::Result<()> {
@@ -122,10 +118,9 @@ pub async fn crear(
         if let Some(medicion) = operacion.recuperar(&tx)? {
             return Ok((StatusCode::OK, Json(medicion)));
         }
-        let mut medicion = guardar(&tx, &intento, &toma)?;
-        if medicion.instrumento == "temperatura" && intento.pre != "pendiente" {
-            medicion.reaccion = Some(temperatura::preguntar_lectura(&tx, &intento, &medicion)?);
-        }
+        operaciones::verificar_revision(intento.revision, operaciones::revision_esperada(&cabeceras)?)?;
+        operaciones::verificar_exclusion(&tx, &id)?;
+        let medicion = guardar(&tx, &intento, &toma)?;
         operacion.confirmar(&tx, &medicion)?;
         tx.commit()?;
         Ok((StatusCode::CREATED, Json(medicion)))
@@ -156,7 +151,7 @@ fn guardar(db: &Transaction<'_>, intento: &Intento, toma: &Toma) -> Result<Medic
         params![intento.intento_id, toma.accion, toma.instrumento, toma.ciclos],
         leer_medicion,
     ).optional()?.ok_or_else(|| ErrorApi::nuevo(StatusCode::CONFLICT, "La versión de este intento no habilita la lectura."))?;
-    db.execute("UPDATE intentos SET revision=?1 WHERE id=?2", params![alta.revision, intento.intento_id])?;
+    operaciones::avanzar_revision(db, &intento.intento_id, intento.revision)?;
     Ok(alta)
 }
 
@@ -198,7 +193,7 @@ fn leer_medicion(fila: &Row<'_>) -> rusqlite::Result<Medicion> {
         "presion" => Some("Brazalete simulado, triaje inicial de LR".to_owned()),
         "pulso" | "saturacion" => Some("Pulsioxímetro simulado".to_owned()),
         "temperatura" => Some("Termómetro frontal simulado".to_owned()),
-        "peso" => Some("Báscula del prototipo".to_owned()),
+        "peso" => Some("Báscula de ensayo, Semana 5".to_owned()),
         "respiracion" => Some("Observación y conteo del estudiante".to_owned()),
         _ => None,
     };
@@ -208,6 +203,6 @@ fn leer_medicion(fila: &Row<'_>) -> rusqlite::Result<Medicion> {
     Ok(Medicion {
         medicion_id: fila.get(0)?, intento_id: fila.get(1)?, instrumento,
         accion: fila.get(3)?, fase: fila.get(4)?, valor, unidad: fila.get(6)?, momento: fila.get(7)?,
-        en_ficha: fila.get(8)?, revision: fila.get(9)?, origen, reaccion: None,
+        en_ficha: fila.get(8)?, revision: fila.get(9)?, origen,
     })
 }

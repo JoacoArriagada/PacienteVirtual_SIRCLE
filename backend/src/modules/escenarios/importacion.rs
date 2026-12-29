@@ -4,7 +4,7 @@ use anyhow::{Context, Result, ensure};
 use rusqlite::{Transaction, TransactionBehavior, params};
 use sha2::{Digest, Sha256};
 
-use crate::{modules::{acceso::actividades, entrevista::hechos, intentos::intento, valoracion::{hallazgos, mediciones, temperatura}}, sqlite};
+use crate::{modules::{acceso::actividades, entrevista::hechos, intentos::intento, valoracion::{hallazgos, mediciones}}, sqlite};
 use crate::modules::examenes::{medios, ordenes};
 use crate::modules::evaluacion::rubricas;
 use crate::agentes::{dan_sparks::perfil as dan, nannu::perfil as nannu};
@@ -114,7 +114,8 @@ pub fn preparar_con_material(
     }
     hechos::preparar_nannu(&transaccion).context("No se prepararon los hechos de ensayo de Nannu")?;
     hechos::preparar_dan(&transaccion).context("No se prepararon los hechos de ensayo de Dan")?;
-    temperatura::preparar(&transaccion).context("No se prepararon las temperaturas de Nannu y Dan")?;
+    crate::modules::entrevista::catalogo::preparar(&transaccion)
+        .context("No se preparó el catálogo de entrevista de ensayo")?;
     medios::preparar_dan(&transaccion, &catalogo).context("No se catalogó la disponibilidad del ECG de Dan")?;
     formal::preparar_asignacion(&transaccion)?;
     if rubrica_ensayo {
@@ -180,6 +181,12 @@ fn guardar_escenario(
     for fuente in fuentes {
         let (fuente_id, revision_id) = guardar_fuente(db, escenario.id, &fuente)
             .with_context(|| format!("No se pudo guardar {}", fuente.ruta))?;
+        if escenario.id == "P01" && fuente.rol == "sp_actor" {
+            ensure!(
+                crate::shared::ficha_aprobada::verificar_lr(db, revision_id, &fuente.sha256, &fuente.contenido)?,
+                "No se verificaron los pasajes de la ficha inicial de LR en medsp1000/{}", fuente.ruta,
+            );
+        }
         db.execute(
             "INSERT INTO versiones_fuentes VALUES (?1, ?2, ?3, ?4)
              ON CONFLICT(version_clinica_id, fuente_id) DO NOTHING",

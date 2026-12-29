@@ -3,4 +3,8 @@ docs/referencias/prototipo-html/** -text
 docs/recursos-audiovisuales/** -text
 frontend/recursos/simulacion/** -text
 frontend/src/app/styles.css -text
+frontend/recursos/semana5/** -text whitespace=cr-at-eol
+frontend/src/app/semana5.css -text whitespace=cr-at-eol
+dataset/medsp1000/** -text
+datos/adaptaciones/lr/entrevista-lr.json -text
 inferencia/*.sh text eol=lf

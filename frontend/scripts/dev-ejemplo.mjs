@@ -3,11 +3,15 @@ import { createServer } from "node:http";
 import { servirArchivo } from "./estaticos.mjs";
 
 const archivos = new Map([
-  ["/", "demo/simulacion.html"],
-  ["/simulacion", "demo/simulacion.html"],
+  ["/", "ejemplos/valoracion.html"],
+  ["/semana5", "ejemplos/semana5.html"],
+  ["/simulacion", "ejemplos/semana5.html"],
   ["/aplicacion", "index.html"],
+  ["/ejemplos/presion.json", "ejemplos/presion.json"],
+  ["/recursos/presion.webp", "recursos/presion.webp"],
+  ["/recursos/presion-colocada.webp", "recursos/presion-colocada.webp"],
 ]);
-for (const carpeta of ["app", "modules", "recursos/simulacion"]) {
+for (const carpeta of ["app", "modules", "recursos/semana5"]) {
   for (const nombre of await readdir(new URL("../dist/" + carpeta, import.meta.url), { recursive: true })) {
     const ruta = carpeta + "/" + nombre.replaceAll("\\", "/");
     archivos.set("/" + ruta, ruta);

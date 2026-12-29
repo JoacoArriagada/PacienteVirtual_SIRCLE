@@ -3,6 +3,7 @@ import { api, escribir, ErrorHttp } from "../../app/api.js";
 type Momento = "pre" | "post";
 interface Formulario {
   estado: "pendiente" | "respondido" | "omitido";
+  revision?: number;
   items: {
     id: string;
     tipo: "percepcion" | "razonamiento" | "utilidad";
@@ -13,6 +14,7 @@ interface Formulario {
 
 export async function montarEncuesta(
   panel: HTMLElement, intento: string, momento: Momento, alResolver: () => Promise<void>,
+  revision: number,
 ): Promise<void> {
   const ruta = `/intentos/${encodeURIComponent(intento)}/encuestas/${momento}`;
   panel.classList.add("stack");
@@ -24,6 +26,7 @@ export async function montarEncuesta(
       await alResolver();
       return;
     }
+    let esperada = formulario.revision ?? revision;
     const form = document.createElement("form");
     form.className = "stack encuesta";
     const titulo = document.createElement("h3");
@@ -72,7 +75,7 @@ export async function montarEncuesta(
       botones.forEach((boton) => { boton.disabled = true; });
       aviso.textContent = "";
       try {
-        await api(ruta, escribir("PUT", datos, clave));
+        await api(ruta, escribir("PUT", datos, clave, esperada));
         if (panel.isConnected) await alResolver();
       } catch (error) {
         if (error instanceof ErrorHttp && error.estado === 409) {
@@ -82,6 +85,7 @@ export async function montarEncuesta(
               await alResolver();
               return;
             }
+            esperada = actual.revision ?? esperada;
           } catch {
             // Se muestra el conflicto original y se permite volver a consultar.
           }
@@ -105,7 +109,7 @@ export async function montarEncuesta(
     reintentar.textContent = "Volver a cargar la encuesta";
     reintentar.addEventListener("click", () => {
       reintentar.disabled = true;
-      void montarEncuesta(panel, intento, momento, alResolver);
+      void montarEncuesta(panel, intento, momento, alResolver, revision);
     });
     panel.replaceChildren(aviso, reintentar);
   } finally {

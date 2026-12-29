@@ -1,4 +1,4 @@
-import { api, ErrorHttp, escribir } from "../../app/api.js";
+import { api, ErrorHttp, escribir, type RevisionIntento } from "../../app/api.js";
 import { mostrarDato, type Evidencia } from "./apuntes.js";
 
 interface Referencia {
@@ -34,7 +34,7 @@ interface Fila {
 const CLAVE = (ref: Referencia) => JSON.stringify([ref.tipo, ref.origen_id]);
 const VACIA = (rol: Hipotesis["rol"]): Hipotesis => ({ rol, titulo: "", explicacion: "", evidencias: [] });
 
-export function montarHipotesis(panel: HTMLElement, intento: string, registros: Registros) {
+export function montarHipotesis(panel: HTMLElement, intento: string, registros: Registros, revisionIntento: RevisionIntento) {
   const ruta = "/intentos/" + encodeURIComponent(intento);
   panel.innerHTML = `
     <h2>Tu hipótesis</h2>
@@ -232,7 +232,9 @@ export function montarHipotesis(panel: HTMLElement, intento: string, registros: 
     bloqueados.forEach((control) => { control.disabled = true; });
     try {
       borrador = await api<Borrador>(ruta + "/razonamiento", escribir("PUT", cuerpo, pendiente.clave));
+      if (!panel.isConnected) return;
       revision = borrador.revision;
+      revisionIntento.observar(revision);
       pendiente = undefined;
       modificada = false;
       cargar.hidden = true;

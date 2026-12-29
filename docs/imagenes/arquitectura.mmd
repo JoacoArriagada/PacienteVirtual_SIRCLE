@@ -1,0 +1,15 @@
+flowchart LR
+    U[Estudiante y docente] --> F[Frontend y Nginx]
+    F -->|HTTP /api| B[API Rust y Axum]
+    I[Preparación sqlite-init] --> D[(SQLite)]
+    C[Selección de MedSP1000] --> I
+    B --> D
+    B --> R[Entrevista y catálogo]
+    R -->|Respuesta rápida| B
+    R --> P[Planificador]
+    B --> E[Trabajo de evaluación]
+    E --> P
+    P --> S[Supervisor y trabajadores]
+    S --> O[Ollama y Qwen 3.5 4B]
+    G[Recursos y calibración] --> P
+    O --> V[(Pesos locales)]

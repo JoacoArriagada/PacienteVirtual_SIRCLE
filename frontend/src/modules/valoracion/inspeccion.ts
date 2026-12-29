@@ -6,7 +6,7 @@ export const inspeccion: InstrumentoZonado = {
   pasos: ["Explica qué parte se va a observar.", "Confirma iluminación y zona visible."],
   instrucciones: "Observa el movimiento y el esfuerzo en la vista elegida.",
   zonas: [
-    { id: "frontal", etiqueta: "Tórax anterior", imagen: "/recursos/simulacion/lr-frente.webp", x: 35, y: 75 },
-    { id: "posterior", etiqueta: "Tórax posterior", imagen: "/recursos/simulacion/lr-espalda.webp", x: 50, y: 59 },
+    { id: "frontal", etiqueta: "Tórax anterior", imagen: "/recursos/semana5/lr-frente.webp", x: 35, y: 75 },
+    { id: "posterior", etiqueta: "Tórax posterior", imagen: "/recursos/semana5/lr-espalda.webp", x: 50, y: 59 },
   ],
 };

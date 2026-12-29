@@ -85,6 +85,14 @@ pub struct EntregaDocente {
     confirmada_en: String,
     estado: String,
     evaluacion_id: Option<String>,
+    estado_logico: String,
+    antiguedad_ms: Option<u64>,
+    llegada_verificada: bool,
+    motivo: Option<String>,
+    siguiente_intento_ms: Option<i64>,
+    ciclo: i64,
+    recuperacion_disponible: bool,
+    aviso_tardio_ms: Option<u64>,
 }
 
 pub async fn actividades(State(app): State<Estado>, cabeceras: HeaderMap) -> Result<Json<Vec<ActividadDocente>>, ErrorApi> {
@@ -105,6 +113,7 @@ pub async fn actividades(State(app): State<Estado>, cabeceras: HeaderMap) -> Res
 pub async fn entregas(
     State(app): State<Estado>, Path(id): Path<String>, cabeceras: HeaderMap,
 ) -> Result<Json<Vec<EntregaDocente>>, ErrorApi> {
+    let planificador=app.planificador.clone();
     app.consultar(move |db| {
         let tx = db.transaction()?;
         let identidad = sesiones::autenticar(&tx, &cabeceras)?;
@@ -116,16 +125,43 @@ pub async fn entregas(
             return Err(reservada());
         }
         let mut consulta = tx.prepare(
-            "SELECT e.id,i.estudiante_id,i.id,e.confirmada_en,t.estado,v.id
+            "SELECT e.id,i.estudiante_id,i.id,e.confirmada_en,t.estado,v.id,t.llegada_ms,t.llegada_verificada,
+                    t.manual,t.ultimo_error,t.reintentar_desde,t.ciclo,t.aviso_tardio_ms,
+                    EXISTS(SELECT 1 FROM ejecuciones x WHERE x.entrega_id=e.id AND x.estado IN ('pendiente','autorizada','enviando','incierta')),
+                    t.toma_id IS NOT NULL
              FROM entregas e JOIN intentos i ON i.id=e.intento_id
              JOIN asignaciones s ON s.estudiante_id=i.estudiante_id AND s.actividad_id=i.actividad_id
              JOIN trabajos_evaluacion t ON t.entrega_id=e.id LEFT JOIN evaluaciones v ON v.entrega_id=e.id
              WHERE i.actividad_id=?1 AND s.docente_id=?2 ORDER BY e.confirmada_en,e.id",
         )?;
-        let filas = consulta.query_map(params![id, identidad.id], |r| Ok(EntregaDocente {
-            entrega_id:r.get(0)?, estudiante_id:r.get(1)?, intento_id:r.get(2)?, confirmada_en:r.get(3)?,
-            estado:r.get(4)?, evaluacion_id:r.get(5)?,
-        }))?;
+        let ahora=crate::shared::trazas::ahora_ms();
+        let operativo=trabajos::motor_evaluacion(&planificador);
+        let filas = consulta.query_map(params![id, identidad.id], |r| {
+            let estado:String=r.get(4)?;
+            let manual:bool=r.get(8)?;
+            let ultimo_error:Option<String>=r.get(9)?;
+            let desde:i64=r.get(10)?;
+            let barrera:bool=r.get(13)?;
+            let toma:bool=r.get(14)?;
+            let sin_motor=estado=="pendiente" && !manual && !barrera && !operativo;
+            let motivo=match ultimo_error.as_deref() {
+                Some("ejecucion_incierta" | "motor_indisponible" | "plazo_de_espera" | "toma_perdida"
+                    | "envio_no_realizado" | "reintentos_agotados" | "revision_tecnica" | "resultado_no_recuperado") => ultimo_error,
+                _ if sin_motor => Some("motor_indisponible".into()),
+                _ => None,
+            };
+            let estado_logico=if manual { "manual" }
+                else if motivo.as_deref()==Some("ejecucion_incierta") { "conciliacion" }
+                else { &estado };
+            let llegada=r.get::<_,u64>(6)?;
+            Ok(EntregaDocente {
+                entrega_id:r.get(0)?, estudiante_id:r.get(1)?, intento_id:r.get(2)?, confirmada_en:r.get(3)?,
+                estado_logico:estado_logico.into(), estado, evaluacion_id:r.get(5)?,
+                antiguedad_ms:ahora.checked_sub(llegada).filter(|_| llegada>0),llegada_verificada:r.get(7)?,
+                motivo,siguiente_intento_ms:(desde>0).then_some(desde.saturating_mul(1000)),ciclo:r.get(11)?,
+                recuperacion_disponible:manual && operativo && !barrera && !toma,aviso_tardio_ms:r.get(12)?,
+            })
+        })?;
         Ok(Json(filas.collect::<rusqlite::Result<_>>()?))
     }).await
 }
@@ -196,9 +232,13 @@ fn editar(contexto: &Contexto, actual: &Revision, peticion: Rectificacion) -> Re
         }
         let concede_credito = cambio.credito.is_some_and(|valor| valor > 0);
         let requiere_cita = concede_credito || matches!(observacion.juicio, Juicio::Acierto | Juicio::Error);
+        let mut citas = HashSet::new();
+        let citas_permitidas = observacion.evidencias.iter().all(|id| citas.insert(id)
+            && contexto.entrada.evidencias.iter()
+                .any(|e| &e.id == id && criterio.evidencias.contains(&e.tipo)));
         let cita_valida = observacion.evidencias.iter().any(|id| contexto.entrada.evidencias.iter()
             .any(|e| &e.id == id && criterio.evidencias.contains(&e.tipo)));
-        if !credito_valido(cambio.juicio, cambio.credito) || (requiere_cita && !cita_valida)
+        if !credito_valido(cambio.juicio, cambio.credito) || !citas_permitidas || (requiere_cita && !cita_valida)
             || [&observacion.actuacion, &observacion.explicacion, &observacion.mejora].into_iter().any(|s| s.chars().count() > 1400)
         {
             return Err(cambio_invalido());
@@ -226,11 +266,11 @@ fn editar(contexto: &Contexto, actual: &Revision, peticion: Rectificacion) -> Re
 }
 
 pub(crate) fn ultima(db: &Connection, evaluacion: &str) -> Result<Revision, ErrorApi> {
-    let ultima: Option<i64> = db.query_row(
-        "SELECT max(revision) FROM revisiones_evaluacion WHERE evaluacion_id=?1",
-        [evaluacion], |fila| fila.get(0),
-    )?;
-    buscar(db, evaluacion, ultima.ok_or_else(omitida)?)?.ok_or_else(omitida)
+    db.query_row(
+        "SELECT revision,anterior,autor_id,motivo,momento,resultado,puntaje,diferencias
+         FROM revisiones_evaluacion WHERE evaluacion_id=?1 ORDER BY revision DESC LIMIT 1",
+        [evaluacion], desde_fila,
+    ).optional()?.ok_or_else(omitida)
 }
 
 pub(crate) fn buscar(db: &Connection, evaluacion: &str, revision: i64) -> Result<Option<Revision>, ErrorApi> {
@@ -342,4 +382,65 @@ fn omitida() -> ErrorApi {
 
 fn reservada() -> ErrorApi {
     ErrorApi::nuevo(StatusCode::FORBIDDEN, "Las entregas están reservadas al docente responsable.")
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    use crate::{
+        agentes::evaluador::perfil::{Criterio as CriterioFijado, Entrega, Evidencia, RubricaFijada, TipoEvidencia},
+        modules::evaluacion::rubricas::{Ambito, Regla},
+    };
+    use std::sync::Arc;
+
+    fn contexto() -> Contexto {
+        let criterio = super::super::rubricas::Criterio {
+            id: "valoracion".into(), ambito: Ambito::Valoracion, peso: 100,
+            evidencias: vec![TipoEvidencia::Medicion],
+            expectativa: "Cita la medición propia.".into(), hipotesis_posicion: None,
+        };
+        let entrada = perfil::Entrada {
+            entrega: Entrega { id: "entrega".into(), intento_id: "intento".into(), revision: 2,
+                caso: "P01".into(), version_caso: "v1".into(), confirmada: true },
+            rubrica: RubricaFijada { id: "1".into(), version: "1".into(), sha256: "a".repeat(64),
+                nivel: perfil::NIVEL.into(), criterios: vec![CriterioFijado { id: criterio.id.clone(), expectativa: criterio.expectativa.clone() }] },
+            evidencias: vec![
+                Evidencia { id: "medicion-propia".into(), intento_id: "intento".into(), tipo: TipoEvidencia::Medicion, resumen: "120/80".into() },
+                Evidencia { id: "turno-propio".into(), intento_id: "intento".into(), tipo: TipoEvidencia::Turno, resumen: "Relato".into() },
+            ],
+            hipotesis: Vec::new(),
+        };
+        Contexto { entrada: Arc::new(entrada), rubrica: super::super::rubricas::Rubrica {
+            codigo: "ensayo".into(), version: "1".into(), actividad: "actividad".into(), caso: "P01".into(),
+            nivel: perfil::NIVEL.into(), criterios: vec![criterio], regla: Regla::SumaPonderadaNormalizada,
+        }, acuses_sin_evento: Vec::new() }
+    }
+
+    fn revision_base(contexto: &Contexto) -> Revision {
+        let resultado = Borrador { entrega_id: "entrega".into(), rubrica_sha256: "a".repeat(64), prioridad: None,
+            observaciones: vec![Observacion { criterio_id: "valoracion".into(), actuacion: "Midió.".into(),
+                evidencias: vec!["medicion-propia".into()], expectativa: "Cita la medición propia.".into(),
+                juicio: Juicio::Acierto, explicacion: "La medición está registrada.".into(), mejora: "Relaciona el valor.".into(),
+                incidencia: None }],
+        };
+        Revision { revision: 1, anterior: None, autor_id: None, motivo: "Borrador".into(), momento: "".into(),
+            puntaje: calcular(&contexto.rubrica, &resultado, &HashMap::new()).unwrap(), resultado, diferencias: Vec::new() }
+    }
+
+    fn peticion(evidencias: Vec<&str>) -> Rectificacion {
+        Rectificacion { revision_esperada: 1, motivo: "Cotejo de cita".into(), cambios: vec![Cambio {
+            criterio_id: "valoracion".into(), actuacion: "Midió.".into(), evidencias: evidencias.into_iter().map(str::to_owned).collect(),
+            juicio: Juicio::Acierto, explicacion: "La medición está registrada.".into(),
+            mejora: "Relaciona la medición con la conclusión.".into(), credito: Some(100),
+        }] }
+    }
+
+    #[test]
+    fn rectificacion_rechaza_citas_duplicadas_y_tipos_no_permitidos() {
+        let contexto = contexto();
+        let actual = revision_base(&contexto);
+        assert!(editar(&contexto, &actual, peticion(vec!["medicion-propia", "medicion-propia"])).is_err());
+        assert!(editar(&contexto, &actual, peticion(vec!["medicion-propia", "turno-propio"])).is_err());
+        assert!(editar(&contexto, &actual, peticion(vec!["medicion-propia"])).is_ok());
+    }
 }
