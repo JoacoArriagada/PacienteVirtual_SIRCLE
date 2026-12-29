@@ -1,5 +1,7 @@
 # Arranque y operación local
 
+En Windows, clona en una ruta corta o usa `git clone -c core.longpaths=true <URL>`. Los nombres de los documentos de MedSP1000 se conservan íntegros.
+
 ## Aplicación con Docker Compose
 
 Necesitas un motor Docker para contenedores Linux y el complemento Compose. La primera construcción descarga las imágenes y dependencias. Ollama puede descargar `qwen3.5:4b` cuando pasan las comprobaciones del perfil de inferencia.
